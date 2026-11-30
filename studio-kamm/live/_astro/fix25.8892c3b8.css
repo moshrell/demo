@@ -1,0 +1,14 @@
+/* Studio Kamm — правки по regress-аудиту 25.11.2026 */
+.kicker[data-astro-cid-4dfyu3fh]{font-size:.78rem!important}
+.dur[data-astro-cid-4dfyu3fh]{font-size:.78rem!important}
+.len[data-astro-cid-4dfyu3fh] button[data-astro-cid-4dfyu3fh] small[data-astro-cid-4dfyu3fh]{font-size:.76rem!important}
+.lbl[data-astro-cid-4dfyu3fh]{color:var(--ink)!important}
+.demo[data-astro-cid-f2jc3dwf]{font-size:.75rem!important;display:inline-block;padding-block:13px}
+a.back[data-astro-cid-sb6l2mzp]{display:inline-block;padding-block:12px}
+@media (pointer:coarse){
+  .menu[data-astro-cid-f2jc3dwf] button[data-astro-cid-f2jc3dwf],.menu[data-astro-cid-f2jc3dwf] a[data-astro-cid-f2jc3dwf]{min-height:44px}
+  .len[data-astro-cid-4dfyu3fh] button[data-astro-cid-4dfyu3fh]{min-height:44px}
+  .status[data-astro-cid-f2jc3dwf]{min-height:44px}
+  .lang[data-astro-cid-f2jc3dwf]{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+  .logo[data-astro-cid-f2jc3dwf]{min-height:44px;display:inline-flex;align-items:center}
+}

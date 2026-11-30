@@ -3,12 +3,12 @@
   "type": "module",
   "version": "2.0.0",
   "private": true,
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && node scripts/ki-hinweis.mjs && node scripts/htaccess.mjs",
-    "preview": "astro preview",
-    "publish": "npm run build && node scripts/publish.mjs"
+    "publish": "node scripts/publish.mjs",
+    "build:astro-alt": "echo 'Astro-Quelle liegt in _astro-source/ (Stand vor 23.11.2026, nicht live)'"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.0",

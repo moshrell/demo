@@ -21,7 +21,8 @@ let width = 0;
 let height = 0;
 if (meta) {
   const usable = widths.filter((w) => w <= meta.width);
-  const list = usable.length ? usable : [meta.width];
+  // immer auch die volle Breite des Originals anbieten (die Tageskader sind nur 1376 px breit, sonst wäre bei 1280 Schluss)
+  const list = usable.length ? (usable[usable.length - 1] < meta.width && widths.some((w) => w > meta.width) ? [...usable, meta.width] : usable) : [meta.width];
   const built = await Promise.all(list.map((w) => getImage({ src: meta, width: w, format: 'webp', quality: 78 })));
   srcset = built.map((b, i) => `${b.src} ${list[i]}w`).join(', ');
   const largest = built[built.length - 1];

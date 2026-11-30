@@ -14,15 +14,17 @@ function order() {
   const submit = form.querySelector('button[type=submit]');
   const doneEl = document.querySelector('[data-done]');
 
-  const now = new Date();
+  // Datum und Uhrzeit in Berlin, unabhängig von der Zeitzone des Geräts
+  const bp = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  const nowMin = Number(bp.hour) * 60 + Number(bp.minute);
   const opts = [];
   for (let i = 0; i < 28 && opts.length < 4; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-    if (d.getDay() !== 6 && d.getDay() !== 0) continue;
-    if (now >= new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 18, 0)) continue;
+    const d = new Date(Date.UTC(Number(bp.year), Number(bp.month) - 1, Number(bp.day) + i, 12));
+    if (d.getUTCDay() !== 6 && d.getUTCDay() !== 0) continue;
+    if (i === 0 || (i === 1 && nowMin >= 18 * 60)) continue; // Bestellschluss 18:00 Uhr am Vortag
     opts.push({
-      wd: d.toLocaleDateString('de-DE', { weekday: 'long' }),
-      date: d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }),
+      wd: d.toLocaleDateString('de-DE', { weekday: 'long', timeZone: 'UTC' }),
+      date: d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
     });
   }
   dayBox.innerHTML = opts.map((o, i) =>
@@ -134,7 +136,7 @@ function order() {
     fields.forEach((i) => i.setAttribute('aria-invalid', String(i.name === 'phone' ? digits.length < 6 : !i.value.trim())));
     const bad = fields.find((i) => i.getAttribute('aria-invalid') === 'true');
     if (bad) {
-      errEl.textContent = bad.name === 'phone' && phone ? 'Bitte geben Sie eine gültige Telefonnummer an, zum Beispiel +49 151 23456789.' : 'Bitte geben Sie Name und Telefonnummer an.';
+      errEl.textContent = bad.name === 'phone' && phone ? 'Bitte geben Sie eine gültige Telefonnummer an, zum Beispiel 030 23125 400.' : 'Bitte geben Sie Name und Telefonnummer an.';
       bad.focus();
       return;
     }

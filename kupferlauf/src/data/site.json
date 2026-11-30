@@ -5,10 +5,10 @@
   "legalName": "Kehlenbrink Bad & Wärme, Inhaber Henning Kehlenbrink (fiktiv)",
   "address": { "street": "Havelser Straße 0", "zip": "30823", "city": "Garbsen" },
   "email": "kontakt@example.com",
-  "phone": "030 23125 140",
-  "phoneHref": "+493023125140",
-  "notdienst": "030 23125 199",
-  "notdienstHref": "+493023125199",
+  "phone": "030 23125 440",
+  "phoneHref": "+493023125440",
+  "notdienst": "030 23125 449",
+  "notdienstHref": "+493023125449",
   "hours": [
     { "days": [1, 2, 3, 4], "from": "07:00", "to": "16:30" },
     { "days": [5], "from": "07:00", "to": "13:00" }

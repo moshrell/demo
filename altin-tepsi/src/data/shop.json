@@ -3,9 +3,9 @@
   "claim": "Baklava und Süßes aus Hannover",
   "description": "Baklava, Sarma, Kadayıf und Lokum, jeden Tag frisch gebacken. Box selbst zusammenstellen und abholen.",
   "_hinweis": "DEMO: Betrieb, Preise, Adresse und Zeiten sind erfunden. TODO beim echten Kunden: alles ersetzen.",
-  "whatsapp": "491700000000",
+  "whatsapp": "493023125404",
   "_todo_whatsapp": "TODO: echte WhatsApp-Nummer des Kunden (nur Ziffern, mit Landesvorwahl)",
-  "phone": "+49 511 0000000",
+  "phone": "+49 30 23125 404",
   "address": {
     "street": "Beispielstraße 1",
     "zip": "30159",
@@ -180,7 +180,7 @@
     "trayPieces": 40,
     "lead": "mindestens zwei Werktage"
   },
-  "phoneLabel": "0511 0000000",
+  "phoneLabel": "030 23125 404",
   "_todo_phone": "TODO: echte Telefonnummer (phone im internationalen Format, phoneLabel zur Anzeige)",
   "email": "bestellung@altin-tepsi.example",
   "_todo_email": "TODO: echte E-Mail-Adresse des Kunden (hier eine reservierte Platzhalter-Domain)"

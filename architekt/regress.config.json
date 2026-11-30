@@ -1,0 +1,5 @@
+{
+  "ignore": [
+    { "re": "не все картинки загрузились", "why": "Fotos der Projekte/Büro mit loading=lazy unterhalb des ersten Bildschirms" }
+  ]
+}

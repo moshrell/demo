@@ -125,8 +125,7 @@ const crops = [
             );
           })}
         </div>
-        <!-- TODO: Link zur Sortimentsliste mit Allergenen (PDF vom Kunden) -->
-        <p class="note">Die vollständige Sortimentsliste mit Allergenen liegt als PDF vor und wird hier verlinkt.</p>
+        <p class="note">Zutaten und Allergene nennen wir Ihnen gern im Laden oder am Telefon.</p>
       </div>
     </section>
 
@@ -171,7 +170,7 @@ const crops = [
               <legend>Ihre Daten</legend>
               <div class="fields">
                 <label>Name<input name="name" autocomplete="name" placeholder="Vor- und Nachname" required /></label>
-                <label>Telefon<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+49 151 23456789" required /></label>
+                <label>Telefon<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 030 23125 400" required /></label>
               </div>
               <div class="consent">
                 <label class="consent__row">
@@ -229,7 +228,8 @@ const crops = [
     <section id="kontakt">
       <div class="wrap contact">
         <div><h3>Adresse</h3><p>{data.legalName}<br />{a.street}<br />{a.zip} {a.city}</p></div>
-        <div><h3>Kontakt</h3><p><a href={`mailto:${data.email}`}>{data.email}</a></p></div>
+        <div><h3>Öffnungszeiten</h3><dl class="hours">{data.hours.map((h) => (<div><dt>{h.label}</dt><dd>{h.time}</dd></div>))}</dl></div>
+        <div><h3>Kontakt</h3><p><a href={`tel:${data.phone.replace(/\s/g, '')}`}>{data.phone}</a><br /><a href={`mailto:${data.email}`}>{data.email}</a></p></div>
         <div><h3>Anfahrt</h3><p><a href={maps} target="_blank" rel="noopener">Route in Google Maps öffnen</a></p></div>
       </div>
     </section>
@@ -241,7 +241,7 @@ const crops = [
   </div>
 
   <footer class="foot">
-    <span>© {data.legalName}. Beispielseite von Kravets Webdesign, Betrieb erfunden. <a class="foot__more" href="/arbeiten/">Alle Beispiele</a></span>
+    <span>© {data.legalName}. Beispielseite von Kravets Webdesign, Betrieb erfunden. <a class="foot__more" href="https://kravets-webdesign.de/arbeiten/">Alle Beispiele</a></span>
     <span><a href={`${base}impressum/`} target="_blank" rel="noopener">Impressum</a><a href={`${base}datenschutz/`} target="_blank" rel="noopener">Datenschutz</a></span>
   </footer>
 </Base>

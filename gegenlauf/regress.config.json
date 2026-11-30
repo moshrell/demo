@@ -1,0 +1,5 @@
+{
+  "build": "npm run build",
+  "exclude": "^/studio/",
+  "_exclude_why": "/studio/ ist eine reine Szenen-Seite für Standbilder (tools/shots.mjs), nirgends verlinkt, noindex; kein Besucherinhalt"
+}

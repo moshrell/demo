@@ -167,12 +167,13 @@ const presetCount = (mix: Record<string, number>) => Object.values(mix).reduce((
               </div>
               <div class="field">
                 <label for="box-phone">Telefon (optional, für Rückfragen)</label>
-                <input id="box-phone" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 0511 1234567" />
+                <input id="box-phone" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 030 23125 400" />
               </div>
               <div class="field">
                 <label for="box-date">Abholung am</label>
-                <input id="box-date" name="date" type="date" aria-describedby="hint-date" />
+                <input id="box-date" name="date" type="date" aria-describedby="hint-date err-date" required />
                 <p class="field__hint" id="hint-date">Wähle den Tag über den Kalender, frühestens morgen.</p>
+                <p class="field__err" id="err-date" hidden>Bitte wähle den Abholtag, frühestens morgen.</p>
               </div>
               <div class="field"><label for="box-note">Hinweis (optional)</label><textarea id="box-note" name="note" autocomplete="off" placeholder="z. B. Geschenkkarte mit „Alles Gute, Elif“, Uhrzeit, ohne Nüsse"></textarea></div>
               <label class="check"><input id="box-wrap" type="checkbox" /> Geschenkverpackung, plus {eur.format(shop.gift.wrapPrice)}</label>

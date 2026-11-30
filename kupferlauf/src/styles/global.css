@@ -65,3 +65,8 @@ a:hover { text-decoration-thickness: 2px; }
 .field input[aria-invalid='true'] { border-color: var(--color-alert); box-shadow: inset 0 0 0 1px var(--color-alert); }
 .err { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--color-alert); }
 .err[hidden] { display: none; }
+/* hidden immer durchsetzen (sonst überschreiben display:grid/flex-Regeln das Attribut) */
+[hidden] { display: none !important; }
+
+/* «← Zurück» auf Impressum/Datenschutz: Fingerfläche ≥ 44 px */
+.back { display: inline-flex; align-items: center; min-height: 2.75rem; }

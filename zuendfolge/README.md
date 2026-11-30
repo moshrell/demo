@@ -24,7 +24,7 @@ grün, orange; 2026 = blau), цифры вращаются так, что мес
 Всё в `src/data/site.json`: симптомы, цены, часы работы, адрес. Правки там, не в разметке.
 
 ## Что вымышлено (в демо) и должен подтвердить клиент (в реальном проекте)
-- Название, адрес («Musterweg 1», Gehrden), телефон (`05108 000 000` — заведомо нерабочий), e-mail `.example`.
+- Название, адрес («Musterweg 1», Gehrden), телефон (`030 23125 450`, диапазон Bundesnetzagentur для фильмов и демо), e-mail `.example`.
 - Все цены «ab», длительность работ, «Meisterbetrieb», Hol- und Bringservice 10 км, Ersatzwagen, часы работы.
 - Impressum/Datenschutz: полноценный шаблон, все данные клиента = `TODO vom Kunden` (имя, адрес, Handwerkskammer, USt-IdNr., хостер/AVV, срок хранения, проверка адреса LfD Niedersachsen). Перед боем проверить юристом.
 - WhatsApp: поле `whatsapp` в `site.json` пустое, кнопка скрыта. Если заполнить номер, добавить в Datenschutz пункт про WhatsApp (`TODO`).

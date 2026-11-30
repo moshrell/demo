@@ -8,6 +8,8 @@ import sharp from 'sharp';
 const SRC = 'public/img';
 const OUT = 'public/img/opt';
 const WIDTHS = [640, 1024, 1600];
+// V: Version des Breiten-Sets; bei Änderung werden alle Fotos neu erzeugt (Cache im manifest.json)
+const V = 2;
 
 export async function optimize() {
   if (!existsSync(SRC)) return {};
@@ -21,17 +23,18 @@ export async function optimize() {
     const { name } = parse(f);
     const mtime = statSync(src).mtimeMs;
     const prev = old[name];
-    if (prev && prev.mtime === mtime && prev.variants.every((v) => existsSync(join(OUT, v.file)))) { man[name] = prev; continue; }
+    if (prev && prev.v === V && prev.mtime === mtime && prev.variants.every((v) => existsSync(join(OUT, v.file)))) { man[name] = prev; continue; }
     const meta = await sharp(src).metadata();
     const variants = [];
-    for (const w of WIDTHS) {
-      if (w > meta.width && variants.length) break;
-      const width = Math.min(w, meta.width);
+    // Breiten: alle aus WIDTHS unter der Originalbreite + die Originalbreite selbst (max. 1600),
+    // damit z. B. ein 1376-px-Foto nicht bei 1024 aufhört (auf 2×-Bildschirmen sonst unscharf)
+    const targets = [...new Set([...WIDTHS.filter((w) => w < meta.width), Math.min(meta.width, WIDTHS[WIDTHS.length - 1])])];
+    for (const width of targets) {
       const file = `${name}-${width}.webp`;
       await sharp(src).resize({ width }).webp({ quality: 74 }).toFile(join(OUT, file));
       variants.push({ w: width, file });
     }
-    man[name] = { w: meta.width, h: meta.height, mtime, variants };
+    man[name] = { v: V, w: meta.width, h: meta.height, mtime, variants };
   }
   writeFileSync(manPath, JSON.stringify(man, null, 1));
   console.log(`[images] ${Object.keys(man).length} Fotos → ${OUT}`);

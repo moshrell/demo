@@ -22,6 +22,7 @@ const {
   alternates = null,      // { de: url, en: url } -> hreflang
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const legal = lang === 'en' ? `${base}en/` : base; // Impressum/Datenschutz in der Sprache der Seite
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(base + image.replace(/^\//, ''), Astro.site).href : undefined;
 const graph = [
@@ -75,8 +76,8 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
         <p class="plate__links">
           <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a>
           <a href={`mailto:${site.email}`}>{site.email}</a>
-          <a href={`${base}impressum/`}>{t.legal.imprint}</a>
-          <a href={`${base}datenschutz/`}>{t.legal.privacy}</a>
+          <a href={`${legal}impressum/`}>{t.legal.imprint}</a>
+          <a href={`${legal}datenschutz/`}>{t.legal.privacy}</a>
         </p>
         {!index && <p class="plate__demo">{t.legal.demo} <a href="https://kravets-webdesign.de/kontakt/">{t.legal.cta}</a></p>}
       </div>

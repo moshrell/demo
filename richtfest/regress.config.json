@@ -1,0 +1,7 @@
+{
+  "build": "npm run build",
+  "ignore": [
+    { "re": "обрезан текст: div\\.ba__stage", "why": "Bauablauf-Bühne mit overflow:hidden: Notizen der nicht aktiven Phasen liegen ausgeblendet in der Bühne; Screenshot 390×844 (Phase 1) ohne abgeschnittene Notiz" },
+    { "re": "не все картинки загрузились", "why": "phase-*-s.webp der Liste ohne JS (im Live-Modus Breite 0, lazy) und Referenzbilder lazy; beim Scrollen geladen (geprüft: ref-aufstockung.webp complete)" }
+  ]
+}

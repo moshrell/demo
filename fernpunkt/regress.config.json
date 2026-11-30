@@ -1,0 +1,8 @@
+{
+  "ignore": [
+    { "re": "мелкий шрифт [0-9.]+px: p\\.fuss__zeile", "why": "Absichtlich klein: Sehtest-Witz im Fuß («Wenn Sie diese Zeile mühelos lesen…»)" },
+    { "re": "обрезан текст: div\\.sf__bild", "why": "Zonen-Beschriftungen vollständig sichtbar, nur das Foto ist rund beschnitten (overflow:hidden)" },
+    { "re": "обрезан текст: label\\.sr", "why": "Beschriftung nur für Screenreader" },
+    { "re": "не все картинки загрузились", "why": "Fotos mit loading=lazy unterhalb des ersten Bildschirms" }
+  ]
+}

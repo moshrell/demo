@@ -3,7 +3,7 @@
   "lang": "en",
   "meta": {
     "title": "Lerche Aerostat · Balloon ascents to 25,000 m",
-    "description": "A six-hour ascent to the stratosphere beneath a helium balloon. Six guests, one pilot, no rocket. Launch windows 2027, from €128,000 per seat.",
+    "description": "A six-hour ascent to the stratosphere beneath a helium balloon. Six guests, one pilot, no rocket. Five launch windows in the coming months, from €128,000 per seat.",
     "offer": "Seat on a stratospheric ascent"
   },
   "ui": {
@@ -116,7 +116,7 @@
   "book": {
     "eyebrow": "Reservation",
     "title": "Choose your dawn.",
-    "lede": "One capsule, six seats, five launch windows in 2027. A seat is {seat}; the whole capsule is {capsule}.",
+    "lede": "One capsule, six seats, five launch windows in the coming months. A seat is {seat}; the whole capsule is {capsule}.",
     "window": "Launch window",
     "meta": "Lift-off {liftoff} · sun {sunrise}",
     "free": "{n} of {all} free",
@@ -134,7 +134,7 @@
     "errMail": "Please enter a valid e-mail address.",
     "tel": "Telephone",
     "optional": "(optional)",
-    "telPh": "e.g. 040 66969 123",
+    "telPh": "e.g. 030 23125 400",
     "consent": "I agree that my details are used to answer this reservation request.",
     "privacy": "Privacy notice (Datenschutz)",
     "errOk": "Please confirm, otherwise we may not reply to you.",

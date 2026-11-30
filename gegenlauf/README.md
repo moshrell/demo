@@ -58,7 +58,7 @@
 Цены демо: рыночный порядок, 986/987 ×1,0 · 996/997 ×1,1 · 964/993 ×1,25, округлены; IMS только 986/996/997,
 Ventilspiel только 964/993, Fehlerdiagnose 89 € для всех. «Anderes Modell» (другая модель): цены «auf Anfrage» (по запросу).
 Вымышленное: Gegenlauf, Jörn Halvesen (поиск «Halvesen Porsche Werkstatt Hannover»: совпадений нет), адрес с домом 0,
-телефон из «Drama Numbers» (030 23125 911), почта `@example.com`.
+телефон из «Drama Numbers» (030 23125 470), почта `@example.com`.
 
 ## Вес и скорость (измерено по сборке)
 | Что | Размер без сжатия |

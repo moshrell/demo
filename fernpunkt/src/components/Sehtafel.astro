@@ -82,10 +82,10 @@ const zeilen = [
   }
   @media (max-height: 34rem) { /* телефон боком: таблица ниже ростом */
     .st { min-height: 0; padding-top: 4.5rem; }
-    .st__tafel { --r: 4.2rem; }
-    .st__z--1 { font-size: clamp(3rem, 15vw, 8rem); }
-    .st__z--2 { font-size: clamp(2rem, 8.5vw, 5rem); }
-    .st__z--3 { font-size: clamp(1.2rem, 4.2vw, 2.4rem); }
+    .st__tafel { --r: clamp(2.8rem, 11svh, 4.2rem); }
+    .st__z--1 { font-size: clamp(2.6rem, min(15vw, 19svh), 8rem); }
+    .st__z--2 { font-size: clamp(1.7rem, min(8.5vw, 10.5svh), 5rem); }
+    .st__z--3 { font-size: clamp(1rem, min(4.2vw, 5.4svh), 2.4rem); }
     .st__z--4 { font-size: clamp(0.7rem, 2vw, 1.2rem); }
     .st__z--5 { font-size: clamp(0.56rem, 1.5vw, 0.9rem); }
   }

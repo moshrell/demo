@@ -159,7 +159,7 @@ const live = endpoint !== '';
   .of__bar { position: sticky; bottom: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); padding: var(--space-smd) 0; padding-bottom: max(var(--space-smd), env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--ink); }
   .of__total { display: grid; gap: 0.125rem; margin: 0; min-width: 0; font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
   .of__total strong { font-size: 1.5rem; margin-left: var(--space-xs); }
-  .of__btn { min-height: 2.75rem; padding: 0.65rem 1.25rem; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--ink); font-family: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
+  .of__btn { min-height: 2.75rem; padding: 0.65rem 1.25rem; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink, var(--ink)); font-family: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
   .of__btn[disabled] { opacity: 0.6; cursor: wait; }
   .of__done { padding: var(--space-lg); border: 1px solid var(--ink); border-radius: var(--radius); }
   .of__done:focus { outline: 3px solid var(--focus); outline-offset: 2px; }

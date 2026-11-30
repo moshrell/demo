@@ -1,5 +1,6 @@
 // Прокрутка → высота. От высоты зависят сцена, лента альтиметра, приборы и видимость станций.
 import { APEX, altAt, horizon, pressure, temperature, tplus } from './atmosphere';
+import { windowDates } from './windows';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const root = document.documentElement;
@@ -125,6 +126,23 @@ const seatsText = (n: number) => (n === seats.length ? T.whole : n === 1 ? T.sea
 const picked = () => windows.find((w) => w.checked);
 const chosen = () => seats.filter((s) => s.checked).map((s) => s.value);
 const total = (n: number) => (n === seats.length ? CAPSULE : n * SEAT);
+
+// Startfenster vom heutigen Tag aus neu berechnen (die Seite kann Monate alt sein): Datum, Sonnenaufgang, Startzeit
+(() => {
+  const fmt = new Intl.DateTimeFormat(T.locale, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const ds = windowDates(new Date(), windows.length);
+  windows.forEach((w, i) => {
+    const d = ds[i]; if (!d) return;
+    const [h, m] = d.sunrise.split(':').map(Number); const x = h * 60 + m - 25;
+    const lift = `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+    const label = fmt.format(new Date(`${d.date}T00:00:00Z`));
+    w.dataset.label = label; w.dataset.liftoff = lift;
+    const box = w.closest('label');
+    const dateEl = box?.querySelector('.dawn__date'), metaEl = box?.querySelector('.dawn__meta');
+    if (dateEl) dateEl.textContent = label;
+    if (metaEl) metaEl.textContent = T.meta.replace('{liftoff}', lift).replace('{sunrise}', d.sunrise);
+  });
+})();
 
 function applyWindow() {
   const w = picked();

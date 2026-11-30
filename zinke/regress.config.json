@@ -1,0 +1,7 @@
+{
+  "build": "npm run build",
+  "ignore": [
+    { "re": "якорь без цели: #top", "why": "HTML-Standard: #top ohne Element scrollt an den Seitenanfang (Knopf «Nach oben» nach dem Absenden)" },
+    { "re": "пропали поля plz", "why": "PLZ-Feld nimmt nur Ziffern (AnfrageForm.astro); der Test tippt «Test N». Mit Ziffern wird gespeichert." }
+  ]
+}

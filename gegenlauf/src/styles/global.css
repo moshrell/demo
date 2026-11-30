@@ -71,7 +71,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Kopf */
 .kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-smd) var(--gutter); min-height: 3.5rem; }
-.marke { display: inline-flex; align-items: baseline; gap: 0.5rem; text-decoration: none; white-space: nowrap; }
+.marke { display: inline-flex; align-items: baseline; gap: 0.5rem; text-decoration: none; white-space: nowrap; position: relative; }
+.marke::after { content: ''; position: absolute; inset: -0.5rem 0; } /* Fingerfläche ≥ 44 px ohne Layout-Änderung */
 .marke b { font-family: var(--font-display); font-stretch: 125%; font-weight: 750; font-size: 1.125rem; letter-spacing: 0.01em; }
 .marke span { font-size: var(--text-xs); color: var(--color-muted); font-stretch: 110%; display: none; }
 .status { display: inline-flex; align-items: center; gap: 0.45rem; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
@@ -139,7 +140,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pos__box input::after { content: ''; width: 0.7rem; height: 0.4rem; border: solid var(--color-accent-ink); border-width: 0 0 2.5px 2.5px; transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform var(--dur) var(--ease-out); }
 .pos__box input:checked { background: var(--color-accent); border-color: var(--color-accent); }
 .pos__box input:checked::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
-.pos__nr { font: 400 0.6875rem var(--font-mono); color: var(--color-muted); white-space: nowrap; }
+.pos__nr { font: 400 0.75rem var(--font-mono); color: var(--color-muted); white-space: nowrap; }
 .pos__name { grid-area: name; font-weight: 600; font-size: var(--text-md); font-stretch: 106%; }
 .pos__preis { grid-area: preis; font: 500 var(--text-md) var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
 .pos__preis small { display: block; font-size: 0.6875rem; font-weight: 400; color: var(--color-muted); }
@@ -192,7 +193,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .fall__text { display: grid; gap: var(--space-smd); padding: var(--space-md); align-content: start; }
 .fall__auto { font: 400 var(--text-xs) var(--font-mono); color: var(--color-muted); }
 .fall dl { margin: 0; display: grid; gap: var(--space-sm); font-size: var(--text-sm); }
-.fall dt { font: 400 0.6875rem var(--font-mono); color: var(--color-muted); }
+.fall dt { font: 400 0.75rem var(--font-mono); color: var(--color-muted); }
 .fall dd { margin: 0; }
 .fall__fuss { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-top: var(--space-xs); }
 .fall__preis { font: 500 var(--text-md) var(--font-mono); color: var(--color-accent); white-space: nowrap; }
@@ -309,4 +310,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}
+
+/* Telefon: Kontakt-Links und «Zurück» mit Fingerfläche ≥ 44 px */
+@media (max-width: 47.99rem) {
+  dd > a[href^="tel:"], dd > a[href^="mailto:"], .kontakt__tel, .recht p > a:only-child { display: inline-flex; align-items: center; min-height: 2.75rem; }
 }

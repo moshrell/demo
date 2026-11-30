@@ -8,9 +8,9 @@
     "zip": "30177",
     "city": "Hannover"
   },
-  "email": "kontakt@beispiel.de",
-  "phone": "0511 1234567",
-  "phoneHref": "+495111234567",
+  "email": "kontakt@example.com",
+  "phone": "030 23125 403",
+  "phoneHref": "+493023125403",
   "hours": "Mo–Fr 9–17 Uhr",
   "sprechstunde": "Offene Sprechstunde: jeden 1. Donnerstag im Monat, 16–18 Uhr, ohne Anmeldung",
   "kammer": "Architektenkammer Niedersachsen",

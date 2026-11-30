@@ -1,0 +1,9 @@
+{
+  "build": "npm run build",
+  "ignore": [
+    { "re": "пропали поля plz", "why": "PLZ-Feld nimmt nur Ziffern (plzUpdate); der Test tippt «Test N», es bleibt nichts zu speichern. Mit Ziffern wird gespeichert." },
+    { "re": "шрифтом < 16px.*-foto", "why": "type=file: iOS zoomt bei Dateiauswahl nicht" },
+    { "re": "обрезан текст: (h2|span)\\.sr-only", "why": "visuell versteckte Texte für Screenreader" },
+    { "re": "зона нажатия.*«prüfen wir gemeinsam»", "why": "Link im Fließtext einer figcaption (Satzteil), kein eigenständiges Bedienelement" }
+  ]
+}

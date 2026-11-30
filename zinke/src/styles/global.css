@@ -56,3 +56,6 @@ button { font: inherit; color: inherit; }
 .af__check a { display: inline-block; padding: 0.35rem 0; }
 
 [hidden] { display: none !important; }
+
+/* «← Zurück» auf Impressum/Datenschutz: Fingerfläche ≥ 44 px */
+.back { display: inline-flex; align-items: center; min-height: 2.75rem; }

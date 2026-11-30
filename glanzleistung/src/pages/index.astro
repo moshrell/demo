@@ -47,6 +47,7 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
 
   <!-- ============ BOX ============ -->
   <main class="stage" data-stage aria-label="Die Box: dein Auto in der Werkstatt">
+    <h1 class="sr-only">Glanzleistung: Fahrzeugaufbereitung in Gehrden</h1>
     <img class="stage__bg" src={`${m}bg-blur.webp`} width="90" height="160" alt="" aria-hidden="true" />
 
 
@@ -200,14 +201,14 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
   </dialog>
 
   <dialog class="sheet" id="sheet-fahrzeug" aria-labelledby="h-fahrzeug">
-    <div class="sheet__head"><h2 id="h-fahrzeug">Was fährst du?</h2><button class="sheet__x" type="button" data-close aria-label="Schließen">✕</button></div>
+    <div class="sheet__head"><h2 id="h-fahrzeug">Was fährst du?<span class="sr-only"> Modell wählen</span></h2><button class="sheet__x" type="button" data-close aria-label="Schließen">✕</button></div>
     <div data-fz-body></div>
     <button class="btn btn--primary fz__done" type="button" data-close>Fertig</button>
   </dialog>
 
   <dialog class="sheet sheet--cam" data-size="m" id="sheet-zeiten" aria-labelledby="h-zeiten">
     <div class="sheet__head"><h2 id="h-zeiten">Öffnungszeiten</h2><button class="sheet__x" type="button" data-close aria-label="Zurück zur Box">✕</button></div>
-    <p class="status" data-status>—</p>
+    <p class="status" data-status>&nbsp;</p>
     <table class="hours">
       <tbody>
         {days.map((d, i) => (
@@ -289,13 +290,13 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
         </div>
         <div class="field">
           <label for="o-tel">Telefon</label>
-          <input id="o-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 0511 1234567" required aria-describedby="e-tel" />
+          <input id="o-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 030 23125 123" required aria-describedby="e-tel" />
           <p class="err" id="e-tel" hidden>Bitte gib eine Nummer an, unter der wir dich erreichen.</p>
         </div>
         <div class="field">
           <label for="o-mail">E-Mail <span class="opt">(optional)</span></label>
-          <input id="o-mail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@beispiel.de" aria-describedby="e-mail" />
-          <p class="err" id="e-mail" hidden>Bitte prüfe die E-Mail-Adresse, z. B. name@beispiel.de.</p>
+          <input id="o-mail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="e-mail" />
+          <p class="err" id="e-mail" hidden>Bitte prüfe die E-Mail-Adresse, z. B. name@example.com.</p>
         </div>
         <div class="field">
           <label for="o-date">Wunschtermin</label>

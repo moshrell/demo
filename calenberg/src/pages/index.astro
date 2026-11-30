@@ -92,13 +92,13 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
       <header class="kopf"><h2 id="spec-h">Calenberg Eins im Detail</h2><p>Alle technischen Daten, nach Bauteil sortiert. Beim Scrollen wechselt das Bild.</p></header>
       <div class="spec__in">
         <div class="spec__bild" aria-hidden="true">
-          {werk.specs.map((g, i) => <img class={i === 0 ? 'ist-da' : ''} data-spec-bild={g.id} src={g.img === 'top' ? `${base}img/top-900.webp` : `${base}watch/${g.img}.webp`} width={g.img === 'top' ? 1500 : g.img === 'side' ? 1200 : g.img === 'front' ? 1400 : 1200} height={g.img === 'top' ? 1500 : g.img === 'side' ? 1500 : g.img === 'front' ? 1400 : 1500} loading="lazy" decoding="async" alt="" />)}
+          {werk.specs.map((g, i) => <img class={i === 0 ? 'ist-da' : ''} data-spec-bild={g.id} src={g.img === 'top' ? `${base}img/top-900.webp` : `${base}watch/${g.img}.webp`} srcset={g.img === 'top' ? `${base}img/top-900.webp 900w, ${base}img/top-1500.webp 1500w` : undefined} sizes={g.img === 'top' ? '(min-width: 960px) 45vw, 100vw' : undefined} width={g.img === 'top' ? 1500 : g.img === 'side' ? 1200 : g.img === 'front' ? 1400 : 1200} height={g.img === 'top' ? 1500 : g.img === 'side' ? 1500 : g.img === 'front' ? 1400 : 1500} loading="lazy" decoding="async" alt="" />)}
         </div>
         <div class="spec__liste">
           {werk.specs.map((g) => (
             <article class="spec__gruppe" data-spec={g.id}>
               <h3>{g.title}</h3>
-              <figure class="spec__mobil"><img src={g.img === 'top' ? `${base}img/top-900.webp` : `${base}watch/${g.img}.webp`} width="900" height="900" loading="lazy" decoding="async" alt={g.alt} /></figure>
+              <figure class="spec__mobil"><img src={g.img === 'top' ? `${base}img/top-900.webp` : `${base}watch/${g.img}.webp`} srcset={g.img === 'top' ? `${base}img/top-900.webp 900w, ${base}img/top-1500.webp 1500w` : undefined} sizes={g.img === 'top' ? '100vw' : undefined} width="900" height="900" loading="lazy" decoding="async" alt={g.alt} /></figure>
               <dl>{g.rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
               {g.id === 'gehaeuse' && (
                 <figure class="mass">
@@ -212,7 +212,7 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
             <legend>Ihre Kontaktdaten</legend>
             <p class="f__feld"><label for="f-name">Name</label><input id="f-name" name="name" type="text" placeholder="Vor- und Nachname" autocomplete="name" required aria-describedby="e-name" /><span class="f__err" id="e-name" hidden>Bitte geben Sie Ihren Namen an.</span></p>
             <p class="f__wie" id="f-wie">Telefon oder E-Mail: eins genügt.</p>
-            <p class="f__feld"><label for="f-tel">Telefon</label><input id="f-tel" name="tel" type="tel" inputmode="tel" placeholder="z. B. 0511 1234567" autocomplete="tel" aria-describedby="f-wie e-tel" /><span class="f__err" id="e-tel" hidden>Bitte geben Sie eine Telefonnummer oder eine E-Mail-Adresse an.</span></p>
+            <p class="f__feld"><label for="f-tel">Telefon</label><input id="f-tel" name="tel" type="tel" inputmode="tel" placeholder="z. B. 030 23125 400" autocomplete="tel" aria-describedby="f-wie e-tel" /><span class="f__err" id="e-tel" hidden>Bitte geben Sie eine Telefonnummer oder eine E-Mail-Adresse an.</span></p>
             <p class="f__feld"><label for="f-mail">E-Mail</label><input id="f-mail" name="mail" type="email" inputmode="email" placeholder="name@example.com" autocomplete="email" aria-describedby="f-wie e-mail" /><span class="f__err" id="e-mail" hidden>Diese E-Mail-Adresse sieht unvollständig aus.</span></p>
             <p class="f__feld"><label for="f-msg">Nachricht <em>(freiwillig)</em></label><textarea id="f-msg" name="msg" rows="3" placeholder="z. B. Wunschtermin für einen Besuch im Atelier"></textarea></p>
           </fieldset>
@@ -252,7 +252,7 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
 
 <style is:global>
   /* Hallmark · macrostructure: Catalogue (dark film plate + paper sheets) · tone: Werkskatalog, sachlich · anchor hue: gebläuter Stahl 265
-   * nav: N1b · footer: Ft5 statement · theme: custom (paper silver-grey · blued-steel accent · Libre Caslon Display + Schibsted Grotesk)
+   * nav: N1b · footer: Ft5 statement · theme: custom (paper silver-grey · blued-steel accent · Archivo Variable)
    * pre-emit critique: P4 H4 E4 S5 R4 V4 */
   .skip { position: absolute; left: 8px; top: 8px; z-index: 80; background: var(--tinte); color: var(--weiss); padding: 0.6rem 1rem; border-radius: var(--r); clip-path: inset(50%); }
   .skip:focus { clip-path: none; }
@@ -268,7 +268,7 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
     .kz.auf-film .kz__nav a:hover { border-bottom-color: var(--hell); }
     .kz.auf-film :focus-visible { outline-color: var(--hell); }
   }
-  .kz__logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; font-family: var(--display); font-size: 1.55rem; line-height: 1; white-space: nowrap; margin-right: auto; padding: 0.5rem 0; }
+  .kz__logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; font-family: var(--display); font-size: 1.55rem; line-height: 1; white-space: nowrap; margin-right: auto; padding: 0.5rem 0; min-height: 44px; }
   .kz__logo svg { width: 30px; height: 30px; flex: none; }
   .krone__zeiger { transform-origin: 24px 24px; }
   .kz__nav { display: none; }
@@ -543,6 +543,8 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
   .f__kurz { grid-column: 2; margin: 0; color: var(--hell-2); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .f__summe-zeile { grid-column: 2; }
   .f__vor img.wechselt, .f__mini.wechselt { opacity: 0.35; }
+  /* Tablet/Querformat: Vorschau (800×1000) nicht breiter als ~440 px zeigen, sonst wird sie auf 2×-Bildschirmen weich */
+  @media (min-width: 560px) and (max-width: 959.98px) { .f__vor img { width: min(100%, 440px, calc(70svh * 6 / 5)); margin-inline: auto; } }
   @media (min-width: 960px) { .f__rechts { display: grid; grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(var(--kh) + 1.5rem); gap: 1rem; } .f__vor { order: 0; margin: 0; } .f__vor img { aspect-ratio: 4 / 5; max-height: 62svh; object-position: 50% 50%; } .f__mini, .f__kurz { display: none; } .f__summe { display: block; } }
 
   /* ---------- what you get + FAQ ---------- */

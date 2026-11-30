@@ -24,11 +24,11 @@ Voranmeldung показывает «Dein Plan» + Summe, ничего не от�
 Расчёт: `src/scripts/calc.js` (общий для сборки и браузера).
 
 ## Фото (Gemini)
-`PROMPTS.txt`: 8 промптов. Файлы (jpg) в `public/img/` с точными именами: jana, oleksandr, mehmet, auto-schaltung,
-auto-automatik, auto-elektro, haus, theorieraum. Пока файла нет, блок показывает нейтральную плашку.
+`PROMPTS.txt`: 8 промптов. Готовые фото лежат в `public/img/*.webp` (jana, oleksandr, mehmet, auto-schaltung,
+auto-automatik, auto-elektro, haus, theorieraum), оригиналы jpg в `img-original/`.
 
 ## Что вымышлено (в демо) и должен подтвердить клиент (в реальном проекте)
-- Название, адрес («Musterweg 1», Gehrden), телефон (`05108 000 000`, заведомо нерабочий), e-mail `.example`.
+- Название, адрес («Musterweg 1», Gehrden), телефон (`030 23125 401`, демо-диапазон Bundesnetzagentur), e-mail `.example`.
 - ВСЕ цены (Grundbetrag, Fahrstunde, Sonderfahrt, Prüfungsgebühren, Lernpaket, Papiere) — Musterwerte в рамках диапазона ADAC 2025
   (Fahrstunde 55–77 €, Sonderfahrt 60–95 €, итого 2.500–4.500 €). Реальные цены клиента: `TODO vom Kunden`.
 - Расписание теории (Mo/Do DE, Di EN, Mi UA, 18:30), часы работы офиса, «Rückruf innerhalb eines Werktags»,
@@ -42,3 +42,8 @@ auto-automatik, auto-elektro, haus, theorieraum. Пока файла нет, б�
 ## Performance (17.11.2026)
 - Расчёт длины пути: шаг выборки 4→12 с линейной интерполяцией (`lengthAtY` в `src/scripts/app.js`), `relayout` с задержкой 120 мс — иначе TBT ~1 с на слабых устройствах.
 - Bei neuen Änderungen: Lighthouse mobil prüfen (Ziel: TBT unter 200 ms, CLS unter 0,1).
+
+## Ревизия 29.11.2026
+- UA-тексты без длинных тире (правило Степана), смысл сверен с DE. Телефон `030 23125 401`, placeholder `z. B. 030 23125 123`, `name@example.com`.
+- Заголовок hero и юр. страниц ограничен по высоте экрана (альбомный телефон: лид и кнопка видны), preload двух шрифтов первого экрана (CLS Datenschutz 0,16 → 0), «← Zurück zur Route» ≥ 44 px.
+- Известное: `theorieraum.webp` (896 px) на альбомном телефоне с 2×-экраном чуть мягкий; оригинал больше не даёт, оставлено. `regress.config.json`: игнор `.sr-only` и lazy-фото (не ошибки).

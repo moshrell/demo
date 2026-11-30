@@ -223,7 +223,7 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
 
 .sum { position: sticky; bottom: 0; z-index: 3; display: grid; gap: 12px; margin: 0 calc(var(--gutter) * -1); padding: 14px var(--gutter) max(14px, env(safe-area-inset-bottom)); background: rgba(6, 10, 20, 0.96); border-top: 1px solid var(--line); }
 .sum > div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
-.sum__what { font: 400 0.72rem/1.4 var(--mono); color: var(--muted); }
+.sum__what { font: 400 0.8rem/1.4 var(--mono); color: var(--muted); }
 .sum__total { font: 400 1.7rem/1 var(--serif); white-space: nowrap; }
 .sum .tag { justify-content: center; }
 

@@ -114,3 +114,6 @@ button { font: inherit; color: inherit; }
 .text h1 { font-size: var(--text-2xl); margin-bottom: var(--space-lg); }
 .text h2 { font-size: var(--text-lg); margin: var(--space-lg) 0 var(--space-sm); line-height: 1.2; font-weight: 700; font-variation-settings: 'opsz' 8; }
 .text p, .text li { margin-bottom: var(--space-sm); }
+
+/* Revision 29.11: Textlinks im Fuß (Serviettentuch), «Zur Startseite», «Fassungen erst anprobieren» — Trefferfläche ≥ 44 px */
+.tuch__spalten a, .legal-zurueck, .klein > a[href*="#anprobe"] { display: inline-flex; align-items: center; min-height: 44px; }

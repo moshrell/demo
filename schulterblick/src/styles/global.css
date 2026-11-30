@@ -155,7 +155,7 @@ a:hover { color: var(--blue); }
 .stop__sum strong { order: 2; font: 700 1.5rem/1 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* Hero */
-.hero__h { font: 700 clamp(2rem, 10.6vw, 5.5rem)/0.94 var(--font-display); letter-spacing: -0.01em; margin-top: 4px; }
+.hero__h { font: 700 clamp(2rem, min(10.6vw, 13svh), 5.5rem)/0.94 var(--font-display); letter-spacing: -0.01em; margin-top: 4px; }
 .hero__h span { display: block; overflow-wrap: anywhere; hyphens: auto; }
 .hero__h span + span { color: var(--blue); }
 .hero__lead { margin-top: 18px; max-width: 32rem; font-size: 1.1875rem; line-height: 1.5; }
@@ -419,7 +419,7 @@ a:hover { color: var(--blue); }
 
 /* ---------- Rechtstext-Seiten ---------- */
 .legal { max-width: 46rem; margin: 0 auto; padding: 32px var(--gutter) 64px; }
-.legal h1 { font: 700 clamp(2.5rem, 10vw, 4rem)/0.95 var(--font-display); margin-bottom: 24px; }
+.legal h1 { font: 700 clamp(2.5rem, min(10vw, 14svh), 4rem)/0.95 var(--font-display); margin-bottom: 24px; }
 .legal h2 { font: 700 1.625rem/1.1 var(--font-display); margin: 32px 0 10px; }
 .legal p { margin: 0 0 12px; max-width: 40rem; }
 .legal .todo { padding: 2px 6px; background: var(--yellow); color: var(--ink); border-radius: 4px; font-weight: 600; }
@@ -427,3 +427,6 @@ a:hover { color: var(--blue); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
+
+/* Ссылка «Zurück zur Route» на юр. страницах: зона нажатия ≥ 44 px */
+.back-link { display: inline-flex; align-items: center; min-height: 44px; }

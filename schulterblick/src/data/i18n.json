@@ -117,7 +117,7 @@
   "beleg_split": {
     "de": "Davon an uns {school}. Den Rest zahlst du direkt an Dritte.",
     "en": "Of this, {school} comes to us. You pay the rest directly to third parties.",
-    "uk": "З них нам — {school}. Решту платиш напряму третім сторонам."
+    "uk": "З них нам: {school}. Решту платиш напряму третім сторонам."
   },
   "beleg_note": {
     "de": "Musterpreise der Beispielseite. Der ADAC nennt für Deutschland 2025 etwa 2.500 bis 4.500 €.",
@@ -242,7 +242,7 @@
   "s1_lead": {
     "de": "Drei Fragen, dann steht dein Startpreis.",
     "en": "Three questions, then your starting price is set.",
-    "uk": "Три запитання — і початкова ціна готова."
+    "uk": "Три запитання, і початкова ціна готова."
   },
   "s1_q_alter": {
     "de": "Wie alt bist du?",
@@ -262,7 +262,7 @@
   "s1_alter_note": {
     "de": "Mit 17 fährst du mit Begleitperson, ab 18 allein. Mit der Ausbildung darfst du schon mit 16½ starten.",
     "en": "At 17 you drive with an accompanying adult, from 18 on your own. You can start training at 16½.",
-    "uk": "У 17 їздиш із супроводжувачем, з 18 — самостійно. Навчання можна почати вже у 16½."
+    "uk": "У 17 їздиш із супроводжувачем, з 18 років самостійно. Навчання можна почати вже у 16½."
   },
   "s1_q_getriebe": {
     "de": "Schaltung oder Automatik?",
@@ -307,7 +307,7 @@
   "s2_lead": {
     "de": "Vier Dinge brauchst du, bevor es losgeht. Was du schon hast, schaltest du aus.",
     "en": "You need four things before you start. Switch off what you already have.",
-    "uk": "Перед стартом потрібно чотири речі. Що вже є — вимкни."
+    "uk": "Перед стартом потрібно чотири речі. Що вже є, вимкни."
   },
   "s2_have": {
     "de": "habe ich schon",
@@ -397,7 +397,7 @@
   "s3_pruef": {
     "de": "Die Prüfungsgebühren für die Theorie stehen bei Station 6.",
     "en": "The theory exam fees are at stop 6.",
-    "uk": "Збори за теоретичний іспит — на станції 6."
+    "uk": "Збори за теоретичний іспит дивись на станції 6."
   },
   "q_h": {
     "de": "Probier eine Frage",
@@ -477,7 +477,7 @@
   "s4_hours": {
     "de": "{n} Fahrstunden sind {h} Stunden am Steuer.",
     "en": "{n} lessons are {h} hours behind the wheel.",
-    "uk": "{n} уроків — це {h} год за кермом."
+    "uk": "{n} уроків означає {h} год за кермом."
   },
   "s4_price": {
     "de": "{p} pro Fahrstunde",
@@ -557,7 +557,7 @@
   "s6_note": {
     "de": "Ein zweiter Anlauf ist nichts Peinliches. Wer ihn einplant, wird von der Rechnung nicht überrascht.",
     "en": "A second attempt is nothing to be embarrassed about. If you plan for it, the bill will not surprise you.",
-    "uk": "Друга спроба — не ганьба. Хто її закладає, того рахунок не здивує."
+    "uk": "Друга спроба не ганьба. Хто її закладає, того рахунок не здивує."
   },
   "s7_t": {
     "de": "Ziel",
@@ -567,7 +567,7 @@
   "s7_lead": {
     "de": "Geschafft: Dein Führerschein startet mit zwei Jahren Probezeit. Vorher melde dich kurz bei uns.",
     "en": "Done: your licence starts with a two-year probation period. Before that, get in touch with us.",
-    "uk": "Готово: права починаються з двох років випробувального терміну. А перед тим — напиши нам."
+    "uk": "Готово: права починаються з двох років випробувального терміну. А перед тим напиши нам."
   },
   "f_h": {
     "de": "Voranmeldung",
@@ -635,9 +635,9 @@
     "uk": "Телефон"
   },
   "f_tel_ph": {
-    "de": "z. B. 0511 1234567",
-    "en": "e.g. 0511 1234567",
-    "uk": "напр. 0511 1234567"
+    "de": "z. B. 030 23125 123",
+    "en": "e.g. 030 23125 123",
+    "uk": "напр. 030 23125 123"
   },
   "f_tel_err": {
     "de": "Bitte gib eine Nummer an, unter der wir dich erreichen.",
@@ -650,12 +650,12 @@
     "uk": "E-mail (необов’язково)"
   },
   "f_mail_ph": {
-    "de": "name@beispiel.de",
+    "de": "name@example.com",
     "en": "name@example.com",
     "uk": "name@example.com"
   },
   "f_mail_err": {
-    "de": "Bitte prüfe die E-Mail-Adresse, z. B. name@beispiel.de.",
+    "de": "Bitte prüfe die E-Mail-Adresse, z. B. name@example.com.",
     "en": "Please check the email address, e.g. name@example.com.",
     "uk": "Перевір адресу e-mail, напр. name@example.com."
   },
@@ -672,7 +672,7 @@
   "f_consent_hint": {
     "de": "",
     "en": "You agree that we use your details and your choices from the bill for this pre-registration. Details are in the privacy notice (German only).",
-    "uk": "Ти погоджуєшся, що ми використаємо твої дані та вибір із рахунку для цього запису. Деталі — у політиці конфіденційності (лише німецькою)."
+    "uk": "Ти погоджуєшся, що ми використаємо твої дані та вибір із рахунку для цього запису. Деталі в політиці конфіденційності (лише німецькою)."
   },
   "f_consent_err": {
     "de": "Bitte stimme zu, sonst können wir dich nicht zurückrufen.",
@@ -702,7 +702,7 @@
   "done_demo": {
     "de": "Demo: Dieses Formular ist eine Vorführung. Es wurde nichts gesendet oder gespeichert.",
     "en": "Demo: this form is a demonstration. Nothing was sent or stored.",
-    "uk": "Демо: ця форма — лише показ. Нічого не надіслано й не збережено."
+    "uk": "Демо: ця форма лише для показу. Нічого не надіслано й не збережено."
   },
   "r_start": {
     "de": "Start",
@@ -797,7 +797,7 @@
   "team_mehmet_q": {
     "de": "Autobahn ist Übungssache. Wir fahren sie, bis sie langweilig wird.",
     "en": "Motorway driving is a matter of practice. We drive it until it gets boring.",
-    "uk": "Автобан — це практика. Їздимо, поки не стане нудно."
+    "uk": "Автобан: справа практики. Їздимо, поки не стане нудно."
   },
   "lg_de": {
     "de": "Deutsch",
@@ -947,7 +947,7 @@
   "faq1_a": {
     "de": "Das zeigt der Zähler. Den größten Unterschied macht die Zahl der Übungsfahrten. Die Preise hier sind Musterwerte der Beispielseite.",
     "en": "The counter shows it. The number of practice lessons makes the biggest difference. The prices here are sample values for this demo page.",
-    "uk": "Це показує лічильник. Найбільше значення має кількість практичних уроків. Ціни тут — зразкові, для демо-сторінки."
+    "uk": "Це показує лічильник. Найбільше значення має кількість практичних уроків. Ціни тут зразкові, для демо-сторінки."
   },
   "faq2_q": {
     "de": "Kann ich mit 17 anfangen?",
@@ -957,7 +957,7 @@
   "faq2_a": {
     "de": "Ja. Die Ausbildung darf schon mit 16½ beginnen. Mit 17 fährst du mit Begleitperson, ab 18 allein.",
     "en": "Yes. Training may start as early as 16½. At 17 you drive with an accompanying adult, from 18 on your own.",
-    "uk": "Так. Навчання можна почати вже у 16½. У 17 їздиш із супроводжувачем, з 18 — самостійно."
+    "uk": "Так. Навчання можна почати вже у 16½. У 17 їздиш із супроводжувачем, з 18 років самостійно."
   },
   "faq3_q": {
     "de": "Was passiert, wenn ich durchfalle?",
@@ -977,7 +977,7 @@
   "faq4_a": {
     "de": "Nein. Bei der Anmeldung zahlst du den Grundbetrag, danach Fahrstunde für Fahrstunde. (Beispielregel dieser Demo.)",
     "en": "No. At sign-up you pay the basic fee, afterwards lesson by lesson. (Sample rule of this demo.)",
-    "uk": "Ні. Під час запису платиш базовий внесок, далі — урок за уроком. (Зразкове правило цього демо.)"
+    "uk": "Ні. Під час запису платиш базовий внесок, далі урок за уроком. (Зразкове правило цього демо.)"
   },
   "faq5_q": {
     "de": "Gibt es Unterricht auf Ukrainisch?",
@@ -987,7 +987,7 @@
   "faq5_a": {
     "de": "Ja. Die Theorie läuft mittwochs, Fahrstunden gibt es bei Oleksandr Bondar. Die Prüfung läuft bei TÜV oder DEKRA; welche Sprachen dort möglich sind, klären wir vor der Anmeldung.",
     "en": "Yes. Theory runs on Wednesdays and driving lessons are with Oleksandr Bondar. The exams are held by TÜV or DEKRA; which languages they offer, we clarify before you sign up.",
-    "uk": "Так. Теорія — по середах, уроки водіння — в Олександра Бондаря. Іспити проводить TÜV або DEKRA; які там мови можливі, з’ясуємо до запису."
+    "uk": "Так. Теорія по середах, уроки водіння в Олександра Бондаря. Іспити проводить TÜV або DEKRA; які там мови можливі, з’ясуємо до запису."
   },
   "ft_imp": {
     "de": "Impressum",

@@ -258,6 +258,26 @@ if (clock && slotEls.length) {
 
   const count = (input) => Math.max(0, Math.min(20, parseInt(input.value, 10) || 0));
 
+  /* Abholzeiten nur innerhalb der Öffnungszeiten von morgen (Berliner Datum), z. B. sonntags erst ab 7 Uhr */
+  const dayEl = $('[data-pickup-day]', form);
+  const radios = $$('input[name="pickup"]', form);
+  function pickupLimits() {
+    if (!dayEl) return;
+    const hours = JSON.parse(dayEl.dataset.hours);
+    const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date()).split('-').map(Number);
+    const morgen = new Date(Date.UTC(y, m - 1, d + 1, 12));
+    const h = hours.find((x) => x.days.includes(morgen.getUTCDay()));
+    const label = morgen.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+    dayEl.textContent = h ? `Abholung am ${label}, ${fmt(h.open)} bis ${fmt(h.close)} Uhr geöffnet.` : `Am ${label} ist geschlossen.`;
+    radios.forEach((r) => {
+      const [hh, mm] = r.value.split(':').map(Number);
+      const t = hh * 60 + mm;
+      r.disabled = !h || t < h.open || t >= h.close;
+    });
+    const cur = radios.find((r) => r.checked);
+    if (!cur || cur.disabled) { const first = radios.find((r) => !r.disabled); if (first) first.checked = true; }
+  }
+
   function refresh() {
     let cents = 0;
     inputs.forEach((input) => {
@@ -306,8 +326,9 @@ if (clock && slotEls.length) {
       fields().forEach((f, k) => { f.value = d.f?.[k] || ''; });
     }
   } catch (_) {}
+  pickupLimits();
   if (consent) consent.checked = false;
-  window.addEventListener('pageshow', () => { if (consent) consent.checked = false; });
+  window.addEventListener('pageshow', () => { if (consent) consent.checked = false; pickupLimits(); });
   form.addEventListener('input', save);
   form.addEventListener('change', save);
   form.addEventListener('click', () => window.setTimeout(save, 0));
@@ -363,5 +384,20 @@ if (clock && slotEls.length) {
       submit.disabled = false;
       submit.textContent = label;
     }, 450);
+  });
+
+  $('[data-done-new]', done)?.addEventListener('click', () => {
+    form.reset();
+    inputs.forEach((i) => { i.value = '0'; });
+    [$('#f-name', form), $('#f-tel', form)].forEach((f) => f.removeAttribute('aria-invalid'));
+    consent.closest('.consent').classList.remove('is-invalid');
+    msg.textContent = '';
+    pickupLimits();
+    refresh();
+    try { sessionStorage.removeItem(KEY); } catch (_) {}
+    done.hidden = true;
+    form.hidden = false;
+    form.scrollIntoView({ block: 'start' });
+    $('.qty button[data-step="1"]', form).focus({ preventScroll: true });
   });
 })();

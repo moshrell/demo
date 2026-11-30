@@ -45,7 +45,7 @@
 - Калькулятор пересчитан по HOAI 2021: Baukosten (KG 300+400, brutto) → anrechenbare Kosten netto → Honorartafel § 35, Zone III (Basis…oberer Satz, линейная интерполяция) × доля Leistungsphasen (1–4 = 27 %, 1–7 = 66 %, 1–8 = 98 %) × Umbauzuschlag 20–33 % для Bestand. Итог netto. Полоска LPH 1–9 показывает, что оплачено. Ключ sessionStorage `calc:v2`.
 - Проекты: Kostenrahmen и Schlussrechnung в цифрах, на карточке «Kosten X % unter/über Plan» (Linden и List честно дороже плана), таймлайн «Verlauf».
 - Новые блоки: «Kaufberatung» (фиксированная цена, что проверяется, кнопка предвыбирает Projektart в форме), «Was sich nachprüfen lässt» вместо повторных цифр проектов, «Was Bauherren sagen» (помечено как Beispielstimmen der Demo-Seite).
-- Телефон/e-mail как на опубликованной версии (0511 1234567, kontakt@beispiel.de); ссылка «Eine solche Website…» в подвале убрана, как в опубликованной версии.
+- Телефон/e-mail демо: `030 23125 403` (диапазон Bundesnetzagentur для фильмов и демо), `kontakt@example.com` (с 29.11.2026); ссылка «Eine solche Website…» в подвале убрана, как в опубликованной версии.
 - Без новых картинок: использованы уже лежавшие `buero-portrait.jpg`, `ablauf-baustelle.jpg`. Фото стола из Büro убрано (23.11): два кадра столбиком были вдвое выше текста; портрет обрезан до 4:5 и по высоте равен тексту.
 - UI-проход 23.11 (360/390/768/844×390/1280/1440, числа + скрины): цитата в Büro без отступа браузера; чертёж в hero по левому краю; линия над Kaufberatung по ширине текста; калькулятор: сумма не рвётся, до 60rem итог и кнопка друг под другом, при высоте экрана < 32rem итог не липкий (альбомный телефон); проекты: три в ряд только с 60rem (на планшете свайп по 2), на ПК «Zahlen und Verlauf» на одной высоте и не прыгает при раскрытии соседней карточки; отзывы в 3 колонки с 60rem; Büro на планшете два фото рядом; зоны нажатия телефона в шапке и ссылок подвала ≥ 44 px; Impressum/Datenschutz по левому краю сетки.
 - Не проверено глазами: реальные iPhone/Android (только headless Chrome).
@@ -156,3 +156,10 @@ Baukosten = Fläche (m²) × €/m² по типу и уровню:
 - [x] Hallmark пройден, проект собран из `_template`.
 - [ ] Фото от Степана в `D:\\Webdesign\\architekt\\img\\`, затем Claude переносит их в `architekt/public/img/` и коммитит.
 - [ ] Включить GitHub Pages (Settings → Pages → Source: GitHub Actions).
+
+## Ревизия 29.11.2026
+- Альбомный телефон (≤ 34rem высоты, < 60rem ширины): hero в две колонки (текст и кнопки слева, чертёж справа по высоте экрана), заголовок, лид и «Erstgespräch anfragen» на первом экране (скрин 844×390).
+- Планшет в портрете: чертёж по центру колонки.
+- Телефон `030 23125 403`, e-mail `kontakt@example.com`, placeholder'ы `z. B. Max Mustermann`, `z. B. 030 23125 123`, `name@example.com`.
+- Анимации: фильм в hero не бесконечный (8 с, пауза вне экрана), бесконечных циклов нет.
+- `regress.config.json`: игнор lazy-фото (не ошибка).

@@ -1,0 +1,18 @@
+---
+// English legal notice (Impressum); the German version is authoritative
+import Base from '../../layouts/Base.astro';
+import site from '../../data/site.json';
+import en from '../../data/en.json';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Imprint · Lerche Aerostat" plain lang="en" t={en}>
+  <main>
+    <h1>Imprint (Impressum)</h1>
+    <p><strong>Sample site by Kravets Webdesign:</strong> the operator and all persons are fictional. The visuals (sky, balloon, capsule) are drawn by code in the browser; there are no photos and no AI images.</p>
+    <h2>Information pursuant to § 5 DDG</h2>
+    <p>{site.legalName}<br />{site.address.street}<br />{site.address.zip} {site.address.city}</p>
+    <p>Phone: {site.phone} (fictional number)<br />E-mail: {site.email}</p>
+    <p>The German version (<a href={`${base}impressum/`} lang="de">Impressum</a>) is authoritative.</p>
+    <p><a class="back" href={`${base}en/`}>← Back to the start page</a></p>
+  </main>
+</Base>

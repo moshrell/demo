@@ -113,22 +113,27 @@ const setErr = (input, errId, show) => {
 };
 function checkOrder() {
   const name = $('#box-name');
+  const date = $('#box-date');
   const consent = $('#box-consent');
   const nameBad = name.value.trim() === '';
+  const dateBad = !date.value || (date.min && date.value < date.min);
   const consentBad = !consent.checked;
   setErr(name, '#err-name', nameBad);
+  setErr(date, '#err-date', dateBad);
   setErr(consent, '#err-consent', consentBad);
   if (nameBad) { name.focus(); return false; }
+  if (dateBad) { date.focus(); return false; }
   if (consentBad) { consent.focus(); return false; }
   return true;
 }
 $$('[data-order]').forEach((a) => a.addEventListener('click', (e) => {
   if (state.items.length === 0) { e.preventDefault(); orderHint('Wähle zuerst mindestens ein Stück bei den Sorten.'); say('Wähle zuerst mindestens ein Stück bei den Sorten.'); return; }
   if (!checkOrder()) { e.preventDefault(); orderHint(''); return; }
-  clearForm();
+  // Zwischenspeicher bleibt: ob die Nachricht in der App wirklich abgeschickt wird, wissen wir nicht
   orderHint(`Nachricht vorbereitet: ${state.items.length} Stück, Summe ${eur.format(sum())}. Abgeschickt wird sie erst in deiner App. Demo: nichts wurde gesendet oder gespeichert.`);
 }));
 $('#box-name').addEventListener('input', (e) => { if (e.target.value.trim()) setErr(e.target, '#err-name', false); });
+$('#box-date').addEventListener('input', (e) => { if (e.target.value) setErr(e.target, '#err-date', false); });
 $('#box-consent').addEventListener('change', (e) => { if (e.target.checked) setErr(e.target, '#err-consent', false); });
 
 function renderReceipt() {
@@ -257,13 +262,11 @@ $('#box-fill').addEventListener('click', () => {
   say(`Box gefüllt. ${state.items.length} von ${cap()}.`);
   render();
 });
-// Abholtag: heute, solange der Laden noch offen ist, sonst morgen (Berliner Datum)
+// Abholtag: frühestens morgen (Berliner Datum), wie im Hinweis unter dem Feld
 (() => {
   const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' });
-  const { day, min } = berlinNow();
-  const today = shop.hours.schedule.find((h) => h.days.includes(day));
-  const useToday = today && min < toMin(today.to);
-  $('#box-date').min = fmt.format(new Date(Date.now() + (useToday ? 0 : 864e5)));
+  const [y, m, d] = fmt.format(new Date()).split('-').map(Number);
+  $('#box-date').min = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
 })();
 
 // Fertige Boxen laden
@@ -334,7 +337,6 @@ function saveForm() {
     if (empty) sessionStorage.removeItem(FORM_KEY); else sessionStorage.setItem(FORM_KEY, JSON.stringify(data));
   } catch {}
 }
-function clearForm() { try { sessionStorage.removeItem(FORM_KEY); } catch {} }
 function restoreForm() {
   try {
     const raw = sessionStorage.getItem(FORM_KEY);

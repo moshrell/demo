@@ -506,3 +506,8 @@ html:not(.js) .befund { margin-bottom: 16px; }
   box-shadow: 0 0 0 100px var(--c-panel) inset; transition: background-color 9999s ease-out 0s;
 }
 .fld input:autofill { background-color: var(--c-panel); color: var(--c-scale); }
+
+/* Kontakt-Links: Fingerfläche ≥ 44 px auf dem Telefon */
+@media (max-width: 47.99rem) {
+  address a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+}

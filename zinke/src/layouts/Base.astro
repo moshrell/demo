@@ -1,6 +1,8 @@
 ---
 // SEO + KI-Sichtbarkeit (AIO) by default. Demos: noindex (index = false). Beim Kundenstart: index = true setzen.
 import '@fontsource/alegreya/latin-500.css';
+import alegreya500 from '@fontsource/alegreya/files/alegreya-latin-500-normal.woff2?url';
+import alegreyaSans400 from '@fontsource/alegreya-sans/files/alegreya-sans-latin-400-normal.woff2?url';
 import '@fontsource/alegreya/latin-700.css';
 import '@fontsource/alegreya-sans/latin-400.css';
 import '@fontsource/alegreya-sans/latin-400-italic.css';
@@ -45,6 +47,8 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
 <html lang="de">
   <head>
     <meta charset="utf-8" />
+    <link rel="preload" href={alegreyaSans400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={alegreya500} as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f6f2ea" />
     <title>{title}</title>

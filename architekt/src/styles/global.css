@@ -385,3 +385,16 @@ h3 { font-size: var(--text-xl); line-height: 1.2; }
 }
 /* Fingerfreundlich: allein stehende Links (Kontakt, „Zurück“) mit 44 px Trefferhöhe */
 .kontakt__info dd a, .back { display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; }
+
+/* Revision 29.11: альбомный телефон — hero в две колонки как на ПК (чертёж справа, текст и кнопки слева) */
+@media (orientation: landscape) and (max-height: 34rem) and (max-width: 59.99rem) {
+  .hero { padding-block: var(--space-sm) var(--space-xl); }
+  .hero__grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-lg); align-items: center; }
+  .hero__grid .plan { grid-column: 2; grid-row: 1; max-width: min(100%, calc((100svh - 6.5rem) * 1.3)); justify-self: center; }
+  .hero__grid .hero__copy { grid-column: 1; grid-row: 1; gap: var(--space-md); }
+  .hero h1 { font-size: clamp(1.75rem, 4.6vw, 2.5rem); }
+}
+/* планшет (портрет): чертёж по центру колонки, без пустого поля справа */
+@media (min-width: 48rem) and (max-width: 59.99rem) and (orientation: portrait) {
+  .hero__grid .plan { margin-inline: auto; }
+}

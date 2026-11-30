@@ -2,6 +2,7 @@
 // SEO + KI-Sichtbarkeit (AIO) by default. Demos: noindex (index = false). Beim Kundenstart: index = true setzen.
 import '../styles/global.css';
 import site from '../data/site.json';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 const {
   title = site.name,
   description = '',
@@ -47,6 +48,7 @@ const nav = [
 <html lang="de">
   <head>
     <meta charset="utf-8" />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ebedf0" />
     <title>{title}</title>

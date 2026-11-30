@@ -10,9 +10,9 @@ const a = data.address;
     <p><b>Angaben gemäß § 5 DDG</b></p>
     <p style="margin-top:14px">{data.legalName}<br />{a.street}<br />{a.zip} {a.city}</p>
     <p style="margin-top:20px">Vertreten durch den Inhaber: {data.owner}</p>
-    <p style="margin-top:20px">E-Mail: <a class="link" href={`mailto:${data.email}`}>{data.email}</a></p>
+    <p style="margin-top:20px">Telefon: <a class="link" href={`tel:${data.phone.replace(/\s/g, '')}`}>{data.phone}</a><br />E-Mail: <a class="link" href={`mailto:${data.email}`}>{data.email}</a></p>
     <p style="margin-top:20px">Umsatzsteuer-Identifikationsnummer: {data.vat}</p>
-    <!-- TODO: Handelsregister (Amtsgericht, HRB-Nummer) und Telefon vom Kunden ergänzen -->
+    <!-- Für echte Kunden: Handelsregister (Amtsgericht, HRB-Nummer) ergänzen -->
     <p style="margin-top:40px"><a class="link" href={base}>Zurück zur Startseite</a></p>
   </main>
 </Base>

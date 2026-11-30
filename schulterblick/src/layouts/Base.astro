@@ -15,6 +15,9 @@ import '@fontsource/fira-sans-condensed/latin-700.css';
 import '@fontsource/fira-sans-condensed/latin-ext-700.css';
 import '@fontsource/fira-sans-condensed/cyrillic-700.css';
 import '../styles/global.css';
+// Preload: nur die zwei Schnitte des ersten Bildschirms (Text 400, Titel Condensed 700), gegen Layout-Sprung beim Schriftwechsel
+import fontText from '@fontsource/fira-sans/files/fira-sans-latin-400-normal.woff2?url';
+import fontTitle from '@fontsource/fira-sans-condensed/files/fira-sans-condensed-latin-700-normal.woff2?url';
 import i18n from '../data/i18n.json';
 
 const { title = i18n.meta_title.de, description = i18n.meta_desc.de } = Astro.props;
@@ -29,6 +32,8 @@ const base = import.meta.env.BASE_URL;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="preload" href={fontText} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontTitle} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
   </head>
   <body>

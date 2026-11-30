@@ -106,7 +106,7 @@ const nav = [
             <h2 class="ft__h">Notdienst</h2>
             <p><a class="ft__nd" href={`tel:${site.notdienstHref}`}>{site.notdienst}</a></p>
             <p>{site.notdienstText}</p>
-            <p><a href={`${base}notfall/`}>Erste Hilfe bei Wasserschaden</a></p>
+            <p><a class="ft__hilfe" href={`${base}notfall/`}>Erste Hilfe bei Wasserschaden</a></p>
           </div>
         </div>
         <p class="ft__legal"><a href={`${base}impressum/`}>Impressum</a> · <a href={`${base}datenschutz/`}>Datenschutz</a></p>
@@ -143,7 +143,8 @@ const nav = [
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     border-bottom: var(--rule-w) solid var(--color-rule);
   }
-  .hd__mark { display: grid; text-decoration: none; color: var(--color-ink); line-height: 1; margin-right: auto; }
+  .hd__mark { display: grid; text-decoration: none; color: var(--color-ink); line-height: 1; margin-right: auto; position: relative; }
+  .hd__mark::after { content: ''; position: absolute; inset: -0.5rem 0; } /* Fingerfläche ≥ 44 px ohne Layout-Änderung */
   .hd__name { white-space: nowrap; font: 600 1.25rem/1 var(--font-display); letter-spacing: 0.01em; }
   .hd__sub { font: 500 var(--text-xs)/1.2 var(--font-display); color: var(--color-copper-ink); letter-spacing: 0.04em; }
   .hd__status { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); line-height: 1.2; color: var(--color-ink-2); max-width: 11rem; }
@@ -171,8 +172,9 @@ const nav = [
   .ft__cols { display: grid; gap: var(--space-xl); grid-template-columns: minmax(0, 1fr); }
   .ft__cols p { margin-top: var(--space-xs); color: var(--color-on-deep-2); }
   .ft__h { font: 600 var(--text-sm)/1.2 var(--font-body); color: var(--color-on-deep); }
-  .ft__nd { font: 600 var(--text-xl)/1.2 var(--font-display); text-decoration: none; }
+  .ft__nd { font: 600 var(--text-xl)/1.2 var(--font-display); text-decoration: none; display: inline-flex; align-items: center; min-height: 2.75rem; }
   .ft__legal { margin-top: var(--space-xl); }
+  .ft__hilfe { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .ft__demo { margin-top: var(--space-sm); font-size: var(--text-xs); color: var(--color-on-deep-2); }
   @media (min-width: 48rem) { .ft__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 

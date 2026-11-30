@@ -140,6 +140,7 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
 
             <div class="step" role="radiogroup" aria-labelledby="st-2">
               <h3 class="step__title" id="st-2"><span class="step__n" aria-hidden="true">2</span>Wann holen Sie morgen ab?</h3>
+              <p class="step__when" data-pickup-day data-hours={hoursJson} aria-live="polite"></p>
               <div class="chips">
                 {bakery.tuete.pickup.map((t, i) => (
                   <label class="chip"><input type="radio" name="pickup" value={t} checked={i === 2} /><span>{t}</span></label>
@@ -156,7 +157,7 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
                 </div>
                 <div class="field">
                   <label for="f-tel">Telefon</label>
-                  <input id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 0511 1234567" required />
+                  <input id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 030 23125 400" required />
                 </div>
               </div>
             </div>
@@ -180,6 +181,7 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
             <h3 data-done-title>Danke, Ihre Tüte ist reserviert.</h3>
             <ul data-done-list></ul>
             <p class="done__demo">Demo: Dieses Formular ist eine Vorführung. Es wurde nichts gesendet oder gespeichert.</p>
+            <button class="btn done__new" type="button" data-done-new>Neue Tüte packen</button>
           </div>
         </div>
       </div>
@@ -204,7 +206,7 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
         </div>
         <div>
           <p class="foot__label">Kontakt</p>
-          <p>{bakery.contact.phone}<br /><a href={`mailto:${bakery.contact.email}`}>{bakery.contact.email}</a></p>
+          <p><a href={`tel:${bakery.contact.phone.replace(/\s/g, '')}`}>{bakery.contact.phone}</a><br /><a href={`mailto:${bakery.contact.email}`}>{bakery.contact.email}</a></p>
         </div>
       </div>
       <nav class="foot__legal" aria-label="Rechtliches">

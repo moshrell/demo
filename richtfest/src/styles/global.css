@@ -76,7 +76,9 @@ p { margin: 0; }
   .btn--primary:hover { background: oklch(41% 0.12 35); border-color: oklch(41% 0.12 35); }
   .btn--chalk:hover { background: var(--color-chalk); color: var(--color-ink); }
 }
-.link-arrow { font-weight: 650; text-decoration: none; border-bottom: 1.5px solid var(--color-accent); padding-bottom: 1px; }
+.link-arrow { font-weight: 650; text-decoration: none; border-bottom: 1.5px solid var(--color-accent); padding-bottom: 1px; position: relative; }
+/* Trefferfläche ≥ 44 px ohne Layout-Änderung */
+.link-arrow::after, .hd__brand::after { content: ''; position: absolute; inset: -0.75rem 0; }
 
 /* Header */
 .hd {
@@ -87,7 +89,7 @@ p { margin: 0; }
   border-bottom: 1px solid var(--color-rule);
 }
 .hd__in { height: 100%; display: flex; align-items: center; gap: var(--space-md); }
-.hd__brand { display: flex; align-items: baseline; gap: var(--space-sm); text-decoration: none; margin-right: auto; white-space: nowrap; }
+.hd__brand { display: flex; align-items: baseline; gap: var(--space-sm); text-decoration: none; margin-right: auto; white-space: nowrap; position: relative; }
 .hd__brand b { font-family: var(--font-display); font-variation-settings: 'wdth' 125; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.02em; }
 .hd__brand span { color: var(--color-accent); font-weight: 700; font-size: 1.15rem; font-family: var(--font-display); font-variation-settings: 'wdth' 125; }
 .hd__nav { display: none; gap: var(--space-md); }
@@ -136,6 +138,12 @@ p { margin: 0; }
 .ft ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-xs); }
 .ft__legal { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid oklch(40% 0.03 262); font-size: var(--text-sm); color: oklch(78% 0.02 262); display: grid; gap: var(--space-xs); }
 .ft__legal a { color: inherit; }
+/* Telefon: Links im Fuß mit Fingerfläche ≥ 44 px */
+@media (max-width: 47.99rem) {
+  .ft ul { gap: 0; }
+  .ft ul a, .ft__grid .stack p > a:only-child { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .ft__legal a { display: inline-block; padding-block: 0.6rem; }
+}
 
 /* Status offen/zu */
 .status { display: inline-flex; align-items: center; gap: var(--space-sm); }

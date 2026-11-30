@@ -126,14 +126,14 @@ const base = import.meta.env.BASE_URL;
 
           <div data-step="3" class="gc__step">
             <div class="gc__result sheet" data-result>
-              <p class="sheet__hd mono"><span>3 · Ergebnis</span><span data-verdict-short>—</span></p>
+              <p class="sheet__hd mono"><span>3 · Ergebnis</span><span data-verdict-short>…</span></p>
               <div class="sheet__bd">
                 <p class="gc__verdict" data-verdict></p>
                 <dl class="gc__facts">
-                  <div><dt>Grundstück</dt><dd data-f-area>—</dd></div>
-                  <div><dt>Haus (Grundfläche)</dt><dd data-f-house>—</dd></div>
-                  <div><dt>Bebauung (GRZ)</dt><dd data-f-grz>—</dd></div>
-                  <div><dt>Kleinster Abstand zur Grenze</dt><dd data-f-gap>—</dd></div>
+                  <div><dt>Grundstück</dt><dd data-f-area>…</dd></div>
+                  <div><dt>Haus (Grundfläche)</dt><dd data-f-house>…</dd></div>
+                  <div><dt>Bebauung (GRZ)</dt><dd data-f-grz>…</dd></div>
+                  <div><dt>Kleinster Abstand zur Grenze</dt><dd data-f-gap>…</dd></div>
                 </dl>
               </div>
             </div>
@@ -153,7 +153,7 @@ const base = import.meta.env.BASE_URL;
                 </div>
                 <p class="gc__fine muted">Wohnfläche aus Ihrer Größe geschätzt, anpassbar.</p>
                 <label class="gc__check"><input type="checkbox" data-keller /> <span>mit Keller</span></label>
-                <p class="gc__sum"><span>Summe</span><strong data-sum>—</strong></p>
+                <p class="gc__sum"><span>Summe</span><strong data-sum>…</strong></p>
                 <p class="gc__fine muted">Richtwert inkl. 19 % MwSt., ohne Grundstück, Baunebenkosten und Außenanlagen. Verbindlich ist nur unser schriftliches Angebot.</p>
               </div>
             </div>
@@ -631,7 +631,7 @@ const base = import.meta.env.BASE_URL;
     $('[data-f-area]').textContent = fmtA(area) + (S.source === 'kataster' && S.parcel.area ? ' (amtlich)' : '');
     $('[data-f-house]').textContent = `${fmtA(S.w * S.d)} · ${String(S.w).replace('.', ',')} × ${String(S.d).replace('.', ',')} m`;
     $('[data-f-grz]').textContent = grz.toFixed(2).replace('.', ',');
-    $('[data-f-gap]').textContent = inParcel ? `${fmtM(gap.d)} (nötig ${fmtM(sb)})` : '—';
+    $('[data-f-gap]').textContent = inParcel ? `${fmtM(gap.d)} (nötig ${fmtM(sb)})` : '…';
     $('[data-typenote]').textContent = `${t.note} · Wandhöhe ca. ${String(hh()).replace('.', ',')} m → Abstand ${fmtM(sb)}`;
     const meta = S.source === 'kataster'
       ? `${S.place} · Gemarkung ${S.parcel.gemarkung}, Flur ${S.parcel.flur}, Flurstück ${S.parcel.nr}`

@@ -39,7 +39,7 @@ const base = import.meta.env.BASE_URL;
         </fieldset>
       ))}
       <div class="hc__nav">
-        <button class="btn btn--ghost" type="button" data-back>Zurück</button>
+        <button class="btn btn--ghost" type="button" data-back hidden>Zurück</button>
         <button class="btn" type="submit" data-show>Einschätzung zeigen</button>
       </div>
       <noscript><p class="hc__hint">Ohne JavaScript zeigen wir keine Einschätzung. Rufen Sie uns gern an: {site.phone}.</p></noscript>
@@ -109,7 +109,8 @@ const base = import.meta.env.BASE_URL;
   .hc__opt input:focus-visible + span { outline: 3px solid var(--color-focus); outline-offset: 2px; }
   @media (hover: hover) { .hc__opt > span:hover { border-color: var(--color-ink-2); } }
   .hc__nav { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
-  :global(.js) .hc__q:not(.is-active) { display: none; }
+  /* erste Frage schon vor dem Skript sichtbar (sonst springt die Seite beim Start) */
+  :global(.js) .hc__q:not(.is-active):not(:first-of-type), :global(.js) .hc__form.is-init .hc__q:not(.is-active) { display: none; }
   :global(.js) .hc__nav [data-show]:not(.is-ready) { display: none; }
   .hc__res { margin-top: var(--space-xl); max-width: 40rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-lg); border: 1.5px solid var(--color-ink); border-radius: var(--radius); }
   .hc__res h3 { margin-top: var(--space-md); }
@@ -145,6 +146,7 @@ const base = import.meta.env.BASE_URL;
   const go = (i: number, focus = true) => {
     cur = Math.max(0, Math.min(qs.length - 1, i));
     qs.forEach((f, k) => f.classList.toggle('is-active', k === cur));
+    form.classList.add('is-init');
     const a = answers();
     segs.forEach((s, k) => s.classList.toggle('is-on', !!a[qs[k].dataset.q!]));
     count.textContent = `Frage ${cur + 1} von ${qs.length}`;

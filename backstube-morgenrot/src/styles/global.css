@@ -653,6 +653,10 @@ html[data-dev] .pic-missing::after {
 .done ul { margin: var(--space-md) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-rule); }
 .done li { display: flex; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-rule); font-variant-numeric: tabular-nums; }
 .done__demo { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+.done__new { margin-top: var(--space-md); }
+.step__when { margin: calc(var(--space-sm) * -1) 0 var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
+.chip input:disabled { cursor: not-allowed; }
+.chip input:disabled + span { opacity: 0.4; text-decoration: line-through; }
 [hidden] { display: none !important; }
 
 /* ---------- Fuß: Brief-Abschluss ---------- */

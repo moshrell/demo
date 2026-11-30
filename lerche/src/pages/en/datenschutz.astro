@@ -1,0 +1,25 @@
+---
+// English privacy notice (same content as /datenschutz/, the German version is authoritative)
+import Base from '../../layouts/Base.astro';
+import site from '../../data/site.json';
+import en from '../../data/en.json';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Privacy · Lerche Aerostat" plain lang="en" t={en}>
+  <main>
+    <h1>Privacy notice</h1>
+    <p>This site loads nothing from third-party servers: fonts, scripts and the 3D scene are served from the same server. There are no cookies and no analytics tools.</p>
+    <h2>Reservation request</h2>
+    <p><strong>Demo note:</strong> nothing is sent or stored on this sample site. The information below shows what a real operator has to state here.</p>
+    <p><strong>Controller:</strong> {site.name}, {site.address.street}, {site.address.zip} {site.address.city} (fictional). Contact: {site.email}</p>
+    <p><strong>Which data:</strong> name, e-mail address, phone number (optional), the chosen launch window and seats.</p>
+    <p><strong>Purpose:</strong> we process your reservation request and get back to you about it. You give your consent by ticking the box before sending. Legal basis: steps prior to and performance of a contract (Art. 6(1)(b) GDPR).</p>
+    <p><strong>Retention:</strong> we delete your details once the request is settled, at the latest after 30 days, unless a statutory retention period applies.</p>
+    <p><strong>Sharing:</strong> no disclosure to third parties, no use for advertising.</p>
+    <p><strong>Your rights:</strong> access, rectification, erasure, restriction, objection and data portability (Art. 15 to 21 GDPR). You can withdraw your consent at any time with effect for the future and lodge a complaint with a data protection supervisory authority.</p>
+    <p><strong>Temporary storage:</strong> for safety, your entries are kept only temporarily in this browser tab (sessionStorage) and deleted after sending or when the tab is closed; they are not transmitted to us. The consent tick is never stored.</p>
+    <p><strong>Voluntary:</strong> providing the data is voluntary, but without name and e-mail address we cannot process the request.</p>
+    <p>The German version (<a href={`${base}datenschutz/`} lang="de">Datenschutz</a>) is authoritative.</p>
+    <p><a class="back" href={`${base}en/`}>← Back to the start page</a></p>
+  </main>
+</Base>

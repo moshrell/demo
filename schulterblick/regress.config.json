@@ -1,0 +1,6 @@
+{
+  "ignore": [
+    { "re": "обрезан текст: p\\.sr-only", "why": "Text nur für Screenreader (.sr-only, 1×1 px), sichtbar nicht gedacht" },
+    { "re": "не все картинки загрузились", "why": "Fotos weiter unten mit loading=lazy, der Audit scrollt nicht bis dorthin" }
+  ]
+}

@@ -3,7 +3,7 @@
   "lang": "de",
   "meta": {
     "title": "Lerche Aerostat · Ballonfahrten auf 25.000 m",
-    "description": "Sechs Stunden Fahrt in die Stratosphäre unter einem Heliumballon. Sechs Gäste, ein Pilot, keine Rakete. Startfenster 2027, ab 128.000 € pro Platz.",
+    "description": "Sechs Stunden Fahrt in die Stratosphäre unter einem Heliumballon. Sechs Gäste, ein Pilot, keine Rakete. Fünf Startfenster in den nächsten Monaten, ab 128.000 € pro Platz.",
     "offer": "Platz auf einer Stratosphärenfahrt"
   },
   "ui": {
@@ -116,7 +116,7 @@
   "book": {
     "eyebrow": "Reservierung",
     "title": "Wählen Sie Ihren Morgen.",
-    "lede": "Eine Kapsel, sechs Plätze, fünf Startfenster im Jahr 2027. Ein Platz kostet {seat}, die ganze Kapsel {capsule}.",
+    "lede": "Eine Kapsel, sechs Plätze, fünf Startfenster in den nächsten Monaten. Ein Platz kostet {seat}, die ganze Kapsel {capsule}.",
     "window": "Startfenster",
     "meta": "Start {liftoff} · Sonne {sunrise}",
     "free": "{n} von {all} frei",
@@ -134,7 +134,7 @@
     "errMail": "Bitte geben Sie eine gültige E-Mail-Adresse an.",
     "tel": "Telefon",
     "optional": "(freiwillig)",
-    "telPh": "z. B. 040 66969 123",
+    "telPh": "z. B. 030 23125 400",
     "consent": "Ich bin einverstanden, dass meine Angaben zur Bearbeitung dieser Anfrage verwendet werden.",
     "privacy": "Datenschutzhinweise",
     "errOk": "Bitte bestätigen Sie, sonst dürfen wir Ihnen nicht antworten.",

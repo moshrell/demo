@@ -3,12 +3,12 @@
   "legalName": "Artisanal Bäckerei & Croissanterie GmbH",
   "owner": "Jan-Hendrik Weber",
   "address": {
-    "street": "Osterstraße 42",
+    "street": "Beispielstraße 42",
     "zip": "30159",
     "city": "Hannover"
   },
-  "email": "kontakt@artisanal-croissants.de",
-  "vat": "DE312345678",
+  "email": "kontakt@artisanal.example",
+  "vat": "DE 000 000 000 (Demo)",
   "headline": "Zwei Tage Geduld. Ein Croissant.",
   "sub": "Handwerk ohne Fertigteiglinge und ohne Zusatzstoffe, gebacken in Hannover.",
   "stages": [
@@ -94,5 +94,20 @@
     "l": "Goldbraun und knusprig",
     "r": "Dampfend frisch",
     "b": "Schicht für Schicht"
-  }
+  },
+  "phone": "030 23125 403",
+  "hours": [
+    {
+      "label": "Mittwoch bis Freitag",
+      "time": "7:30 bis 14:00 Uhr"
+    },
+    {
+      "label": "Samstag und Sonntag",
+      "time": "8:00 bis 13:00 Uhr"
+    },
+    {
+      "label": "Montag und Dienstag",
+      "time": "Backtag, geschlossen"
+    }
+  ]
 }

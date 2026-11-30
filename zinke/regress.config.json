@@ -1,7 +1,25 @@
 {
   "build": "npm run build",
   "ignore": [
-    { "re": "якорь без цели: #top", "why": "HTML-Standard: #top ohne Element scrollt an den Seitenanfang (Knopf «Nach oben» nach dem Absenden)" },
-    { "re": "пропали поля plz", "why": "PLZ-Feld nimmt nur Ziffern (AnfrageForm.astro); der Test tippt «Test N». Mit Ziffern wird gespeichert." }
+    {
+      "re": "якорь без цели: #top",
+      "why": "HTML-Standard: #top ohne Element scrollt an den Seitenanfang (Knopf «Nach oben» nach dem Absenden)"
+    },
+    {
+      "re": "пропали поля plz",
+      "why": "PLZ-Feld nimmt nur Ziffern (AnfrageForm.astro); der Test tippt «Test N». Mit Ziffern wird gespeichert."
+    },
+    {
+      "re": "обрезан текст: h1\\.sr-only",
+      "why": "Überschrift nur für Screenreader (.sr-only), absichtlich 1×1 px"
+    },
+    {
+      "re": "\\[844×390\\] текст налезает на текст: (button\\.ks__b|span «Stahlschienen)",
+      "why": "Konstruktor quer: die rechte Spalte scrollt in sich (overflow:auto), überdeckte Elemente sind abgeschnitten, nicht sichtbar"
+    },
+    {
+      "re": "мутной на экранах 2×.*(haus-einbauschrank-d|werkstatt)\\.jpg",
+      "why": "größere Originale gibt es nicht im Repository; auf 2×-Bildschirmen leicht weich"
+    }
   ]
 }

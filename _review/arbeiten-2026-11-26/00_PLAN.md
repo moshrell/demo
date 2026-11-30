@@ -28,4 +28,4 @@
 - Прямо в опубликованной версии (исходник в demo отстаёт, `npm run publish` откатит сайт, см. README проекта): sechsgang, studio-kamm, salon-nelke, salon-mittwoch, cafe-ferreira, nuance.
 - Общее: демо-телефоны из диапазона 030 23125 4xx (Bundesnetzagentur для фильмов/демо), примеры `z. B. 030 23125 123` / `name@example.com`; бесконечные декоративные анимации ограничены ~5 с или получили паузу (WCAG 2.2.2); `_template` OrderForm: текст кнопки `var(--accent-ink, var(--ink))`.
 - calenberg: `scripts/publish.mjs` публиковал в старую папку `vorschau/uhren/`, исправлено на `handwerk/`.
-- Открытый долг: догнать исходники шести демо выше до опубликованных версий.
+- Исходники догнаны 30.11: sechsgang, cafe-ferreira, nuance, salon-mittwoch, salon-nelke перенесены в Astro (сборка совпадает с сайтом по скриншотам; у nelke скрипты записи/статуса лежат в собранном виде в `src/scripts/live/`); studio-kamm: исходник = снимок живой версии в `studio-kamm/live/` (решение Степана). Все 21 демо снова публикуются из demo.

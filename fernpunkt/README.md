@@ -35,3 +35,7 @@
 ## Performance (17.11.2026)
 - Linse startet in CSS-Variablen an der Animationsposition (kein Sprung beim Laden).
 - Bei neuen Änderungen: Lighthouse mobil prüfen (Ziel: TBT unter 200 ms, CLS unter 0,1). Nicht die GPU-Erkennung entfernen.
+
+## Ревизия 30.11.2026
+- Нижняя навигация-очки: дужка только между линзами (больше не «зачёркивает» текст), альбомный телефон: Sehtafel и /glaeser/ по высоте экрана, зоны нажатия в подвале и на юр. страницах 44 px, подпись «Summe» крупнее.
+- Остаток аудита (CLS < 0,1 на ПК, `werkstatt.webp` 1400 px) объяснён в `regress.config.json`.

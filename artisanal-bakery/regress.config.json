@@ -1,0 +1,13 @@
+{
+  "build": "npm run build",
+  "ignore": [
+    {
+      "re": "обрезан текст: div\\.hero__stick",
+      "why": "Scroll-Bühne mit overflow:hidden, Texte erscheinen beim Scrollen (Screenshot 390: Titel ganz sichtbar)"
+    },
+    {
+      "re": "мутной на экранах 2×.*/photos/",
+      "why": "Originale 1376–1408 px, größer gibt es nicht"
+    }
+  ]
+}

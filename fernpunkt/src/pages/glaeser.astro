@@ -103,6 +103,7 @@ const prices = g.arten.map((a) => ({ name: `Brillengläser ${a.name}, Paar`, pri
   .re { padding: clamp(7rem, 14vw, 9.5rem) 0 0; display: grid; gap: var(--space-lg); }
   .re__kopf { display: grid; gap: var(--space-smd); }
   .re__kopf h1 { font-size: var(--text-2xl); }
+  @media (orientation: landscape) and (max-height: 540px) { .re__kopf h1 { font-size: clamp(1.6rem, 9svh, 2.4rem); } .re__total strong { font-size: clamp(2.2rem, 14svh, 3.4rem); } }
   .re__form { display: grid; gap: var(--space-lg); }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--space-smd); }
   legend { padding: 0; margin-bottom: var(--space-smd); font-family: var(--font-display); font-weight: 700; font-variation-settings: 'opsz' 8; font-size: 1.75rem; line-height: 1.12; }

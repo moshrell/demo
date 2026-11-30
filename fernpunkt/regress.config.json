@@ -1,8 +1,28 @@
 {
   "ignore": [
-    { "re": "мелкий шрифт [0-9.]+px: p\\.fuss__zeile", "why": "Absichtlich klein: Sehtest-Witz im Fuß («Wenn Sie diese Zeile mühelos lesen…»)" },
-    { "re": "обрезан текст: div\\.sf__bild", "why": "Zonen-Beschriftungen vollständig sichtbar, nur das Foto ist rund beschnitten (overflow:hidden)" },
-    { "re": "обрезан текст: label\\.sr", "why": "Beschriftung nur für Screenreader" },
-    { "re": "не все картинки загрузились", "why": "Fotos mit loading=lazy unterhalb des ersten Bildschirms" }
+    {
+      "re": "мелкий шрифт [0-9.]+px: p\\.fuss__zeile",
+      "why": "Absichtlich klein: Sehtest-Witz im Fuß («Wenn Sie diese Zeile mühelos lesen…»)"
+    },
+    {
+      "re": "обрезан текст: div\\.sf__bild",
+      "why": "Zonen-Beschriftungen vollständig sichtbar, nur das Foto ist rund beschnitten (overflow:hidden)"
+    },
+    {
+      "re": "обрезан текст: label\\.sr",
+      "why": "Beschriftung nur für Screenreader"
+    },
+    {
+      "re": "не все картинки загрузились",
+      "why": "Fotos mit loading=lazy unterhalb des ersten Bildschirms"
+    },
+    {
+      "re": "прыгает вёрстка \\(CLS 0\\.0[0-9]",
+      "why": "unter 0,1: Startanimation der Linse / Schrift auf /glaeser/ am PC"
+    },
+    {
+      "re": "мутной на экранах 2×.*werkstatt\\.webp",
+      "why": "größeres Original gibt es nicht (1400 px)"
+    }
   ]
 }

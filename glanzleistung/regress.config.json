@@ -1,0 +1,17 @@
+{
+  "build": "npm run build",
+  "ignore": [
+    {
+      "re": "фиксированный блок закрывает 100 % экрана: main\\.stage",
+      "why": "Konzept: die ganze Seite ist die Garagen-Bühne, Inhalte in Blättern darüber"
+    },
+    {
+      "re": "обрезан текст: div\\.stage__frame",
+      "why": "Bühne mit overflow:hidden, Texte liegen in geschlossenen Blättern"
+    },
+    {
+      "re": "обрезан текст: h1\\.sr-only",
+      "why": "Überschrift nur für Screenreader, absichtlich 1×1 px"
+    }
+  ]
+}

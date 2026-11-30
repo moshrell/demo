@@ -154,7 +154,7 @@ h1, h2, h3 { font-family: var(--font-hud); font-weight: 600; line-height: 1.15; 
 
 /* ---------- Dock ---------- */
 .dock { bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 8px 10px calc(10px + var(--safe-b)); background: linear-gradient(to top, rgba(10, 12, 36, .92) 40%, transparent); transition: opacity 300ms, translate 400ms var(--ease); }
-.dock button { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 56px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: 600 11.5px/1 var(--font-hud); letter-spacing: .02em; }
+.dock button { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 56px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: 600 12px/1 var(--font-hud); letter-spacing: .02em; }
 .dock button:active { background: var(--cyan-soft); }
 .dock svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .dock .dot { position: absolute; top: 9px; right: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--magenta); box-shadow: 0 0 8px var(--magenta); }
@@ -306,7 +306,7 @@ h1, h2, h3 { font-family: var(--font-hud); font-weight: 600; line-height: 1.15; 
   .prices tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); padding: 8px 0 6px; }
   .prices tbody th { grid-column: 1 / -1; border: 0; padding: 0 0 4px; font-weight: 600; }
   .prices td { border: 0; padding: 0; text-align: left; font-size: 14px; }
-  .prices td::before { content: attr(data-k); display: block; font: 500 11px/1.3 var(--font-text); color: var(--ink-dim); }
+  .prices td::before { content: attr(data-k); display: block; font: 500 12px/1.3 var(--font-text); color: var(--ink-dim); }
 }
 
 /* Auftrag: Ticket + Formular */
@@ -713,7 +713,7 @@ html.desk .wall .svc .tick { position: static; grid-column: 3; grid-row: 2; just
 
 /* Werkstatt: fünf Knöpfe, Termin steckt unten in der Summe */
 html.desk .wall .dock { position: static; translate: none; width: auto; opacity: 1; pointer-events: auto; background: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
-html.desk .wall .dock button { min-height: 66px; padding: 0 2px; border-radius: 12px; background: rgba(255, 255, 255, .04); color: var(--ink); font: 500 clamp(10px, .82vw, 12.5px)/1.1 var(--font-hud); letter-spacing: 0; }
+html.desk .wall .dock button { min-height: 66px; padding: 0 2px; border-radius: 12px; background: rgba(255, 255, 255, .04); color: var(--ink); font: 500 clamp(12px, .9vw, 13px)/1.1 var(--font-hud); letter-spacing: 0; }
 html.desk .wall .dock button:hover { background: rgba(255, 255, 255, .09); }
 html.desk .wall .dock button.dock__rd { display: grid; }
 html.desk .wall .dock .dock__cta { display: none; }

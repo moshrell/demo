@@ -1,0 +1,24 @@
+/* Salon Mittwoch — правки по regress-аудиту 25.11.2026 */
+.demo-pill[data-astro-cid-hkbrpulz]{min-height:44px!important;align-items:center!important;font-size:.75rem!important}
+.demo-pill[data-astro-cid-hkbrpulz] small[data-astro-cid-hkbrpulz]{font-size:.75rem!important}
+.steps[data-astro-cid-5n25xmrl] li[data-astro-cid-5n25xmrl]{font-size:.78rem!important}
+.lengths[data-astro-cid-lesv7jgp] button[data-astro-cid-lesv7jgp] small[data-astro-cid-lesv7jgp]{font-size:.76rem!important}
+.lengths[data-astro-cid-lesv7jgp] .lbl[data-astro-cid-lesv7jgp]{font-size:.78rem!important}
+.fx-foot-l{font-size:.78rem!important}
+figcaption[data-astro-cid-rj65ajc3]{font-size:.8rem!important}
+.fx-map-load small[data-astro-cid-he3spzz3]{font-size:.8rem!important}
+.role[data-astro-cid-ae2kqkmy]{font-size:.8rem!important}
+@media (width<600px){.eyebrow{font-size:.78rem!important}}
+/* «· unverbindlich» в чеке: контраст 3,3 → выше 4,5 */
+.eyebrow[data-astro-cid-lesv7jgp] span[data-astro-cid-lesv7jgp]{opacity:1!important;color:inherit!important}
+/* кнопки интро «Anrufen» и «Intro überspringen» */
+.skip[data-astro-cid-fmp4ekgg]{font-size:.75rem!important;min-height:44px;display:inline-flex;align-items:center}
+/* зоны нажатия на телефоне */
+@media (pointer:coarse){
+  .logo[data-astro-cid-wpvy4v7s]{min-height:44px;display:inline-flex;align-items:center}
+  .fx-foot a{display:inline-block;padding-block:9px}
+  .fx-link[data-astro-cid-he3spzz3]{display:inline-block;padding-block:12px}
+}
+a.back[data-astro-cid-sb6l2mzp]{display:inline-block;padding-block:12px}
+.hint[data-astro-cid-fmp4ekgg]{font-size:.78rem!important}
+.fx-foot-base a{display:inline-block;padding-block:12px}

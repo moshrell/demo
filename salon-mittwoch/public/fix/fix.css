@@ -1,0 +1,98 @@
+/* Salon Mittwoch — правки 23–24.11.2026: ссылки, плавающие кнопки, запись без календаря, контакт, карта, подвал */
+.fx-link{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:.2em}
+.fx-link:hover{text-decoration-color:currentColor}
+
+/* интро: «Anrufen» слева сверху */
+.skip.fx-intro-cta{right:auto;left:16px;text-decoration:none;color:inherit}
+body.intro-done .skip.fx-intro-cta{pointer-events:none}
+
+/* контраст мелких пометок (было ~4.3:1) */
+#stimmen .note{opacity:.62}
+
+/* отзывы: текст у всех карточек начинается с одной высоты */
+#stimmen .quote{align-content:start;grid-template-rows:auto 1fr auto}
+
+/* ── запись: без календаря ── */
+.pick[hidden]{display:none!important}
+#termin .fx-when{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+#termin .fx-when legend{padding:0;margin-bottom:8px;font-size:.8rem;font-weight:600;letter-spacing:.06em}
+#termin .fx-when legend small{font-weight:500;color:var(--ink-soft);letter-spacing:.02em;margin-left:6px}
+#termin .card .windows{display:grid}
+#termin .recap{margin-bottom:4px}
+#termin .steps{grid-template-columns:repeat(2,1fr)}
+#termin .btn[hidden],#termin .foot[hidden]{display:none}
+
+@media (width<=960px){
+  .summary[data-astro-cid-lesv7jgp]:has(.go[aria-disabled="true"]){display:none}
+  .totals[data-astro-cid-lesv7jgp] b{white-space:nowrap}
+  body.fx-floats-off .demo-pill,body.fx-floats-off .to-top,
+  body.fx-pill-off .demo-pill,body.fx-pill-off .to-top{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+}
+@media (width<=560px){
+  #termin .card .windows{grid-template-columns:repeat(3,1fr)}
+  #termin .card .windows button{padding:10px 4px;font-size:.88rem}
+}
+
+/* ── телефон: ряды без «висячих» кнопок, цифры в одну строку, команда каруселью ── */
+@media (width<=700px){
+  #leistungen .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gutter));padding:0 var(--gutter);scroll-padding:0 var(--gutter)}
+  #leistungen .tabs::-webkit-scrollbar{display:none}
+  #leistungen .tabs button{flex:none}
+  #leistungen .lengths{display:grid;grid-template-columns:auto repeat(3,1fr);width:100%;gap:6px}
+  #leistungen .lengths button{padding:8px 6px}
+  #salon .facts{grid-template-columns:repeat(3,1fr)}
+  #salon .facts li{padding-right:8px}
+  #salon .facts li:last-child{grid-column:auto}
+  #salon .facts strong{font-size:2rem}
+  #salon .facts span{font-size:.8rem}
+  #team .cards{display:grid;grid-auto-flow:column;grid-auto-columns:80%;grid-template-columns:none;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*var(--gutter));padding:4px var(--gutter) 24px;scroll-padding:0 var(--gutter)}
+  #team .cards::-webkit-scrollbar{display:none}
+  #team .cards>li{scroll-snap-align:start}
+  .fx-swipe{display:block;margin:-6px 0 0;font-size:.8rem;color:var(--ink-soft)}
+  .cut[data-astro-cid-js6ksrix]{height:170svh}
+}
+.fx-swipe{display:none}
+
+/* ── контакт ── */
+.fx-ctas{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 30px}
+.fx-facts{list-style:none;margin:0;padding:0;display:grid;max-width:46ch;border-top:1px solid var(--line)}
+.fx-facts li{display:grid;grid-template-columns:8.5em 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.fx-facts b{font-weight:600}
+.fx-facts span{color:var(--ink-soft)}
+@media (width<=420px){.fx-facts li{grid-template-columns:1fr;gap:2px}}
+.fx-gift{margin:28px 0 0;padding:22px 24px;border-radius:var(--radius);background:var(--cream);border:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:6px 20px;align-items:end}
+.fx-gift p{margin:0;color:var(--ink-soft);font-size:.95rem}
+.fx-gift .fx-gift-t{font-family:var(--serif);font-size:1.35rem;color:var(--ink);grid-column:1/-1}
+@media (width<=560px){.fx-gift{grid-template-columns:1fr}.fx-gift .btn{justify-self:start;margin-top:8px}}
+
+/* карта: два клика (OpenStreetMap грузится только по кнопке) */
+#kontakt .map{position:relative}
+.fx-map-load{position:absolute;inset:0 0 auto;aspect-ratio:400/300;display:grid;place-content:center;justify-items:center;gap:10px;background:color-mix(in srgb,var(--paper) 78%,transparent);border:0;cursor:pointer;font:inherit;color:var(--ink);padding:24px;text-align:center;transition:background .25s}
+.fx-map-load:hover{background:color-mix(in srgb,var(--paper) 62%,transparent)}
+.fx-map-load b{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--cream);letter-spacing:.16em;text-transform:uppercase;font-size:.74rem;font-weight:600}
+.fx-map-load small{max-width:34ch;font-size:.74rem;line-height:1.45;color:var(--ink)}
+#kontakt .map iframe{display:block;width:100%;aspect-ratio:400/300;border:0}
+#kontakt .map figcaption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#kontakt .map figcaption a{color:var(--ink)}
+
+/* ── подвал ── */
+.footer.fx-foot{padding:clamp(72px,11vh,128px) 0 0;position:relative}
+.fx-foot .btn{--b:var(--cream);--f:var(--ink)}
+.fx-foot .btn--solid:hover{background:var(--brass);border-color:var(--brass);color:var(--ink)}
+.fx-foot-cta{display:grid;grid-template-columns:1fr auto;align-items:end;gap:28px 48px;padding-bottom:clamp(48px,8vh,88px);border-bottom:1px solid #f6efe41f}
+.fx-foot-h{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,7vw,5.6rem);line-height:1;letter-spacing:-.02em;margin:0}
+.fx-foot-h span{color:var(--brass)}
+.fx-foot-sub{margin:16px 0 0;color:#f6efe4b3;max-width:40ch;font-size:1.05rem}
+.fx-foot-btns{display:flex;flex-wrap:wrap;gap:10px}
+.fx-foot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding:clamp(40px,6vh,64px) 0}
+.fx-foot-grid p,.fx-foot-grid a{margin:0;color:#f6efe4d9;font-size:.95rem;line-height:1.7}
+.fx-foot-grid a{display:block;text-decoration:none}
+.fx-foot-grid a:hover{color:var(--cream);text-decoration:underline;text-underline-offset:.2em}
+.fx-foot .fx-foot-l{color:var(--brass);letter-spacing:.24em;text-transform:uppercase;font-size:.7rem;font-weight:600;margin-bottom:10px}
+.fx-foot-mark{font-family:var(--serif);font-size:clamp(5rem,21vw,19rem);line-height:.78;letter-spacing:-.03em;margin:0 0 -.12em;color:#f6efe40f;white-space:nowrap;user-select:none;text-align:center}
+.fx-foot-base{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;padding:18px 0 calc(72px + env(safe-area-inset-bottom));border-top:1px solid #f6efe41f;font-size:.78rem;color:#f6efe499;position:relative}
+.fx-foot-base a{color:inherit}
+@media (width<=860px){
+  .fx-foot-cta{grid-template-columns:1fr}
+  .fx-foot-grid{grid-template-columns:1fr 1fr;gap:28px 20px}
+}

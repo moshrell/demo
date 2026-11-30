@@ -1,49 +1,9 @@
 ---
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 import site from '../data/site.json';
 const c = site.contact;
 ---
-<section class="section contact" id="kontakt">
-  <div class="wrap grid">
-    <div>
-      <p class="eyebrow reveal">{c.eyebrow}</p>
-      <h2 class="h2 reveal" style="--d:.08s">{c.title}</h2>
-      <p class="status reveal" style="--d:.12s" data-hours={JSON.stringify(site.hours)}><i></i><span>Öffnungszeiten</span></p>
-      <address class="reveal" style="--d:.16s">
-        <span>{site.legalName}</span>
-        <span>{c.street}</span>
-        <span>{c.zip} {c.city}</span>
-      </address>
-      <p class="reveal lines" style="--d:.2s"><span>Telefon: {c.phone}</span><span>E-Mail: {c.email}</span></p>
-      <p class="reveal arrival" style="--d:.24s">{c.arrival}</p>
-      <a class="btn btn--solid reveal" style="--d:.28s" href="#termin">Termin buchen <span class="arr">→</span></a>
-    </div>
-
-    <div class="side">
-      <figure class="map reveal" aria-label={`Lageplan: ${c.street}, ${c.city}`}>
-        <svg viewBox="0 0 400 300" role="img" aria-hidden="true">
-          <rect width="400" height="300" fill="#efe8dd" />
-          <path d="M-10 210 C 90 180, 160 250, 260 200 S 380 150, 420 170" stroke="#dfe3e4" stroke-width="26" fill="none" />
-          <g stroke="#fbf8f3" stroke-width="10" fill="none" stroke-linecap="round">
-            <path d="M0 80 H400" /><path d="M0 150 H400" /><path d="M60 0 V300" /><path d="M170 0 V300" /><path d="M300 0 V300" /><path d="M0 20 L400 260" />
-          </g>
-          <g fill="#e4dbcf"><rect x="76" y="94" width="78" height="40" rx="4"/><rect x="186" y="94" width="98" height="40" rx="4"/><rect x="76" y="24" width="78" height="40" rx="4"/><rect x="316" y="94" width="70" height="40" rx="4"/><rect x="186" y="24" width="98" height="40" rx="4"/></g>
-          <text x="186" y="168" font-size="11" fill="#6b5a50" font-family="sans-serif" letter-spacing="2">MITTWOCHSWEG</text>
-          <circle class="pulse" cx="235" cy="150" r="10" fill="#a52a24" />
-          <circle cx="235" cy="150" r="9" fill="#1d1410" stroke="#fbf8f3" stroke-width="3" />
-        </svg>
-        <figcaption>{c.street} · {c.city}</figcaption>
-      </figure>
-      <table class="hours reveal" style="--d:.1s">
-        <caption class="sr-only">Öffnungszeiten</caption>
-        <tbody>
-          {site.hours.map((h, i) => (
-            <tr data-i={i}><th scope="row">{h.day}</th><td>{h.open ? `${h.open} – ${h.close}` : 'geschlossen'}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
+<section class="section contact" id="kontakt"><div class="wrap grid"><div><p class="eyebrow reveal">Kontakt</p><h2 class="h2 reveal" style="--d:.08s">Wir freuen uns auf Sie.</h2><p class="status reveal" style="--d:.12s" data-hours="[&#123;&quot;day&quot;:&quot;Montag&quot;,&quot;short&quot;:&quot;Mo&quot;,&quot;open&quot;:null&#125;,&#123;&quot;day&quot;:&quot;Dienstag&quot;,&quot;short&quot;:&quot;Di&quot;,&quot;open&quot;:&quot;09:00&quot;,&quot;close&quot;:&quot;19:00&quot;&#125;,&#123;&quot;day&quot;:&quot;Mittwoch&quot;,&quot;short&quot;:&quot;Mi&quot;,&quot;open&quot;:&quot;09:00&quot;,&quot;close&quot;:&quot;19:00&quot;&#125;,&#123;&quot;day&quot;:&quot;Donnerstag&quot;,&quot;short&quot;:&quot;Do&quot;,&quot;open&quot;:&quot;09:00&quot;,&quot;close&quot;:&quot;20:00&quot;&#125;,&#123;&quot;day&quot;:&quot;Freitag&quot;,&quot;short&quot;:&quot;Fr&quot;,&quot;open&quot;:&quot;09:00&quot;,&quot;close&quot;:&quot;19:00&quot;&#125;,&#123;&quot;day&quot;:&quot;Samstag&quot;,&quot;short&quot;:&quot;Sa&quot;,&quot;open&quot;:&quot;09:00&quot;,&quot;close&quot;:&quot;15:00&quot;&#125;,&#123;&quot;day&quot;:&quot;Sonntag&quot;,&quot;short&quot;:&quot;So&quot;,&quot;open&quot;:null&#125;]"><i></i><span>Öffnungszeiten</span></p><address class="reveal" style="--d:.16s"><span>Salon Mittwoch</span><span>Mittwochsweg 3</span><span>30159 Hannover</span></address><p class="reveal lines" style="--d:.2s"><span>Telefon: <a class="fx-link" href="tel:+493023125411">030 23125 411</a></span><span>E-Mail: <a class="fx-link" href="mailto:hallo@salon-mittwoch.de">hallo@salon-mittwoch.de</a></span></p><p class="reveal arrival" style="--d:.24s">5 Minuten zu Fuß vom Kröpcke. Fahrradständer vor der Tür.</p><div class="fx-ctas"><a class="btn btn--solid" href="#termin">Termin anfragen <span class="arr">→</span></a><a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=52.3731,9.7425" target="_blank" rel="noopener">Route planen</a></div><ul class="fx-facts" aria-label="Gut zu wissen"><li><b>Parken</b><span>Parkhaus in der Nähe, 3 Minuten zu Fuß</span></li><li><b>Ohne Termin</b><span>Maschinenschnitt und Bart: Di–Fr 9–11 Uhr, wenn ein Platz frei ist</span></li><li><b>Bezahlen</b><span>Bar, EC-Karte, Apple Pay und Google Pay</span></li><li><b>Barrierefrei</b><span>Ebenerdiger Eingang, Platz für Rollstuhl am Spiegel</span></li><li><b>Absagen</b><span>Bitte bis 24 Stunden vorher, telefonisch oder per E-Mail</span></li></ul></div><div class="side"><figure class="map reveal" aria-label="Lageplan: Mittwochsweg 3, Hannover"><svg viewBox="0 0 400 300" role="img" aria-hidden="true"><rect width="400" height="300" fill="#efe8dd"></rect><path d="M-10 210 C 90 180, 160 250, 260 200 S 380 150, 420 170" stroke="#dfe3e4" stroke-width="26" fill="none"></path><g stroke="#fbf8f3" stroke-width="10" fill="none" stroke-linecap="round"><path d="M0 80 H400"></path><path d="M0 150 H400"></path><path d="M60 0 V300"></path><path d="M170 0 V300"></path><path d="M300 0 V300"></path><path d="M0 20 L400 260"></path></g><g fill="#e4dbcf"><rect x="76" y="94" width="78" height="40" rx="4"></rect><rect x="186" y="94" width="98" height="40" rx="4"></rect><rect x="76" y="24" width="78" height="40" rx="4"></rect><rect x="316" y="94" width="70" height="40" rx="4"></rect><rect x="186" y="24" width="98" height="40" rx="4"></rect></g><text x="186" y="168" font-size="11" fill="#6b5a50" font-family="sans-serif" letter-spacing="2">MITTWOCHSWEG</text><circle class="pulse" cx="235" cy="150" r="10" fill="#a52a24"></circle><circle cx="235" cy="150" r="9" fill="#1d1410" stroke="#fbf8f3" stroke-width="3"></circle></svg><button type="button" class="fx-map-load" data-src="https://www.openstreetmap.org/export/embed.html?bbox=9.7345%2C52.3700%2C9.7505%2C52.3762&amp;layer=mapnik&amp;marker=52.3731%2C9.7425"><b>Karte laden</b><small>Lädt eine Karte von OpenStreetMap. Dabei wird Ihre IP-Adresse an die OpenStreetMap Foundation übertragen.</small></button><figcaption><span>Mittwochsweg 3 · Hannover</span><a class="fx-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=52.3731,9.7425" target="_blank" rel="noopener">Route planen ↗</a></figcaption></figure><table class="hours reveal" style="--d:.1s"><caption class="sr-only">Öffnungszeiten</caption><tbody><tr data-i="0"><th scope="row">Montag</th><td>geschlossen</td></tr><tr data-i="1"><th scope="row">Dienstag</th><td>09:00 – 19:00</td></tr><tr data-i="2"><th scope="row">Mittwoch</th><td>09:00 – 19:00</td></tr><tr data-i="3"><th scope="row">Donnerstag</th><td>09:00 – 20:00</td></tr><tr data-i="4"><th scope="row">Freitag</th><td>09:00 – 19:00</td></tr><tr data-i="5"><th scope="row">Samstag</th><td>09:00 – 15:00</td></tr><tr data-i="6"><th scope="row">Sonntag</th><td>geschlossen</td></tr></tbody></table><div class="fx-gift"><p class="fx-gift-t">Gutscheine</p><p>Für einen Schnitt, eine Farbe oder einen Betrag Ihrer Wahl. Im Salon erhältlich oder telefonisch bestellt, wir schicken ihn auch per Post.</p><a class="btn fx-gift-b" href="tel:+493023125411">Gutschein bestellen <span class="arr">→</span></a></div></div></div></section>
 
 <style>
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }

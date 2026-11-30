@@ -8,7 +8,7 @@ import site from '../data/site.json';
 
 interface Props { title?: string; description?: string; dark?: boolean }
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const { title = `${site.legalName} · ${site.type} in ${site.city}`, description = `${site.legalName}: Schnitt, Farbe und Pflege in ${site.city}. Online Termin buchen.`, dark = false } = Astro.props;
+const { title = `${site.legalName} · ${site.type} in ${site.city}`, description = `${site.legalName}: Schnitt, Farbe und Pflege in ${site.city}. Termin online anfragen.`, dark = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="de">
@@ -22,6 +22,10 @@ const { title = `${site.legalName} · ${site.type} in ${site.city}`, description
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
   </head>
   <body>
+    {/* Правки 23–30.11.2026, перенесённые из живой версии: после стилей сборки, порядок важен */}
+    {dark && <link rel="stylesheet" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}fix/fix.css`} />}
+    <link rel="stylesheet" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}fix/fix25.css`} />
+    <link rel="stylesheet" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}fix/fix30.css`} />
     <slot />
     <a class="demo-pill" href={site.credit.portfolio}><span aria-hidden="true">←</span> Portfolio <small>· {site.demoNotice}</small></a>
     <style>

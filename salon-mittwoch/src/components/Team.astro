@@ -10,6 +10,7 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).join('');
   <div class="wrap">
     <p class="eyebrow reveal">{t.eyebrow}</p>
     <h2 class="h2 reveal" style="--d:.08s">{t.title}</h2>
+    <p class="fx-swipe">Wischen für mehr →</p>
     <ul class="cards">
       {t.people.map((p, i) => (
         <li class="card reveal" style={`--d:${0.1 + i * 0.1}s; --tone:${p.tone}`}>

@@ -14,7 +14,7 @@
     "word": "MITTWOCH",
     "eyebrow": "Salon Mittwoch · Hannover",
     "headline": "Schnitt, Farbe, Pflege.\nIn Ruhe gemacht.",
-    "cta": "Termin buchen",
+    "cta": "Termin anfragen",
     "variant": "sit"
   },
   "nav": [
@@ -64,7 +64,7 @@
   "services": {
     "eyebrow": "Leistungen & Preise",
     "title": "Preise nach Haarlänge, nicht nach Geschlecht.",
-    "note": "Der Preis richtet sich nach Länge und Aufwand. Stellen Sie Ihre Auswahl zusammen: einfache Termine buchen Sie direkt, Farbe und lange Termine planen wir gemeinsam.",
+    "note": "Der Preis richtet sich nach Länge und Aufwand. Stellen Sie Ihre Auswahl zusammen und schicken Sie sie als Anfrage. Wir rufen zurück und machen den Termin mit Ihnen fest.",
     "lengths": [
       {
         "id": "kurz",
@@ -324,14 +324,14 @@
         "name": "Julia R."
       },
       {
-        "text": "Online gebucht, pünktlich drangekommen, mit gutem Gefühl gegangen.",
+        "text": "Online angefragt, pünktlich drangekommen, mit gutem Gefühl gegangen.",
         "name": "Tobias L."
       }
     ]
   },
   "booking": {
     "eyebrow": "Termin",
-    "title": "Termin buchen.",
+    "title": "Termin anfragen.",
     "note": "Demo: Es wird nichts gesendet und kein Termin gespeichert.",
     "slotMinutes": 30,
     "maxDirect": 180
@@ -342,7 +342,7 @@
     "street": "Mittwochsweg 3",
     "zip": "30159",
     "city": "Hannover",
-    "phone": "0511 123 45 67",
+    "phone": "030 23125 411",
     "email": "hallo@salon-mittwoch.de",
     "arrival": "5 Minuten zu Fuß vom Kröpcke. Fahrradständer vor der Tür."
   },

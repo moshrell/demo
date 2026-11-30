@@ -55,8 +55,8 @@ try {
   if (softGL) throw new Error('Software-Rendering: statt 3D das Salonfoto'); // schlanker Notmodus, der Rest der Seite läuft wie ohne WebGL
   renderer = new THREE.WebGLRenderer({canvas, antialias: !isMobile && !softGL, powerPreference: 'high-performance'});
 } catch (e) {
-  console.warn('WebGL недоступен', e);
-  canvas.style.background = `#0b0807 url(${BASE}scene/salon-bg.webp) center / cover no-repeat`; // Foto statt Szene
+  console.warn('[salon-mittwoch/intro-sit] WebGL nicht verfügbar, Salonfoto statt 3D', e);
+  canvas.style.background = `#0b0807 url(${BASE}scene/salon-bg.webp) 18% center / cover no-repeat`; // Foto statt Szene
 }
 
 const scene = new THREE.Scene();
@@ -168,11 +168,11 @@ if (renderer) {
     chair.add(gltf.scene);
     findBackrest();
     chairReady = true; done();
-  }, undefined, (err) => { console.error('Кресло не загрузилось:', err); chairReady = true; done(); });
+  }, undefined, (err) => { console.error('[salon-mittwoch/intro-sit] Sessel nicht geladen', err); chairReady = true; done(); });
 }
 
 Promise.race([document.fonts.load('900 100px "Playfair Display"', glyph.textContent), new Promise((r) => setTimeout(r, 2500))])
-  .catch(() => {}).then(() => { fontReady = true; done(); });
+  .catch((e) => console.error('[salon-mittwoch/intro-sit] Schrift', e)).then(() => { fontReady = true; done(); });
 
 // ================= Портал через букву =================
 // Логика адаптирована из «Glyph Portal» © 2026 Christian Katzmann, лицензия MIT (https://ktzm.dk).

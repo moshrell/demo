@@ -12,7 +12,7 @@ import site from '../data/site.json';
   </div>
   <div class="menu" id="menu" hidden>
     {site.nav.map((l, i) => <a href={l.href} style={`--i:${i}`}>{l.label}</a>)}
-    <a class="btn btn--solid" href="#termin" style={`--i:${site.nav.length}`}>Termin buchen</a>
+    <a class="btn btn--solid" href="#termin" style={`--i:${site.nav.length}`}>Termin anfragen</a>
   </div>
 </header>
 <button class="to-top" id="to-top" type="button" aria-label="Nach oben"><span aria-hidden="true">↑</span></button>

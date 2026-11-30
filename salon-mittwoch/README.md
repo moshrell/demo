@@ -13,7 +13,7 @@ Fotos der Arbeiten: `src/assets/gallery/` (Dateiname + Alt-Text in `site.json` �
 - Ohne Grafikchip (Software-WebGL wie bei Messrobotern/PageSpeed, erkannt per WEBGL_debug_renderer_info) schlanker Ersatz statt 3D/Dauer-Animation; mit Grafikchip unverändert.
 - Bei neuen Änderungen: Lighthouse mobil prüfen (Ziel: TBT unter 200 ms, CLS unter 0,1). Nicht die GPU-Erkennung entfernen.
 
-## Ревизия 30.11.2026 (важно)
-- **Живая версия в kravets-site новее этого исходника** (правки 24–25.11 вносились прямо в собранные файлы). `npm run publish` отсюда откатит сайт — не запускать, пока исходник не догнан. Правки 30.11 тоже только на сайте: `_astro/fix30.*.css` + номера телефонов в HTML.
-- 30.11 на сайте: демо-телефон из диапазона 030 23125 4xx и пример `z. B. 030 23125 123`; декоративные анимации (точка «geöffnet», пульс на карте и т. п.) повторяются несколько раз, а не бесконечно (WCAG 2.2.2); мелкий текст ≥ 12 px.
-- Выдуманный рейтинг «4,9 ★ bei Google · 186 Bewertungen» убран: в демо он выглядел как поддельные отзывы.
+## Ревизия 30.11.2026
+- Исходник догнан до живой версии (30.11, сборка совпадает с сайтом до пикселя на 390 и 1280): запись как запрос без календаря (`src/scripts/anfrage.js`, разметка `Booking.astro`), новые цены, «Gut zu wissen», карта по кнопке, Gutscheine и новый подвал (`Contact.astro`, `Footer.astro`), плавающие кнопки и интро (`src/scripts/fix.js`), стили `public/fix/` (подключаются в `Base.astro` после стилей сборки), новое фото Jonas, Datenschutz про карту и интро. Сайт снова публикуется отсюда (`npm run publish`).
+- Правки ревизии: демо-телефон 030 23125 411 и пример `z. B. 030 23125 123`; точка «geöffnet» и пульс на карте повторяются несколько раз (WCAG 2.2.2); «Karte laden» ≥ 12 px; выдуманный рейтинг «4,9 ★ bei Google» убран.
+- Разметка `Booking/Contact/Footer` перенесена из собранной версии одной строкой: при следующей большой правке её стоит разложить по-человечески и перенести стили из `public/fix/` в компоненты.

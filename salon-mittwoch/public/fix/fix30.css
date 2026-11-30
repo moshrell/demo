@@ -1,0 +1,4 @@
+/* salon-mittwoch — правки 30.11.2026 (ревизия /arbeiten), WCAG 2.2.2: Deko-Animationen nicht endlos */
+.hint:after{animation-iteration-count:3!important}
+.status.open i,.pulse{animation-iteration-count:3!important}
+.fx-map-load b{font-size:.82rem}

@@ -3,20 +3,10 @@ import site from '../data/site.json';
 const year = new Date().getFullYear();
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
-<footer class="footer">
-  <div class="wrap">
-    <p class="big" aria-hidden="true">{site.name}</p>
-    <div class="cols">
-      <p>{site.contact.street}<br />{site.contact.zip} {site.contact.city}</p>
-      <p>Di – Fr 9 – 19 Uhr<br />Do bis 20 Uhr · Sa 9 – 15 Uhr</p>
-      <nav aria-label="Rechtliches"><a href={`${base}impressum/`} target="_blank" rel="noopener">Impressum</a><a href={`${base}datenschutz/`} target="_blank" rel="noopener">Datenschutz</a></nav>
-    </div>
-    <div class="base">
-      <span>© {year} {site.legalName} · {site.demoNotice}</span>
-      <a href={site.credit.url} target="_blank" rel="noopener">{site.credit.label}</a>
-    </div>
-  </div>
-</footer>
+<footer class="footer fx-foot"><div class="wrap"><div class="fx-foot-cta"><div><h2 class="fx-foot-h">Bis <span>Mittwoch</span>.</h2><p class="fx-foot-sub">Oder Dienstag, oder Samstag. Schicken Sie uns Ihren Wunsch, wir rufen zurück.</p></div><div class="fx-foot-btns"><a class="btn btn--solid" href="#termin">Termin anfragen <span class="arr">→</span></a><a class="btn" href="tel:+493023125411">Anrufen</a></div></div><div class="fx-foot-grid"><div><p class="fx-foot-l">Adresse</p><p>Mittwochsweg 3<br>30159 Hannover</p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=52.3731,9.7425" target="_blank" rel="noopener">Route planen ↗</a></div><div><p class="fx-foot-l">Öffnungszeiten</p><p>Di, Mi, Fr 9 – 19 Uhr<br>Do 9 – 20 Uhr<br>Sa 9 – 15 Uhr</p></div><div><p class="fx-foot-l">Kontakt</p><a href="tel:+493023125411">030 23125 411</a><a href="mailto:hallo@salon-mittwoch.de">hallo@salon-mittwoch.de</a></div><nav aria-label="Rechtliches"><p class="fx-foot-l">Rechtliches</p><a href={`${base}impressum/`} target="_blank" rel="noopener">Impressum</a><a href={`${base}datenschutz/`} target="_blank" rel="noopener">Datenschutz</a></nav></div><p class="fx-foot-mark" aria-hidden="true">Mittwoch</p></div><div class="wrap fx-foot-base"><span>© 2026 Salon Mittwoch · Demo-Website · fiktiver Salon</span><a href="https://kravets-webdesign.de" target="_blank" rel="noopener">Konzept &amp; Umsetzung: Kravets Webdesign</a></div></footer>
+<script>
+  import '../scripts/fix.js';
+</script>
 
 <style>
   .footer { background: var(--bg); color: var(--cream); padding: clamp(64px, 10vh, 120px) 0 calc(80px + env(safe-area-inset-bottom)); overflow: hidden; }

@@ -1,0 +1,9 @@
+/* Nuance — правки 30.11.2026: зоны нажатия, кнопка паузы фоновой анимации (WCAG 2.2.2) */
+.cta .link[data-astro-cid-lcdefpme]{display:inline-flex;align-items:center;min-height:44px}
+.foot[data-astro-cid-lcdefpme] a{display:inline-flex;align-items:center;min-height:44px}
+.bg-pause{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--glass-edge);background:var(--glass-solid);color:var(--ink);cursor:pointer;box-shadow:0 10px 24px -12px var(--glass-shadow)}
+.bg-pause svg{width:16px;height:16px;fill:currentColor}
+.bg-pause .i-play{display:none}
+.bg-pause[aria-pressed="true"] .i-play{display:block}
+.bg-pause[aria-pressed="true"] .i-pause{display:none}
+.bg-pause:focus-visible{outline:2px solid var(--rose-ink);outline-offset:2px}

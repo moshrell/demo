@@ -11,10 +11,12 @@ const img = (name: string) => Object.entries(files).find(([k]) => k.split('/').p
 const priceOf = (n: string) => Number(salon.services.find((s) => s.name === n)?.price.match(/\d+/)?.[0] ?? 0);
 const looks = salon.looks.map((l) => ({ ...l, preis: 'ab ' + l.services.reduce((a, n) => a + priceOf(n), 0) + ' €' }));
 ---
-<Base>
+<Base home>
   <div class="bg" aria-hidden="true">
     <video autoplay muted loop playsinline preload="metadata" poster={`${base}paint-poster.webp`}>
+      <source src={`${base}paint-m.mp4`} type="video/mp4" media="(max-aspect-ratio: 3/4)" />
       <source src={`${base}paint.webm`} type="video/webm" />
+      <source src={`${base}paint.mp4`} type="video/mp4" />
     </video>
   </div>
 
@@ -33,7 +35,7 @@ const looks = salon.looks.map((l) => ({ ...l, preis: 'ab ' + l.services.reduce((
       <div class="hero-text glass">
         <p class="eyebrow">{salon.tagline} · {salon.city}</p>
         <h1>Farbe, die <em>zu dir</em> gehört.</h1>
-        <p class="lead">Balayage, Blond und Glanz – individuell gemischt und schonend aufgetragen.</p>
+        <p class="lead">Balayage, Blond und Glanz, individuell gemischt und schonend aufgetragen.</p>
         <div class="cta">
           <a href="#termin" class="btn">Termin anfragen</a>
           <a href="#looks" class="link">Looks ansehen →</a>
@@ -61,7 +63,7 @@ const looks = salon.looks.map((l) => ({ ...l, preis: 'ab ' + l.services.reduce((
           return (
             <div class="look" role="tabpanel" id={`panel-${l.id}`} aria-labelledby={`tab-${l.id}`} hidden={false} data-i={i} style={`--c:${l.swatch}`}>
               <figure class="arch">
-                {im ? <Image src={im} alt={l.alt} widths={[360, 560, 760]} sizes="(min-width: 900px) 420px, 80vw" quality={74} format="webp" loading="lazy" /> : <div class="ph" role="img" aria-label={`Foto folgt: ${l.alt}`}><span class="ph__ball"></span><small>Foto folgt</small></div>}
+                {im ? <Image src={im} alt={l.alt} widths={[360, 560, 760]} sizes="(min-width: 900px) 420px, 80vw" quality={74} format="webp" loading="eager" fetchpriority="low" /> : <div class="ph" role="img" aria-label={`Foto folgt: ${l.alt}`}><span class="ph__ball"></span><small>Foto folgt</small></div>}
               </figure>
               <div class="recipe glass">
                 <h3>{l.name}</h3>
@@ -157,7 +159,7 @@ const looks = salon.looks.map((l) => ({ ...l, preis: 'ab ' + l.services.reduce((
         <p class="lead">Drei Coloristinnen, ein Atelier. Jede Formel entsteht von Hand.</p>
       </div>
       {img('atelier') ? (
-        <figure class="atelier reveal"><Image src={img('atelier')} alt="Das Atelier in Hannover: heller Raum mit Farbstation und Waschplätzen" widths={[640, 960, 1280]} sizes="(min-width: 1320px) 1176px, 90vw" quality={72} format="webp" loading="lazy" /></figure>
+        <figure class="atelier reveal"><Image src={img('atelier')} alt="Das Atelier in Hannover: heller Raum mit Farbstation und Stylingplätzen" widths={[640, 960, 1280]} sizes="(min-width: 1320px) 1176px, 90vw" quality={72} format="webp" loading="lazy" /></figure>
       ) : (
         <div class="atelier atelier--ph reveal" role="img" aria-label="Foto folgt: das Atelier"><span class="ph__ball"></span><small>Foto folgt</small></div>
       )}
@@ -216,17 +218,17 @@ const looks = salon.looks.map((l) => ({ ...l, preis: 'ab ' + l.services.reduce((
       <form id="booking" class="glass" novalidate>
         <label class="field" for="f-name">Name
           <input id="f-name" name="name" type="text" required autocomplete="name" placeholder="Vor- und Nachname" aria-describedby="e-name" />
-          <span class="err" id="e-name" data-err hidden>Bitte geben Sie Ihren Namen an.</span>
+          <span class="err" id="e-name" data-err hidden>Bitte gib deinen Namen an.</span>
         </label>
         <div class="two">
           <label class="field" for="f-tel">Telefon
-            <input id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 0511 1234567" aria-describedby="e-contact" />
+            <input id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 030 23125 400" aria-describedby="e-contact" />
           </label>
           <label class="field" for="f-mail">E-Mail
-            <input id="f-mail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@beispiel.de" aria-describedby="e-contact" />
+            <input id="f-mail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="e-contact" />
           </label>
         </div>
-        <p class="err" id="e-contact" data-err hidden>Bitte geben Sie eine Telefonnummer oder eine gültige E-Mail-Adresse an, damit wir uns melden können.</p>
+        <p class="err" id="e-contact" data-err hidden>Bitte gib eine Telefonnummer oder eine gültige E-Mail-Adresse an, damit wir uns melden können.</p>
 
         <fieldset class="svc" aria-describedby="svc-hint">
           <legend>Leistung (Mehrfachauswahl möglich)</legend>
@@ -254,7 +256,7 @@ const looks = salon.looks.map((l) => ({ ...l, preis: 'ab ' + l.services.reduce((
             <input id="f-consent" name="consent" type="checkbox" required aria-describedby="e-consent" />
             <span>Ich bin einverstanden, dass {salon.name} meinen Namen und meine Kontaktdaten zur Bearbeitung meiner Terminanfrage verwendet. <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Hinweise zum Datenschutz</a></span>
           </label>
-          <p class="err" id="e-consent" data-err hidden>Bitte stimmen Sie zu, sonst können wir Ihre Anfrage nicht bearbeiten.</p>
+          <p class="err" id="e-consent" data-err hidden>Bitte stimme zu, sonst können wir deine Anfrage nicht bearbeiten.</p>
         </div>
 
         <div class="bar glass">
@@ -266,7 +268,7 @@ const looks = salon.looks.map((l) => ({ ...l, preis: 'ab ' + l.services.reduce((
 
       <div class="done glass" id="booking-done" tabindex="-1" hidden>
         <h3>Danke, <span data-d-name></span>.</h3>
-        <p>Das ist eine Demo, es wurde nichts verschickt. So würde Ihre Anfrage bei uns ankommen:</p>
+        <p>Das ist eine Demo, es wurde nichts verschickt. So würde deine Anfrage bei uns ankommen:</p>
         <dl class="recap">
           <div><dt>Leistung</dt><dd data-d-svc></dd></div>
           <div><dt>Wunschtermin</dt><dd data-d-when></dd></div>
@@ -281,7 +283,7 @@ const looks = salon.looks.map((l) => ({ ...l, preis: 'ab ' + l.services.reduce((
 
   <footer class="foot glass">
     <span>{salon.name} · {salon.address}</span>
-    <span><a href={`tel:${salon.phone.replace(/\s/g, '')}`}>{salon.phone}</a> · <a href={`${base}impressum/`} target="_blank" rel="noopener">Impressum</a> · <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Datenschutz</a></span>
+    <span><a href={`tel:+49${salon.phone.replace(/^0/, '').replace(/\s/g, '')}`}>{salon.phone}</a> · <a href={`${base}impressum/`} target="_blank" rel="noopener">Impressum</a> · <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Datenschutz</a></span>
   </footer>
 
   <script is:inline>
@@ -291,10 +293,11 @@ const looks = salon.looks.map((l) => ({ ...l, preis: 'ab ' + l.services.reduce((
 
     // Soft pointer parallax on the paint video
     const vis = document.querySelector('.bg');
-    if (vis && !matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer: fine)').matches) {
+    if (vis && matchMedia('(pointer: fine)').matches) {
+      const AMP = matchMedia('(prefers-reduced-motion: reduce)').matches ? .45 : 1;
       addEventListener('pointermove', (e) => {
-        const x = (e.clientX / innerWidth - 0.5) * -26;
-        const y = (e.clientY / innerHeight - 0.5) * -18;
+        const x = (e.clientX / innerWidth - 0.5) * -26 * AMP;
+        const y = (e.clientY / innerHeight - 0.5) * -18 * AMP;
         vis.style.transform = `translate(${x}px, ${y}px)`;
       });
     }
@@ -376,15 +379,15 @@ const looks = salon.looks.map((l) => ({ ...l, preis: 'ab ' + l.services.reduce((
       };
       // Eingaben im Tab zwischenspeichern (sessionStorage), Einwilligung bewusst nicht
       const KEY = 'nuance-form:' + location.pathname;
-      const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ name: $('#f-name').value, tel: $('#f-tel').value, email: $('#f-mail').value, when: $('#f-when').value, svc: checks().filter((c) => c.checked).map((c) => c.value) })); } catch (e) {} };
-      const clearSaved = () => { try { sessionStorage.removeItem(KEY); } catch (e) {} };
+      const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ name: $('#f-name').value, tel: $('#f-tel').value, email: $('#f-mail').value, when: $('#f-when').value, svc: checks().filter((c) => c.checked).map((c) => c.value) })); } catch (e) { console.error('[nuance-form]', e); } };
+      const clearSaved = () => { try { sessionStorage.removeItem(KEY); } catch (e) { console.error('[nuance-form]', e); } };
       const restore = () => {
         try {
           const d = JSON.parse(sessionStorage.getItem(KEY) || 'null');
           if (!d) return;
           $('#f-name').value = d.name || ''; $('#f-tel').value = d.tel || ''; $('#f-mail').value = d.email || ''; $('#f-when').value = d.when || '';
           checks().forEach((c) => { c.checked = (d.svc || []).includes(c.value); });
-        } catch (e) {}
+        } catch (e) { console.error('[nuance-form]', e); }
       };
       restore();
       $('#f-consent').checked = false;
@@ -400,7 +403,7 @@ const looks = salon.looks.map((l) => ({ ...l, preis: 'ab ' + l.services.reduce((
         const r = calc();
         const contact = [$('#f-tel').value.trim(), $('#f-mail').value.trim()].filter(Boolean).join(' · ');
         done.querySelector('[data-d-name]').textContent = $('#f-name').value.trim();
-        done.querySelector('[data-d-svc]').textContent = r.on.length ? r.on.map((c) => c.value + ' (' + c.dataset.price + ')').join(', ') : 'noch offen, wir beraten Sie';
+        done.querySelector('[data-d-svc]').textContent = r.on.length ? r.on.map((c) => c.value + ' (' + c.dataset.price + ')').join(', ') : 'noch offen, wir beraten dich';
         done.querySelector('[data-d-when]').textContent = $('#f-when').value.trim() || 'nach Absprache';
         done.querySelector('[data-d-contact]').textContent = contact;
         done.querySelector('[data-d-total]').textContent = r.total === '–' ? 'wird nach Beratung genannt' : r.total;

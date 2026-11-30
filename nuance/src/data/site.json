@@ -3,16 +3,16 @@
   "tagline": "Colour Atelier",
   "city": "Hannover",
   "address": "Beispielstraße 1, 30159 Hannover",
-  "phone": "+49 511 0000000",
+  "phone": "030 23125 401",
   "email": null,
   "hours": [
     {
-      "days": "Di – Fr",
-      "time": "09:30 – 18:30"
+      "days": "Di–Fr",
+      "time": "09:30–18:30"
     },
     {
       "days": "Sa",
-      "time": "09:00 – 15:00"
+      "time": "09:00–15:00"
     },
     {
       "days": "So, Mo",
@@ -51,6 +51,12 @@
       "swatch": "#9d83de"
     },
     {
+      "name": "Gray Blending",
+      "note": "Grau weich einbinden statt abdecken",
+      "price": "ab 95 €",
+      "swatch": "#b8b2ac"
+    },
+    {
       "name": "Farbkorrektur",
       "note": "Nach Beratung, mit festem Angebot",
       "price": "auf Anfrage",
@@ -64,7 +70,7 @@
     },
     {
       "title": "Mischung",
-      "text": "Dein Ton wird einzeln gemischt – kein Standard-Rezept, sondern deine Formel."
+      "text": "Dein Ton wird einzeln gemischt: kein Standard-Rezept, sondern deine Formel."
     },
     {
       "title": "Auftrag & Pflege",
@@ -91,20 +97,20 @@
     },
     {
       "id": "magenta",
-      "name": "Magenta-Rosé",
+      "name": "Beeren-Magenta",
       "swatch": "#d2699a",
-      "kurz": "Kräftiges Rosé, das leuchtet",
+      "kurz": "Kräftiges Magenta mit Beerenton",
       "technik": "Blondierung + Komplettfärbung",
-      "basis": "Hellblond (wir hellen vor)",
+      "basis": "Jede Basis, wir hellen vorher auf",
       "dauer": "ca. 4 Std.",
       "halt": "4–6 Wochen, Auffrischen mit Farbmaske",
-      "pflege": "Kühl waschen, Farbmaske in Rosé, Hitzeschutz beim Föhnen.",
+      "pflege": "Kühl waschen, Farbmaske in Magenta, Hitzeschutz beim Föhnen.",
       "passt": "Kühle bis neutrale Hauttöne, wer Farbe als Statement trägt.",
       "services": [
         "Blondierung",
         "Komplettfärbung"
       ],
-      "alt": "Schulterlanges Haar in leuchtendem Magenta-Rosé"
+      "alt": "Schulterlanges Haar in leuchtendem Beeren-Magenta"
     },
     {
       "id": "honig",
@@ -115,7 +121,7 @@
       "basis": "Mittelbraun bis Dunkelblond",
       "dauer": "ca. 3 Std.",
       "halt": "3–4 Monate, Ansatz wächst weich aus",
-      "pflege": "Violettes Shampoo alle zwei Wochen, Haaröl für die Längen.",
+      "pflege": "Farbschutz-Shampoo, Gold-Glossing alle acht Wochen, Haaröl für die Längen.",
       "passt": "Fast jeder Hautton; die pflegeleichteste Wahl für alle, die selten kommen wollen.",
       "services": [
         "Balayage"
@@ -124,9 +130,9 @@
     },
     {
       "id": "erdbeer",
-      "name": "Erdbeerblond",
+      "name": "Roségold",
       "swatch": "#f2b5a6",
-      "kurz": "Zartes Blond mit rosigem Hauch",
+      "kurz": "Zartes Kupferblond mit rosigem Schimmer",
       "technik": "Komplettfärbung + Glossing",
       "basis": "Hellblond bis Mittelblond",
       "dauer": "ca. 2,5 Std.",
@@ -137,7 +143,7 @@
         "Komplettfärbung",
         "Glossing"
       ],
-      "alt": "Glattes Haar in zartem Erdbeerblond"
+      "alt": "Glattes Haar in zartem Roségold"
     },
     {
       "id": "amethyst",
@@ -145,7 +151,7 @@
       "swatch": "#9d83de",
       "kurz": "Pastelliges Violett, kühl und klar",
       "technik": "Blondierung + Glossing",
-      "basis": "Hellblond (wir hellen vor)",
+      "basis": "Jede Basis, wir hellen vorher auf",
       "dauer": "ca. 3,5 Std.",
       "halt": "4–6 Wochen, Pastell verblasst schnell",
       "pflege": "Violette Farbmaske, kaltes Wasser, selten waschen.",
@@ -161,15 +167,16 @@
       "name": "Salbei",
       "swatch": "#86bb9c",
       "kurz": "Ruhiges Grün, fast ein Neutralton",
-      "technik": "Blondierung + Komplettfärbung, 2 Sitzungen",
-      "basis": "Hellblond (wir hellen vor)",
+      "technik": "Blondierung + Komplettfärbung + Glossing, 2 Sitzungen",
+      "basis": "Jede Basis, wir hellen vorher auf",
       "dauer": "2 × ca. 3 Std.",
       "halt": "4–5 Wochen",
       "pflege": "Sulfatfrei, Pflegekur nach jeder Wäsche, Chlor meiden.",
       "passt": "Wer Mut hat und etwas Ungewöhnliches will, das trotzdem elegant bleibt.",
       "services": [
         "Blondierung",
-        "Komplettfärbung"
+        "Komplettfärbung",
+        "Glossing"
       ],
       "alt": "Haar in sanftem Salbeigrün"
     }
@@ -177,8 +184,8 @@
   "ba": [
     {
       "id": "ba1",
-      "titel": "Von Mittelbraun zu Honigblond",
-      "meta": "Balayage + Glossing · ca. 4 Std.",
+      "titel": "Von Mittelbraun zu Honiggold",
+      "meta": "Balayage · ca. 3 Std.",
       "alt": "Haar vor und nach der Balayage"
     },
     {
@@ -201,7 +208,7 @@
       "name": "Jule Okafor",
       "rolle": "Colorist",
       "spez": "Pastell, Vivid, Glossing",
-      "text": "Zuständig für alles, was leuchtet: Rosé, Violett, Salbei."
+      "text": "Zuständig für alles, was leuchtet: Magenta, Violett, Salbei."
     },
     {
       "id": "selin",
@@ -220,12 +227,12 @@
     {
       "text": "Endlich ein Salon, der ehrlich sagt, wie lange etwas hält und was es kostet. Der Preis stand vorher fest.",
       "wer": "Sophie R.",
-      "was": "Magenta-Rosé"
+      "was": "Beeren-Magenta"
     },
     {
       "text": "Nach zwei Sitzungen Salbei sieht das Haar gesünder aus als vorher. Das hätte ich nicht gedacht.",
       "wer": "Aylin D.",
-      "was": "Farbwechsel"
+      "was": "Salbei"
     }
   ],
   "faq": [

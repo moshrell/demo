@@ -1,0 +1,3 @@
+/* Nuance — правки по regress-аудиту 25.11.2026 */
+.demo-pill{min-height:44px!important;align-items:center!important}
+a.back{display:inline-block!important;padding-block:13px!important}

@@ -1,0 +1,71 @@
+/* Правки 23.11.2026: перенос названий услуг, отступ подвала под плашкой «Portfolio» */
+.services[data-astro-cid-lcdefpme] h3[data-astro-cid-lcdefpme]{overflow-wrap:normal;hyphens:auto}
+@media (width<=600px){
+  .services[data-astro-cid-lcdefpme] li[data-astro-cid-lcdefpme]{grid-template-columns:22px 1fr;gap:6px 16px;align-items:start}
+  .services[data-astro-cid-lcdefpme] .dot[data-astro-cid-lcdefpme]{margin-top:6px}
+  .services[data-astro-cid-lcdefpme] .price[data-astro-cid-lcdefpme]{grid-column:2;font-size:20px}
+  .services[data-astro-cid-lcdefpme] h3[data-astro-cid-lcdefpme]{font-size:24px}
+}
+.foot[data-astro-cid-lcdefpme]{margin-bottom:calc(72px + env(safe-area-inset-bottom))}
+
+/* Правки 24.11.2026: текст растворяется под шапкой */
+@keyframes nu-unter-kopf{to{opacity:0;filter:blur(3px)}}
+@supports (animation-timeline:view()){
+  main :is(h1,h2,h3,p,dt,dd,figcaption,summary,blockquote,label,.tone,.dot,.price,.b,.btn){
+    animation:nu-unter-kopf linear both;animation-timeline:view(block 104px 0px);animation-range:exit 0% exit 100%}
+}
+
+/* Правки 24.11.2026: блок Looks помещается в экран на десктопе */
+@media (width>=900px){
+  #looks[data-astro-cid-lcdefpme]{scroll-margin-top:calc(100px - clamp(40px,5vw,64px))}
+  #looks .head[data-astro-cid-lcdefpme]{margin-bottom:24px}
+  #looks .tones[data-astro-cid-lcdefpme]{margin-bottom:16px}
+  #looks .tone__ball[data-astro-cid-lcdefpme]{width:48px;height:48px}
+  #looks .arch[data-astro-cid-lcdefpme]{max-width:clamp(270px,calc((100svh - 410px) * .75),420px)}
+  #looks .recipe[data-astro-cid-lcdefpme]{padding:clamp(22px,2.4vw,34px)}
+  #looks .recipe[data-astro-cid-lcdefpme] h3[data-astro-cid-lcdefpme]{font-size:clamp(34px,3.6vw,46px)}
+  #looks .recipe__kurz[data-astro-cid-lcdefpme]{margin:4px 0 12px}
+  #looks .recipe__rows[data-astro-cid-lcdefpme] div[data-astro-cid-lcdefpme]{padding:8px 0}
+  #looks .recipe__foot[data-astro-cid-lcdefpme]{margin-top:14px}
+}
+@media (width>=900px) and (height<=880px){
+  #looks .recipe__rows[data-astro-cid-lcdefpme]{grid-template-columns:1fr 1fr;column-gap:28px}
+  #looks .recipe__rows[data-astro-cid-lcdefpme] div[data-astro-cid-lcdefpme]{grid-template-columns:1fr;gap:2px}
+}
+
+/* Правки 24.11.2026 (UI-аудит) */
+/* 1. Ритм: меньше пустоты между секциями, после hero виден следующий блок */
+.block[data-astro-cid-lcdefpme]{padding-block:clamp(56px,8vw,104px)}
+.hero[data-astro-cid-lcdefpme]{min-height:min(70vh,700px);padding-bottom:24px}
+#looks[data-astro-cid-lcdefpme]{padding-top:clamp(40px,5vw,64px)}
+
+/* 2. Серифные мелочи крупнее и плотнее (Cormorant 500 — есть в шрифтах) */
+.num[data-astro-cid-lcdefpme]{font-size:26px;font-weight:500;line-height:1}
+.price[data-astro-cid-lcdefpme],.opt__price[data-astro-cid-lcdefpme]{font-weight:500}
+.opt__price[data-astro-cid-lcdefpme]{font-size:22px}
+@media (width<=600px){
+  .services[data-astro-cid-lcdefpme] .price[data-astro-cid-lcdefpme]{font-size:22px}
+  .quotes[data-astro-cid-lcdefpme] blockquote[data-astro-cid-lcdefpme]{font-weight:500;line-height:1.3}
+}
+
+/* 3. Розовый акцент темнее: не ниже 4,5:1 и над каплями под стеклом */
+:root{--rose-ink:#8f345f;--ink-soft:#463c38}
+
+/* 4. Роли команды обычным регистром; подвал и ссылки — крупнее, зона нажатия 44px */
+.member[data-astro-cid-lcdefpme] .member__role[data-astro-cid-lcdefpme]{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;line-height:1.45}
+.foot[data-astro-cid-lcdefpme]{font-size:15px;align-items:center;row-gap:4px}
+.foot[data-astro-cid-lcdefpme] a[data-astro-cid-lcdefpme]{display:inline-flex;align-items:center;min-height:44px;padding-inline:2px}
+.cta[data-astro-cid-lcdefpme] .link[data-astro-cid-lcdefpme]{display:inline-flex;align-items:center;min-height:44px}
+
+/* 5. FAQ: заголовок слева, вопросы на остальную ширину */
+.faq[data-astro-cid-lcdefpme]{gap:12px}
+@media (width>=900px){
+  #faq[data-astro-cid-lcdefpme]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:clamp(32px,5vw,72px);align-items:start}
+  #faq .head[data-astro-cid-lcdefpme]{margin-bottom:0}
+  #faq .faq[data-astro-cid-lcdefpme]{max-width:none}
+}
+
+/* 6. Плашка Portfolio прячется при прокрутке вниз (класс ставит pill-*.js) */
+.demo-pill{transition:transform .35s ease,opacity .35s ease}
+.demo-pill.is-hidden{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
+@media (width<=600px){.foot[data-astro-cid-lcdefpme]{font-size:14px;padding:14px 20px}.foot[data-astro-cid-lcdefpme]>span:last-child{display:flex;flex-wrap:wrap;column-gap:10px;font-size:0}.foot[data-astro-cid-lcdefpme]>span:last-child a[href^="tel:"]{flex-basis:100%}.foot[data-astro-cid-lcdefpme]>span:last-child a[href*="/impressum/"]{margin-left:-10px}.foot[data-astro-cid-lcdefpme]>span:last-child a[data-astro-cid-lcdefpme]{font-size:14px}}

@@ -1,0 +1,5 @@
+/* salon-nelke — правки 30.11.2026 (ревизия /arbeiten), WCAG 2.2.2: Deko-Animationen nicht endlos */
+.eye,.hg,.glass i,.sign,.big b{animation-iteration-count:1!important}
+.status.open i,.pulse{animation-iteration-count:3!important}
+.contact a[href^="tel:"],.contact a[href^="mailto:"],a[href^="tel:"],a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px}
+.demo-pill{font-size:.78rem!important}

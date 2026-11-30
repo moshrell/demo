@@ -68,7 +68,7 @@ const services = Object.fromEntries(site.services.categories.flatMap((c) => c.it
         <b class="look-name">Bob · Dunkelbraun</b>
         <span class="look-meta"></span>
         <span class="look-parts"></span>
-        <a class="btn btn--solid go" href="#termin" data-go>Diesen Look buchen <span class="arr">→</span></a>
+        <a class="btn btn--solid go" href="#termin" data-go>Diesen Look anfragen <span class="arr">→</span></a>
       </div>
     </div>
   </div>
@@ -141,80 +141,6 @@ const services = Object.fromEntries(site.services.categories.flatMap((c) => c.it
 </style>
 
 <script>
-  import { openState } from '../scripts/open.js';
-  import { lookItems, sumOf, type Item } from '../scripts/pricing';
-  const root = document.getElementById('top')!;
-  const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
-  const face = q<SVGElement>('.face'), figure = q<HTMLElement>('[data-figure]'), stage = q<HTMLElement>('.stage');
-  const ctl = q<HTMLElement>('.ctl');
-  const services: Record<string, any> = JSON.parse(ctl.dataset.services!);
-  const NAMES: Record<string, string> = { kurz: 'Kurz', bob: 'Bob', lang: 'Lang', locken: 'Locken', tolle: 'Tolle', glatze: 'Glatze' };
-  const CNAMES: Record<string, string> = { '#1f1d24': 'Schwarz', '#4a2f22': 'Dunkelbraun', '#b4562f': 'Kupfer', '#d9b45a': 'Blond', '#c9cdd6': 'Silber', '#e58aa0': 'Rosé', '#6a8be0': 'Blau' };
-  const BGS = ['#efcf7a', '#b7c8aa', '#c9d3ee', '#f2b8a2'];
-  const look = { hair: 'bob', color: '#4a2f22', beard: 'none' };
-  let current: Item[] = [];
-  const items = () => lookItems(services, look);
-
-  const mins = (n: number) => (n >= 60 ? `${Math.floor(n / 60)} Std.${n % 60 ? ` ${n % 60} Min.` : ''}` : `${n} Min.`);
-  const sync = (animate = true) => {
-    face.setAttribute('data-hair', look.hair); face.setAttribute('data-beard', look.beard);
-    (face as unknown as HTMLElement).style.setProperty('--hair', look.color);
-    root.querySelectorAll<HTMLElement>('[data-hair]:not(svg)').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.hair === look.hair)));
-    root.querySelectorAll<HTMLElement>('[data-color]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.color === look.color)));
-    root.querySelectorAll<HTMLElement>('[data-beard]:not(svg)').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.beard === look.beard)));
-    current = items();
-    const { total, dur, consult } = sumOf(current);
-    q('.look-name').textContent = `${NAMES[look.hair]} · ${CNAMES[look.color] ?? 'Eigene Farbe'}${look.beard !== 'none' ? ' · ' + (look.beard === 'voll' ? 'Vollbart' : 'Stoppeln') : ''}`;
-    q('.look-meta').textContent = `${consult ? 'ab ' : ''}${total} € · ca. ${mins(dur)}${consult ? ' · mit Beratung' : ''}`;
-    // Разбивка по позициям: видно, откуда берётся сумма (например, цвет добавляет к стрижке)
-    q('.look-parts').textContent = current.map((x) => `${x.name} ${x.consult ? 'ab ' : ''}${x.price} €`).join(' + ');
-    if (animate) { figure.classList.remove('pop'); void figure.offsetWidth; figure.classList.add('pop'); }
-  };
-
-  root.querySelectorAll<HTMLElement>('[data-hair]:not(svg)').forEach((b) => b.addEventListener('click', () => { look.hair = b.dataset.hair!; stage.style.setProperty('--bg', BGS[(BGS.indexOf(stage.style.getPropertyValue('--bg')) + 1) % BGS.length]); sync(); }));
-  root.querySelectorAll<HTMLElement>('[data-color]').forEach((b) => b.addEventListener('click', () => { look.color = b.dataset.color!; sync(); }));
-  root.querySelectorAll<HTMLElement>('[data-beard]:not(svg)').forEach((b) => b.addEventListener('click', () => { look.beard = b.dataset.beard!; sync(); }));
-
-  // «Диапазон» радио-кнопок: стрелки переключают внутри группы
-  root.querySelectorAll<HTMLElement>('[role="radiogroup"]').forEach((g) => g.addEventListener('keydown', (e) => {
-    const k = (e as KeyboardEvent).key; if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(k)) return;
-    const bs = [...g.querySelectorAll<HTMLElement>('[role="radio"]')], i = bs.indexOf(document.activeElement as HTMLElement);
-    const n = bs[(i + (k === 'ArrowRight' || k === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length]; n.focus(); n.click(); e.preventDefault();
-  }));
-
-  // Глаза следят за курсором, фигура чуть наклоняется
-  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (fine) addEventListener('pointermove', (e) => {
-    const r = face.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-    const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth, dy = (e.clientY - (r.top + r.height * 0.45)) / innerHeight;
-    face.style.setProperty('--ex', `${Math.max(-7, Math.min(7, dx * 22)).toFixed(1)}px`);
-    face.style.setProperty('--ey', `${Math.max(-5, Math.min(5, dy * 16)).toFixed(1)}px`);
-    figure.style.transform = `translate(${(dx * 10).toFixed(1)}px, ${(dy * 4).toFixed(1)}px)`;
-  });
-
-  // Кнопка «Diesen Look buchen»: передаём выбор в форму записи
-  const sendToBooking = () => {
-    const { total, dur } = sumOf(current);
-    const detail = { items: current, total, dur };
-    (window as any).__nelkeSelection = detail;
-    window.dispatchEvent(new CustomEvent('nelke:selection', { detail }));
-  };
-  q('[data-go]').addEventListener('click', sendToBooking);
-
-  // Look со «стены образов» загружается сюда
-  window.addEventListener('nelke:look', (e) => {
-    const d = (e as CustomEvent).detail; look.hair = d.hair; look.color = d.color; look.beard = d.beard;
-    if (d.bg) stage.style.setProperty('--bg', d.bg);
-    sync(); if (!d.noScroll) document.getElementById('top')!.scrollIntoView({ behavior: 'smooth' });
-  });
-
-  // Вывеска
-  const sign = q<HTMLElement>('[data-open-sign]');
-  const st = openState(JSON.parse(sign.dataset.hours!));
-  sign.classList.toggle('closed', !st.open);
-  sign.querySelector('b')!.textContent = st.open ? 'Geöffnet' : 'Geschlossen';
-  sign.querySelector('small')!.textContent = st.text;
-
-  stage.style.setProperty('--bg', BGS[0]);
-  sync(false);
+  // Скрипт из живой версии (праздники, статусы «Gleich offen/Feierabend/Ruhetag»). Собранный вид.
+  import '../scripts/live/builder.js';
 </script>

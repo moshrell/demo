@@ -1,0 +1,139 @@
+/* Salon Nelke — правки 23.11.2026 (см. ПРАВКИ.md) */
+
+/* вывеска: «закрыто» без тревожного красного */
+.sign[data-astro-cid-ooqnxzy3].zu .board[data-astro-cid-ooqnxzy3]{background:var(--butter)}
+
+/* первый экран на телефоне: зеркало меньше, кнопки сразу под ним, итог после выбора */
+@media (width<=900px){
+  .stage[data-astro-cid-ooqnxzy3]{width:min(100%,220px)}
+  .ctl[data-astro-cid-ooqnxzy3]{order:5}
+  .tag[data-astro-cid-ooqnxzy3]{order:6;margin-top:6px}
+}
+
+/* «0 Min.» не переносится в липкой плашке прайса */
+.totals[data-astro-cid-lesv7jgp] b[data-astro-cid-lesv7jgp]{white-space:nowrap}
+
+/* выбор длины волос в записи */
+.len-pick{margin-top:16px;flex-wrap:wrap;align-items:center;gap:8px;display:flex}
+.len-pick[hidden]{display:none}
+.len-pick .lbl{flex-basis:100%;font-size:.82rem;font-weight:700}
+.len-pick button{border:2px solid var(--ink);background:var(--cream);color:var(--ink);border-radius:999px;cursor:pointer;justify-items:center;min-height:48px;padding:7px 16px;font:inherit;font-weight:700;line-height:1.1;display:grid}
+.len-pick button small{opacity:.7;font-size:.66rem;font-weight:500}
+.len-pick button[aria-checked=true]{background:var(--ink);color:var(--cream);box-shadow:3px 3px 0 var(--coral)}
+@media (width<=560px){.len-pick{display:grid;grid-template-columns:repeat(3,1fr)}.len-pick[hidden]{display:none}.len-pick button{padding:7px 6px}}
+
+/* праздники под таблицей часов */
+.hours-note{margin:14px 4px 0;color:var(--ink-soft);font-size:.85rem}
+
+/* плашка «Portfolio»: видна вверху, внизу и при прокрутке вверх — не лежит поверх контента */
+.demo-pill{transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.demo-pill.away{opacity:0;transform:translateY(14px);pointer-events:none}
+
+/* кнопка «Anrufen» на телефоне */
+.call-fab{display:none}
+@media (width<=720px){
+  .call-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:79;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:2px solid var(--ink);border-radius:999px;background:var(--butter);color:var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:700;font-size:.85rem;text-decoration:none;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+  .call-fab svg{width:18px;height:18px}
+  .call-fab.away{opacity:0;transform:translateY(14px);pointer-events:none}
+}
+
+/* общий заголовок новых секций */
+.x-head{display:grid;grid-template-columns:1.2fr 1fr;align-items:end;gap:24px 40px;margin-bottom:clamp(36px,6vh,64px)}
+.x-head .lead{margin:0}
+@media (width<=900px){.x-head{grid-template-columns:1fr}}
+
+/* «Gut zu wissen» */
+.wissen{background:var(--paper-2)}
+.wissen-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.wissen-grid li{border:2px solid var(--ink);border-radius:var(--radius);background:var(--cream);box-shadow:var(--shadow);padding:24px 24px 26px;display:grid;align-content:start;gap:10px}
+.wissen-grid li:nth-child(1){background:var(--butter)}
+.wissen-grid li:nth-child(5){background:var(--sage)}
+.wissen-grid h3{font-family:var(--serif);font-size:1.45rem;font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
+.wissen-grid p{margin:0;color:var(--ink-soft);line-height:1.5}
+.wissen-grid .ico{font-size:1.6rem;line-height:1}
+.wissen-grid .btn{justify-self:start;margin-top:8px;min-height:48px;padding:0 20px;font-size:.88rem}
+@media (width<=960px){.wissen-grid{grid-template-columns:repeat(2,1fr)}}
+@media (width<=560px){.wissen-grid{grid-template-columns:1fr;gap:16px}.wissen-grid li{box-shadow:4px 4px 0 var(--ink);padding:20px}}
+
+/* «Arbeiten» — показывается, когда в img/ лежат фото */
+.arbeiten{background:var(--paper)}
+.arbeiten[hidden]{display:none}
+.arbeiten-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.arbeiten-grid li{margin:0}
+.arbeiten-grid figure{margin:0;border:2px solid var(--ink);border-radius:var(--radius);overflow:hidden;background:var(--cream);box-shadow:var(--shadow)}
+.arbeiten-grid img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.arbeiten-grid figcaption{padding:12px 16px 14px;font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;gap:10px}
+.arbeiten-grid figcaption small{opacity:.7;font-weight:500}
+.arbeiten-grid li.miss{display:none}
+@media (width<=900px){.arbeiten-grid{grid-template-columns:repeat(2,1fr);gap:14px}.arbeiten-grid figure{box-shadow:4px 4px 0 var(--ink)}.arbeiten-grid figcaption{flex-direction:column;gap:2px;padding:10px 12px 12px}}
+
+/* ---------- UI-проход 24.11.2026 ---------- */
+
+/* скрытые кнопки действительно скрыты (раньше «Zurück» был виден на первом шаге) */
+.btn[hidden]{display:none}
+
+/* отступы секций на телефоне: было 118 px сверху и снизу */
+@media (width<=720px){:root{--section:clamp(64px,9vh,84px)}}
+
+/* контраст: коралловый текст на светлом фоне темнее (было 2,6:1) */
+:root{--coral-text:#b4442d}
+address[data-astro-cid-he3spzz3] span:first-child{color:var(--coral-text)}
+.cap[data-astro-cid-he3spzz3] b[data-astro-cid-he3spzz3]{color:var(--coral-text)}
+
+/* мелкие подписи крупнее и контрастнее */
+.lengths[data-astro-cid-lesv7jgp] button small,.len-pick button small{font-size:.72rem;opacity:.85}
+.lengths[data-astro-cid-lesv7jgp] .lbl,.chips-row .lbl{opacity:.85}
+.summary[data-astro-cid-lesv7jgp] small{opacity:.8}
+.steps[data-astro-cid-5n25xmrl] li{font-size:.74rem}
+
+/* зоны нажатия на сенсорных экранах не меньше 44 px */
+@media (pointer:coarse){
+  .chips[data-astro-cid-ooqnxzy3] button[data-astro-cid-ooqnxzy3]{min-height:44px}
+  .swatches[data-astro-cid-ooqnxzy3] button[data-astro-cid-ooqnxzy3]{width:44px;height:44px}
+  .book[data-astro-cid-u7ouxo6h]{min-height:44px;padding-inline:14px}
+  .footer a{display:inline-block;padding-block:9px}
+}
+
+/* прайс на телефоне: плашка появляется после первого выбора и стоит у нижнего края */
+@media (width<=960px){
+  .summary[data-astro-cid-lesv7jgp]{bottom:calc(12px + env(safe-area-inset-bottom))}
+  .summary[data-astro-cid-lesv7jgp]:has(.go[aria-disabled=true]){display:none}
+}
+
+/* команда на телефоне: карусель вместо трёх карт по 600 px в столбик */
+@media (width<=860px){
+  .hand[data-astro-cid-ae2kqkmy]{display:flex;max-width:none;margin-inline:calc(var(--gutter) * -1);padding:8px var(--gutter) 24px;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;perspective:none}
+  .hand[data-astro-cid-ae2kqkmy]::-webkit-scrollbar{display:none}
+  .hand[data-astro-cid-ae2kqkmy] li[data-astro-cid-ae2kqkmy]{flex:0 0 min(78%,300px);scroll-snap-align:center}
+}
+
+/* «Gut zu wissen» на телефоне компактнее: значок рядом с заголовком */
+@media (width<=560px){
+  .wissen-grid li{grid-template-columns:auto 1fr;column-gap:12px;row-gap:6px;padding:18px 18px 20px}
+  .wissen-grid .ico{grid-row:1;align-self:center;font-size:1.25rem}
+  .wissen-grid h3{grid-row:1;font-size:1.25rem}
+  .wissen-grid p,.wissen-grid .btn{grid-column:1/-1}
+}
+
+/* кнопка «Anrufen» в контактах */
+.call-btn svg{width:18px;height:18px}
+
+/* в записи скрытые элементы не показываются (раньше после выбора в прайсе под ним оставался пустой список «Bitte wählen») */
+#termin [hidden]{display:none!important}
+
+/* ---------- 25.11.2026: находки regress-аудита (прошлые правки контраста и мелкого шрифта не применялись: не хватало специфичности) ---------- */
+address[data-astro-cid-he3spzz3] span[data-astro-cid-he3spzz3]:first-child{color:var(--coral-text)}
+.lengths[data-astro-cid-lesv7jgp] button[data-astro-cid-lesv7jgp] small[data-astro-cid-lesv7jgp]{font-size:.76rem;opacity:.85}
+.lbl[data-astro-cid-ooqnxzy3],.lbl[data-astro-cid-lesv7jgp]{font-size:.78rem;opacity:.85}
+.look-parts[data-astro-cid-ooqnxzy3]{font-size:.8rem}
+.board[data-astro-cid-ooqnxzy3] small[data-astro-cid-ooqnxzy3]{font-size:.76rem}
+.wissen-grid li:nth-child(5) p{color:var(--ink)}
+/* Looks на узком телефоне: цена и кнопка не обрезаются */
+@media (width<=420px){.foot[data-astro-cid-u7ouxo6h]{flex-wrap:wrap}.foot[data-astro-cid-u7ouxo6h] .book[data-astro-cid-u7ouxo6h]{flex:1 1 100%;text-align:center}}
+/* плашка «Portfolio», подпись в подвале и «Zurück» в Impressum: зоны нажатия от 44 px, подпись не мельче 12 px */
+.demo-pill[data-astro-cid-hkbrpulz]{min-height:44px;align-items:center}
+.demo-pill[data-astro-cid-hkbrpulz] small[data-astro-cid-hkbrpulz]{font-size:.75rem}
+a[data-astro-cid-jo6i4kqk][href^="https://kravets"]{display:inline-block;padding-block:12px}
+a.back[data-astro-cid-sb6l2mzp]{display:inline-block;padding-block:12px}
+.steps[data-astro-cid-5n25xmrl] li[data-astro-cid-5n25xmrl]{font-size:.78rem}
+.lengths[data-astro-cid-lesv7jgp] .lbl[data-astro-cid-lesv7jgp],.top[data-astro-cid-lesv7jgp] .lbl[data-astro-cid-lesv7jgp]{font-size:.78rem;opacity:.85}

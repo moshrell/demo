@@ -55,7 +55,7 @@ const arr = (v: number | number[]) => (Array.isArray(v) ? v : [v, v, v]);
           <span><small>Preis</small><b class="t-price">0 €</b></span>
         </div>
         <p class="hint-consult" hidden>Mit Beratung: Sie nennen Wunschtage, wir rufen zurück und schlagen einen Termin vor.</p>
-        <a class="btn btn--solid go" href="#termin" aria-disabled="true"><span class="go-label">Mit Auswahl buchen</span> <span class="arr">→</span></a>
+        <a class="btn btn--solid go" href="#termin" aria-disabled="true"><span class="go-label">Mit Auswahl anfragen</span> <span class="arr">→</span></a>
       </aside>
     </div>
   </div>
@@ -179,7 +179,7 @@ const arr = (v: number | number[]) => (Array.isArray(v) ? v : [v, v, v]);
     go.setAttribute('aria-disabled', String(!sel.length));
     const request = sel.some((s) => s.consult) || dur > 180;
     (root.querySelector('.hint-consult') as HTMLElement).hidden = !request;
-    root.querySelector('.go-label')!.textContent = request ? 'Termin anfragen' : 'Mit Auswahl buchen';
+    root.querySelector('.go-label')!.textContent = request ? 'Termin anfragen' : 'Mit Auswahl anfragen';
     (window as any).__nelkeSelection = { items: sel, total, dur };
     window.dispatchEvent(new CustomEvent('nelke:selection', { detail: { items: sel, total, dur } }));
   };

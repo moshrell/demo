@@ -12,7 +12,7 @@
   "intro": {
     "eyebrow": "Salon Nelke · Hannover-List",
     "title": "Wie darf’s werden?",
-    "lead": "Bauen Sie sich hier Ihren Look zusammen und buchen Sie ihn gleich. Wir übersetzen ihn dann in echtes Haar.",
+    "lead": "Bauen Sie sich hier Ihren Look zusammen und fragen Sie gleich einen Termin an. Wir übersetzen ihn dann in echtes Haar.",
     "hint": "Tippen Sie auf Schnitt, Farbe oder Bart: Der Spiegel zeigt Ihren Look, der Preis rechnet mit."
   },
   "nav": [
@@ -291,14 +291,14 @@
         "name": "Julia R."
       },
       {
-        "text": "Online gebucht, pünktlich drangekommen, mit gutem Gefühl gegangen.",
+        "text": "Online angefragt, pünktlich drangekommen, mit gutem Gefühl gegangen.",
         "name": "Tobias L."
       }
     ]
   },
   "booking": {
     "eyebrow": "Termin",
-    "title": "Termin buchen.",
+    "title": "Termin anfragen.",
     "note": "Demo: Es wird nichts gesendet und kein Termin gespeichert.",
     "slotMinutes": 30,
     "maxDirect": 180

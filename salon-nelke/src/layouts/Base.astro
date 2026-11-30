@@ -7,7 +7,7 @@ import site from '../data/site.json';
 
 interface Props { title?: string; description?: string }
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const { title = `${site.legalName} · Friseur in ${site.city}-${site.district}`, description = `${site.legalName}: Schnitt, Farbe und Pflege in ${site.city}-${site.district}. Look zusammenstellen und online Termin buchen.` } = Astro.props;
+const { title = `${site.legalName} · Friseur in ${site.city}-${site.district}`, description = `${site.legalName}: Schnitt, Farbe und Pflege in ${site.city}-${site.district}. Look zusammenstellen und online Termin anfragen.` } = Astro.props;
 ---
 <!doctype html>
 <html lang="de">
@@ -22,6 +22,9 @@ const { title = `${site.legalName} · Friseur in ${site.city}-${site.district}`,
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
   </head>
   <body>
+    {/* Правки 23–30.11.2026 из живой версии: после стилей сборки, порядок важен */}
+    <link rel="stylesheet" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}fix/nelke-extra.css`} />
+    <link rel="stylesheet" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}fix/fix30.css`} />
     <slot />
     <a class="demo-pill" href={site.credit.portfolio}><span aria-hidden="true">←</span> Portfolio <small>· {site.demoNotice}</small></a>
     <style>

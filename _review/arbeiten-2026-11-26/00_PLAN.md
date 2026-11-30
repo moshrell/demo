@@ -21,3 +21,11 @@
 - Машина: 2 ядра, 7 ГБ, параллельно работают 3 агента. Тяжёлые команды (сборка, regress, pagecheck, скриншоты) запускать через `flock /tmp/heavy.lock <команда>` и с `REGRESS_PAR=1`. Долгие команды — с большим timeout (до 10 мин), не убивать.
 - Не менять концепт, тексты-смысл, палитру, механику демо: только исправлять дефекты и неудобства. Решения, где нужен Степан (вкус, смысл, цены), не внедрять, а вынести в раздел `## Развилки для Степана`.
 - Без длинных тире (—) в текстах сайтов; автозаполнение в полях не подсвечивать; формы: placeholder, согласие Datenschutz, данные не теряются, Summe видна.
+
+## Итог (30.11.2026)
+Все 21 демо из /arbeiten исправлены и опубликованы на kravets-webdesign.de.
+- По исходнику (правка → `regress` → `npm run publish` → `demo-og.py`): stromkreis, kupferlauf, zinke, richtfest, zuendfolge, glanzleistung, gegenlauf, schulterblick, architekt, fernpunkt, artisanal-bakery, backstube-morgenrot, altin-tepsi, calenberg, lerche.
+- Прямо в опубликованной версии (исходник в demo отстаёт, `npm run publish` откатит сайт, см. README проекта): sechsgang, studio-kamm, salon-nelke, salon-mittwoch, cafe-ferreira, nuance.
+- Общее: демо-телефоны из диапазона 030 23125 4xx (Bundesnetzagentur для фильмов/демо), примеры `z. B. 030 23125 123` / `name@example.com`; бесконечные декоративные анимации ограничены ~5 с или получили паузу (WCAG 2.2.2); `_template` OrderForm: текст кнопки `var(--accent-ink, var(--ink))`.
+- calenberg: `scripts/publish.mjs` публиковал в старую папку `vorschau/uhren/`, исправлено на `handwerk/`.
+- Открытый долг: догнать исходники шести демо выше до опубликованных версий.

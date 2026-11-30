@@ -1,0 +1,70 @@
+/* Tomás Ferreira: «Pastéis fürs Büro» (Sammelbestellung) + Anrufen/Route (24.11.2026).
+   Werte aus Base.css (--ink, --cobalt, --ochre, --glaze …), damit der Block wie der Rest der Seite aussieht. */
+
+.cta--kontakt { flex-wrap: wrap; gap: 12px 14px }
+.cta__link { display: inline-block; margin-top: 14px; font-weight: 700; color: var(--cobalt); text-underline-offset: 4px }
+.besuch .cta--kontakt { margin-top: 18px; display: flex }
+.besuch .btn--ghost { color: var(--on-dark); border-color: var(--glaze) }
+.besuch .cta__link { color: var(--ochre) }
+
+/* Fliesen-Detail: auf dem Handy kein ganzer Bildschirm mehr */
+
+.buero__head { display: grid; gap: 16px; max-width: 60ch; margin-bottom: clamp(28px, 4vw, 48px) }
+.buero__head h2 { margin: 0 }
+.bo { display: grid; gap: 20px; max-width: 760px }
+.bo__box { margin: 0; padding: 18px; border: 2px solid var(--ink); background: var(--glaze-deep); box-shadow: 6px 6px 0 var(--cobalt); min-width: 0 }
+.bo__legend { float: left; width: 100%; padding: 0; margin: 0 0 12px; font: 400 1.35rem/1.2 var(--font-display) }
+.bo__legend + * { clear: both }
+.bo__hint, .bo__note { margin: 10px 0 0; font-size: .92rem; line-height: 1.45 }
+.bo__presets { margin-top: 4px }
+.bo__list { list-style: none; margin: 0; padding: 0; display: grid }
+.bo__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name step" "price step"; gap: 2px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line) }
+.bo__item:last-child { border-bottom: 0 }
+.bo__item.is-on .bo__name { color: var(--cobalt) }
+.bo__name { grid-area: name; font-weight: 700; line-height: 1.25 }
+.bo__price { grid-area: price; font-size: .92rem; font-variant-numeric: tabular-nums }
+.bo__step { grid-area: step; display: flex; align-items: center }
+.bo__btn { width: 44px; height: 44px; border: 2px solid var(--ink); background: var(--glaze); font: 700 1.25rem/1 var(--font-body); color: var(--ink); cursor: pointer; padding: 0 }
+.bo__btn:active { background: var(--ochre) }
+.bo__qty { width: 3.2em; height: 44px; border: 2px solid var(--ink); border-inline: 0; background: var(--milk); color: var(--ink); text-align: center; font: 700 1rem/1 var(--font-body); font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; border-radius: 0 }
+.bo__qty::-webkit-outer-spin-button, .bo__qty::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0 }
+.bo__row { display: grid; gap: 12px }
+@media (width>=560px) { .bo__row { grid-template-columns: 1fr 1fr } }
+.bo__field { display: grid; gap: 6px; margin-top: 12px; font-weight: 700; font-size: .95rem; min-width: 0 }
+.bo__row .bo__field { margin-top: 0 }
+.bo__row + .bo__row, .bo__row + .bo__field { margin-top: 12px }
+.bo__field[hidden] { display: none }
+.bo__field input, .bo__field select, .bo__field textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 0; background: var(--milk); color: var(--ink); font: 400 1rem/1.3 var(--font-body); box-sizing: border-box }
+.bo__field textarea { resize: vertical; min-height: 72px }
+.bo__field input::placeholder, .bo__field textarea::placeholder { color: color-mix(in srgb, var(--ink) 50%, transparent) }
+.bo__weg { margin-top: 14px }
+.bo__check { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; margin-top: 16px; font-size: .92rem; line-height: 1.45 }
+.bo__check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--cobalt) }
+.bo__check a { color: var(--cobalt) }
+.bo [aria-invalid="true"] { border-color: #b3261e; box-shadow: 0 0 0 2px #b3261e }
+
+/* Summe: klebt unten, solange man im Formular ist */
+.bo__sum { position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 2px solid var(--ink); background: var(--ink); color: var(--glaze); box-shadow: 4px 4px 0 var(--ochre) }
+.bo__sumtext { display: grid; gap: 2px; min-width: 0 }
+.bo__sumlabel { font-size: .8rem; opacity: .8 }
+.bo__sumtext strong { font: 400 1.5rem/1.1 var(--font-display); font-variant-numeric: tabular-nums }
+.bo__sumsub { font-size: .8rem; opacity: .85; line-height: 1.3 }
+.bo__send { flex: none; box-shadow: 3px 3px 0 var(--ochre); border-color: var(--glaze); padding: 0 1.1rem }
+.bo__err { margin: 0; padding: 12px 14px; border: 2px solid #b3261e; background: #fdecea; color: #6b1510; font-weight: 600 }
+.bo__err[hidden], .bo__ok[hidden] { display: none }
+.bo__ok { max-width: 760px; padding: 22px; border: 2px solid var(--ink); background: var(--glaze-deep); box-shadow: 6px 6px 0 var(--ochre) }
+.bo__ok h3 { margin: 0 0 10px; font: 400 1.6rem/1.2 var(--font-display) }
+.bo__ok p { margin: 8px 0 0; line-height: 1.5 }
+.bo__ok ul { margin: 10px 0 0; padding-left: 1.2em; line-height: 1.6 }
+.bo__ok .btn { margin-top: 16px }
+.bo-sichtbar .to-top { visibility: hidden !important; opacity: 0 !important }
+
+/* Footer mit Fliesenfoto: oben dunkel (Text lesbar), unten das Bild */
+.foot {
+  --foot-img: url(img/tiles-foot.webp);
+  background:
+    linear-gradient(to bottom, var(--ink) 0%, var(--ink) 38%, color-mix(in srgb, var(--ink) 55%, transparent) 70%, color-mix(in srgb, var(--ink) 15%, transparent) 100%),
+    var(--foot-img) center / cover no-repeat, var(--ink);
+  padding-bottom: clamp(120px, 28vw, 240px);
+}
+.foot > p { max-width: 1240px; margin: 8px auto 0; }

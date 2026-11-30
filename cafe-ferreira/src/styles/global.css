@@ -359,3 +359,7 @@ address { font-style: normal; font-size: 1.2rem; line-height: 1.5; }
   html { scroll-behavior: auto; }
   .tile__hov, .card__in, .drink, .btn, .opt, .to-top { transition: none; }
 }
+
+/* Ревизия /arbeiten 30.11.2026 */
+.chip--status{font-size:clamp(.82rem, calc(var(--t) * .2), 1.05rem)}
+.lang button{min-height:44px}

@@ -22,6 +22,7 @@ const milkOpts = [
 ];
 ---
 <Base>
+  <link rel="stylesheet" href={`${import.meta.env.BASE_URL}buero.css`} />
   <a class="skip" href="#karte">Zum Inhalt</a>
 
   <header class="top">
@@ -35,6 +36,7 @@ const milkOpts = [
         <a href="#karte" data-pt="Carta">Karte</a>
         <a href="#bestellen" data-pt="Pedir">Bestellen</a>
         <a href="#dazu" data-pt="Acompanhar">Dazu</a>
+        <a href="#buero" data-pt="Escritório">Büro</a>
         <a href="#tomas">Tomás</a>
         <a href="#besuch" data-pt="Visita">Besuch</a>
       </nav>
@@ -80,10 +82,11 @@ const milkOpts = [
         <p class="lede" data-pt="Ein Kaffee wie in Lissabon, mitten in Hannover.">Ein Kaffee wie in Lissabon, mitten in Hannover.</p>
         <div class="intro__side">
           <p data-pt="Bica, Galão, Pingado: an der Theke getrunken, wie es sich gehört. Ein Pastel de nata gibt es dazu, wenn du magst. Seit 2019.">Bica, Galão, Pingado: an der Theke getrunken, wie es sich gehört. Ein Pastel de nata gibt es dazu, wenn du magst. Seit 2019.</p>
-          <p class="cta">
-            <a class="btn" href="#karte" data-pt="Zur Karte">Zur Karte</a>
-            <a class="btn btn--ghost" href="#besuch" data-pt="Öffnungszeiten">Öffnungszeiten</a>
+          <p class="cta cta--kontakt">
+            <a class="btn" href={`tel:${cafe.phoneHref}`} data-pt="Ligar">Anrufen</a>
+            <a class="btn btn--ghost" href="https://www.google.com/maps/search/?api=1&query=Kachelgasse+7+30159+Hannover" target="_blank" rel="noopener" data-pt="Como chegar">Route</a>
           </p>
+          <a class="cta__link" href="#buero" data-pt="Pastéis para o escritório ou uma festa →">Pastéis fürs Büro oder die Feier →</a>
         </div>
       </div>
     </section>
@@ -99,7 +102,7 @@ const milkOpts = [
             <p class="karte__intro" data-pt="Tudo começa com um expresso. O resto é saber quanto leite queres.">Alles beginnt mit einem Espresso. Der Rest ist die Frage, wie viel Milch du magst.</p>
           </div>
 
-          <form class="kompass" aria-label="Welcher Kaffee passt zu dir?" data-pt-aria="Que café é o teu?" onsubmit="return false">
+          <form class="kompass" aria-label="Welcher Kaffee passt zu dir?" data-pt-aria="Que café é o teu?">
             <div class="kompass__foot">
               <p class="kompass__result" id="k-result" aria-live="polite">Welcher Kaffee passt zu dir? Tippe, was du magst.</p>
               <button type="button" class="link" id="k-reset" hidden data-pt="Limpar escolha">Auswahl löschen</button>
@@ -202,6 +205,10 @@ const milkOpts = [
 
     <div class="frieze" aria-hidden="true"></div>
 
+    <!-- 4b. Fürs Büro: Sammelbestellung (24.11.2026) --><section class="sec buero" id="buero" aria-labelledby="h-buero"><div class="sec__in"><div class="buero__head"><h2 id="h-buero" data-pt="Pastéis para o escritório">Pastéis fürs Büro</h2><p data-pt="Para a reunião, o pequeno-almoço da equipa ou uma festa: escolhe, nós preparamos tudo para a hora que disseres. Levantas no café ou entregamos no centro da cidade.">Fürs Meeting, das Team-Frühstück oder eine Feier: Sie wählen aus, wir packen alles zur gewünschten Uhrzeit. Abholen im Café oder Lieferung in die Innenstadt.</p></div><form class="bo" id="bo" novalidate><fieldset class="bo__box"><legend class="bo__legend" data-pt="1. Para quantas pessoas?">1. Für wie viele?</legend><p class="bo__hint" data-pt="Um toque enche o cesto. Depois podes ajustar tudo.">Ein Tipp füllt den Korb, danach können Sie alles anpassen.</p><div class="opts bo__presets"><button type="button" class="opt" data-preset="meeting" aria-pressed="false" data-pt="Reunião · 6">Meeting · 6</button><button type="button" class="opt" data-preset="team" aria-pressed="false" data-pt="Equipa · 12">Team · 12</button><button type="button" class="opt" data-preset="feier" aria-pressed="false" data-pt="Festa · 25">Feier · 25</button></div></fieldset><fieldset class="bo__box"><legend class="bo__legend" data-pt="2. O que vai no cesto?">2. Was kommt in den Korb?</legend><ul class="bo__list"><li class="bo__item" data-id="nata" data-price="1.8"><span class="bo__name">Pastel de nata</span><span class="bo__price">1,80 €</span><span class="bo__step"><button type="button" class="bo__btn" data-d="-1" aria-label="Weniger Pastel de nata" data-pt-aria="Menos pastel de nata">−</button><input class="bo__qty" type="number" inputmode="numeric" min="0" max="200" value="0" aria-label="Anzahl Pastel de nata" data-pt-aria="Quantidade de pastel de nata"><button type="button" class="bo__btn" data-d="1" aria-label="Mehr Pastel de nata" data-pt-aria="Mais pastel de nata">+</button></span></li><li class="bo__item" data-id="bacalhau" data-price="2.6"><span class="bo__name">Pastel de bacalhau</span><span class="bo__price">2,60 €</span><span class="bo__step"><button type="button" class="bo__btn" data-d="-1" aria-label="Weniger Pastel de bacalhau" data-pt-aria="Menos pastel de bacalhau">−</button><input class="bo__qty" type="number" inputmode="numeric" min="0" max="200" value="0" aria-label="Anzahl Pastel de bacalhau" data-pt-aria="Quantidade de pastel de bacalhau"><button type="button" class="bo__btn" data-d="1" aria-label="Mehr Pastel de bacalhau" data-pt-aria="Mais pastel de bacalhau">+</button></span></li><li class="bo__item" data-id="bolo" data-price="2.2"><span class="bo__name">Bolo de arroz</span><span class="bo__price">2,20 €</span><span class="bo__step"><button type="button" class="bo__btn" data-d="-1" aria-label="Weniger Bolo de arroz" data-pt-aria="Menos bolo de arroz">−</button><input class="bo__qty" type="number" inputmode="numeric" min="0" max="200" value="0" aria-label="Anzahl Bolo de arroz" data-pt-aria="Quantidade de bolo de arroz"><button type="button" class="bo__btn" data-d="1" aria-label="Mehr Bolo de arroz" data-pt-aria="Mais bolo de arroz">+</button></span></li><li class="bo__item" data-id="tosta" data-price="4.5"><span class="bo__name">Tosta mista</span><span class="bo__price">4,50 €</span><span class="bo__step"><button type="button" class="bo__btn" data-d="-1" aria-label="Weniger Tosta mista" data-pt-aria="Menos tosta mista">−</button><input class="bo__qty" type="number" inputmode="numeric" min="0" max="200" value="0" aria-label="Anzahl Tosta mista" data-pt-aria="Quantidade de tosta mista"><button type="button" class="bo__btn" data-d="1" aria-label="Mehr Tosta mista" data-pt-aria="Mais tosta mista">+</button></span></li><li class="bo__item" data-id="kaffee" data-price="14"><span class="bo__name" data-pt="Café em termo, 1 litro">Kaffee im Thermoskrug, 1 Liter</span><span class="bo__price">14,00 €</span><span class="bo__step"><button type="button" class="bo__btn" data-d="-1" aria-label="Weniger Kaffee" data-pt-aria="Menos café">−</button><input class="bo__qty" type="number" inputmode="numeric" min="0" max="20" value="0" aria-label="Anzahl Thermoskrüge Kaffee" data-pt-aria="Quantidade de termos de café"><button type="button" class="bo__btn" data-d="1" aria-label="Mehr Kaffee" data-pt-aria="Mais café">+</button></span></li></ul><p class="bo__note" data-pt="Um termo dá para cerca de 8 chávenas. Com açúcar, leite e copos.">Ein Krug reicht für etwa 8 Tassen, mit Zucker, Milch und Bechern.</p></fieldset><fieldset class="bo__box"><legend class="bo__legend" data-pt="3. Quando e onde?">3. Wann und wie?</legend><div class="bo__row"><label class="bo__field"><span data-pt="Dia">Tag</span><input type="date" id="bo-tag" name="tag" required></label><label class="bo__field"><span data-pt="Hora">Uhrzeit</span><select id="bo-zeit" name="zeit" required></select></label></div><div class="opts bo__weg" role="radiogroup" aria-label="Abholen oder Lieferung" data-pt-aria="Levantar ou entrega"><button type="button" class="opt" role="radio" data-weg="abholen" aria-checked="true" aria-pressed="true" data-pt="Levantar no café">Im Café abholen</button><button type="button" class="opt" role="radio" data-weg="liefern" aria-checked="false" aria-pressed="false" data-pt="Entrega no centro">Lieferung Innenstadt</button></div><p class="bo__note" id="bo-weg-note" data-pt="Entrega no centro de Hanôver: 6 €, grátis a partir de 80 €. Encomendas com pelo menos um dia de antecedência.">Lieferung in die Innenstadt: 6 €, ab 80 € kostenlos. Bestellung bis spätestens einen Tag vorher.</p></fieldset><fieldset class="bo__box"><legend class="bo__legend" data-pt="4. Para quem?">4. Für wen?</legend><div class="bo__row"><label class="bo__field"><span data-pt="Nome">Name</span><input type="text" name="name" autocomplete="name" placeholder="z. B. Anna Beispiel" required></label><label class="bo__field"><span data-pt="Empresa (opcional)">Firma (optional)</span><input type="text" name="firma" autocomplete="organization" placeholder="z. B. Beispiel GmbH"></label></div><div class="bo__row"><label class="bo__field"><span data-pt="Telefone">Telefon</span><input type="tel" name="telefon" autocomplete="tel" inputmode="tel" placeholder="z. B. 0151 23456789" required></label><label class="bo__field bo__field--addr" id="bo-addr" hidden><span data-pt="Morada de entrega">Lieferadresse</span><input type="text" name="adresse" autocomplete="street-address" placeholder="z. B. Georgstraße 10, 3. OG"></label></div><label class="bo__field"><span data-pt="Nota (opcional)">Hinweis (optional)</span><textarea name="hinweis" rows="2" placeholder="z. B. 3 Pastéis ohne Zimt"></textarea></label><label class="bo__check"><input type="checkbox" name="ds" required><span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Bestellung verwendet werden. Mehr in der <a href="/vorschau/cafe/cafe-ferreira/datenschutz/">Datenschutzerklärung</a>.</span></label></fieldset><div class="bo__sum" aria-live="polite"><div class="bo__sumtext"><span class="bo__sumlabel" data-pt="Total">Summe</span><strong id="bo-total">0,00 €</strong><span class="bo__sumsub" id="bo-sub">Noch nichts im Korb</span></div><button type="submit" class="btn bo__send" data-pt="Enviar pedido">Anfrage senden</button></div><p class="bo__err" id="bo-err" role="alert" hidden></p></form><div class="bo__ok" id="bo-ok" tabindex="-1" hidden></div></div></section>
+
+    <div class="frieze" aria-hidden="true"></div>
+
     <!-- 5. Tomás und die Fliesen -->
     <section class="sec tomas" id="tomas" aria-labelledby="h-tomas">
       <div class="sec__in tomas__in">
@@ -218,10 +225,6 @@ const milkOpts = [
             <p data-pt="Em Lisboa bebe-se o café de pé e fala-se à mesma uma hora.">In Lissabon trinkt man den Kaffee im Stehen und redet trotzdem eine Stunde.</p>
             <footer>Tomás Ferreira</footer>
           </blockquote>
-          <figure class="detail">
-            <Pic name="tiles-detail" alt="Nahaufnahme einer handbemalten blau-weißen Azulejo-Fliese mit kleinen Unregelmäßigkeiten in der Glasur" widths={[480, 800]} sizes="(min-width: 960px) 24vw, 60vw" />
-            <figcaption data-pt="Handbemalt, mit kleinen Fehlern in der Glasur.">Handbemalt, mit kleinen Fehlern in der Glasur.</figcaption>
-          </figure>
         </div>
       </div>
     </section>
@@ -257,8 +260,13 @@ const milkOpts = [
             {cafe.address.zip} {cafe.address.city}
           </address>
           <p data-pt="De metro ligeiro até Kröpcke, depois três minutos a pé.">Mit der Stadtbahn bis Kröpcke, von dort drei Minuten zu Fuß.</p>
+          <p class="cta cta--kontakt">
+            <a class="btn" href={`tel:${cafe.phoneHref}`} data-pt="Ligar">Anrufen</a>
+            <a class="btn btn--ghost" href="https://www.google.com/maps/search/?api=1&query=Kachelgasse+7+30159+Hannover" target="_blank" rel="noopener" data-pt="Como chegar">Route</a>
+          </p>
           <h3 data-pt="Reservar?">Reservieren?</h3>
-          <p data-pt="Não é preciso. Entra, escolhe um lugar ao balcão e pede uma bica.">Nicht nötig. Komm herein, such dir einen Platz an der Theke und bestell eine Bica.</p>
+          <p data-pt="Não é preciso para um café. Para o escritório ou uma festa, encomenda aqui:">Für einen Kaffee nicht nötig. Fürs Büro oder eine Feier bestellen Sie hier:</p>
+          <a class="cta__link" href="#buero" data-pt="Pastéis para o escritório →">Pastéis fürs Büro →</a>
         </div>
       </div>
     </section>
@@ -266,7 +274,7 @@ const milkOpts = [
 
   <footer class="foot">
     <div class="foot__in">
-      <p>{cafe.name} · {cafe.address.street}, {cafe.address.zip} {cafe.address.city}</p>
+      <p>{cafe.name} · {cafe.address.street}, {cafe.address.zip} {cafe.address.city} · <a href={`tel:${cafe.phoneHref}`}>{cafe.phone}</a></p>
       <p><a href={`${base}impressum/`}>Impressum</a> · <a href={`${base}datenschutz/`}>Datenschutz</a></p>
     </div>
   </footer>
@@ -278,4 +286,5 @@ const milkOpts = [
   <script>
     import '../scripts/page.js';
   </script>
+  <script is:inline src={`${import.meta.env.BASE_URL}buero.js`} defer></script>
 </Base>

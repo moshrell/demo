@@ -113,7 +113,7 @@ main { position: relative; z-index: 2; }
 .station__body { margin-top: 16px; max-width: 33ch; }
 .station__act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 24px; }
 .hint { display: flex; align-items: center; gap: 10px; font: 400 0.68rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.hint i { width: 1px; height: 34px; background: linear-gradient(to top, transparent, var(--ink) 50%, transparent) 0 0 / 100% 200%; animation: rise 2.4s linear infinite; }
+.hint i { width: 1px; height: 34px; background: linear-gradient(to top, transparent, var(--ink) 50%, transparent) 0 0 / 100% 200%; animation: rise 2.4s linear 2; } /* WCAG 2.2.2: ~5 s */
 @keyframes rise { from { background-position: 0 0; } to { background-position: 0 200%; } }
 
 /* шильдик с данными капсулы */

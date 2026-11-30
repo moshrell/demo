@@ -51,3 +51,7 @@ Telefon nur aus den offiziellen «Drama Numbers» der Bundesnetzagentur (z. B. B
 ## Performance (17.11.2026)
 - Ohne Grafikchip (Software-WebGL wie bei Messrobotern/PageSpeed, erkannt per WEBGL_debug_renderer_info) schlanker Ersatz statt 3D/Dauer-Animation; mit Grafikchip unverändert.
 - Bei neuen Änderungen: Lighthouse mobil prüfen (Ziel: TBT unter 200 ms, CLS unter 0,1). Nicht die GPU-Erkennung entfernen.
+
+## Ревизия 30.11.2026
+- Зоны нажатия в шапке/подвале ≥ 44 px (в т. ч. телефон Notdienst), skip-ссылка на Impressum/Datenschutz, CLS на /heizung/ (первый вопрос виден до скрипта), `images.mjs` делает вариант в полную ширину исходника (1376), демо-телефоны 030 23125 44x, пульс-подсказка 3D-сцен 3 раза (~5 с) вместо бесконечного (WCAG 2.2.2).
+- Оставшиеся находки аудита объяснены в `regress.config.json`.

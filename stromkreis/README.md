@@ -44,3 +44,7 @@ UI-каноны: 8-pt шкала отступов (`--space-*`), тап-зоны
 ## Performance (17.11.2026)
 - Ohne Grafikchip (Software-WebGL wie bei Messrobotern/PageSpeed, erkannt per WEBGL_debug_renderer_info) schlanker Ersatz statt 3D/Dauer-Animation; mit Grafikchip unverändert.
 - Bei neuen Änderungen: Lighthouse mobil prüfen (Ziel: TBT unter 200 ms, CLS unter 0,1). Nicht die GPU-Erkennung entfernen.
+
+## Ревизия 30.11.2026
+- Без видеокарты (программный WebGL: PageSpeed/Lighthouse, старые телефоны) или без WebGL: решение принимается inline-скриптом до первой отрисовки (класс `gl-soft` на `<html>`, кэш в sessionStorage) → сразу компактная высота, без прыжка вёрстки; вместо пустого блока постер `img/haus-poster*.webp` — кадр освещённого дома из самой сцены (снят в облаке через SwiftShader 30.11).
+- «1/5» в Wallbox-Check читаемым цветом, preload Sofia Sans (Condensed) против CLS на страницах услуг, подсказка «Leuchtenden Raum antippen» светится ~5 с, а не бесконечно (WCAG 2.2.2).

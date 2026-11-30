@@ -1,6 +1,8 @@
 ---
 // SEO + KI-Sichtbarkeit (AIO). Demos: noindex (index = false). Beim Kundenstart: index = true.
 import '@fontsource-variable/sofia-sans-condensed';
+import fCond from '@fontsource-variable/sofia-sans-condensed/files/sofia-sans-condensed-latin-wght-normal.woff2?url';
+import fSans from '@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2?url';
 import '@fontsource-variable/sofia-sans';
 import '@fontsource-variable/martian-mono';
 import '../styles/global.css';
@@ -39,6 +41,8 @@ const path = Astro.url.pathname;
 <html lang="de">
   <head>
     <meta charset="utf-8" />
+    <link rel="preload" href={fCond} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fSans} as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#141210" />
     <title>{title}</title>

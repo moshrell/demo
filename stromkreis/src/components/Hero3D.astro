@@ -6,9 +6,35 @@ import leistungen from '../data/leistungen.json';
 const svc = Object.fromEntries(leistungen.map((l, i) => [l.slug, { f: `F${i + 1}`, nav: l.nav }]));
 const base = import.meta.env.BASE_URL;
 ---
+<script is:inline>
+  // vor dem ersten Bild: ohne Grafikchip (Software-GL) oder ohne WebGL gleich der schlanke Ersatz, kein Sprung der Seite
+  (function () {
+    var k = 'sk-gl', v = null;
+    try { v = sessionStorage.getItem(k); } catch (e) { console.error('[hero] sessionStorage', e); }
+    if (v === null) {
+      v = '0';
+      try {
+        var c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+        if (!gl) v = '1';
+        else {
+          var i = gl.getExtension('WEBGL_debug_renderer_info'), n = i ? String(gl.getParameter(i.UNMASKED_RENDERER_WEBGL)) : '';
+          if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(n)) v = '1';
+          var l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
+        }
+      } catch (e) { console.error('[hero] GPU-Erkennung', e); }
+      try { sessionStorage.setItem(k, v); } catch (e) { console.error('[hero] sessionStorage', e); }
+    }
+    if (v === '1') document.documentElement.classList.add('gl-soft');
+  })();
+</script>
 <section class="h3 night" data-h3 data-svc={JSON.stringify(svc)} aria-label="Haus im Schnitt: Räume gehen nacheinander an">
   <div class="h3__pin">
-    <div class="h3__stage"><canvas data-c aria-hidden="true"></canvas></div>
+    <div class="h3__stage"><canvas data-c aria-hidden="true"></canvas>
+      <picture class="h3__poster">
+        <source media="(min-aspect-ratio: 1/1)" srcset={`${base}img/haus-poster-breit.webp`} width="2560" height="1408" />
+        <img src={`${base}img/haus-poster.webp`} width="1000" height="992" alt="Haus im Schnitt bei Nacht, alle Räume beleuchtet" loading="lazy" decoding="async" />
+      </picture>
+    </div>
     <canvas class="h3__spark" data-spark aria-hidden="true"></canvas>
     <div class="h3__top">
       <p class="h3__kicker"><span class="strip">{site.name}</span></p>
@@ -31,12 +57,18 @@ const base = import.meta.env.BASE_URL;
     </aside>
   </div>
 </section>
-<noscript><style>.h3{height:auto;min-height:70svh}</style></noscript>
+<noscript><style>.h3{height:auto;min-height:70svh}.h3__poster{display:block}</style></noscript>
 <div class="dawn" aria-hidden="true"></div>
 
 <style>
   .h3 { position: relative; height: 420svh; background: radial-gradient(120% 80% at 50% 0%, #1a2540 0%, #0b0f1a 60%, #06080e 100%); color: var(--color-ink); }
-  .h3[data-fail] { height: auto; min-height: 70svh; }
+  .h3[data-fail], :global(html.gl-soft) .h3 { height: auto; min-height: 70svh; }
+  .h3__poster { display: none; position: absolute; inset: 0; }
+  .h3__poster img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 62%;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); mask-composite: intersect; }
+  @media (min-aspect-ratio: 1/1) and (min-width: 48rem) { .h3__poster { left: 30%; } } /* breit: Haus rechts, Titel links frei */
+  .h3[data-fail] .h3__poster, :global(html.gl-soft) .h3__poster { display: block; }
   .h3__pin { position: sticky; top: var(--head-h); height: calc(100svh - var(--head-h) - var(--bar-h) - env(safe-area-inset-bottom)); min-height: 26rem; overflow: hidden; }
   .h3__stage, .h3__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
   .h3__spark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -47,7 +79,7 @@ const base = import.meta.env.BASE_URL;
   .h3__pin.is-scrolled .h3__top { opacity: 0; transform: translateY(-0.5rem); }
   .h3__tip { position: absolute; top: var(--space-lg); left: 0; right: 0; z-index: 2; margin: 0; padding: 0 var(--gutter); text-align: center; font: 500 clamp(1.05rem, min(5.2vw, 5.5vh), 1.5rem) / 1.25 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: oklch(92% 0.09 80); text-shadow: 0 0 0.6rem oklch(80% 0.17 70 / 0.85), 0 0 1.6rem oklch(75% 0.18 60 / 0.55); opacity: 0; transform: translateY(-0.5rem); pointer-events: none; transition: opacity 0.4s, transform 0.4s; }
   .h3__pin.is-scrolled:not([data-room]) .h3__tip { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: no-preference) { .h3__pin.is-scrolled:not([data-room]) .h3__tip { animation: h3-glow 2.6s ease-in-out infinite; } }
+  @media (prefers-reduced-motion: no-preference) { .h3__pin.is-scrolled:not([data-room]) .h3__tip { animation: h3-glow 2.6s ease-in-out 2; /* WCAG 2.2.2: ~5 s, dann ruhig */ } }
   @keyframes h3-glow { 0%, 100% { text-shadow: 0 0 0.5rem oklch(80% 0.17 70 / 0.7), 0 0 1.2rem oklch(75% 0.18 60 / 0.4); opacity: 0.88; } 45% { text-shadow: 0 0 0.8rem oklch(85% 0.17 75 / 1), 0 0 2.2rem oklch(75% 0.18 60 / 0.75); opacity: 1; } 52% { opacity: 0.8; } 58% { opacity: 1; } }
   .h3__foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: var(--space-sm); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); transition: opacity 0.4s; }
   .h3__hint { margin: 0; font: 500 var(--text-xs) / 1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-2); white-space: nowrap; }
@@ -99,7 +131,7 @@ const base = import.meta.env.BASE_URL;
   addEventListener('pageshow', (e) => { if (!e.persisted && !location.hash && navType !== 'back_forward') scrollTo(0, 0); });
   (async () => {
     let hero: Awaited<ReturnType<typeof createHero>>;
-    if (softwareGL()) { hint.textContent = ''; sec.setAttribute('data-fail', ''); return; } // ohne Grafikchip: schlanker Ersatz
+    if (document.documentElement.classList.contains('gl-soft') || softwareGL()) { hint.textContent = ''; sec.setAttribute('data-fail', ''); return; } // ohne Grafikchip: schlanker Ersatz
     try { hero = await createHero(cv, base, [...order]); } catch (e) { console.error(e); hint.textContent = ''; sec.setAttribute('data-fail', ''); return; }
     sec.setAttribute('data-ready', ''); hero.resize();
     (window as any).__hero = hero;

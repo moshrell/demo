@@ -1,0 +1,21 @@
+{
+  "build": "npm run build",
+  "ignore": [
+    {
+      "re": "мутной на экранах 2×.*(leistung-|zaehler-neu|team\\.webp)",
+      "why": "größere Originale gibt es nicht (896/1376 px); quer und am PC auf 2× leicht weich"
+    },
+    {
+      "re": "обрезан текст: span\\.soot",
+      "why": "leeres Deko-Element (Ruß-Fläche), kein Text"
+    },
+    {
+      "re": "не все картинки загрузились",
+      "why": "lazy: Leistungsbilder im Querkarussell laden beim Wischen (geprüft 30.11)"
+    },
+    {
+      "re": "мутной на экранах 2×.*haus-poster",
+      "why": "Ersatzbild ohne Grafikchip: 1000/2560 px, object-fit contain; Messung im Test mit cover-Fläche"
+    }
+  ]
+}

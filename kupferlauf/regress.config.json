@@ -1,9 +1,29 @@
 {
   "build": "npm run build",
   "ignore": [
-    { "re": "пропали поля plz", "why": "PLZ-Feld nimmt nur Ziffern (plzUpdate); der Test tippt «Test N», es bleibt nichts zu speichern. Mit Ziffern wird gespeichert." },
-    { "re": "шрифтом < 16px.*-foto", "why": "type=file: iOS zoomt bei Dateiauswahl nicht" },
-    { "re": "обрезан текст: (h2|span)\\.sr-only", "why": "visuell versteckte Texte für Screenreader" },
-    { "re": "зона нажатия.*«prüfen wir gemeinsam»", "why": "Link im Fließtext einer figcaption (Satzteil), kein eigenständiges Bedienelement" }
+    {
+      "re": "пропали поля plz",
+      "why": "PLZ-Feld nimmt nur Ziffern (plzUpdate); der Test tippt «Test N», es bleibt nichts zu speichern. Mit Ziffern wird gespeichert."
+    },
+    {
+      "re": "шрифтом < 16px.*-foto",
+      "why": "type=file: iOS zoomt bei Dateiauswahl nicht"
+    },
+    {
+      "re": "обрезан текст: (h2|span)\\.sr-only",
+      "why": "visuell versteckte Texte für Screenreader"
+    },
+    {
+      "re": "зона нажатия.*«prüfen wir gemeinsam»",
+      "why": "Link im Fließtext einer figcaption (Satzteil), kein eigenständiges Bedienelement"
+    },
+    {
+      "re": "мутной на экранах 2×.*hero-kupfer-breit",
+      "why": "srcset bis 1376w (= Original); der Test läuft mit 1×, auf 2×-Geräten nimmt der Browser die größere Variante, größer gibt es nicht"
+    },
+    {
+      "re": "мутной на экранах 2×.*(bad|heiz)-poster-wide",
+      "why": "Poster nur für den Fall ohne WebGL, 712 px aus dem 3D-Render; kurz sichtbar, bis die Szene lädt"
+    }
   ]
 }

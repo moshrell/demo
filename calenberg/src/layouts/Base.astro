@@ -59,7 +59,7 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
     <slot />
     <footer class="fuss">
       <div class="fuss__in">
-        <div class="zeit" role="img" aria-label="Uhr: aktuelle Ortszeit in Hannover">
+        <div class="zeit" role="button" tabindex="0" aria-pressed="false" aria-label="Uhr: aktuelle Ortszeit in Hannover. Tippen hält die Uhr an.">
           <p class="zeit__ort"><span class="zeit__stunden" data-uhr>--:--</span><span class="zeit__sek" data-uhr-s>:--</span><span class="zeit__label">Ortszeit in Hannover</span></p>
           <div class="zeit__spur"><span class="zeit__zeiger" data-zeiger></span></div>
           <p class="zeit__skala"><span>0</span><span>15</span><span>30</span><span>45</span></p>
@@ -93,7 +93,17 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
           }
         };
         z.style.setProperty('--n', reduce ? '60' : '360');
-        tick(); setInterval(tick, 80);
+        let iv = setInterval(tick, 80); tick();
+        // WCAG 2.2.2: Tippen hält die laufende Anzeige an und startet sie wieder
+        const box = document.querySelector<HTMLElement>('.zeit'), lbl = document.querySelector<HTMLElement>('.zeit__label');
+        const toggle = () => {
+          const stop = iv !== 0;
+          if (stop) { clearInterval(iv); iv = 0; } else { tick(); iv = setInterval(tick, 80); }
+          box?.setAttribute('aria-pressed', String(stop));
+          if (lbl) lbl.textContent = stop ? 'Angehalten, tippen zum Weiterlaufen' : 'Ortszeit in Hannover';
+        };
+        box?.addEventListener('click', toggle);
+        box?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
       }
     </script>
   </body>

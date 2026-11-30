@@ -66,6 +66,7 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
             <h2>So tickt die Eins von innen.</h2>
             <p class="held__lede">Das Werk in der Eins: Kaliber C 01. Es läuft hier in Zeitlupe. Scrollen Sie, dann öffnet es sich Schicht für Schicht.</p>
             <p class="weiter" aria-hidden="true">Nach unten wischen: das Werk öffnet sich</p>
+            <button class="held__pause" type="button" data-pause aria-pressed="false">Werk anhalten</button>
           </div>
           {werk.stations.map((s) => (
             <article class="station" data-station>
@@ -309,8 +310,11 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
   @keyframes puls { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.4); opacity: 0; } }
   @keyframes dreh { to { transform: rotate(1turn); } }
   .weiter { margin-top: clamp(0.5rem, 1.6svh, 1rem); color: var(--tinte-2); font-size: 0.92rem; }
-  .weiter::before { content: '↓'; display: inline-block; margin-right: 0.5rem; color: var(--stahl); animation: runter 1.8s ease-in-out infinite; }
+  .weiter::before { content: '↓'; display: inline-block; margin-right: 0.5rem; color: var(--stahl); animation: runter 1.8s ease-in-out 3; /* WCAG 2.2.2: ~5 s */ }
   @keyframes runter { 50% { transform: translateY(4px); } }
+  .held__pause { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.25rem; padding: 0; border: 0; background: none; color: var(--tinte-2); font: inherit; font-size: 0.92rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  .held__pause:hover { color: var(--stahl); }
+  html:not(.js) .held__pause { display: none; }
   .station h2 { font-size: clamp(1.75rem, 7.4vw, 3rem); }
   .station__txt { margin-top: 0.6rem; color: var(--tinte-2); max-width: 34em; }
   .station__fig { display: flex; align-items: baseline; gap: 0.9rem; margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--linie); color: var(--tinte-2); font-size: 0.95rem; max-width: 30em; }
@@ -665,6 +669,9 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
   const held = document.querySelector<HTMLElement>('[data-held]')!;
   const stations = [...document.querySelectorAll<HTMLElement>('[data-station]')];
   const FULL = 60;
+  let paused = false; // WCAG 2.2.2: Besucher kann den Lauf anhalten
+  const pauseBtn = document.querySelector<HTMLButtonElement>('[data-pause]');
+  pauseBtn?.addEventListener('click', () => { paused = !paused; pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.textContent = paused ? 'Werk weiterlaufen lassen' : 'Werk anhalten'; });
   let pressed = false, reserve = FULL, cur = 0, target = 0, last = 0;
   let windF = 0, teeth = 0, accW = 0;          // winding: frame inside the tooth, teeth wound so far
   let runT = 0, accR = 0, runA = 0, heroA = 1;  // running: frames played in total, fade of the running layers, fade of all hero layers
@@ -724,7 +731,7 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
       if (!reduce) { accW += dt * 18; while (accW >= 1) { accW -= 1; windF++; if (windF === WIND) { windF = 0; teeth++; if (navigator.vibrate) navigator.vibrate(6); } } }
     } else if (windF !== 0) { accW += dt * 18; while (accW >= 1 && windF !== 0) { accW -= 1; windF = (windF + 1) % WIND; if (windF === 0) teeth++; } }
     // running: starts with the first hour of reserve
-    const runs = reserve > 0 && !reduce && runReady();
+    const runs = reserve > 0 && !reduce && !paused && runReady();
     runA = Math.min(1, Math.max(0, runA + (runs ? dt / 0.4 : -dt / 0.4)));
     if (runA > 0) { accR += dt * 24; while (accR >= 1) { accR -= 1; runT++; } }
     if (!exploding) {

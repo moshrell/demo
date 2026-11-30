@@ -1,6 +1,16 @@
 {
   "ignore": [
-    { "re": "пропали поля initialen", "why": "Поле инициалов само приводит ввод к буквам в верхнем регистре: «Test 3» → «TEST», данные не теряются" },
-    { "re": "обрезан текст: span\\.lupe__bild", "why": "Лупа с overflow:hidden, текста нет" }
+    {
+      "re": "пропали поля initialen",
+      "why": "Поле инициалов само приводит ввод к буквам в верхнем регистре: «Test 3» → «TEST», данные не теряются"
+    },
+    {
+      "re": "обрезан текст: span\\.lupe__bild",
+      "why": "Лупа с overflow:hidden, текста нет"
+    },
+    {
+      "re": "не все картинки загрузились",
+      "why": "lazy-Bilder in ausgeblendeten Konfigurator-Varianten und auf diesem Bildschirm unsichtbare Spec-Bilder (geprüft 27.11 mit separatem Lauf)"
+    }
   ]
 }

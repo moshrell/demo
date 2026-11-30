@@ -26,7 +26,7 @@ button { font: inherit; color: inherit; }
 .legal a { color: var(--stahl); }
 .fuss { background: var(--nacht); color: var(--hell); padding: clamp(3.5rem, 9vw, 7rem) var(--gutter) 2rem; }
 .fuss__in { max-width: var(--breit); margin: auto; }
-.zeit { margin-bottom: clamp(2.5rem, 7vw, 5rem); }
+.zeit { margin-bottom: clamp(2.5rem, 7vw, 5rem); cursor: pointer; }
 .zeit__ort { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.15em; font-family: var(--display); font-weight: 300; font-stretch: 112%; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
 .zeit__stunden { font-size: clamp(3.6rem, 16vw, 9rem); letter-spacing: -0.01em; }
 .zeit__sek { font-size: clamp(1.6rem, 6vw, 3.4rem); color: var(--rose-hell); }

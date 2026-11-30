@@ -3,7 +3,7 @@
 import { cpSync, existsSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const target = resolve('..', 'kravets-site', 'public', 'vorschau', 'uhren', 'calenberg');
+const target = resolve('..', 'kravets-site', 'public', 'vorschau', 'handwerk', 'calenberg');
 if (!existsSync(resolve('..', 'kravets-site', 'public'))) {
   console.error('[publish] не найдена папка kravets-site рядом с проектом');
   process.exit(1);

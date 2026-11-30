@@ -2,6 +2,8 @@
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/hanken-grotesk/index.css';
 import '@fontsource-variable/martian-mono/index.css';
+import fAny from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url';
+import fHank from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import site from '../data/site.json';
 const { title = site.name, description = '', shell = false } = Astro.props;
@@ -11,6 +13,8 @@ const base = import.meta.env.BASE_URL;
 <html lang="de">
   <head>
     <meta charset="utf-8" />
+    <link rel="preload" href={fAny} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fHank} as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />

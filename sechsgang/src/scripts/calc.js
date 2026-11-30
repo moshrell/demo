@@ -98,12 +98,12 @@ function init() {
   range.addEventListener('input', () => { state.km = Number(range.value); touch(); });
   km.addEventListener('input', () => {
     const v = Math.round(Number(km.value));
-    state.km = Number.isFinite(v) && v > 0 ? Math.min(2000, v) : 10;
+    state.km = Number.isFinite(v) && v >= 10 ? Math.min(2000, v) : 10;
     state.touched = true; save();
     range.value = String(Math.min(1500, Math.max(10, state.km)));
     // beim Tippen Feld nicht überschreiben, nur Rechnung aktualisieren
     const { rows, total } = compute();
-    rowsEl.replaceChildren(...rows.map(([k, val]) => { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = val; d.append(dt, dd); return d; }));
+    rowsEl.replaceChildren(...rows.map(([k, val], i) => { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = val; if (i === 0) dd.style.fontFamily = 'inherit'; d.append(dt, dd); return d; }));
     totalEl.textContent = euro(total);
     const n = rows.length - 1; countEl.textContent = `${n} ${n === 1 ? 'Position' : 'Positionen'}`;
     window.sgCalc = { rows, total };

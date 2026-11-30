@@ -289,3 +289,33 @@ html:not(.js) .p-num { opacity: 0.6; }
 }
 
 .shifthint[data-done] { display: none; }
+
+/* Preise auf Karten und in den Gang-Köpfen (24.11.2026) */
+.card__p { font: 700 0.78rem/1.2 var(--font-mono); color: var(--signal); font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
+.p-price { font: 500 0.98rem/1.45 var(--font-body); color: var(--muted); max-width: 36rem; margin-top: 0.15rem; }
+.p-price b { color: var(--signal-ink); font-weight: 700; }
+.panel--n .display { font-size: clamp(2.1rem, 9.6vw, 4.6rem); }
+
+/* Ревизия /arbeiten 30.11.2026 */
+/* Telefon quer: Kulisse rechts wie am PC, statt unten (vorher blieben 163 px für den Inhalt) */
+@media (orientation: landscape) and (max-height: 540px) and (width < 900px) {
+  .dock__open { display: none !important; }
+  .js .cockpit { grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) min(270px, 36vw); }
+  .top { grid-column: 1 / -1; padding-block: .35rem; }
+  .stage { grid-area: 2 / 1; }
+  .dock { border-top: 0; border-left: 1px solid #000; grid-area: 2 / 2; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; padding: 12px; overflow-y: auto; box-shadow: -10px 0 26px #00000047; }
+  .gate { max-width: 210px; margin-inline: auto; }
+  .dock__hint { display: none; }
+  .gearlist { position: static; }
+  .panel__in { padding-bottom: 72px; }
+  .display, .panel--n .display { font-size: clamp(1.9rem, 14svh, 3.2rem); }
+  .shifthint { display: none; } /* Hinweis «Hebel unten» passt quer nicht: die Kulisse steht rechts */
+  .doc h1 { font-size: clamp(1.6rem, 11svh, 2.6rem); }
+}
+/* Fingerflächen und Schriftgrößen */
+.brand { min-height: 44px; }
+.doc__top a, .doc a[href$="/sechsgang/"] { display: inline-flex; align-items: center; min-height: 44px; }
+.eyebrow { font-size: .8rem; }
+.dock__speed { font-size: .76rem; }
+/* WCAG 2.2.2: Ring am Schalthebel pulsiert ~5 s, nicht endlos */
+.knob.is-tease { animation-iteration-count: 4; }

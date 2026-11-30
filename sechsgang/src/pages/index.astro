@@ -19,7 +19,7 @@ const wdth: Record<string, number> = { '1': 78, '2': 86, '3': 94, '4': 102, '5':
 ---
 <Base shell title="Sechsgang · Überführung, Fahrzeugsuche, Charter (Demo)" description="Demo-Seite: Fahrzeugdienste mit Schalthebel-Navigation. Betrieb und Personen erfunden.">
   <nav class="nojs-nav" aria-label="Gänge">
-    {site.gears.map((x) => <a href={`#${x.id}`}>{x.key} {x.short}</a>)}
+    {site.gears.map((x) => <a href={`#p-${x.id}`}>{x.key} {x.short}</a>)}
   </nav>
 
   <div class="cockpit" data-cockpit>
@@ -72,7 +72,7 @@ const wdth: Record<string, number> = { '1': 78, '2': 86, '3': 94, '4': 102, '5':
             <p class="lead">Überführung, Fahrzeugsuche, Chauffeur-Charter und die Papiere dazu. Legen Sie den Gang ein, den Sie brauchen.</p>
             <p class="shifthint">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>
-              <span class="shifthint__t">Ziehen Sie den Hebel unten durch die Schaltkulisse. Oder tippen Sie auf eine Karte.</span>
+              <span class="shifthint__t">Hebel unten ziehen oder eine Karte antippen.</span>
             </p>
             <ul class="cards">
               {['1', '2', '3', '4', '5', '6', 'r'].map((id) => (
@@ -81,6 +81,7 @@ const wdth: Record<string, number> = { '1': 78, '2': 86, '3': 94, '4': 102, '5':
                     <span class="card__n">{g(id).key}</span>
                     <span class="card__t">{g(id).title}</span>
                     <span class="card__l">{g(id).line}</span>
+                    {g(id).price && <span class="card__p">{g(id).price}</span>}
                   </a>
                 </li>
               ))}
@@ -97,6 +98,7 @@ const wdth: Record<string, number> = { '1': 78, '2': 86, '3': 94, '4': 102, '5':
               <p class="eyebrow">Gang 1 · Überführung</p>
               <h2 class="p-title" style={`--w:${wdth['1']}`}>Von A nach B, ohne dass Sie fahren.</h2>
               <p class="lead">Wir bringen Ihr Fahrzeug dorthin, wo es gebraucht wird: für Autohäuser, Flotten, Leasing-Rückläufer und Privatkunden.</p>
+              <p class="p-price"><b>ab 119 €</b> auf eigener Achse · <b>ab 219 €</b> auf Anhänger</p>
             </header>
             <figure class="fig"><img src={img('verlad')} width="896" height="1200" alt="Dunkelgrauer Kleinwagen auf der Rampe eines Autotransporters" decoding="async" /></figure>
 
@@ -150,6 +152,7 @@ const wdth: Record<string, number> = { '1': 78, '2': 86, '3': 94, '4': 102, '5':
               <p class="eyebrow">Gang 2 · Fahrzeugsuche</p>
               <h2 class="p-title" style={`--w:${wdth['2']}`}>Wir besorgen das Fahrzeug, das Sie beschreiben.</h2>
               <p class="lead">Wir suchen, prüfen vor Ort und holen ab. Sie treffen die Entscheidung und kaufen selbst.</p>
+              <p class="p-price"><b>490 €</b> Pauschale · Prüfung vor Ort <b>+149 €</b></p>
             </header>
             <figure class="fig"><img src={img('suche')} width="896" height="1200" alt="Reihe gebrauchter Autos auf einem Händlerhof im Abendlicht" decoding="async" /></figure>
             <ol class="steps">
@@ -171,6 +174,7 @@ const wdth: Record<string, number> = { '1': 78, '2': 86, '3': 94, '4': 102, '5':
               <p class="eyebrow">Gang 3 · Charter</p>
               <h2 class="p-title" style={`--w:${wdth['3']}`}>Fahrzeug mit Fahrer für Ihren Anlass.</h2>
               <p class="lead">Ihre Gäste steigen ein, wir kümmern uns um Route, Zeit und Parkplatz. Abgerechnet wird nach Stunden.</p>
+              <p class="p-price"><b>ab 52 €</b> pro Stunde · mindestens 3 Stunden</p>
             </header>
             <figure class="fig"><img src={img('charter')} width="896" height="1200" alt="Dunkler Van wartet abends vor einem Hoteleingang" decoding="async" /></figure>
             <ul class="fleet">
@@ -202,6 +206,7 @@ const wdth: Record<string, number> = { '1': 78, '2': 86, '3': 94, '4': 102, '5':
               <p class="eyebrow">Gang 4 · Papiere</p>
               <h2 class="p-title" style={`--w:${wdth['4']}`}>Kennzeichen und Papiere: das Formelle klären wir.</h2>
               <p class="lead">Ohne die richtigen Papiere rollt kein Fahrzeug. Hier steht, worauf es ankommt.</p>
+              <p class="p-price">Kurzzeitkennzeichen besorgen <b>49 €</b> plus Behördengebühr</p>
             </header>
             <div class="acc">
               {site.papers.map((p, i) => (

@@ -68,9 +68,9 @@
   "elec": {
    "bbox": [
     236,
-    70,
+    73,
     1586,
-    788
+    785
    ],
    "order": "elec.png",
    "dep": "walls",

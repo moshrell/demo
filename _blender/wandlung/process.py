@@ -81,7 +81,9 @@ for p in PREF:
 
     # Fenster, Heizkörper, Elektrik: hängen von der Wandfarbe ab (freigelegte Wand hinter dem alten Teil)
     for g in ('window', 'rad', 'elec'):
-        m = (idb == CATS[g]) | (ids(p, g) == CATS[g]); m = grow(m, 3 if g == 'elec' else 2); bb = bbox(m, 4)
+        m = (idb == CATS[g]) | (ids(p, g) == CATS[g]); m = grow(m, 3 if g == 'elec' else 2)
+        m &= ~grow(idb == CATS['ceil'], 1) | (idb == CATS[g])   # Birne/Kabel vor dem Fenster gehören zur Decken-Ebene
+        bb = bbox(m, 4)
         if g == 'window': o = equalize(-(yy) + 0.15*xx, m)
         elif g == 'rad': o = equalize(xx - 0.4*yy, m)
         else:
@@ -91,7 +93,14 @@ for p in PREF:
         save_order(f'{od}/{g}.png', o, m, bb)
         man['layers'][g] = dict(bbox=bb, order=f'{g}.png', dep='walls',
                                 variants={c: f'{g}-{c}.webp' for c in WALLS})
-        for c in WALLS: save_img(f'{od}/{g}-{c}.webp', load(p, f'{g}_{c}'), bb, q)
+        for c in WALLS:
+            im = load(p, f'{g}_{c}')
+            if g == 'window':   # Spiegelung der alten Birne im neuen Glas entfernen (Decke kann schon neu sein)
+                a = np.array(im).astype(np.float32); med = ndi.median_filter(a, size=(15, 15, 1))
+                b0 = np.array(base).astype(np.float32); mb = ndi.median_filter(b0, size=(15, 15, 1))
+                spot = ((a.mean(-1) - med.mean(-1)) > 28) & ((b0.mean(-1) - mb.mean(-1)) > 28)   # auch im alten Glas: also Spiegelung, kein Griff
+                spot = ndi.binary_dilation(spot, iterations=2); a[spot] = med[spot]; im = Image.fromarray(a.astype(np.uint8))
+            save_img(f'{od}/{g}-{c}.webp', im, bb, q)
 
     # Boden: echte Verlegereihenfolge aus dem order-Render
     fl = {}

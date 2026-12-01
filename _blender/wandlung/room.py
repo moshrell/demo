@@ -136,6 +136,17 @@ m_beige = mat_col('aufputz', (0.78, 0.72, 0.6), 0.5)
 m_white = mat_col('schalter', (0.95, 0.95, 0.94), 0.35)
 m_spot = mat_col('spot', (0.95, 0.95, 0.95), 0.2, emit=((1, 0.92, 0.8), 3))
 m_door = mat_tex('tuer', 'oak_wood_planks', 2.0, 1.0, tint=(0.62, 0.42, 0.25))
+# Stil des Altzustands (Vorschau-Varianten): old=70s (Standard) | 80s (vergilbte Raufaser, Teppichboden) | altbau (Kalkputz grau, alte Dielen)
+OLD = P.get('old', '70s')
+if OLD == '80s':
+    if P['walls'] == 'old': m_wall = mat_tex('raufaser', 'beige_wall_001', 1.2, 1.0, tint=(0.95, 0.86, 0.66), nstr=1.2)
+    if P['ceil'] == 'old': m_ceil = mat_tex('raufaser_d', 'beige_wall_001', 1.0, 1.0, tint=(0.93, 0.87, 0.72), nstr=1.0)
+    m_lino = mat_tex('teppichboden', 'dirty_carpet', 0.8, 1.2, tint=(1.7, 1.45, 1.05))
+    m_base_old = mat_col('leiste_pvc', (0.42, 0.33, 0.24), 0.5)
+elif OLD == 'altbau':
+    if P['walls'] == 'old': m_wall = mat_tex('kalkputz', 'worn_plaster_wall', 0.5, 1.0, tint=(0.88, 0.85, 0.78), nstr=0.8)
+    m_lino = mat_tex('dielen_alt', 'old_wood_floor', 0.6, 1.0, tint=(0.75, 0.6, 0.48))
+
 m_steel = mat_col('stahl', (0.7, 0.7, 0.7), 0.3, metal=1.0)
 
 # ---------------------------------------------------------------- Geometrie
@@ -191,7 +202,7 @@ if P['window'] == 'old':
                   ((x0+w/2-f/2, fy0, z0+f), (x0+w/2+f/2, fy1, z0+h-f)), ((x0+f, fy0, z0+h*0.7), (x0+w/2-f/2, fy1, z0+h*0.7+f*0.8)), ((x0+w/2+f/2, fy0, z0+h*0.7), (x0+w-f, fy1, z0+h*0.7+f*0.8)),
                   ((x0+w/4-0.012, fy0+0.02, z0+h*0.7), (x0+w/4+0.012, fy1-0.02, z0+h)), ((x0+3*w/4-0.012, fy0+0.02, z0+h*0.7), (x0+3*w/4+0.012, fy1-0.02, z0+h))]:
         o = box('rahmen', *a, *b2, m_frame_old); uv_cube(o, 0.3)
-    box('glas', x0, RY+0.105, z0, x0+w, RY+0.11, z0+h, m_glass)
+    box('glas', x0, RY+0.105, z0, x0+w, RY+0.11, z0+h, m_glass).visible_shadow = False   # Sonne fällt durchs Glas
     box('bank', x0-0.07, RY-0.05, z0-0.035, x0+w+0.07, RY+0.07, z0, m_frame_old)
 else:
     fy0, fy1, f = RY+0.04, RY+0.14, 0.085
@@ -201,7 +212,7 @@ else:
         box('pvc', *a, *b2, m_pvc)
     for xx in (x0+w/2-0.13, x0+w/2+0.09):
         box('olive', xx, fy0-0.03, z0+h*0.48, xx+0.04, fy0, z0+h*0.48+0.13, m_white)
-    box('glas', x0, RY+0.09, z0, x0+w, RY+0.095, z0+h, m_glass)
+    box('glas', x0, RY+0.09, z0, x0+w, RY+0.095, z0+h, m_glass).visible_shadow = False
     box('bank', x0-0.04, RY-0.06, z0-0.025, x0+w+0.04, RY+0.06, z0, m_white)
 
 # Heizkörper
@@ -233,7 +244,7 @@ else:
         bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.04, depth=0.006, location=(sx, sy, RZ-0.003))
         bpy.context.object.data.materials.append(m_ring)
         bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.028, depth=0.004, location=(sx, sy, RZ-0.0055))
-        bpy.context.object.data.materials.append(m_led if P.get('live') == '1' else m_refl)
+        bpy.context.object.data.materials.append(m_led if (P.get('live') == '1' and P.get('light', 'abend') == 'abend') else m_refl)
 
 # Elektrik: Steckdosen links an der Wand und neben der Tür, Schalter neben der Tür
 plugs = [(0.0, 1.4, 0.30, 'L'), (0.0, 3.6, 0.30, 'L'), (RX, y0d+wd+0.25, 1.05, 'R'), (RX, 3.4, 0.30, 'R')]
@@ -250,6 +261,8 @@ boards = []
 fl = P['floor']
 if fl == 'old':
     o = box('lino', 0, 0, -0.001, RX, RY, 0.002, m_lino); uv_cube(o)
+elif fl == 'fischgraet':
+    pass
 elif fl in ('parkett', 'vinyl'):
     mat = m_oak if fl == 'parkett' else m_vinyl
     bw, gap = (0.19, 0.002) if fl == 'parkett' else (0.22, 0.0015)
@@ -282,12 +295,15 @@ else:  # Fliesen 60x60, Fugen 3 mm
             o = box('fliese', xa, ya, 0.0, xb, yb, 0.011, m_tile)
             o['order'] = j + i*0.35 + random.uniform(0, 0.1)
             boards.append(o)
+if fl == 'fischgraet':   # Vorschau: Fischgrätparkett als Textur (für die Website später Stab für Stab)
+    o = box('fischgraet', 0, 0, -0.001, RX, RY, 0.012, mat_tex('fischgraet', 'herringbone_parquet', 0.5, 1.3, tint=(0.95, 0.85, 0.72))); uv_cube(o)
 if boards:
     mx = max(o['order'] for o in boards)
     for o in boards: o['order'] = 0.02 + 0.98*o['order']/mx
 
 # ---------------------------------------------------------------- Einziehen (live=1): Möbel, Abendlicht
 LIVE = P.get('live') == '1'
+EVE = LIVE and P.get('light', 'abend') == 'abend'
 def place(name, loc, rot=0.0, keep=None, scale=1.0):
     """glTF von Poly Haven (CC0) laden, auf Boden stellen, drehen (Grad um Z), verschieben."""
     before = set(bpy.data.objects)
@@ -308,15 +324,30 @@ def place(name, loc, rot=0.0, keep=None, scale=1.0):
     for o in meshes: o['live'] = 1
     return pv
 
+if P.get('props') == '1':   # bewohnte Reste vor der Sanierung: Schrankwand, Schaukelstuhl, Kartons, Leiter, Uhr
+    place('vintage_cabinet_01', (0.3, 2.9, 0), rot=-90, scale=0.95)
+    place('Rockingchair_01', (2.9, 2.6, 0), rot=150)
+    place('cardboard_box_01', (3.9, 4.4, 0), rot=20); place('cardboard_box_01', (3.95, 4.35, 0.34), rot=-15, scale=0.9)
+    place('cardboard_box_01', (3.45, 4.6, 0), rot=80)
+    place('wooden_ladder_02', (4.35, 3.0, 0), rot=90, scale=0.95)
+    place('wall_clock', (0.85, RY-0.01, 1.85), rot=0, scale=0.9)
+
 if LIVE:
     # Teppich (Wolle, hell, leichte Struktur) unter Sofa-Ecke und Couchtisch
-    m_rug = mat_col('teppich', (0.33, 0.28, 0.23), 0.95)
-    nt_, b_ = nodes(m_rug); nz = nt_.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 140
-    bmp = nt_.nodes.new('ShaderNodeBump'); bmp.inputs['Strength'].default_value = 0.25
-    nt_.links.new(nz.outputs['Fac'], bmp.inputs['Height']); nt_.links.new(bmp.outputs['Normal'], b_.inputs['Normal'])
+    m_rug = mat_tex('teppich', 'wool_boucle', 2.5, 1.0, nstr=1.2)   # nur Struktur der Wolle, Farbe ruhig
+    nt_, b_ = nodes(m_rug)
+    for l in list(b_.inputs['Base Color'].links): nt_.links.remove(l)
+    b_.inputs['Base Color'].default_value = (0.55, 0.49, 0.41, 1)
     rug = box('teppich', 0.95, 2.15, 0.0, 2.95, 4.35, 0.018, m_rug)
     # Sofa an der linken Wand, Blick in den Raum; Kissen drauf
-    place('sofa_03', (0.48, 3.2, 0), rot=-90, scale=0.85)
+    sofa = place('sofa_03', (0.48, 3.2, 0), rot=-90, scale=0.85)
+    if P.get('sofa') == 'stoff':   # heller Leinenbezug statt braunem Leder
+        m_sofa = mat_tex('leinen', 'rough_linen', 3.0, 1.0, nstr=0.8)
+        nt_, b_ = nodes(m_sofa)
+        for l in list(b_.inputs['Base Color'].links): nt_.links.remove(l)
+        b_.inputs['Base Color'].default_value = (*{'beige': (0.62, 0.56, 0.47), 'blau': (0.30, 0.40, 0.52)}[P.get('bezug', 'beige')], 1)
+        for o in sofa.children_recursive:
+            if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(m_sofa)
     place('throw_pillows_01', (0.4, 3.85, 0.37), rot=-90, scale=0.8)
     place('modern_coffee_table_01', (1.85, 3.25, 0.018), rot=0)
     place('ceramic_vase_02', (1.85, 3.0, 0.41), scale=0.8)
@@ -336,17 +367,17 @@ if LIVE:
     m_brass = mat_col('messing', (0.75, 0.58, 0.32), 0.3, metal=1.0)
     m_shade = mat_col('schirm', (0.96, 0.92, 0.84), 0.8, trans=0.0)
     nt_, b_ = nodes(m_shade); b_.inputs['Subsurface Weight'].default_value = 0.0
-    b_.inputs['Emission Color'].default_value = (1, 0.72, 0.42, 1); b_.inputs['Emission Strength'].default_value = 1.6
+    b_.inputs['Emission Color'].default_value = (1, 0.72, 0.42, 1); b_.inputs['Emission Strength'].default_value = 1.6 if EVE else 0
     bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.15, depth=0.02, location=(lx, ly, 0.01)); bpy.context.object.data.materials.append(m_brass)
     bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.012, depth=1.45, location=(lx, ly, 0.74)); bpy.context.object.data.materials.append(m_brass)
     bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=0.24, radius2=0.17, depth=0.3, end_fill_type='NOTHING', location=(lx, ly, 1.55))
     sh = bpy.context.object; sh.data.materials.append(m_shade); sh.modifiers.new('s', 'SOLIDIFY').thickness = 0.004
     bpy.ops.object.light_add(type='POINT', location=(lx, ly, 1.52)); ll = bpy.context.object.data
-    ll.energy = 60; ll.color = (1, 0.66, 0.36); ll.shadow_soft_size = 0.08
+    ll.energy = 60 if EVE else 0; ll.color = (1, 0.66, 0.36); ll.shadow_soft_size = 0.08
     # Spots: echtes Licht nach unten
     for sx, sy in SPOTS:
         bpy.ops.object.light_add(type='SPOT', location=(sx, sy, RZ-0.02)); sp = bpy.context.object.data
-        sp.energy = 9; sp.color = (1, 0.76, 0.5); sp.spot_size = math.radians(85); sp.spot_blend = 0.6; sp.shadow_soft_size = 0.02
+        sp.energy = 9 if EVE else 0; sp.color = (1, 0.76, 0.5); sp.spot_size = math.radians(85); sp.spot_blend = 0.6; sp.shadow_soft_size = 0.02
 
 # ---------------------------------------------------------------- Licht
 world = bpy.data.worlds.new('w'); sc.world = world; world.use_nodes = True
@@ -357,8 +388,8 @@ mp.inputs['Rotation'].default_value[2] = math.radians(float(P.get('hdrirot', '12
 wn.links.new(tc.outputs['Generated'], mp.inputs['Vector']); wn.links.new(mp.outputs['Vector'], env.inputs['Vector'])
 wn.links.new(env.outputs['Color'], wn.nodes['Background'].inputs['Color']); wn.nodes['Background'].inputs['Strength'].default_value = 1.8
 bpy.ops.object.light_add(type='SUN', rotation=(math.radians(60), 0, math.radians(160)))
-sun = bpy.context.object.data; sun.energy = 4.5; sun.angle = math.radians(1.5); sun.color = (1, 0.94, 0.84)
-if LIVE:   # Abend, blaue Stunde draußen: Himmel dunkel und kühl, keine Sonne, Licht kommt von Lampen
+sun = bpy.context.object.data; sun.energy = float(P.get('sun', '4.5')); sun.angle = math.radians(1.5); sun.color = (1, 0.94, 0.84)
+if LIVE and P.get('light', 'abend') == 'abend':   # Abend, blaue Stunde draußen: Himmel dunkel und kühl, keine Sonne, Licht kommt von Lampen
     wn.nodes['Background'].inputs['Strength'].default_value = float(P.get('sky', '0.35'))
     hs = wn.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value = 0.8
     mxs = wn.nodes.new('ShaderNodeMix'); mxs.data_type = 'RGBA'; mxs.blend_type = 'MULTIPLY'; mxs.inputs['Factor'].default_value = 1
@@ -369,7 +400,7 @@ bpy.ops.object.light_add(type='AREA', location=(x0+w/2, RY+0.25, z0+h/2), rotati
 pl = bpy.context.object.data; pl.shape = 'RECTANGLE'; pl.size = w; pl.size_y = h; pl.cycles.is_portal = True
 bpy.ops.object.light_add(type='AREA', location=(RX*0.5, 0.35, 2.3), rotation=(math.radians(68), 0, 0))
 fill = bpy.context.object; fill.data.energy = 90; fill.data.size = 3.0; fill.visible_camera = False; fill.visible_glossy = False; fill.visible_transmission = False; fill.data.color = (1, 0.97, 0.93)
-if LIVE: fill.data.energy = float(P.get('fill', '18')); fill.data.color = (1, 0.8, 0.6)
+if LIVE and P.get('light', 'abend') == 'abend': fill.data.energy = float(P.get('fill', '18')); fill.data.color = (1, 0.8, 0.6)
 
 # ---------------------------------------------------------------- Kamera
 if P['cam'] == 'portrait':

@@ -117,6 +117,10 @@ for p in PREF:
         # Leisten und Fugen (kein Brett): Wert des nächsten Bretts übernehmen
         idx = ndi.distance_transform_edt(~boards, return_distances=False, return_indices=True)
         o = o[idx[0], idx[1]]
+        if p == 'p':   # Hochformat: auf dem Telefon ist nur die Bildmitte zu sehen (quadratische Bühne) → Zeitachse auf den sichtbaren Teil des Bodens verteilen
+            vis = boards & (yy < H * 0.52 + W * 0.5)
+            if vis.any():
+                ref = np.sort(o[vis]); o = np.where(mu, np.searchsorted(ref, o) / len(ref), 0); o = np.clip(o, 0.004, 1)
         save_order(f'{od}/floor-{f}.png', o, mu, bb)
         save_img(f'{od}/floor-{f}.webp', load(p, f'floor_{f}'), bb, q)
         fl[f] = dict(img=f'floor-{f}.webp', order=f'floor-{f}.png')

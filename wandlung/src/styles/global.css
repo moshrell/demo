@@ -1,23 +1,77 @@
+/* Wandlung · Hollenbeck Ausbau & Sanierung
+   Idee: Malerkrepp (Abklebeband) und Bleistiftmarken auf frischer Spachtelung.
+   Farben: Spachtelweiß (kühl, nicht beige), Petrol, Krepp-Gelb, ein Signal-Orange nur für die Hauptaktion. */
+@import '@fontsource/familjen-grotesk/500.css';
+@import '@fontsource/familjen-grotesk/700.css';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/martian-mono/400.css';
+@import '@fontsource/martian-mono/600.css';
+
 :root {
-  --ink: #111;
-  --paper: #fff;
-  --accent: #c8782a;
-  --gutter: clamp(20px, 5vw, 72px);
-  /* Formular-Standard (OrderForm.astro): beim Projektstart an das Design anpassen */
-  --muted: #55555a;
-  --rule: #d8d8dc;
-  --alert: #9b2c1d;
+  --paper: #eff1ee;
+  --paper-2: #e3e7e3;
+  --ink: #123a40;
+  --ink-2: #0b282d;
+  --muted: #4d6266;
+  --tape: #e9d9a3;
+  --tape-2: #dcc787;
+  --tape-ink: #3d3418;
+  --accent: #c94a1f;
+  --accent-ink: #fff;
+  --rule: #c3cbc8;
+  --alert: #a3260b;
   --focus: #1b5fd1;
-  --radius: 6px;
-  --text-sm: 0.875rem;
+  --radius: 4px;
+  --gutter: clamp(18px, 5vw, 64px);
+  --head: 'Familjen Grotesk', system-ui, sans-serif;
+  --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --mono: 'Martian Mono', ui-monospace, monospace;
+  --text-sm: 0.9rem;
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-smd: 0.75rem;
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-xl: 3rem;
+  --bar-h: 0px;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 system-ui, sans-serif; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 var(--body); overflow-x: clip; }
 img { max-width: 100%; display: block; }
+h1, h2, h3 { font-family: var(--head); font-weight: 700; line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); }
+h3 { font-size: 1.25rem; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-size: 0.85em; letter-spacing: -0.02em; }
+.nowrap { white-space: nowrap; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter); }
+.band { padding: clamp(48px, 7vw, 96px) 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Bleistiftlinie mit Maßmarken als Abschnittstrenner */
+.pencil { height: 18px; margin: 0 var(--gutter); background:
+  linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1px no-repeat,
+  repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 48px) 0 3px / 100% 12px no-repeat;
+  opacity: .35; }
+
+/* Malerkrepp-Etikett */
+.tape { display: inline-block; background: var(--tape); color: var(--tape-ink); font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+  padding: 0.3rem 0.7rem; clip-path: polygon(0 6%, 3% 0, 97% 4%, 100% 0, 99% 50%, 100% 96%, 96% 100%, 4% 96%, 0 100%, 1% 50%);
+  transform: rotate(-1.2deg); }
+
+/* Knöpfe */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: 0.7rem 1.2rem; border-radius: var(--radius);
+  font: 700 1rem/1.2 var(--body); text-decoration: none; border: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+.btn--main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn--ink { background: var(--ink); color: var(--paper); }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: filter .15s, transform .15s; } .btn:active { transform: translateY(1px); } }
+.btn:hover { filter: brightness(1.06); }
+
+input, select, textarea, button { font: inherit; }
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink); -webkit-box-shadow: 0 0 0 1000px #fff inset; transition: background-color 9999s ease 0s; }

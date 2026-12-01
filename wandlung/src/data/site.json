@@ -1,15 +1,23 @@
 {
   "name": "Hollenbeck Ausbau & Sanierung",
-  "legalName": "TODO vom Kunden",
-  "address": {
-    "street": "TODO",
-    "zip": "TODO",
-    "city": "TODO"
-  },
-  "email": "TODO",
-  "phone": "030 23125 123",
-  "openingHours": "TODO z. B. Mo-Fr 09:00-17:00",
-  "areaServed": [
-    "TODO Ort"
-  ]
+  "short": "Hollenbeck",
+  "legalName": "Hollenbeck Ausbau & Sanierung GmbH (fiktiv)",
+  "owner": "Jens Hollenbeck",
+  "trade": "Stuckateurmeister",
+  "address": { "street": "Am Kanal 12", "zip": "30926", "city": "Seelze" },
+  "email": "post@hollenbeck-demo.de",
+  "phone": "05137 000 123",
+  "phoneHref": "+495137000123",
+  "openingHours": "Mo-Fr 07:00-16:30",
+  "hours": [[1,7,0,16,30],[2,7,0,16,30],[3,7,0,16,30],[4,7,0,16,30],[5,7,0,14,0]],
+  "areaServed": ["Seelze", "Garbsen", "Gehrden", "Ronnenberg", "Barsinghausen", "Wunstorf", "Hannover"],
+  "plz": {
+    "30926": ["Seelze", 0], "30827": ["Garbsen", 0], "30823": ["Garbsen", 0], "30826": ["Garbsen", 0],
+    "30989": ["Gehrden", 0], "30952": ["Ronnenberg", 0], "30890": ["Barsinghausen", 25], "31515": ["Wunstorf", 25],
+    "30453": ["Hannover-Linden", 0], "30449": ["Hannover-Linden", 0], "30451": ["Hannover-Linden", 0], "30455": ["Hannover-Badenstedt", 0],
+    "30457": ["Hannover-Wettbergen", 0], "30419": ["Hannover-Stöcken", 0], "30165": ["Hannover-Vahrenwald", 25], "30167": ["Hannover-Nordstadt", 25],
+    "30169": ["Hannover-Mitte", 25], "30159": ["Hannover-Mitte", 25], "30161": ["Hannover-List", 25], "30171": ["Hannover-Südstadt", 25],
+    "30173": ["Hannover-Südstadt", 25], "30459": ["Hannover-Ricklingen", 0], "30880": ["Laatzen", 25], "30966": ["Hemmingen", 25],
+    "31535": ["Neustadt a. Rbge.", 35], "30853": ["Langenhagen", 35], "31832": ["Springe", 35], "30974": ["Wennigsen", 25]
+  }
 }

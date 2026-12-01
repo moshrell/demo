@@ -1,11 +1,28 @@
 ---
 import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
 const base = import.meta.env.BASE_URL;
 ---
-<Base title="Impressum">
-  <main style="padding:120px var(--gutter);max-width:760px;margin:auto">
+<Base title="Impressum · Hollenbeck (Demo)">
+  <main class="wrap legal">
     <h1>Impressum</h1>
-    <!-- TODO: Pflichtangaben vom Kunden (Name, Anschrift, E-Mail, USt-IdNr., Register) bzw. Datenschutzerklärung -->
-    <p><a href={base}>← Zurück</a></p>
+    <p><strong>Demo-Seite:</strong> Betrieb, Personen und Angaben sind erfunden.</p>
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>{site.legalName}<br />{site.address.street}<br />{site.address.zip} {site.address.city}</p>
+    <p>Vertreten durch den Geschäftsführer: {site.owner}</p>
+    <p>Telefon: {site.phone}<br />E-Mail: {site.email}</p>
+    <p>Handelsregister: TODO (Amtsgericht Hannover, HRB …)<br />Umsatzsteuer-ID: TODO</p>
+    <h2>Berufsrechtliche Angaben</h2>
+    <p>Berufsbezeichnung: Stuckateurmeister (verliehen in Deutschland)<br />Zuständige Kammer: Handwerkskammer Hannover, Berliner Allee 17, 30175 Hannover<br />Eintragung in die Handwerksrolle: TODO<br />Berufsrechtliche Regelung: Handwerksordnung (HwO), einsehbar unter gesetze-im-internet.de</p>
+    <h2>Verbraucherstreitbeilegung</h2>
+    <p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+    <h2>Bildnachweis</h2>
+    <p>Raum: 3D-Visualisierung, in Blender aus Code gebaut. Texturen und Himmel: Poly Haven (CC0).</p>
+    <p><a href={base}>← Zurück zur Startseite</a></p>
   </main>
 </Base>
+<style>
+  .legal { padding-top: 40px; padding-bottom: 80px; max-width: 760px; display: grid; gap: 14px; }
+  .legal h1 { font-size: 2.2rem; }
+  .legal h2 { font-size: 1.25rem; margin-top: 12px; }
+</style>

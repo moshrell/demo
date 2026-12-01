@@ -343,6 +343,31 @@ if P['mode'] == 'order':
     sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'; sc.view_settings.exposure = 0
     sc.render.image_settings.color_depth = '16'; sc.render.image_settings.color_mode = 'BW'
 
+if P['mode'] == 'ids':
+    CAT = [(('wL', 'wR', 'wF', 'wB'), 1), (('decke', 'kabel', 'Sphere', 'Cylinder'), 2),
+           (('lino', 'brett', 'fliese', 'fugenbett', 'leiste'), 3), (('rahmen', 'glas', 'bank', 'pvc', 'olive'), 4),
+           (('rippe', 'rohr', 'flach', 'profil'), 5), (('dose', 'kanal'), 6), (('zarge', 'blatt', 'griff'), 7)]
+    mats = {}
+    def emm(v):
+        if v in mats: return mats[v]
+        m = bpy.data.materials.new(f'id{v}'); m.use_nodes = True; t = m.node_tree
+        t.nodes.remove(t.nodes['Principled BSDF']); e = t.nodes.new('ShaderNodeEmission')
+        e.inputs['Color'].default_value = (v/255, v/255, v/255, 1)
+        t.links.new(e.outputs[0], t.nodes['Material Output'].inputs['Surface']); mats[v] = m; return m
+    for o in sc.objects:
+        if o.type != 'MESH': continue
+        v = 0
+        for names, c in CAT:
+            if o.name.split('.')[0] in names: v = c*30
+        o.data.materials.clear(); o.data.materials.append(emm(v))
+    sc.world = None
+    for o in list(sc.objects):
+        if o.type == 'LIGHT': bpy.data.objects.remove(o)
+    sc.cycles.samples = 1; sc.cycles.use_denoising = False; sc.cycles.use_adaptive_sampling = False; sc.cycles.max_bounces = 0
+    sc.cycles.pixel_filter_type = 'BOX'; sc.cycles.filter_width = 0.01
+    sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'; sc.view_settings.exposure = 0
+    sc.render.image_settings.color_mode = 'BW'
+
 sc.render.filepath = P['out']
 bpy.ops.render.render(write_still=True)
 print('DONE', P['out'])

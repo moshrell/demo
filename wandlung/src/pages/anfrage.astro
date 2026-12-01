@@ -1,0 +1,194 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Besichtigung anfragen · Hollenbeck (Demo)" description="Besichtigung oder Rückruf anfragen, mit Ihrer Auswahl aus dem Sanierungs-Planer.">
+  <main class="aq wrap">
+    <div class="aq__mode" role="tablist" aria-label="Art der Anfrage">
+      <a role="tab" href="#besichtigung" data-tab="full" aria-selected="true">Besichtigung anfragen</a>
+      <a role="tab" href="#rueckruf" data-tab="call" aria-selected="false">Nur Rückruf</a>
+    </div>
+    <h1 data-h>Besichtigung anfragen</h1>
+    <p class="aq__lead" data-lead>Wir rufen Sie an, klären zwei, drei Fragen und kommen zum Aufmaß. Die Besichtigung im Einsatzgebiet ist kostenlos.</p>
+
+    <section class="aq__sel" data-sel aria-labelledby="sel-h">
+      <h2 id="sel-h" class="aq__h2">Ihre Auswahl aus dem Planer</h2>
+      <ul data-items role="list"></ul>
+      <p class="aq__sum"><span>Richtpreis</span> <strong class="mono" data-total>–</strong></p>
+      <p class="aq__days" data-days></p>
+      <p class="aq__empty" data-empty hidden>Noch nichts ausgewählt. <a href={`${base}#planer`}>Zum Planer</a> oder einfach unten beschreiben, was gemacht werden soll.</p>
+      <a class="aq__edit" href={`${base}#planer`} data-edit>Auswahl ändern</a>
+    </section>
+
+    <form class="aq__f" data-form novalidate>
+      <fieldset data-only="full">
+        <legend>Das Objekt</legend>
+        <div class="aq__chips" role="radiogroup" aria-label="Art des Objekts">
+          <label class="chip"><input type="radio" name="objekt" value="Wohnung" checked /><span>Wohnung</span></label>
+          <label class="chip"><input type="radio" name="objekt" value="Haus" /><span>Haus</span></label>
+          <label class="chip"><input type="radio" name="objekt" value="Mehrere Wohnungen" /><span>Mehrere Wohnungen</span></label>
+        </div>
+        <div class="aq__two">
+          <div class="fld"><label for="f-bj">Baujahr <span class="opt">(ungefähr)</span></label>
+            <select id="f-bj" name="baujahr"><option value="">Bitte wählen</option><option>vor 1950</option><option>1950–1969</option><option>1970–1989</option><option>1990–2009</option><option>ab 2010</option><option>weiß ich nicht</option></select></div>
+          <div class="fld"><label for="f-plz">PLZ des Objekts</label>
+            <input id="f-plz" name="plz" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="z. B. 30926" /></div>
+        </div>
+        <div class="fld"><label for="f-start">Wann soll es losgehen?</label>
+          <select id="f-start" name="start"><option value="">Bitte wählen</option><option>So bald wie möglich</option><option>In 1–3 Monaten</option><option>In 3–6 Monaten</option><option>Noch offen (z. B. vor dem Kauf)</option></select></div>
+        <div class="fld"><label for="f-foto">Fotos <span class="opt">(optional, Demo: wird nicht hochgeladen)</span></label>
+          <input id="f-foto" name="foto" type="file" accept="image/*" multiple /></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Ihre Angaben</legend>
+        <div class="fld"><label for="f-name">Name</label>
+          <input id="f-name" name="name" autocomplete="name" placeholder="Vor- und Nachname" maxlength="200" required aria-describedby="e-name" />
+          <p class="err" id="e-name" hidden>Bitte geben Sie Ihren Namen an.</p></div>
+        <div class="fld"><label for="f-tel">Telefon</label>
+          <input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 0511 23125 123" maxlength="40" required aria-describedby="e-tel" />
+          <p class="err" id="e-tel" hidden>Bitte geben Sie eine Telefonnummer an, unter der wir Sie erreichen.</p></div>
+        <div class="fld"><label for="f-zeit">Wann erreichen wir Sie am besten?</label>
+          <select id="f-zeit" name="zeit"><option>Egal</option><option>Vormittags (8–12 Uhr)</option><option>Mittags (12–14 Uhr)</option><option>Nachmittags (14–17 Uhr)</option></select></div>
+        <div class="fld" data-only="full"><label for="f-mail">E-Mail <span class="opt">(optional)</span></label>
+          <input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" maxlength="200" aria-describedby="e-mail" />
+          <p class="err" id="e-mail" hidden>Bitte prüfen Sie die E-Mail-Adresse, z. B. name@example.com.</p></div>
+        <div class="fld"><label for="f-note">Nachricht <span class="opt">(optional)</span></label>
+          <textarea id="f-note" name="note" rows="3" maxlength="3000" placeholder="z. B. Wohnung ist bewohnt, Schlüssel bei der Nachbarin, Küche bleibt"></textarea></div>
+      </fieldset>
+
+      <div class="aq__consent">
+        <label class="chk"><input type="checkbox" name="privacy" required aria-describedby="e-priv" />
+          <span>Ich bin einverstanden, dass {site.name} meine Angaben (Name, Telefon, E-Mail, Objektangaben, Auswahl aus dem Planer, Nachricht) zur Bearbeitung meiner Anfrage verwendet. <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Hinweise zum Datenschutz</a> (öffnet neuen Tab)</span></label>
+        <p class="err" id="e-priv" hidden>Bitte stimmen Sie zu, sonst können wir Ihre Anfrage nicht bearbeiten.</p>
+      </div>
+      <div class="aq__bar">
+        <p class="aq__barsum"><span data-barlabel>Richtpreis</span><strong class="mono" data-bartotal>–</strong></p>
+        <button class="btn btn--main" type="submit" data-submit>Anfrage senden</button>
+      </div>
+      <p class="aq__demo">Demo: Es wird nichts gesendet oder gespeichert.</p>
+    </form>
+
+    <section class="aq__done" data-done tabindex="-1" hidden aria-labelledby="done-h">
+      <p class="tape">Aufmaßzettel</p>
+      <h2 id="done-h">Danke, Ihre Anfrage ist angekommen.</h2>
+      <p>So geht es weiter: Wir rufen Sie an, in der Regel am nächsten Werktag, und vereinbaren die Besichtigung.</p>
+      <dl data-donelist></dl>
+      <p class="aq__demo">Demo: Dieses Formular ist eine Vorführung. Es wurde nichts gesendet oder gespeichert.</p>
+      <a class="btn" href={base}>Zurück zur Startseite</a>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .aq { padding-top: 28px; padding-bottom: 72px; max-width: 760px; display: grid; gap: 18px; }
+  .aq__mode { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
+  .aq__mode a { text-align: center; padding: .75rem .5rem; font-weight: 700; text-decoration: none; min-height: 48px; }
+  .aq__mode a[aria-selected='true'] { background: var(--ink); color: var(--paper); }
+  .aq h1 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem); }
+  .aq__lead { color: var(--muted); }
+  .aq__sel { background: #fff; border: 1px solid var(--rule); padding: 18px; display: grid; gap: 8px; position: relative; }
+  .aq__h2 { font-size: 1.1rem; }
+  .aq__sel ul { list-style: none; margin: 0; padding: 0; }
+  .aq__sel :global(li) { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--rule); }
+  .aq__sel :global(li span:last-child) { font-family: var(--mono); font-size: .8rem; white-space: nowrap; }
+  .aq__sum { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-top: 6px; font-weight: 700; }
+  .aq__sum strong { font-size: 1.1rem; }
+  .aq__days, .aq__empty { color: var(--muted); font-size: .92rem; }
+  .aq__edit { font-weight: 700; justify-self: start; padding: .4rem 0; }
+  .aq__f { display: grid; gap: 22px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 14px; }
+  legend { font: 700 1.2rem/1.2 var(--head); margin-bottom: 10px; padding: 0; }
+  .aq__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip input { position: absolute; opacity: 0; }
+  .chip span { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem .9rem; border: 2px solid var(--ink); border-radius: 999px; font-weight: 700; cursor: pointer; }
+  .chip input:checked + span { background: var(--ink); color: var(--paper); }
+  .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .aq__two { display: grid; gap: 14px; }
+  @media (min-width: 560px) { .aq__two { grid-template-columns: 1fr 1fr; } }
+  .fld { display: grid; gap: 6px; min-width: 0; }
+  .fld label { font-weight: 700; font-size: .95rem; }
+  .opt { font-weight: 400; color: var(--muted); }
+  .fld input, .fld select, .fld textarea { width: 100%; min-height: 48px; padding: .65rem .8rem; border: 1px solid var(--ink); border-radius: var(--radius); background: #fff; color: var(--ink); font-size: 1rem; }
+  .fld input[type=file] { padding: .55rem; }
+  .fld input::placeholder, .fld textarea::placeholder { color: #6b7a7d; opacity: 1; }
+  .fld input[aria-invalid='true'] { border-color: var(--alert); box-shadow: inset 0 0 0 1px var(--alert); }
+  .err { color: var(--alert); font-weight: 700; font-size: .9rem; }
+  .err[hidden] { display: none; }
+  .chk { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; font-size: .92rem; line-height: 1.45; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--ink); }
+  .chk.is-invalid span { color: var(--alert); }
+  .aq__bar { position: sticky; bottom: 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; background: var(--paper); border-top: 2px solid var(--ink); }
+  .aq__barsum { display: grid; font-size: .8rem; color: var(--muted); }
+  .aq__barsum strong { color: var(--ink); font-size: 1rem; }
+  .aq__demo { font-size: .85rem; color: var(--muted); }
+  .aq__done { background: #fff; border: 1px solid var(--rule); padding: 28px 20px 22px; display: grid; gap: 12px; }
+  .aq__done .tape { justify-self: start; margin: -2.4rem 0 0 -.4rem; }
+  .aq__done dl { margin: 0; }
+  .aq__done :global(dl div) { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--rule); }
+  .aq__done :global(dt) { color: var(--muted); }
+  .aq__done :global(dd) { margin: 0; text-align: right; font-weight: 700; overflow-wrap: anywhere; }
+  .aq__done .btn { justify-self: start; }
+  [data-mode='call'] [data-only='full'], [data-mode='call'] [data-sel] { display: none; }
+</style>
+
+<script>
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const main = $('.aq'); const form = $<HTMLFormElement>('[data-form]');
+  const FKEY = 'wandlung:anfrage';
+  // Auswahl aus dem Planer
+  let sel: any = null; try { sel = JSON.parse(sessionStorage.getItem('wandlung:plan') || 'null')?.summary; } catch {}
+  const items = $('[data-items]');
+  if (sel && sel.items.length) {
+    items.replaceChildren(...sel.items.map((i: any) => { const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = i.label; const b = document.createElement('span'); b.textContent = i.range; li.append(a, b); return li; }));
+    $('[data-total]').textContent = sel.total; $('[data-bartotal]').textContent = sel.total;
+    $('[data-days]').textContent = `${sel.days} · ${sel.m2} m² · ${sel.windows} ${sel.windows === 1 ? 'Fenster' : 'Fenster'}`;
+  } else { $('[data-empty]').hidden = false; $('[data-edit]').hidden = true; $('.aq__sum').hidden = true; $('[data-bartotal]').textContent = 'nach Besichtigung'; }
+  try { const p = sessionStorage.getItem('wandlung:plz'); const f = form.elements.namedItem('plz') as HTMLInputElement; if (p && !f.value) f.value = p; } catch {}
+
+  // Modus Besichtigung / Rückruf
+  const setMode = () => {
+    const call = location.hash === '#rueckruf';
+    main.dataset.mode = call ? 'call' : 'full';
+    document.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String((t as HTMLElement).dataset.tab === (call ? 'call' : 'full'))));
+    $('[data-h]').textContent = call ? 'Rückruf anfragen' : 'Besichtigung anfragen';
+    $('[data-lead]').textContent = call ? 'Name und Telefon reichen. Wir rufen zurück, in der Regel am nächsten Werktag.' : 'Wir rufen Sie an, klären zwei, drei Fragen und kommen zum Aufmaß. Die Besichtigung im Einsatzgebiet ist kostenlos.';
+    $('[data-submit]').textContent = call ? 'Rückruf anfordern' : 'Anfrage senden';
+  };
+  setMode(); addEventListener('hashchange', setMode);
+  document.querySelector('.bar')?.classList.add('is-hidden');
+
+  // Eingaben gehen nie verloren (sessionStorage, ohne Einwilligung und ohne Dateien)
+  const fields = [...form.querySelectorAll<HTMLInputElement>('input:not([type=checkbox]):not([type=file]), select, textarea')];
+  try { const s = JSON.parse(sessionStorage.getItem(FKEY) || '{}'); fields.forEach((f) => { if (s[f.name] == null) return; if (f.type === 'radio') f.checked = f.value === s[f.name]; else f.value = s[f.name]; }); } catch {}
+  const store = () => { const o: any = {}; fields.forEach((f) => { if (f.type === 'radio') { if (f.checked) o[f.name] = f.value; } else o[f.name] = f.value; }); try { sessionStorage.setItem(FKEY, JSON.stringify(o)); } catch {} };
+  form.addEventListener('input', store); form.addEventListener('change', store);
+
+  const err = (el: HTMLInputElement, on: boolean) => { const e = document.getElementById(el.getAttribute('aria-describedby') || ''); if (e) e.hidden = !on; el.setAttribute('aria-invalid', String(on)); el.closest('.chk')?.classList.toggle('is-invalid', on); };
+  const F = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  ['name', 'tel', 'email'].forEach((n) => F(n).addEventListener('input', () => err(F(n), false)));
+  F('privacy').addEventListener('change', () => err(F('privacy'), false));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const call = main.dataset.mode === 'call'; const bad: HTMLInputElement[] = [];
+    const chk = (el: HTMLInputElement, ok: boolean) => { err(el, !ok); if (!ok) bad.push(el); };
+    chk(F('name'), F('name').value.trim().length > 1);
+    chk(F('tel'), F('tel').value.replace(/\D/g, '').length >= 6);
+    if (!call) chk(F('email'), F('email').value.trim() === '' || F('email').checkValidity());
+    chk(F('privacy'), F('privacy').checked);
+    if (bad.length) { bad[0].focus(); return; }
+    const rows: [string, string][] = [['Art', call ? 'Rückruf' : 'Besichtigung']];
+    if (!call) {
+      if (sel?.items.length) { sel.items.forEach((i: any) => rows.push([i.label, i.range])); rows.push(['Richtpreis', sel.total], ['Dauer', sel.days]); }
+      rows.push(['Objekt', (form.querySelector('input[name=objekt]:checked') as HTMLInputElement).value]);
+      if (F('plz').value) rows.push(['PLZ', F('plz').value]);
+    }
+    rows.push(['Name', F('name').value.trim()], ['Telefon', F('tel').value.trim()], ['Erreichbar', (F('zeit') as any).value]);
+    const dl = $('[data-donelist]');
+    dl.replaceChildren(...rows.map(([k, v]) => { const d = document.createElement('div'); const t = document.createElement('dt'); t.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; d.append(t, dd); return d; }));
+    form.hidden = true; $('[data-sel]').hidden = true; const done = $('[data-done]'); done.hidden = false; done.focus();
+    try { sessionStorage.removeItem(FKEY); } catch {}
+    form.reset();
+  });
+</script>

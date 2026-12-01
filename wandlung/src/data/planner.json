@@ -1,0 +1,39 @@
+{
+  "defaults": { "m2": 24, "windows": 1 },
+  "works": [
+    { "id": "boden", "group": "floor", "label": "Boden", "short": "Boden",
+      "hint": "Alten Belag raus, neu verlegen, neue Sockelleisten",
+      "variants": [
+        { "id": "parkett", "label": "Parkett Eiche", "from": 83, "to": 134, "days": 2 },
+        { "id": "vinyl", "label": "Vinyl-Diele", "from": 53, "to": 89, "days": 2 },
+        { "id": "fliesen", "label": "Fliesen 60 × 60", "from": 88, "to": 144, "days": 3 }
+      ], "unit": "m2" },
+    { "id": "waende", "group": "walls", "label": "Wände", "short": "Wände",
+      "hint": "Tapete runter, spachteln (Q3), zweimal streichen",
+      "variants": [
+        { "id": "kalk", "label": "Kalkweiß", "swatch": "#DCDCD6" },
+        { "id": "salbei", "label": "Salbei", "swatch": "#8E9E88" },
+        { "id": "taube", "label": "Taubenblau", "swatch": "#8592A3" }
+      ], "from": 28, "to": 45, "days": 4, "unit": "wall" },
+    { "id": "fenster", "group": "window", "label": "Fenster", "short": "Fenster",
+      "hint": "Kunststoff, 3-fach verglast, mit Einbau und Entsorgung", "from": 750, "to": 1200, "days": 1, "unit": "window" },
+    { "id": "heizung", "group": "rad", "label": "Heizkörper", "short": "Heizung",
+      "hint": "Flachheizkörper statt Rippenheizkörper, angeschlossen", "from": 650, "to": 1050, "days": 1, "unit": "window" },
+    { "id": "decke", "group": "ceil", "label": "Decke & Licht", "short": "Decke",
+      "hint": "Decke glatt, gestrichen, LED-Spots mit Leitung", "from": 25, "to": 40, "spotFrom": 90, "spotTo": 140, "days": 2, "unit": "ceil" },
+    { "id": "elektrik", "group": "elec", "label": "Elektrik", "short": "Elektrik",
+      "hint": "Neue Leitungen unter Putz, Steckdosen und Schalter", "from": 100, "to": 170, "days": 2, "unit": "m2" }
+  ],
+  "demolition": { "from": 8, "to": 14 },
+  "examples": [
+    { "title": "Wohnung zwischen zwei Mietern", "where": "Garbsen, 3 Zimmer, Baujahr 1974",
+      "text": "Wände, Böden in Vinyl, Elektrik in Küche und Flur. Schlüsselübergabe über die Hausverwaltung.",
+      "plan": "waende:kalk,boden:vinyl,elektrik,m2:62,f:4", "days": "12 Arbeitstage" },
+    { "title": "Wohnzimmer im Reihenhaus", "where": "Gehrden, Baujahr 1968",
+      "text": "Alte Fenster und Rippenheizkörper raus, Parkett, Decke mit Spots. Bewohnt während der Arbeiten.",
+      "plan": "boden:parkett,waende:salbei,fenster,heizung,decke,m2:28,f:2", "days": "9 Arbeitstage" },
+    { "title": "Altbauwohnung nach Kauf", "where": "Hannover-Linden, Baujahr 1958",
+      "text": "Kernstück: komplette Elektrik neu, Wände, Decken, Fliesen im Flur und Essbereich.",
+      "plan": "boden:fliesen,waende:taube,decke,elektrik,fenster,m2:45,f:3", "days": "16 Arbeitstage" }
+  ]
+}

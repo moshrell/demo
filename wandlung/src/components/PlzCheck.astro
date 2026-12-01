@@ -1,0 +1,40 @@
+---
+import site from '../data/site.json';
+const base = import.meta.env.BASE_URL;
+---
+<form class="plz" data-plz novalidate>
+  <label for="plz-in">Ihre Postleitzahl</label>
+  <div class="plz__row">
+    <input id="plz-in" name="plz" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="z. B. 30926" pattern="[0-9]{5}" />
+    <button class="btn btn--ink" type="submit">Prüfen</button>
+  </div>
+  <p class="plz__out" data-out aria-live="polite"></p>
+  <script type="application/json" data-plzdata set:html={JSON.stringify(site.plz)} />
+</form>
+<style>
+  .plz { background: #fff; border: 1px solid var(--rule); padding: 20px; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+  .plz label { font-weight: 700; }
+  .plz__row { display: flex; gap: 8px; }
+  .plz input { flex: 1; min-width: 0; min-height: 48px; padding: .6rem .8rem; border: 2px solid var(--ink); border-radius: var(--radius); font-family: var(--mono); font-size: 1rem; background: #fff; color: var(--ink); }
+  .plz__out { min-height: 1.5em; }
+  .plz__out.is-yes { color: #1d5a33; font-weight: 700; }
+  .plz__out.is-no { color: var(--alert); font-weight: 700; }
+</style>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-plz]').forEach((f) => {
+    const data = JSON.parse(f.querySelector('[data-plzdata]')!.textContent || '{}');
+    const out = f.querySelector<HTMLElement>('[data-out]')!;
+    const inp = f.querySelector<HTMLInputElement>('input')!;
+    try { const s = sessionStorage.getItem('wandlung:plz'); if (s) inp.value = s; } catch {}
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = inp.value.replace(/\D/g, '').slice(0, 5); inp.value = v;
+      try { sessionStorage.setItem('wandlung:plz', v); } catch {}
+      out.className = 'plz__out';
+      if (v.length !== 5) { out.textContent = 'Bitte fünf Ziffern eingeben, z. B. 30926.'; out.classList.add('is-no'); return; }
+      const hit = data[v];
+      if (hit) { out.textContent = hit[1] ? `Ja, wir kommen nach ${hit[0]}. Anfahrt pauschal ${hit[1]} € (brutto), Besichtigung kostenlos.` : `Ja, ${hit[0]} gehört zu unserem Kerngebiet. Keine Anfahrtskosten.`; out.classList.add('is-yes'); }
+      else { out.textContent = 'Das liegt außerhalb unseres Gebiets. Für größere Aufträge fragen Sie trotzdem gern an.'; out.classList.add('is-no'); }
+    });
+  });
+</script>

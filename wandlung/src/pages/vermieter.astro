@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+const pts = [
+  ['Fester Termin', 'Sie nennen Auszug und Einzug, wir planen rückwärts. Der Bauzeitenplan steht im Angebot.'],
+  ['Festpreis pro Wohnung', 'Nach Besichtigung ein Preis, der gilt. Nachträge nur mit Ihrer schriftlichen Freigabe.'],
+  ['Schlüssel über die Verwaltung', 'Wir holen und bringen die Schlüssel, Mieter und Nachbarn informieren wir per Aushang.'],
+  ['Rechnung an die Firma', 'Mit Leistungsverzeichnis je Wohnung, auf Wunsch getrennt nach Gewerken.'],
+  ['Fotodokumentation', 'Vorher, Zwischenstand, Abnahme: als PDF für Ihre Akte.'],
+  ['Mehrere Wohnungen', 'Rahmenvereinbarung mit festen Einheitspreisen für Ihren Bestand.'],
+];
+---
+<Base title="Für Vermieter & Hausverwaltungen · Hollenbeck (Demo)" description="Wohnungen zwischen zwei Mietern sanieren: fester Termin, Festpreis, Rechnung an die Firma.">
+  <main>
+    <section class="band"><div class="wrap vh">
+      <p class="tape">Für Vermieter &amp; Hausverwaltungen</p>
+      <h1>Zwischen zwei Mietern, ohne Leerstand-Wochen.</h1>
+      <p class="vh__lead">Typisch: 3-Zimmer-Wohnung, Wände, Böden, Elektrik in Küche und Bad-Vorraum. Zehn Arbeitstage vom Schlüssel bis zur Abnahme.</p>
+      <div class="vh__cta"><a class="btn btn--main" href={`${base}anfrage/`}>Wohnung anfragen</a><a class="btn" href={`${base}#plan=waende:kalk,boden:vinyl,elektrik,m2:62,f:4`}>Beispiel im Planer</a></div>
+    </div></section>
+    <section class="band vp"><div class="wrap">
+      <ul class="vp__grid" role="list">{pts.map(([t, d]) => (<li><h2>{t}</h2><p>{d}</p></li>))}</ul>
+      <p class="vp__fine">Bei mehreren Wohnungen schicken Sie uns einfach eine Liste (Adresse, Lage, m², Auszugstermin) in der Nachricht der Anfrage.</p>
+    </div></section>
+  </main>
+</Base>
+<style>
+  .vh { display: grid; gap: 16px; max-width: 900px; }
+  .vh .tape { justify-self: start; }
+  .vh h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.4rem); }
+  .vh__lead { color: var(--muted); max-width: 60ch; font-size: 1.08rem; }
+  .vh__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .vp { background: var(--paper-2); }
+  .vp__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .vp__grid li { background: var(--paper); padding: 20px; border-top: 4px solid var(--ink); display: grid; gap: 8px; }
+  .vp__grid h2 { font-size: 1.2rem; }
+  .vp__grid p { color: var(--muted); }
+  .vp__fine { margin-top: 16px; color: var(--muted); }
+</style>

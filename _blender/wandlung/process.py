@@ -71,13 +71,13 @@ for p in PREF:
                                   variants={c: f'walls-{c}.webp' for c in WALLS[1:]})
     for c in WALLS[1:]: save_img(f'{od}/walls-{c}.webp', load(p, f'walls_{c}'), bb, q)
 
-    # Decke: vom Lampenpunkt nach außen
-    m = (idb == CATS['ceil']) | (ids(p, 'ceil') == CATS['ceil']); bb = bbox(m)
-    cy, cx = np.median(np.where(ids(p, 'base') == CATS['ceil'])[0]), W*0.62
+    # Decke: vom Lampenpunkt nach außen; hängt von der Wandfarbe ab (Lichtreflex, Kabel/Birne vor der Wand)
+    m = (idb == CATS['ceil']) | (ids(p, 'ceil') == CATS['ceil']); m = grow(m, 1); bb = bbox(m)
+    cy, cx = np.median(np.where(idb == CATS['ceil'])[0]), W*0.62
     o = equalize(np.hypot(xx-cx, (yy-cy)*1.6), m)
-    m = grow(m, 1); save_order(f'{od}/ceil.png', o, m, bb)
-    man['layers']['ceil'] = dict(bbox=bb, order='ceil.png', variants=dict(new='ceil.webp'))
-    save_img(f'{od}/ceil.webp', load(p, 'ceil'), bb, q)
+    save_order(f'{od}/ceil.png', o, m, bb)
+    man['layers']['ceil'] = dict(bbox=bb, order='ceil.png', dep='walls', variants={c: f'ceil-{c}.webp' for c in WALLS})
+    for c in WALLS: save_img(f'{od}/ceil-{c}.webp', load(p, 'ceil' if c == 'old' else f'ceil_{c}'), bb, q)
 
     # Fenster, Heizkörper, Elektrik: hängen von der Wandfarbe ab (freigelegte Wand hinter dem alten Teil)
     for g in ('window', 'rad', 'elec'):

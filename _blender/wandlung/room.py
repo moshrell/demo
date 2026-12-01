@@ -221,6 +221,7 @@ else:
 if P['ceil'] == 'old':
     box('kabel', RX/2-0.004, RY/2-0.004, RZ-0.55, RX/2+0.004, RY/2+0.004, RZ, m_black)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.045, location=(RX/2, RY/2, RZ-0.6)); bpy.context.object.data.materials.append(m_bulb)
+    if P['window'] == 'new': bpy.context.object.visible_glossy = False   # kein Birnen-Reflex im neuen Glas (Decke kann schon neu sein)
 else:
     for sx in (RX*0.3, RX*0.7):
         for sy in (RY*0.28, RY*0.55, RY*0.82):

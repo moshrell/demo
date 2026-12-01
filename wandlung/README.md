@@ -26,14 +26,14 @@ jede Arbeit „passiert“ im Bild: Dielen werden Brett für Brett verlegt, Wän
 8. Decke: Einbauspots jetzt als Ring mit Reflektor (tagsüber aus), im Abendbild leuchtend. Neue Decken-Renders → `ceil_update.py`.
    Liste der GPU-Aufträge: `_blender/wandlung/jobs_01-12.txt`.
 
-## Varianten-Vorschau (01.12., Entscheidung offen)
-`_blender/wandlung/varianten/alt.jpg` und `neu.jpg`: Probe-Renders (360×640, 28 Samples, Cloud-CPU) für andere Alt-/Neu-Looks. Neue Schalter in room.py:
-`old=70s|80s|altbau`, `props=1` (Schrankwand, Schaukelstuhl, Kartons, Leiter, Uhr im Altzustand), `light=day` (Möbel bei Tag), `sofa=stoff bezug=beige|blau`, `floor=fischgraet` (nur Textur, für die Website müsste es Stab für Stab gebaut werden), `sun=`.
-Glas wirft jetzt keinen Schatten mehr: Sonnenfleck auf dem Boden (gilt für alle neuen Renders, ändert also jede Ebene → komplettes Neu-Rendern nötig).
-Requisiten im Altzustand verdecken Boden/Wände: auf der Website nur als eigene Ebene „Ausräumen“, die beim ersten Tippen verschwindet (noch nicht gebaut).
+## Stand 01.12. (GPU-Rendern fertig)
+- Einstieg (Hero): erst das fertige Zimmer (B3: Weiß, Fischgrät, Möbel, Tag, Sonne), dann wischt eine Linie den alten Raum herein; einmal pro Sitzung (`sessionStorage wandlung:plan:intro`), Tippen bricht ab, bei „weniger Bewegung“ oder Plan im Link gleich der alte Raum. Erstes Bild wählt ein kleines Inline-Skript vor dem Laden (kein Aufblitzen).
+- Altzustand mit Schrankwand, Schaukelstuhl, Kartons, Leiter, Uhr (`props.webp`); beim ersten Gewerk „Erst wird ausgeräumt“ (0,65 s), dann starten die Arbeiten.
+- Boden „Eiche Fischgrät“ Stab für Stab, vom Fenster zur Tür. Hochformat: Reihenfolge auf den sichtbaren Bildausschnitt verteilt (sonst wirkt der Boden nach der halben Zeit fertig).
+- Einziehen bei Tag, 9 Bilder je Format. Abendvariante bleibt in room.py (`light=abend`), nicht gerendert.
+- Renders: D:\Webdesign\_render\wandlung\out2 (66 Stück, Job `wandlung-v3`), ids/order in der Cloud gerechnet. Varianten-Bögen in `_blender/wandlung/varianten/`.
 
 ## Bekannte Grenzen
-- **Offen (GPU):** 18 Abendbilder für „Einziehen“ und 8 Decken-Renders mit neuen Spots sind noch nicht gerendert (Liste `jobs_01-12.txt`). Bis dahin: kein Einziehen-Knopf, Decke zeigt noch die alten weißen Spot-Flecken. Probe-Render in der Cloud (niedrige Auflösung) sah gut aus; Sessel/Pflanze wurden danach etwas verschoben, im GPU-Render prüfen.
 - Bauzeitenplan: vereinfachte Reihenfolge (Fenster/Heizkörper vorweg und teils parallel, dann Elektrik → Decke → Wände → Boden), dieselbe Rechnung wie die Arbeitstage.
 - Desktop mit allen 6 Gewerken: Bauzeitenplan passt nicht ganz in die Spalte, die Spalte scrollt (Summenleiste bleibt unten).
 - Fotos „Wer zu Ihnen kommt“ sind Symbolbilder von Unsplash; beim echten Kunden durch eigene Baustellenfotos ersetzen. Keine erfundenen Bewertungen: echte Google-Bewertungen des Kunden einsetzen.

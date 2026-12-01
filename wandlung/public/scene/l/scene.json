@@ -105,5 +105,18 @@
     }
    }
   }
- }
+ },
+ "props": "props.webp",
+ "live": {
+  "parkett-kalk": "live-parkett-kalk.webp",
+  "parkett-salbei": "live-parkett-salbei.webp",
+  "parkett-taube": "live-parkett-taube.webp",
+  "vinyl-kalk": "live-vinyl-kalk.webp",
+  "vinyl-salbei": "live-vinyl-salbei.webp",
+  "vinyl-taube": "live-vinyl-taube.webp",
+  "fliesen-kalk": "live-fliesen-kalk.webp",
+  "fliesen-salbei": "live-fliesen-salbei.webp",
+  "fliesen-taube": "live-fliesen-taube.webp"
+ },
+ "intro": "parkett-kalk"
 }

@@ -5,12 +5,25 @@ const works = plan.works;
 ---
 <section class="pl" id="planer" aria-labelledby="pl-h">
   <div class="pl__stage" data-stage>
-    <picture>
-      <source media="(min-width: 700px), (min-aspect-ratio: 1/1) and (min-width: 560px)" srcset={`${base}scene/l/base.webp`} />
-      <img class="pl__img" src={`${base}scene/p/base.webp`} alt="Wohnzimmer im Altbau vor der Sanierung: Streifentapete, Linoleum, Holzfenster, Rippenheizkörper, Glühbirne an der Decke" fetchpriority="high" data-baseimg />
+    <picture data-pic data-b={`${base}scene/`}>
+      <source media="(min-width: 700px), (min-aspect-ratio: 1/1) and (min-width: 560px)" data-s="l" />
+      <img class="pl__img" alt="" fetchpriority="high" data-baseimg />
     </picture>
+    <script is:inline>
+      // Erstes Bild wählen, bevor es lädt: fertiges Zimmer (Einstieg läuft) oder alter Raum (Einstieg gesehen, Plan im Link, wenig Bewegung)
+      (function () {
+        var seen = false; try { seen = !!sessionStorage.getItem('wandlung:plan:intro'); } catch (e) {}
+        var old = seen || /^#plan=/.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var pic = document.currentScript.previousElementSibling, b = pic.getAttribute('data-b'), n = old ? 'props' : 'live-parkett-kalk';
+        pic.querySelector('source').srcset = b + 'l/' + n + '.webp';
+        var im = pic.querySelector('img'); im.src = b + 'p/' + n + '.webp';
+        im.alt = old ? 'Wohnzimmer im Altbau vor der Sanierung: Streifentapete, Linoleum, Holzfenster, Rippenheizkörper, alte Schrankwand und Kartons'
+                     : 'Wohnzimmer nach der Sanierung: weiße Wände, Fischgrätparkett, neues Fenster mit Vorhängen, Sofa und Sessel';
+      })();
+    </script>
+    <noscript><img class="pl__img" src={`${base}scene/p/props.webp`} alt="Wohnzimmer im Altbau vor der Sanierung" /></noscript>
     <canvas class="pl__cv" data-cv aria-hidden="true"></canvas>
-    <div class="cmp" data-cmpline hidden aria-hidden="true"><span class="cmp__k"></span><b class="cmp__l">Vorher</b><b class="cmp__r">Nachher</b></div>
+    <div class="cmp" data-cmpline hidden aria-hidden="true"><span class="cmp__k"><b class="cmp__l">Vorher</b><b class="cmp__r">Nachher</b></span></div>
     <p class="pl__badge mono" aria-hidden="true">Visualisierung</p>
     <p class="pl__cap" data-cap hidden aria-live="polite"></p>
     <div class="pl__tools">
@@ -120,13 +133,14 @@ const works = plan.works;
   @keyframes capin { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
   @media (min-aspect-ratio: 1/1) and (min-width: 560px) { .pl__cap { top: auto; bottom: 70px; } }
   /* Vorher/Nachher: Trennlinie, links alter Raum */
-  .cmp { position: absolute; inset: 0; pointer-events: none; --x: 50%; }
-  .cmp__k { position: absolute; top: 0; bottom: 0; left: var(--x); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.35); }
-  .cmp__k::after { content: ''; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #fff;
+  .cmp { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --x: 50%; }
+  .cmp__k { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transform: translateX(var(--x)); }
+  .cmp__k::before { content: ''; position: absolute; top: 0; bottom: 0; left: -1.5px; width: 3px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.35); }
+  .cmp__k::after { content: ''; position: absolute; left: 0; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #fff;
     box-shadow: 0 2px 10px rgba(0,0,0,.3); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M16 13l-6 7 6 7M24 13l6 7-6 7' fill='none' stroke='%23123a40' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-  .cmp__l, .cmp__r { position: absolute; bottom: 66px; padding: .2rem .5rem; background: rgba(18,58,64,.85); color: #fff; font-size: .78rem; }
-  .cmp__l { right: calc(100% - var(--x) + 10px); }
-  .cmp__r { left: calc(var(--x) + 10px); }
+  .cmp__l, .cmp__r { position: absolute; bottom: 66px; padding: .2rem .5rem; background: rgba(18,58,64,.85); color: #fff; font-size: .78rem; white-space: nowrap; }
+  .cmp__l { right: calc(100% + 10px); }
+  .cmp__r { left: 10px; }
   .pl__stage.is-cmp { cursor: ew-resize; touch-action: pan-y; }
 
   /* Bauzeitenplan */

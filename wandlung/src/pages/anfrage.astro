@@ -4,7 +4,7 @@ import site from '../data/site.json';
 const base = import.meta.env.BASE_URL;
 ---
 <Base title="Besichtigung anfragen · Hollenbeck (Demo)" description="Besichtigung oder Rückruf anfragen, mit Ihrer Auswahl aus dem Sanierungs-Planer.">
-  <main class="aq wrap">
+  <main class="aq wrap"><span id="besichtigung"></span><span id="rueckruf"></span>
     <div class="aq__mode" role="tablist" aria-label="Art der Anfrage">
       <a role="tab" href="#besichtigung" data-tab="full" aria-selected="true">Besichtigung anfragen</a>
       <a role="tab" href="#rueckruf" data-tab="call" aria-selected="false">Nur Rückruf</a>

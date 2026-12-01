@@ -6,7 +6,7 @@ const works = plan.works;
 <section class="pl" id="planer" aria-labelledby="pl-h">
   <div class="pl__stage" data-stage>
     <picture>
-      <source media="(min-aspect-ratio: 1/1) and (min-width: 560px)" srcset={`${base}scene/l/base.webp`} />
+      <source media="(min-width: 700px), (min-aspect-ratio: 1/1) and (min-width: 560px)" srcset={`${base}scene/l/base.webp`} />
       <img class="pl__img" src={`${base}scene/p/base.webp`} alt="Wohnzimmer im Altbau vor der Sanierung: Streifentapete, Linoleum, Holzfenster, Rippenheizkörper, Glühbirne an der Decke" fetchpriority="high" data-baseimg />
     </picture>
     <canvas class="pl__cv" data-cv aria-hidden="true"></canvas>
@@ -23,7 +23,7 @@ const works = plan.works;
         <li>
           <button type="button" class:list={['strip', i === 0 && 'strip--hint']} data-work={w.id} aria-pressed="false" disabled>
             <span class="strip__l"><span class="lg">{w.label}</span><span class="sh">{w.short}</span></span>
-            <span class="strip__p mono" data-price={w.id}>&nbsp;</span>
+            <span class="strip__p" data-price={w.id}>&nbsp;</span>
             <span class="strip__s" aria-hidden="true"></span>
           </button>
         </li>
@@ -101,7 +101,7 @@ const works = plan.works;
   li:nth-child(2n) .strip { transform: rotate(1.1deg); }
   li:nth-child(3n) .strip { transform: rotate(-.6deg); }
   .strip__l { font: 700 .98rem/1.1 var(--head); overflow-wrap: anywhere; }
-  .strip__p { font-size: .62rem; opacity: .85; white-space: nowrap; }
+  .strip__p { font: 400 .75rem/1.2 var(--body); font-variant-numeric: tabular-nums; opacity: .9; white-space: nowrap; }
   .strip__s { position: absolute; left: .55rem; top: 50%; width: 18px; height: 18px; margin-top: -9px; border: 2px solid currentColor; border-radius: 3px; }
   .strip[aria-pressed='true'] { background: var(--tape); transform: rotate(0); filter: drop-shadow(0 2px 0 rgba(18,58,64,.35)); }
   .strip[aria-pressed='true'] .strip__s { background: var(--ink); border-color: var(--ink); }
@@ -137,7 +137,7 @@ const works = plan.works;
   .pl__sum { position: sticky; bottom: 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     margin: 0 calc(var(--gutter) * -1); padding: 10px var(--gutter); background: var(--ink); color: var(--paper); }
   .pl__tot { display: grid; min-width: 0; }
-  .pl__tl { font-size: .74rem; opacity: .8; }
+  .pl__tl { font-size: .8rem; opacity: .85; }
   .pl__tot strong { font-size: clamp(.98rem, .8rem + 1vw, 1.25rem); font-weight: 600; white-space: nowrap; }
   .pl__days { font-size: .78rem; opacity: .9; }
   .pl__cta { flex: none; padding-inline: .9rem; font-size: .95rem; }
@@ -157,7 +157,7 @@ const works = plan.works;
     .pl__works { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 12px; }
     .strip { min-height: 64px; padding-left: 2.3rem; }
     .strip__l { font-size: 1.08rem; }
-    .strip__p { font-size: .7rem; }
+    .strip__p { font-size: .8rem; }
     .strip__s { left: .8rem; }
     .pl__ph { font-size: 1.25rem; }
     .lg { display: inline !important; } .sh { display: none !important; }
@@ -304,7 +304,7 @@ const works = plan.works;
   const enableAll = () => btns.forEach((b) => (b.disabled = false));
   if (!gl) { enableAll(); ui(); }
   else (async () => {
-    const fmt = matchMedia('(min-aspect-ratio: 1/1) and (min-width: 560px)').matches ? 'l' : 'p';
+    const fmt = matchMedia('(min-width: 700px), (min-aspect-ratio: 1/1) and (min-width: 560px)').matches ? 'l' : 'p';
     const dir = `${BASE}scene/${fmt}/`;
     const man = await (await fetch(`${dir}scene.json`)).json();
     cv.width = man.w; cv.height = man.h;

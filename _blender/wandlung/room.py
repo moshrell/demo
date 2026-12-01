@@ -119,7 +119,7 @@ if P['ceil'] == 'old':
     mx_.inputs['Factor'].default_value = 0.55; mx_.inputs['A'].default_value = (0.86, 0.80, 0.66, 1)
     nt_.links.new(src, mx_.inputs['B']); nt_.links.new(mx_.outputs['Result'], b_.inputs['Base Color'])
 m_lino = mat_tex('lino', 'old_linoleum_flooring_01', 0.45, 1.5)
-m_oak = mat_tex('eiche', 'oak_wood_planks', 1.0, 0.75)
+m_oak = mat_tex('eiche', 'oak_wood_planks', 1.0, 0.9, tint=(1.0, 0.93, 0.85))
 m_vinyl = mat_tex('vinyl', 'laminate_floor_02', 1.0, 0.9)
 m_tile = mat_col('fliese', (0.62, 0.60, 0.57), 0.35, coat=0.2)
 m_grout = mat_col('fuge', (0.30, 0.29, 0.28), 0.9)
@@ -244,7 +244,7 @@ else:
         bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.04, depth=0.006, location=(sx, sy, RZ-0.003))
         bpy.context.object.data.materials.append(m_ring)
         bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.028, depth=0.004, location=(sx, sy, RZ-0.0055))
-        bpy.context.object.data.materials.append(m_led if (P.get('live') == '1' and P.get('light', 'abend') == 'abend') else m_refl)
+        bpy.context.object.data.materials.append(m_led if (P.get('live') == '1' and P.get('light', 'tag') == 'abend') else m_refl)
 
 # Elektrik: Steckdosen links an der Wand und neben der Tür, Schalter neben der Tür
 plugs = [(0.0, 1.4, 0.30, 'L'), (0.0, 3.6, 0.30, 'L'), (RX, y0d+wd+0.25, 1.05, 'R'), (RX, 3.4, 0.30, 'R')]
@@ -263,9 +263,56 @@ if fl == 'old':
     o = box('lino', 0, 0, -0.001, RX, RY, 0.002, m_lino); uv_cube(o)
 elif fl == 'fischgraet':
     pass
-elif fl in ('parkett', 'vinyl'):
-    mat = m_oak if fl == 'parkett' else m_vinyl
-    bw, gap = (0.19, 0.002) if fl == 'parkett' else (0.22, 0.0015)
+elif fl == 'parkett':   # Eiche Fischgrät, Stab für Stab (50 × 8,3 cm), am Raumrand beschnitten; verlegt vom Fenster zur Tür
+    import bmesh
+    Ls, Ws, gp = 0.5, 0.083, 0.0015
+    def clip(poly):
+        for ax, lim, keep_lt in ((0, 0, False), (0, RX, True), (1, 0, False), (1, RY, True)):
+            out = []
+            for i in range(len(poly)):
+                A_, B_ = poly[i-1], poly[i]
+                ina = (A_[ax] <= lim) if keep_lt else (A_[ax] >= lim); inb = (B_[ax] <= lim) if keep_lt else (B_[ax] >= lim)
+                if inb:
+                    if not ina: t = (lim-A_[ax])/(B_[ax]-A_[ax]); out.append((A_[0]+t*(B_[0]-A_[0]), A_[1]+t*(B_[1]-A_[1])))
+                    out.append(B_)
+                elif ina: t = (lim-A_[ax])/(B_[ax]-A_[ax]); out.append((A_[0]+t*(B_[0]-A_[0]), A_[1]+t*(B_[1]-A_[1])))
+            poly = out
+            if not poly: break
+        return poly
+    c45 = math.sqrt(0.5)
+    rot = lambda x, y: (RX*0.5 + (x - y)*c45, (x + y)*c45 - 1.0)   # Rautenraster um 45° gedreht, Fischgrät-Achse entlang y
+    random.seed(7)
+    for k in range(-14, 15):            # Ketten (Streifen nebeneinander)
+        for t in range(-10, 90):        # Stäbe entlang der Kette
+            for kind in (0, 1):
+                ox_, oy_ = t*Ws + k*Ls, t*Ws - k*Ls
+                if kind == 0: x0_, y0_, x1_, y1_ = ox_, oy_, ox_+Ls-gp, oy_+Ws-gp
+                else: x0_, y0_, x1_, y1_ = ox_, oy_+Ws, ox_+Ws-gp, oy_+Ws+Ls-gp
+                pts = [rot(x0_, y0_), rot(x1_, y0_), rot(x1_, y1_), rot(x0_, y1_)]
+                if max(q[0] for q in pts) < 0 or min(q[0] for q in pts) > RX or max(q[1] for q in pts) < 0 or min(q[1] for q in pts) > RY: continue
+                pc = clip(pts)
+                if len(pc) < 3: continue
+                ar = 0.5*abs(sum(pc[i-1][0]*pc[i][1]-pc[i][0]*pc[i-1][1] for i in range(len(pc))))
+                if ar < 0.0015: continue
+                me = bpy.data.meshes.new('brett'); bm = bmesh.new()
+                vb = [bm.verts.new((q[0], q[1], 0.0)) for q in pc]; vt = [bm.verts.new((q[0], q[1], 0.012)) for q in pc]
+                bm.faces.new(vt); bm.faces.new(list(reversed(vb)))
+                for i in range(len(pc)): bm.faces.new((vb[i-1], vb[i], vt[i], vt[i-1]))
+                uvl = bm.loops.layers.uv.new()
+                d = (pts[1][0]-pts[0][0], pts[1][1]-pts[0][1]) if kind == 0 else (pts[3][0]-pts[0][0], pts[3][1]-pts[0][1])
+                dl = math.hypot(*d); d = (d[0]/dl, d[1]/dl); n_ = (-d[1], d[0]); uo, vo = random.uniform(0, 3), random.uniform(0, 3)
+                for f in bm.faces:
+                    for lp in f.loops:
+                        x, y = lp.vert.co.x - pts[0][0], lp.vert.co.y - pts[0][1]
+                        lp[uvl].uv = ((x*d[0]+y*d[1])*0.5 + uo, (x*n_[0]+y*n_[1])*0.5 + vo)
+                bm.to_mesh(me); bm.free()
+                o = bpy.data.objects.new('brett', me); sc.collection.objects.link(o); me.materials.append(m_oak)
+                cx = sum(q[0] for q in pc)/len(pc); cy = sum(q[1] for q in pc)/len(pc)
+                o['order'] = (RY - cy)*1.0 + abs(cx - RX*0.5)*0.25 + random.uniform(0, 0.08)
+                boards.append(o)
+elif fl == 'vinyl':
+    mat = m_vinyl
+    bw, gap = (0.22, 0.0015)
     random.seed(7)
     rows = int(math.ceil(RY / bw))
     for r in range(rows):
@@ -303,7 +350,7 @@ if boards:
 
 # ---------------------------------------------------------------- Einziehen (live=1): Möbel, Abendlicht
 LIVE = P.get('live') == '1'
-EVE = LIVE and P.get('light', 'abend') == 'abend'
+EVE = LIVE and P.get('light', 'tag') == 'abend'
 def place(name, loc, rot=0.0, keep=None, scale=1.0):
     """glTF von Poly Haven (CC0) laden, auf Boden stellen, drehen (Grad um Z), verschieben."""
     before = set(bpy.data.objects)
@@ -325,14 +372,15 @@ def place(name, loc, rot=0.0, keep=None, scale=1.0):
     return pv
 
 if P.get('props') == '1':   # bewohnte Reste vor der Sanierung: Schrankwand, Schaukelstuhl, Kartons, Leiter, Uhr
-    place('vintage_cabinet_01', (0.3, 2.9, 0), rot=-90, scale=0.95)
+    place('vintage_cabinet_01', (0.28, 3.55, 0), rot=-90, scale=0.85)
     place('Rockingchair_01', (2.9, 2.6, 0), rot=150)
     place('cardboard_box_01', (3.9, 4.4, 0), rot=20); place('cardboard_box_01', (3.95, 4.35, 0.34), rot=-15, scale=0.9)
     place('cardboard_box_01', (3.45, 4.6, 0), rot=80)
     place('wooden_ladder_02', (4.35, 3.0, 0), rot=90, scale=0.95)
-    place('wall_clock', (0.85, RY-0.01, 1.85), rot=0, scale=0.9)
+    place('wall_clock', (3.72, RY-0.01, 1.78), rot=0, scale=0.9)
 
 if LIVE:
+    m_brass = mat_col('messing', (0.75, 0.58, 0.32), 0.3, metal=1.0)
     # Teppich (Wolle, hell, leichte Struktur) unter Sofa-Ecke und Couchtisch
     m_rug = mat_tex('teppich', 'wool_boucle', 2.5, 1.0, nstr=1.2)   # nur Struktur der Wolle, Farbe ruhig
     nt_, b_ = nodes(m_rug)
@@ -341,7 +389,7 @@ if LIVE:
     rug = box('teppich', 0.95, 2.15, 0.0, 2.95, 4.35, 0.018, m_rug)
     # Sofa an der linken Wand, Blick in den Raum; Kissen drauf
     sofa = place('sofa_03', (0.48, 3.2, 0), rot=-90, scale=0.85)
-    if P.get('sofa') == 'stoff':   # heller Leinenbezug statt braunem Leder
+    if P.get('sofa', 'stoff') == 'stoff':   # heller Leinenbezug statt braunem Leder
         m_sofa = mat_tex('leinen', 'rough_linen', 3.0, 1.0, nstr=0.8)
         nt_, b_ = nodes(m_sofa)
         for l in list(b_.inputs['Base Color'].links): nt_.links.remove(l)
@@ -360,11 +408,24 @@ if LIVE:
     bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.2, depth=0.38, location=(1.12, 4.62, 0.19)); pot = bpy.context.object
     pot.data.materials.append(m_pot); bev = pot.modifiers.new('b', 'BEVEL'); bev.width = 0.01; bev.segments = 3
     place('pachira_aquatica_01', (1.12, 4.62, 0.33), keep=('_c',), scale=1.15)
+    # Leinenvorhänge links und rechts vom Fenster (Falten aus Code), Stange darüber
+    m_cur = mat_col('vorhang', (0.97, 0.95, 0.90), 0.9)
+    nt_, b_ = nodes(m_cur); b_.inputs['Transmission Weight'].default_value = 0.12; b_.inputs['Subsurface Weight'].default_value = 0.1
+    for side in (-1, 1):
+        cw, ch = 0.42, RZ - 0.12 - 0.02
+        xc = (WIN['x0'] - 0.08 - cw/2) if side < 0 else (WIN['x0'] + WIN['w'] + 0.08 + cw/2)
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=60, y_subdivisions=2, size=1)
+        cu = bpy.context.object; cu.scale = (cw, ch, 1); bpy.ops.object.transform_apply(scale=True)
+        for v in cu.data.vertices:
+            v.co.z = 0.035 * math.sin(v.co.x / cw * math.pi * 7) * (0.7 + 0.3*(0.5 - v.co.y/ch))
+        cu.rotation_euler = (math.radians(90), 0, 0); cu.location = (xc, RY - 0.09, 0.02 + ch/2)
+        cu.data.materials.append(m_cur); cu.modifiers.new('s', 'SOLIDIFY').thickness = 0.003
+        bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.012, depth=WIN['w'] + 1.3, location=(WIN['x0'] + WIN['w']/2, RY - 0.09, RZ - 0.12), rotation=(0, math.radians(90), 0))
+    bpy.context.object.data.materials.append(m_brass)
     # Bild über dem Sofa
-    place('hanging_picture_frame_02', (0.03, 3.2, 1.4), rot=-90, scale=1.15)
     # Stehleuchte (aus Code): Fuß, Stange, Stoffschirm, warmes Licht im Schirm
     lx, ly = 0.36, 4.62
-    m_brass = mat_col('messing', (0.75, 0.58, 0.32), 0.3, metal=1.0)
     m_shade = mat_col('schirm', (0.96, 0.92, 0.84), 0.8, trans=0.0)
     nt_, b_ = nodes(m_shade); b_.inputs['Subsurface Weight'].default_value = 0.0
     b_.inputs['Emission Color'].default_value = (1, 0.72, 0.42, 1); b_.inputs['Emission Strength'].default_value = 1.6 if EVE else 0
@@ -388,8 +449,8 @@ mp.inputs['Rotation'].default_value[2] = math.radians(float(P.get('hdrirot', '12
 wn.links.new(tc.outputs['Generated'], mp.inputs['Vector']); wn.links.new(mp.outputs['Vector'], env.inputs['Vector'])
 wn.links.new(env.outputs['Color'], wn.nodes['Background'].inputs['Color']); wn.nodes['Background'].inputs['Strength'].default_value = 1.8
 bpy.ops.object.light_add(type='SUN', rotation=(math.radians(60), 0, math.radians(160)))
-sun = bpy.context.object.data; sun.energy = float(P.get('sun', '4.5')); sun.angle = math.radians(1.5); sun.color = (1, 0.94, 0.84)
-if LIVE and P.get('light', 'abend') == 'abend':   # Abend, blaue Stunde draußen: Himmel dunkel und kühl, keine Sonne, Licht kommt von Lampen
+sun = bpy.context.object.data; sun.energy = float(P.get('sun', '6.5' if LIVE else '4.5')); sun.angle = math.radians(float(P.get('sunsoft', '3'))); sun.color = (1, 0.94, 0.84)
+if EVE:   # Abend, blaue Stunde draußen: Himmel dunkel und kühl, keine Sonne, Licht kommt von Lampen
     wn.nodes['Background'].inputs['Strength'].default_value = float(P.get('sky', '0.35'))
     hs = wn.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value = 0.8
     mxs = wn.nodes.new('ShaderNodeMix'); mxs.data_type = 'RGBA'; mxs.blend_type = 'MULTIPLY'; mxs.inputs['Factor'].default_value = 1
@@ -400,7 +461,7 @@ bpy.ops.object.light_add(type='AREA', location=(x0+w/2, RY+0.25, z0+h/2), rotati
 pl = bpy.context.object.data; pl.shape = 'RECTANGLE'; pl.size = w; pl.size_y = h; pl.cycles.is_portal = True
 bpy.ops.object.light_add(type='AREA', location=(RX*0.5, 0.35, 2.3), rotation=(math.radians(68), 0, 0))
 fill = bpy.context.object; fill.data.energy = 90; fill.data.size = 3.0; fill.visible_camera = False; fill.visible_glossy = False; fill.visible_transmission = False; fill.data.color = (1, 0.97, 0.93)
-if LIVE and P.get('light', 'abend') == 'abend': fill.data.energy = float(P.get('fill', '18')); fill.data.color = (1, 0.8, 0.6)
+if EVE: fill.data.energy = float(P.get('fill', '18')); fill.data.color = (1, 0.8, 0.6)
 
 # ---------------------------------------------------------------- Kamera
 if P['cam'] == 'portrait':

@@ -13,11 +13,11 @@
       "variants": [
         {
           "id": "parkett",
-          "label": "Parkett Eiche",
-          "from": 83,
-          "to": 134,
-          "days": 2,
-          "chip": "Parkett"
+          "label": "Eiche Fischgrät",
+          "from": 95,
+          "to": 150,
+          "days": 3,
+          "chip": "Fischgrät"
         },
         {
           "id": "vinyl",
@@ -131,7 +131,7 @@
     {
       "title": "Wohnzimmer im Reihenhaus",
       "where": "Gehrden, Baujahr 1968",
-      "text": "Alte Fenster und Rippenheizkörper raus, Parkett, Decke mit Spots. Bewohnt während der Arbeiten.",
+      "text": "Alte Fenster und Rippenheizkörper raus, Fischgrätparkett, Decke mit Spots. Bewohnt während der Arbeiten.",
       "plan": "boden:parkett,waende:salbei,fenster,heizung,decke,m2:28,f:2",
       "days": "9 Arbeitstage"
     },

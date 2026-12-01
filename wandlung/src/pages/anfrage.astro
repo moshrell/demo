@@ -4,7 +4,7 @@ import site from '../data/site.json';
 const base = import.meta.env.BASE_URL;
 ---
 <Base title="Besichtigung anfragen · Hollenbeck (Demo)" description="Besichtigung oder Rückruf anfragen, mit Ihrer Auswahl aus dem Sanierungs-Planer.">
-  <main class="aq wrap"><span id="besichtigung"></span><span id="rueckruf"></span>
+  <main class="aq wrap"><span class="anc" id="besichtigung"></span><span class="anc" id="rueckruf"></span>
     <div class="aq__mode" role="tablist" aria-label="Art der Anfrage">
       <a role="tab" href="#besichtigung" data-tab="full" aria-selected="true">Besichtigung anfragen</a>
       <a role="tab" href="#rueckruf" data-tab="call" aria-selected="false">Nur Rückruf</a>
@@ -64,7 +64,7 @@ const base = import.meta.env.BASE_URL;
         <p class="err" id="e-priv" hidden>Bitte stimmen Sie zu, sonst können wir Ihre Anfrage nicht bearbeiten.</p>
       </div>
       <div class="aq__bar">
-        <p class="aq__barsum"><span data-barlabel>Richtpreis</span><strong class="mono" data-bartotal>–</strong></p>
+        <p class="aq__barsum"><span data-barlabel>Richtpreis</span><strong data-bartotal>–</strong></p>
         <button class="btn btn--main" type="submit" data-submit>Anfrage senden</button>
       </div>
       <p class="aq__demo">Demo: Es wird nichts gesendet oder gespeichert.</p>
@@ -83,6 +83,7 @@ const base = import.meta.env.BASE_URL;
 
 <style>
   .aq { padding-top: 28px; padding-bottom: 72px; max-width: 760px; display: grid; gap: 18px; }
+  .anc { position: absolute; }
   .aq__mode { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
   .aq__mode a { text-align: center; padding: .75rem .5rem; font-weight: 700; text-decoration: none; min-height: 48px; }
   .aq__mode a[aria-selected='true'] { background: var(--ink); color: var(--paper); }
@@ -121,7 +122,7 @@ const base = import.meta.env.BASE_URL;
   .chk.is-invalid span { color: var(--alert); }
   .aq__bar { position: sticky; bottom: 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; background: var(--paper); border-top: 2px solid var(--ink); }
   .aq__barsum { display: grid; font-size: .8rem; color: var(--muted); }
-  .aq__barsum strong { color: var(--ink); font-size: 1rem; }
+  .aq__barsum strong { color: var(--ink); font-size: .95rem; font-family: var(--body); white-space: nowrap; }
   .aq__demo { font-size: .85rem; color: var(--muted); }
   .aq__done { background: #fff; border: 1px solid var(--rule); padding: 28px 20px 22px; display: grid; gap: 12px; }
   .aq__done .tape { justify-self: start; margin: -2.4rem 0 0 -.4rem; }

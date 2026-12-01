@@ -51,6 +51,7 @@ a { color: inherit; }
 .nowrap { white-space: nowrap; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter); }
 .band { padding: clamp(48px, 7vw, 96px) 0; }
+[hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Bleistiftlinie mit Maßmarken als Abschnittstrenner */

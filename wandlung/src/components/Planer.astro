@@ -149,9 +149,10 @@ const works = plan.works;
   @media (max-width: 359px) { .pl__cta { font-size: .85rem; padding-inline: .6rem; } .strip__l { font-size: .92rem; } }
   /* Querformat-Telefon, Tablet, Desktop: eigenes Layout (Raum links, Werkzeugkiste rechts) */
   @media (min-aspect-ratio: 1/1) and (min-width: 560px) {
-    .pl { grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); height: calc(100svh - 58px); min-height: 520px; }
+    .pl { grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); height: calc(100svh - 60px); min-height: 320px; }
     .pl__stage { height: auto; min-height: 0; }
-    .pl__panel { overflow-y: auto; padding-top: 18px; border-left: 1px solid var(--rule); }
+    .pl__panel { overflow-y: auto; padding-top: 18px; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 12px; }
+    .pl__sum { margin-top: auto !important; }
     .pl__sum { position: sticky; bottom: 0; margin: 0 -18px; padding: 12px 18px; }
     .pl__img, .pl__cv { object-position: 50% 50%; }
     .pl__works { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 12px; }
@@ -162,9 +163,27 @@ const works = plan.works;
     .pl__ph { font-size: 1.25rem; }
     .lg { display: inline !important; } .sh { display: none !important; }
   }
-  @media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-height: 520px) {
-    .pl { height: auto; }
-    .pl__stage { height: 92svh; }
+  /* Querformat-Telefon: kompakt, Summe bleibt unten in der Spalte sichtbar */
+  @media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-height: 560px) {
+    .pl__ph span, .pl__fine, .pl__hint { display: none; }
+    .pl__panel { padding-top: 10px; gap: 8px; }
+    .pl__works { gap: 8px; }
+    .strip { min-height: 46px; padding: .3rem .4rem .3rem 1.9rem; }
+    .strip__s { left: .5rem; width: 16px; height: 16px; margin-top: -8px; }
+    .strip__l { font-size: .92rem; }
+    .strip__p { font-size: .75rem; }
+    .pl__title h1 { font-size: 1.35rem; }
+    .pl__tl { display: none; }
+    .pl__tot strong { font-size: .95rem; }
+    .pl__sum { padding: 8px 14px; gap: 8px; }
+    .pl__cta { padding-inline: .7rem; min-height: 44px; }
+  }
+  @media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-width: 1100px) {
+    .lg { display: none !important; } .sh { display: inline !important; }
+    .pl__cta .lg { display: inline !important; } .pl__cta .sh { display: none !important; }
+  }
+  @media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-width: 900px) {
+    .pl__cta .lg { display: none !important; } .pl__cta .sh { display: inline !important; }
   }
   @media (min-width: 1100px) and (min-aspect-ratio: 1/1) { .pl__panel { padding: 24px 28px 16px; } .pl__works { gap: 12px; } }
 </style>

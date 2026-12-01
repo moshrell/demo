@@ -1,30 +1,27 @@
-# Hollenbeck Ausbau & Sanierung
+# wandlung · Hollenbeck Ausbau & Sanierung (Demo, Bau)
 
-Astro-Projekt (Demo). Адрес на портфолио: `/vorschau/bau/wandlung/`
+Vorschau: https://moshrell.github.io/demo/wandlung/ · Portfolio-Pfad: `/vorschau/bau/wandlung/`
+Brief: `_briefs/bau/02_sanierung_wandlung.txt` · TZ: `TZ.txt` · 3D-Quelle: `_blender/wandlung/`
 
-    START.bat           # первый запуск ставит пакеты, дальше dev-сервер
-    npm run build       # сборка + dist/.htaccess (CSP с хэшами, noindex)
-    npm run publish     # сборка + копия в ..\kravets-site\public\vorschau\bau\wandlung
+## Was es ist
+Sanierungs-Planer: eine Altbau-Stube (70er), in Blender aus Code gebaut. Besucher tippt Gewerke an (Boden, Wände, Fenster, Heizkörper, Decke & Licht, Elektrik),
+jede Arbeit „passiert“ im Bild: Dielen werden Brett für Brett verlegt, Farbe in Bahnen von oben gerollt, Fenster von unten eingesetzt. Dazu laufender Richtpreis
+(von–bis, brutto) und Dauer in Arbeitstagen, Übergabe der Auswahl in die Anfrage.
 
-Данные клиента (тексты, цены, часы) — `src/data/site.json`.
-Что ещё нужно от клиента — искать `TODO` в проекте.
+## Wie die Bilder entstehen
+1. `_blender/wandlung/room.py`: Raum mit Schlüsseln `walls= floor= window= rad= ceil= elec= cam=`. Texturen/HDRI Poly Haven (CC0), `fetch_assets.sh`.
+2. Beauty-Renders auf der GPU des Laptops (GTX 1650, ~65 s Hochformat 900×1600, ~90 s Querformat 1920×1080, 160 Samples).
+   Ablauf: `D:\Webdesign\_render\RENDER-WATCH.bat` läuft, Jobs (`*.job.cmd`) landen in `D:\Webdesign\_render\queue`, Ergebnis in `D:\Webdesign\_render\wandlung\out`.
+3. In der Cloud: `mode=order` (Verlegereihenfolge der Bretter/Fliesen) und `mode=ids` (Kategorien je Pixel) bei 1 Sample.
+4. `_blender/wandlung/process.py` schneidet Ebenen zu (nur Bereich der jeweiligen Arbeit), baut Reihenfolge-Karten (0 = nicht Teil der Ebene) und `scene.json`
+   → `public/scene/p` (Hochformat) und `public/scene/l` (Querformat/Tablet/Desktop).
+5. `src/components/Planer.astro`: WebGL1, Basisbild + Ebenen, Schwelle über die Reihenfolge-Karte. Fenster/Heizkörper/Elektrik hängen von der Wandfarbe ab
+   (dahinter frei werdende Wand), deshalb je Wandfarbe ein Render und Überblendung im Takt der Wand-Animation.
 
-## Правило форм (всегда, для каждого демо)
-Готовый блок: `src/components/OrderForm.astro` (форма) + `src/components/DatenschutzForm.astro` (раздел для `datenschutz.astro`). Если на сайте есть любая форма — брать их, а не писать с нуля:
-1. Каждое поле: `label`, понятный placeholder-пример (`Vor- und Nachname`, `z. B. 030 23125 123`, `name@example.com`), `autocomplete`, `type`/`inputmode`.
-2. Если собираются имя/телефон/e-mail: обязательный чекбокс согласия (`required`) с целью + ссылка на `${base}datenschutz/`, сообщение об ошибке, если не отмечен. В `datenschutz.astro` раздел про эту форму (Verantwortlicher, Daten, Zweck, Art. 6 Abs. 1 lit. b DSGVO, Speicherdauer, Weitergabe, Rechte Art. 15–21, Beschwerderecht, Freiwilligkeit, Demo-Hinweis).
-3. Цены/выбор: итог «Summe» виден по ходу выбора (на мобильном липкая плашка внизу формы) и повторяется в подтверждении. Нет цен: итог не выдумывать, в подтверждении показать сводку выбора (услуга, дата/время).
-4. Стили только через токены (`--muted`, `--alert`, `--focus`, `--space-*` в `global.css`: подогнать под дизайн проекта), доступность (focus-visible, aria-invalid, aria-describedby), проверка на 390px.
-5. Введённые данные не должны пропадать никогда: sessionStorage-автосохранение (уже встроено в `OrderForm.astro`; ключ `form:<pathname>:<id>`, всё в try/catch), ссылки на Datenschutz/Impressum открываются в новой вкладке (`target="_blank" rel="noopener"`), чекбокс согласия не сохраняется и не восстанавливается, после успешной отправки хранилище очищается. В Datenschutz есть предложение про Zwischenspeicher (уже в `DatenschutzForm.astro`).
-
-6. Настоящий клиент (форма должна отправлять): скопировать `server/form.php` и `server/form-guard.php` в `public/`, в `form.php` заполнить блок НАСТРОЙКИ (всё с `TODO`, отправитель на домене клиента), в `OrderForm` указать `endpoint="form.php"`, в `datenschutz.astro` поставить `<DatenschutzForm live />`, проверить отправку на хостинге. Защита (ссылки, скрытые символы, лимит, ловушка, чужие сайты) встроена, подробности в `_tools/form-guard/README.md` (в корне репозитория). Пока в настройках `TODO`, приёмник ничего не отправляет. В демо `server/` не публикуется.
-
-## SEO & KI-Sichtbarkeit (AIO) — Standard in jedem Projekt
-`Base.astro` liefert: title, description, canonical, Open Graph, Schema.org-JSON-LD (`type`, Adresse, Öffnungszeiten, Preise als `prices`), FAQPage-Markup (`faq`). Checkliste pro Projekt:
-1. Ein `<h1>`, logische `<h2>`/`<h3>`, `alt` bei jedem Bild.
-2. `type` auf passenden Schema.org-Typ setzen; `site.json`: `openingHours`, `areaServed` füllen (Platzhalter `TODO` nie live).
-3. FAQ: dieselben Fragen/Antworten sichtbar auf der Seite UND als `faq`-Prop übergeben.
-4. Kundenseite live: `index` setzen (Demos bleiben noindex), sitemap.xml + robots.txt ergänzen, Google Business Profile mit identischen Name/Adresse/Telefon (NAP).
-
-## Demo-Kontaktdaten (fiktiv)
-Telefon nur aus den offiziellen «Drama Numbers» der Bundesnetzagentur (z. B. Berlin `030 23125 000–999`, Hamburg `040 66969 000–999`, Köln `0221 4710 000–999`, München `089 99998 000–999`, Frankfurt `069 90009 000–999`), E-Mail nur `@example.com`. Keine Geschäftsdaten-Markup (LocalBusiness) in Demos: `index = false` unterdrückt sie, FAQPage bleibt. Demos bleiben `noindex`.
+## Bekannte Grenzen
+- Kombinationen werden aus Ebenen zusammengesetzt: Reflexe im neuen Boden zeigen die alte Tapete, Lichtbounce der neuen Wandfarbe auf Decke/Boden fehlt. Beim Durchklicken nicht auffällig.
+- Fenster neu: Raum wird per CSS-Filter minimal heller (kein eigenes Licht-Render).
+- Kein echtes Telefon getestet, nur Headless-Chrome (SwiftShader). Ohne WebGL: Basisbild + Preisrechner funktionieren, Bild ändert sich nicht.
+- Preise: Richtwerte, recherchiert 01.12.2026 (baufivergleich.de, clean-invoice.com, sparkasse.de, reduco.ai), siehe TZ.txt. Beim echten Kunden durch seine Preise ersetzen.
+- Impressum: Handelsregister, USt-ID, Handwerksrolle als TODO (Demo).
+- Anfrage: Demo, nichts wird gesendet. Echter Kunde: `server/form.php` (siehe `_template`).

@@ -1,0 +1,103 @@
+{
+ "w": 900,
+ "h": 1600,
+ "base": "base.webp",
+ "layers": {
+  "walls": {
+   "bbox": [
+    0,
+    476,
+    900,
+    508
+   ],
+   "order": "walls.png",
+   "variants": {
+    "kalk": "walls-kalk.webp",
+    "salbei": "walls-salbei.webp",
+    "taube": "walls-taube.webp"
+   }
+  },
+  "ceil": {
+   "bbox": [
+    0,
+    0,
+    900,
+    562
+   ],
+   "order": "ceil.png",
+   "variants": {
+    "new": "ceil.webp"
+   }
+  },
+  "window": {
+   "bbox": [
+    248,
+    568,
+    252,
+    264
+   ],
+   "order": "window.png",
+   "dep": "walls",
+   "variants": {
+    "old": "window-old.webp",
+    "kalk": "window-kalk.webp",
+    "salbei": "window-salbei.webp",
+    "taube": "window-taube.webp"
+   }
+  },
+  "rad": {
+   "bbox": [
+    275,
+    815,
+    208,
+    134
+   ],
+   "order": "rad.png",
+   "dep": "walls",
+   "variants": {
+    "old": "rad-old.webp",
+    "kalk": "rad-kalk.webp",
+    "salbei": "rad-salbei.webp",
+    "taube": "rad-taube.webp"
+   }
+  },
+  "elec": {
+   "bbox": [
+    809,
+    754,
+    36,
+    173
+   ],
+   "order": "elec.png",
+   "dep": "walls",
+   "variants": {
+    "old": "elec-old.webp",
+    "kalk": "elec-kalk.webp",
+    "salbei": "elec-salbei.webp",
+    "taube": "elec-taube.webp"
+   }
+  },
+  "floor": {
+   "bbox": [
+    0,
+    888,
+    900,
+    712
+   ],
+   "variants": {
+    "parkett": {
+     "img": "floor-parkett.webp",
+     "order": "floor-parkett.png"
+    },
+    "vinyl": {
+     "img": "floor-vinyl.webp",
+     "order": "floor-vinyl.png"
+    },
+    "fliesen": {
+     "img": "floor-fliesen.webp",
+     "order": "floor-fliesen.png"
+    }
+   }
+  }
+ }
+}

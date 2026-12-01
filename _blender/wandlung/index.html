@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wandlung Test Boden</title>
+<style>
+html,body{margin:0;height:100%;background:#111;color:#eee;font:16px system-ui,sans-serif}
+.wrap{position:relative;height:100svh;display:flex;align-items:center;justify-content:center}
+canvas{height:100svh;max-width:100vw;aspect-ratio:9/16;object-fit:cover;display:block}
+.ui{position:absolute;left:0;right:0;bottom:0;padding:16px;display:flex;gap:10px;justify-content:center;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+button{font:600 16px system-ui;padding:14px 20px;border-radius:999px;border:0;background:#f4efe6;color:#222;min-height:48px}
+button[aria-pressed=true]{background:#2b5d3a;color:#fff}
+</style></head><body>
+<div class="wrap"><canvas id="c" width="720" height="1280"></canvas>
+<p style="position:absolute;top:10px;left:0;right:0;text-align:center;margin:0;font-size:14px;opacity:.85">Тест 1: пол доска за доской (рендер в облаке, черновик)</p><div class="ui"><button id="b" aria-pressed="false">Boden erneuern</button></div></div>
+<script>
+const c=document.getElementById('c'),gl=c.getContext('webgl',{premultipliedAlpha:false});
+const vs=`attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}`;
+// order map: 0 = kein Brett; Brett n erscheint, wenn t > order. Kante: kurzer Schatten + Aufhellung beim "Einlegen".
+const fs=`precision mediump float;varying vec2 uv;uniform sampler2D A,B,O;uniform float t;
+void main(){vec3 a=texture2D(A,uv).rgb,b=texture2D(B,uv).rgb;float o=texture2D(O,uv).r;
+ float on=step(.008,o);float k=clamp((t-o)/.06,0.,1.);k=k*k*(3.-2.*k);
+ float edge=on*(1.-abs(k*2.-1.));vec3 col=mix(a,b,on*k);
+ col*=1.-.35*edge*(1.-k); col+=.10*edge*k;
+ gl_FragColor=vec4(col,1);}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+function tex(i,src){return new Promise(r=>{const im=new Image();im.onload=()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);r()};im.src=src})}
+const tl=gl.getUniformLocation(pr,'t');let t=0,goal=0,last=0;
+Promise.all([tex(0,'old.webp'),tex(1,'newfloor.webp'),tex(2,'order.png')]).then(()=>{
+ gl.uniform1i(gl.getUniformLocation(pr,'A'),0);gl.uniform1i(gl.getUniformLocation(pr,'B'),1);gl.uniform1i(gl.getUniformLocation(pr,'O'),2);requestAnimationFrame(loop)});
+const DUR=1600; // ms für den ganzen Boden
+function loop(now){const dt=last?now-last:16;last=now;const s=dt/DUR*1.08;
+ t=goal>t?Math.min(goal,t+s):Math.max(goal,t-s);gl.uniform1f(tl,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(loop)}
+window.__setT=v=>{t=goal=v};
+const btn=document.getElementById('b');btn.onclick=()=>{const on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',on);goal=on?1.06:0};
+if(new URLSearchParams(location.search).has('auto'))setTimeout(()=>btn.click(),600);
+</script></body></html>

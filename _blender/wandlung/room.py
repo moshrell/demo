@@ -218,15 +218,22 @@ else:
         box('profil', x0+0.1, RY-0.115, zz, x0+w-0.1, RY-0.108, zz+0.02, m_rad_new)
 
 # Decke & Licht
+SPOTS = []
 if P['ceil'] == 'old':
     box('kabel', RX/2-0.004, RY/2-0.004, RZ-0.55, RX/2+0.004, RY/2+0.004, RZ, m_black)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.045, location=(RX/2, RY/2, RZ-0.6)); bpy.context.object.data.materials.append(m_bulb)
     if P['window'] == 'new': bpy.context.object.visible_glossy = False   # kein Birnen-Reflex im neuen Glas (Decke kann schon neu sein)
 else:
-    for sx in (RX*0.3, RX*0.7):
-        for sy in (RY*0.28, RY*0.55, RY*0.82):
-            bpy.ops.mesh.primitive_cylinder_add(radius=0.045, depth=0.01, location=(sx, sy, RZ-0.004))
-            bpy.context.object.data.materials.append(m_spot)
+    # Einbauspot: weißer Ring, darin Reflektor; leuchtet nur im Abendzustand (live=1), tagsüber kein „weißer Fleck“
+    m_ring = mat_col('spotring', (0.93, 0.93, 0.92), 0.3)
+    m_refl = mat_col('reflektor', (0.55, 0.55, 0.56), 0.18, metal=0.8)
+    m_led = mat_col('led', (1, 0.95, 0.85), 0.2, emit=((1, 0.78, 0.52), 25))
+    SPOTS = [(sx, sy) for sx in (RX*0.3, RX*0.7) for sy in (RY*0.28, RY*0.55, RY*0.82)]
+    for sx, sy in SPOTS:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.04, depth=0.006, location=(sx, sy, RZ-0.003))
+        bpy.context.object.data.materials.append(m_ring)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.028, depth=0.004, location=(sx, sy, RZ-0.0055))
+        bpy.context.object.data.materials.append(m_led if P.get('live') == '1' else m_refl)
 
 # Elektrik: Steckdosen links an der Wand und neben der Tür, Schalter neben der Tür
 plugs = [(0.0, 1.4, 0.30, 'L'), (0.0, 3.6, 0.30, 'L'), (RX, y0d+wd+0.25, 1.05, 'R'), (RX, 3.4, 0.30, 'R')]
@@ -279,6 +286,68 @@ if boards:
     mx = max(o['order'] for o in boards)
     for o in boards: o['order'] = 0.02 + 0.98*o['order']/mx
 
+# ---------------------------------------------------------------- Einziehen (live=1): Möbel, Abendlicht
+LIVE = P.get('live') == '1'
+def place(name, loc, rot=0.0, keep=None, scale=1.0):
+    """glTF von Poly Haven (CC0) laden, auf Boden stellen, drehen (Grad um Z), verschieben."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=f'{A}models/{name}/{name}.gltf')
+    new = [o for o in bpy.data.objects if o not in before]
+    if keep:
+        for o in [o for o in new if o.type == 'MESH' and not any(k in o.name for k in keep)]:
+            new.remove(o); bpy.data.objects.remove(o)
+    meshes = [o for o in new if o.type == 'MESH']
+    pts = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
+    cx = (min(p.x for p in pts) + max(p.x for p in pts)) / 2; cy = (min(p.y for p in pts) + max(p.y for p in pts)) / 2
+    z0 = min(p.z for p in pts)
+    bpy.ops.object.empty_add(location=(0, 0, 0)); pv = bpy.context.object; pv.name = 'pv_' + name
+    for o in new:
+        if o.parent is None or o.parent not in new:
+            o.parent = pv; o.location = (o.location.x - cx, o.location.y - cy, o.location.z - z0)
+    pv.scale = (scale,)*3; pv.rotation_euler = (0, 0, math.radians(rot)); pv.location = loc
+    for o in meshes: o['live'] = 1
+    return pv
+
+if LIVE:
+    # Teppich (Wolle, hell, leichte Struktur) unter Sofa-Ecke und Couchtisch
+    m_rug = mat_col('teppich', (0.33, 0.28, 0.23), 0.95)
+    nt_, b_ = nodes(m_rug); nz = nt_.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 140
+    bmp = nt_.nodes.new('ShaderNodeBump'); bmp.inputs['Strength'].default_value = 0.25
+    nt_.links.new(nz.outputs['Fac'], bmp.inputs['Height']); nt_.links.new(bmp.outputs['Normal'], b_.inputs['Normal'])
+    rug = box('teppich', 0.95, 2.15, 0.0, 2.95, 4.35, 0.018, m_rug)
+    # Sofa an der linken Wand, Blick in den Raum; Kissen drauf
+    place('sofa_03', (0.48, 3.2, 0), rot=-90, scale=0.85)
+    place('throw_pillows_01', (0.4, 3.85, 0.37), rot=-90, scale=0.8)
+    place('modern_coffee_table_01', (1.85, 3.25, 0.018), rot=0)
+    place('ceramic_vase_02', (1.85, 3.0, 0.41), scale=0.8)
+    # Sessel rechts vorm Fenster, schräg zum Tisch; Beistelltisch daneben
+    place('mid_century_lounge_chair', (3.8, 3.35, 0), rot=-70)
+    place('side_table_01', (4.25, 4.15, 0), rot=90, scale=0.85)
+    place('potted_plant_02', (4.25, 4.15, 0.47), scale=0.45)
+    # Glückskastanie im Topf in der Ecke links hinten
+    m_pot = mat_col('topf', (0.86, 0.84, 0.80), 0.55)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.2, depth=0.38, location=(1.12, 4.62, 0.19)); pot = bpy.context.object
+    pot.data.materials.append(m_pot); bev = pot.modifiers.new('b', 'BEVEL'); bev.width = 0.01; bev.segments = 3
+    place('pachira_aquatica_01', (1.12, 4.62, 0.33), keep=('_c',), scale=1.15)
+    # Bild über dem Sofa
+    place('hanging_picture_frame_02', (0.03, 3.2, 1.4), rot=-90, scale=1.15)
+    # Stehleuchte (aus Code): Fuß, Stange, Stoffschirm, warmes Licht im Schirm
+    lx, ly = 0.36, 4.62
+    m_brass = mat_col('messing', (0.75, 0.58, 0.32), 0.3, metal=1.0)
+    m_shade = mat_col('schirm', (0.96, 0.92, 0.84), 0.8, trans=0.0)
+    nt_, b_ = nodes(m_shade); b_.inputs['Subsurface Weight'].default_value = 0.0
+    b_.inputs['Emission Color'].default_value = (1, 0.72, 0.42, 1); b_.inputs['Emission Strength'].default_value = 1.6
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.15, depth=0.02, location=(lx, ly, 0.01)); bpy.context.object.data.materials.append(m_brass)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.012, depth=1.45, location=(lx, ly, 0.74)); bpy.context.object.data.materials.append(m_brass)
+    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=0.24, radius2=0.17, depth=0.3, end_fill_type='NOTHING', location=(lx, ly, 1.55))
+    sh = bpy.context.object; sh.data.materials.append(m_shade); sh.modifiers.new('s', 'SOLIDIFY').thickness = 0.004
+    bpy.ops.object.light_add(type='POINT', location=(lx, ly, 1.52)); ll = bpy.context.object.data
+    ll.energy = 60; ll.color = (1, 0.66, 0.36); ll.shadow_soft_size = 0.08
+    # Spots: echtes Licht nach unten
+    for sx, sy in SPOTS:
+        bpy.ops.object.light_add(type='SPOT', location=(sx, sy, RZ-0.02)); sp = bpy.context.object.data
+        sp.energy = 9; sp.color = (1, 0.76, 0.5); sp.spot_size = math.radians(85); sp.spot_blend = 0.6; sp.shadow_soft_size = 0.02
+
 # ---------------------------------------------------------------- Licht
 world = bpy.data.worlds.new('w'); sc.world = world; world.use_nodes = True
 wn = world.node_tree; env = wn.nodes.new('ShaderNodeTexEnvironment')
@@ -289,10 +358,18 @@ wn.links.new(tc.outputs['Generated'], mp.inputs['Vector']); wn.links.new(mp.outp
 wn.links.new(env.outputs['Color'], wn.nodes['Background'].inputs['Color']); wn.nodes['Background'].inputs['Strength'].default_value = 1.8
 bpy.ops.object.light_add(type='SUN', rotation=(math.radians(60), 0, math.radians(160)))
 sun = bpy.context.object.data; sun.energy = 4.5; sun.angle = math.radians(1.5); sun.color = (1, 0.94, 0.84)
+if LIVE:   # Abend, blaue Stunde draußen: Himmel dunkel und kühl, keine Sonne, Licht kommt von Lampen
+    wn.nodes['Background'].inputs['Strength'].default_value = float(P.get('sky', '0.35'))
+    hs = wn.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value = 0.8
+    mxs = wn.nodes.new('ShaderNodeMix'); mxs.data_type = 'RGBA'; mxs.blend_type = 'MULTIPLY'; mxs.inputs['Factor'].default_value = 1
+    mxs.inputs['B'].default_value = (0.55, 0.68, 1.0, 1)
+    wn.links.new(env.outputs['Color'], mxs.inputs['A']); wn.links.new(mxs.outputs['Result'], wn.nodes['Background'].inputs['Color'])
+    sun.energy = 0
 bpy.ops.object.light_add(type='AREA', location=(x0+w/2, RY+0.25, z0+h/2), rotation=(math.radians(-90), 0, 0))
 pl = bpy.context.object.data; pl.shape = 'RECTANGLE'; pl.size = w; pl.size_y = h; pl.cycles.is_portal = True
 bpy.ops.object.light_add(type='AREA', location=(RX*0.5, 0.35, 2.3), rotation=(math.radians(68), 0, 0))
 fill = bpy.context.object; fill.data.energy = 90; fill.data.size = 3.0; fill.visible_camera = False; fill.visible_glossy = False; fill.visible_transmission = False; fill.data.color = (1, 0.97, 0.93)
+if LIVE: fill.data.energy = float(P.get('fill', '18')); fill.data.color = (1, 0.8, 0.6)
 
 # ---------------------------------------------------------------- Kamera
 if P['cam'] == 'portrait':
@@ -320,7 +397,7 @@ else:
 sc.cycles.samples = int(P['samples']); sc.cycles.use_adaptive_sampling = True; sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 6; sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False
 sc.render.resolution_x, sc.render.resolution_y = int(P['w']), int(P['h']); sc.render.resolution_percentage = 100
-sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = 1.0
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = float(P.get('exp', '1.0'))
 sc.render.image_settings.file_format = 'PNG'
 
 if P['mode'] == 'order':

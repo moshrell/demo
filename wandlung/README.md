@@ -5,8 +5,12 @@ Brief: `_briefs/bau/02_sanierung_wandlung.txt` · TZ: `TZ.txt` · 3D-Quelle: `_b
 
 ## Was es ist
 Sanierungs-Planer: eine Altbau-Stube (70er), in Blender aus Code gebaut. Besucher tippt Gewerke an (Boden, Wände, Fenster, Heizkörper, Decke & Licht, Elektrik),
-jede Arbeit „passiert“ im Bild: Dielen werden Brett für Brett verlegt, Farbe in Bahnen von oben gerollt, Fenster von unten eingesetzt. Dazu laufender Richtpreis
-(von–bis, brutto) und Dauer in Arbeitstagen, Übergabe der Auswahl in die Anfrage.
+jede Arbeit „passiert“ im Bild: Dielen werden Brett für Brett verlegt, Wände in senkrechten Bahnen wie mit der Farbrolle gestrichen (scharfe Kante, Bahn für Bahn von links nach rechts), Fenster von unten eingesetzt. Dazu laufender Richtpreis
+(von–bis, brutto), Dauer in Arbeitstagen und ein Bauzeitenplan (wer kommt wann), Übergabe der Auswahl in die Anfrage.
+- **Vorher / Nachher** (Knopf auf dem Bild, sobald etwas gewählt ist): Trennlinie wischt einmal durchs Bild, danach mit Finger/Maus ziehen; waagerecht verschiebt die Linie, senkrecht scrollt die Seite.
+- **Einziehen** (Knopf erscheint, wenn alle 6 Gewerke gewählt sind und Abendbilder in `scene.json → live` stehen): Überblendung auf denselben Raum mit Möbeln und Abendlicht, passend zu Boden × Wandfarbe (9 Bilder je Format). Ohne `live` bleibt der Knopf weg.
+- Telefon: Überschrift unter dem Bild (Decke frei), beim Antippen weiter unten scrollt die Seite so, dass das Bild wieder sichtbar ist.
+- „Wer zu Ihnen kommt“: Fakten + 3 Fotos (Unsplash-Lizenz, Symbolbilder, keine erkennbaren Gesichter), Nachweis im Impressum.
 
 ## Wie die Bilder entstehen
 1. `_blender/wandlung/room.py`: Raum mit Schlüsseln `walls= floor= window= rad= ceil= elec= cam=`. Texturen/HDRI Poly Haven (CC0), `fetch_assets.sh`.
@@ -17,8 +21,16 @@ jede Arbeit „passiert“ im Bild: Dielen werden Brett für Brett verlegt, Farb
    → `public/scene/p` (Hochformat) und `public/scene/l` (Querformat/Tablet/Desktop).
 5. `src/components/Planer.astro`: WebGL1, Basisbild + Ebenen, Schwelle über die Reihenfolge-Karte. Decke/Fenster/Heizkörper/Elektrik hängen von der Wandfarbe ab
    (dahinter frei werdende Wand), deshalb je Wandfarbe ein Render und Überblendung im Takt der Wand-Animation.
+6. Wände: `_blender/wandlung/walls_order.py` baut aus der Masken-Karte `walls.png` die Bahnen der Farbrolle als 16-Bit-Karte `walls16.png` (R grob, G fein; 8 Bit gab Stufen). process.py ruft es am Ende selbst auf.
+7. Einziehen: `room.py live=1` (Möbel von Poly Haven, CC0: `fetch_models.sh`; Stehleuchte, Teppich, Topf aus Code; Abendhimmel, Spots und Stehleuchte an). Renders → `live.py` → `live-<boden>-<wand>.webp` + `scene.json → live`.
+8. Decke: Einbauspots jetzt als Ring mit Reflektor (tagsüber aus), im Abendbild leuchtend. Neue Decken-Renders → `ceil_update.py`.
+   Liste der GPU-Aufträge: `_blender/wandlung/jobs_01-12.txt`.
 
 ## Bekannte Grenzen
+- **Offen (GPU):** 18 Abendbilder für „Einziehen“ und 8 Decken-Renders mit neuen Spots sind noch nicht gerendert (Liste `jobs_01-12.txt`). Bis dahin: kein Einziehen-Knopf, Decke zeigt noch die alten weißen Spot-Flecken. Probe-Render in der Cloud (niedrige Auflösung) sah gut aus; Sessel/Pflanze wurden danach etwas verschoben, im GPU-Render prüfen.
+- Bauzeitenplan: vereinfachte Reihenfolge (Fenster/Heizkörper vorweg und teils parallel, dann Elektrik → Decke → Wände → Boden), dieselbe Rechnung wie die Arbeitstage.
+- Desktop mit allen 6 Gewerken: Bauzeitenplan passt nicht ganz in die Spalte, die Spalte scrollt (Summenleiste bleibt unten).
+- Fotos „Wer zu Ihnen kommt“ sind Symbolbilder von Unsplash; beim echten Kunden durch eigene Baustellenfotos ersetzen. Keine erfundenen Bewertungen: echte Google-Bewertungen des Kunden einsetzen.
 - Kombinationen werden aus Ebenen zusammengesetzt: Reflexe im neuen Boden zeigen die alte Tapete, Lichtbounce der neuen Wandfarbe auf Decke/Boden fehlt. Beim Durchklicken nicht auffällig.
 - Fenster neu: Raum wird per CSS-Filter minimal heller (kein eigenes Licht-Render).
 - Spiegelung der alten Glühbirne im neuen Fenster wird in process.py herausretuschiert (Kabel-Spiegelung bleibt schwach sichtbar).

@@ -1,0 +1,12 @@
+# Rendern auf der GPU (Stand 01.12.2026). Jede Zeile = ein Aufruf von room.py mit diesen Schlüsseln, dazu gpu=1 samples=160 assets=<Ordner mit assets>.
+# Hochformat: cam=portrait w=900 h=1600 · Querformat: cam=landscape w=1920 h=1080. Ausgabe out=<renders>\<name>.png
+# Vorher einmal: fetch_assets.sh und fetch_models.sh (Möbel von Poly Haven, CC0) in denselben assets-Ordner.
+#
+# A) Einziehen: 9 Kombinationen × 2 Formate = 18 Bilder  → danach: python3 live.py <renders> ../../wandlung/public/scene
+{p}_live_{floor}_{walls}   walls={walls} floor={floor} window=new rad=new ceil=new elec=new live=1
+#   floor ∈ parkett vinyl fliesen, walls ∈ kalk salbei taube, p ∈ p (portrait) l (landscape)
+#
+# B) Decke neu mit Einbauspots statt weißer Flecken: 4 × 2 = 8 Bilder → danach process.py wie bisher (nur Decken-Ebene ändert sich)
+{p}_ceil            walls=old    ceil=new
+{p}_ceil_{walls}    walls={walls} ceil=new        (walls ∈ kalk salbei taube)
+#   übrige Schlüssel wie bei den bisherigen Decken-Renders (window/rad/elec/floor = old)

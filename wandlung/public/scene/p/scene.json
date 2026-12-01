@@ -10,12 +10,14 @@
     900,
     508
    ],
-   "order": "walls.png",
+   "order": "walls16.png",
    "variants": {
     "kalk": "walls-kalk.webp",
     "salbei": "walls-salbei.webp",
     "taube": "walls-taube.webp"
-   }
+   },
+   "mask": "walls.png",
+   "o16": true
   },
   "ceil": {
    "bbox": [

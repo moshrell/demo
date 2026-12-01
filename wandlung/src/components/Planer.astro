@@ -10,10 +10,15 @@ const works = plan.works;
       <img class="pl__img" src={`${base}scene/p/base.webp`} alt="Wohnzimmer im Altbau vor der Sanierung: Streifentapete, Linoleum, Holzfenster, Rippenheizkörper, Glühbirne an der Decke" fetchpriority="high" data-baseimg />
     </picture>
     <canvas class="pl__cv" data-cv aria-hidden="true"></canvas>
-    <div class="pl__title">
-      <h1 id="pl-h">Ihr Raum, saniert.<br /><span>Tippen Sie, was neu werden soll.</span></h1>
-    </div>
+    <div class="cmp" data-cmpline hidden aria-hidden="true"><span class="cmp__k"></span><b class="cmp__l">Vorher</b><b class="cmp__r">Nachher</b></div>
     <p class="pl__badge mono" aria-hidden="true">Visualisierung</p>
+    <div class="pl__tools">
+      <button type="button" class="tool" data-cmp hidden aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M6 6l-4 4 4 4M14 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Vorher&nbsp;/&nbsp;Nachher</button>
+      <button type="button" class="tool tool--live" data-live hidden aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5V17H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-livel>Einziehen</span></button>
+    </div>
+  </div>
+  <div class="pl__title">
+    <h1 id="pl-h">Ihr Raum, saniert.<br /><span>Tippen Sie, was neu werden soll.</span></h1>
   </div>
 
   <div class="pl__panel">
@@ -66,6 +71,12 @@ const works = plan.works;
       </div>
     </div>
 
+    <div class="gt" data-gantt hidden>
+      <h3 class="gt__h">Bauzeitenplan <span>wer kommt wann, in Arbeitstagen</span></h3>
+      <ol class="gt__rows" data-gtrows role="list"></ol>
+      <div class="gt__ax mono" data-gtax aria-hidden="true"></div>
+    </div>
+
     <div class="pl__sum" data-sumbar>
       <div class="pl__tot" aria-live="polite">
         <span class="pl__tl" data-sumlabel>Noch nichts gewählt</span>
@@ -85,10 +96,46 @@ const works = plan.works;
   .pl__cv { opacity: 0; transition: opacity .3s, filter .9s; }
   .pl__cv.is-on { opacity: 1; }
   .pl__cv.is-bright { filter: brightness(1.05) saturate(1.03); }
-  .pl__title { position: absolute; left: var(--gutter); right: var(--gutter); top: 14px; pointer-events: none; }
-  .pl__title h1 { display: inline; font-size: clamp(1.45rem, 1rem + 2.4vw, 2.6rem); color: var(--ink-2); background: var(--paper); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: .1rem .45rem; line-height: 1.32; }
-  .pl__title h1 span { font: 400 .62em/1.4 var(--body); color: var(--muted); }
-  .pl__badge { position: absolute; right: 10px; bottom: 10px; margin: 0; padding: .2rem .5rem; background: rgba(239,241,238,.85); font-size: .65rem; }
+  /* Telefon: Überschrift unter dem Bild, damit Decke und Licht frei bleiben */
+  .pl__title { padding: 14px var(--gutter) 0; }
+  .pl__title h1 { font-size: clamp(1.4rem, 1rem + 2.4vw, 2.6rem); color: var(--ink-2); line-height: 1.15; }
+  .pl__title h1 span { display: inline-block; margin-top: 4px; font: 400 .62em/1.35 var(--body); color: var(--muted); }
+  .pl__badge { position: absolute; right: 8px; top: 8px; margin: 0; padding: .15rem .45rem; background: rgba(239,241,238,.8); font-size: .62rem; pointer-events: none; }
+
+  .pl__tools { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .tool { pointer-events: auto; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .4rem .85rem; border: 2px solid var(--ink); border-radius: 999px;
+    background: rgba(239,241,238,.94); color: var(--ink); font: 700 .86rem/1 var(--body); cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .tool svg { width: 18px; height: 18px; flex: none; }
+  .tool[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .tool--live { margin-left: auto; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .tool--live[aria-pressed='true'] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+  .tool--live[aria-busy='true'] { opacity: .75; cursor: progress; }
+  @media (prefers-reduced-motion: no-preference) { .tool { transition: background .2s, color .2s; } .tool--pop { animation: pop .5s ease-out; } }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+
+  /* Vorher/Nachher: Trennlinie, links alter Raum */
+  .cmp { position: absolute; inset: 0; pointer-events: none; --x: 50%; }
+  .cmp__k { position: absolute; top: 0; bottom: 0; left: var(--x); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.35); }
+  .cmp__k::after { content: ''; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,.3); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M16 13l-6 7 6 7M24 13l6 7-6 7' fill='none' stroke='%23123a40' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .cmp__l, .cmp__r { position: absolute; bottom: 66px; padding: .2rem .5rem; background: rgba(18,58,64,.85); color: #fff; font-size: .78rem; }
+  .cmp__l { right: calc(100% - var(--x) + 10px); }
+  .cmp__r { left: calc(var(--x) + 10px); }
+  .pl__stage.is-cmp { cursor: ew-resize; touch-action: pan-y; }
+
+  /* Bauzeitenplan */
+  .gt { display: grid; gap: 6px; padding: 12px 12px 10px; background: #fff; border: 1px solid var(--rule); }
+  .gt__h { font-size: .98rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; }
+  .gt__h span { font: 400 .78rem/1.3 var(--body); color: var(--muted); }
+  .gt__rows { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 5px; }
+  .gt :global(.gt__r) { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); align-items: center; gap: 8px; font-size: .8rem; }
+  .gt :global(.gt__n) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gt :global(.gt__t) { position: relative; height: 18px; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--d) - 1px), var(--rule) calc(var(--d) - 1px) var(--d)); }
+  .gt :global(.gt__b) { position: absolute; top: 2px; bottom: 2px; left: var(--s); width: var(--w); background: var(--ink); border-radius: 3px; }
+  .gt :global(.gt__b--side) { background: var(--tape-2); }
+  .gt__ax { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: 8px; font-size: .68rem; color: var(--muted); }
+  .gt :global(.gt__ax div) { display: flex; justify-content: space-between; }
+  @media (prefers-reduced-motion: no-preference) { .gt :global(.gt__b) { transition: left .35s, width .35s; } }
 
   .pl__panel { padding: 14px var(--gutter) 10px; display: grid; gap: 12px; align-content: start; }
   .pl__ph { font-size: 1.05rem; display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
@@ -150,8 +197,13 @@ const works = plan.works;
   @media (max-width: 359px) { .pl__cta { font-size: .85rem; padding-inline: .6rem; } .strip__l { font-size: .92rem; } }
   /* Querformat-Telefon, Tablet, Desktop: eigenes Layout (Raum links, Werkzeugkiste rechts) */
   @media (min-aspect-ratio: 1/1) and (min-width: 560px) {
-    .pl { grid-template-columns: minmax(0, 1fr) clamp(340px, 34vw, 460px); height: calc(100svh - 60px); min-height: 320px; }
-    .pl__stage { height: auto; min-height: 0; }
+    .pl { grid-template-columns: minmax(0, 1fr) clamp(340px, 34vw, 460px); grid-template-rows: minmax(0, 1fr); height: calc(100svh - 60px); min-height: 320px; }
+    .pl__stage { height: auto; min-height: 0; grid-column: 1; grid-row: 1; }
+    .pl__panel { grid-column: 2; grid-row: 1; }
+    /* Querformat/Desktop: Überschrift als Klebestreifen oben links aufs Bild */
+    .pl__title { grid-column: 1; grid-row: 1; align-self: start; z-index: 2; padding: 14px 0 0 var(--gutter); pointer-events: none; max-width: 70%; }
+    .pl__title h1 { display: inline; background: var(--paper); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: .1rem .45rem; line-height: 1.32; }
+    .pl__title h1 span { display: inline; }
     .pl__panel { overflow-y: auto; padding: 18px 18px 0; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 12px; }
     .pl__sum { margin-top: auto !important; flex-wrap: wrap; }
     .pl__tot { flex: 1 1 auto; }
@@ -163,6 +215,7 @@ const works = plan.works;
     .strip__p { font-size: .8rem; }
     .strip__s { left: .8rem; }
     .pl__ph { font-size: 1.25rem; }
+    .gt { padding: 10px 12px 8px; gap: 4px; } .gt :global(.gt__rows) { gap: 3px; } .gt :global(.gt__r) { font-size: .76rem; } .gt :global(.gt__t) { height: 13px; } .gt :global(.gt__b) { top: 1px; bottom: 1px; }
     .lg { display: inline !important; } .sh { display: none !important; }
   }
   /* Querformat-Telefon: kompakt, Summe bleibt unten in der Spalte sichtbar */
@@ -195,12 +248,14 @@ const works = plan.works;
   type V = string | null;
   const BASE = import.meta.env.BASE_URL;
   const root = document.querySelector<HTMLElement>('#planer')!;
+  const stage = root.querySelector<HTMLElement>('[data-stage]')!;
   const cv = root.querySelector<HTMLCanvasElement>('[data-cv]')!;
   const KEY = 'wandlung:plan';
   const eur = (n: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(n);
   const works = plan.works as any[];
   const byId: Record<string, any> = Object.fromEntries(works.map((w) => [w.id, w]));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sideBySide = matchMedia('(min-aspect-ratio: 1/1) and (min-width: 560px)');
 
   // ------------------------------------------------------------ Zustand
   type St = { on: Record<string, boolean>; v: Record<string, string>; m2: number; windows: number };
@@ -216,11 +271,11 @@ const works = plan.works;
     });
     return true;
   };
-  try { const s = sessionStorage.getItem(KEY); if (s) Object.assign(st, JSON.parse(s)); } catch {}
+  try { const s = sessionStorage.getItem(KEY); if (s) { const o = JSON.parse(s); st.on = { ...st.on, ...o.on }; st.v = { ...st.v, ...o.v }; st.m2 = o.m2 ?? st.m2; st.windows = o.windows ?? st.windows; } } catch {}
   fromHash();
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ ...st, summary: summary() })); } catch {} };
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ on: st.on, v: st.v, m2: st.m2, windows: st.windows, summary: summary() })); } catch {} };
 
-  // ------------------------------------------------------------ Preise und Tage
+  // ------------------------------------------------------------ Preise, Tage, Bauzeitenplan
   const geom = () => {
     const a = Math.sqrt(st.m2 / 1.1), b = a * 1.1, per = 2 * (a + b);
     return { wall: Math.max(10, per * 2.6 - st.windows * 2.2), spots: Math.max(4, Math.round(st.m2 / 4)) };
@@ -241,13 +296,23 @@ const works = plan.works;
     return d * k;
   };
   const r100 = (n: number) => Math.round(n / 100) * 100;
+  // Reihenfolge auf der Baustelle: Fenster und Heizkörper zuerst (laufen teils parallel), dann Elektrik → Decke → Wände → Boden
+  const sched = () => {
+    const rows: { id: string; s: number; e: number; side: boolean }[] = [];
+    const side = ['fenster', 'heizung'].filter((id) => st.on[id]);
+    const chain = ['elektrik', 'decke', 'waende', 'boden'].filter((id) => st.on[id]);
+    let t = 0;
+    if (chain.length) {
+      side.forEach((id) => { const d = days(id); rows.push({ id, s: t, e: t + d, side: true }); t += d * 0.4; });
+      chain.forEach((id) => { const d = days(id); rows.push({ id, s: t, e: t + d, side: false }); t += d; });
+    } else side.forEach((id) => { const d = days(id); rows.push({ id, s: t, e: t + d, side: true }); t += d; });
+    const end = rows.reduce((m, r) => Math.max(m, r.e), 0);
+    return { rows, d: Math.max(1, Math.ceil(end - 1e-6)), end };
+  };
   const total = () => {
     let f = 0, t = 0;
     works.forEach((w) => { if (st.on[w.id]) { const [a, b] = cost(w); f += a; t += b; } });
-    const chain = ['elektrik', 'decke', 'waende', 'boden'].reduce((s, id) => s + (st.on[id] ? days(id) : 0), 0);
-    const side = (st.on.fenster ? days('fenster') : 0) + (st.on.heizung ? days('heizung') : 0);
-    const d = chain > 0 ? chain + side * 0.4 : side;
-    return { f: r100(f), t: r100(t), d: Math.max(1, Math.ceil(d)) };
+    return { f: r100(f), t: r100(t), d: sched().d };
   };
   const summary = () => {
     const tt = total();
@@ -268,7 +333,32 @@ const works = plan.works;
   const sumlabel = root.querySelector<HTMLElement>('[data-sumlabel]')!;
   const dEl = root.querySelector<HTMLElement>('[data-days]')!;
   const cta = root.querySelector<HTMLAnchorElement>('[data-cta]')!;
+  const gt = root.querySelector<HTMLElement>('[data-gantt]')!;
+  const gtRows = root.querySelector<HTMLElement>('[data-gtrows]')!;
+  const gtAx = root.querySelector<HTMLElement>('[data-gtax]')!;
+  const cmpBtn = root.querySelector<HTMLButtonElement>('[data-cmp]')!;
+  const liveBtn = root.querySelector<HTMLButtonElement>('[data-live]')!;
+  const liveL = root.querySelector<HTMLElement>('[data-livel]')!;
+  const cmpLine = root.querySelector<HTMLElement>('[data-cmpline]')!;
+  const allOn = () => works.every((w) => st.on[w.id]);
+  const anyOn = () => works.some((w) => st.on[w.id]);
   let last = '';
+  let liveReady = false;          // Abend-Renders vorhanden (scene.json: live)
+  let live = false;               // eingezogen
+  let cmp = false, split = 0.5;   // Vorher/Nachher
+  let redraw = () => {};
+  const gantt = () => {
+    const s = sched();
+    gt.hidden = !s.rows.length; if (!s.rows.length) return;
+    const span = Math.max(s.d, 1);
+    gt.style.setProperty('--d', `${100 / span}%`);
+    gtRows.innerHTML = s.rows.map((r) => {
+      const w = byId[r.id]; const vv = w.variants?.find((x: any) => x.id === st.v[r.id]);
+      const name = w.short === 'Heizung' ? 'Heizkörper' : w.short;
+      return `<li class="gt__r"><span class="gt__n">${name}${vv && w.id === 'boden' ? ` (${vv.chip})` : ''}</span><span class="gt__t" style="--d:${100 / span}%"><i class="gt__b${r.side ? ' gt__b--side' : ''}" style="--s:${(r.s / span) * 100}%;--w:${Math.max(2, ((r.e - r.s) / span) * 100)}%"></i></span></li>`;
+    }).join('');
+    gtAx.innerHTML = `<span></span><div><span>Tag 1</span><span>Tag ${s.d}</span></div>`;
+  };
   const ui = () => {
     btns.forEach((b) => {
       const id = b.dataset.work!; b.setAttribute('aria-pressed', String(st.on[id]));
@@ -290,22 +380,82 @@ const works = plan.works;
     sumlabel.textContent = n ? `${n} ${n === 1 ? 'Gewerk' : 'Gewerke'}, ${st.m2} m²` : 'Noch nichts gewählt';
     dEl.textContent = t.f ? `ca. ${t.d} Arbeitstage` : 'Wählen Sie oben';
     cta.setAttribute('aria-disabled', String(!n));
-    cv.classList.toggle('is-bright', st.on.fenster);
+    gantt();
+    // Werkzeuge auf dem Bild
+    if (!anyOn() && cmp) setCmp(false);
+    cmpBtn.hidden = !glOk || !anyOn();
+    const showLive = glOk && liveReady && allOn();
+    if (showLive && liveBtn.hidden) { liveBtn.classList.remove('tool--pop'); void liveBtn.offsetWidth; liveBtn.classList.add('tool--pop'); }
+    liveBtn.hidden = !showLive;
+    if (!allOn() && live) setLive(false);
+    liveBtn.setAttribute('aria-pressed', String(live)); liveL.textContent = live ? 'Leer zeigen' : 'Einziehen';
+    cv.classList.toggle('is-bright', st.on.fenster && !live && !cmp);
     save();
   };
+
+  // Telefon: Bild nach oben holen, wenn es beim Antippen weit aus dem Blick ist (die Arbeit soll man sehen)
+  const reveal = (el: HTMLElement) => {
+    if (sideBySide.matches) return;
+    const r = stage.getBoundingClientRect(); if (r.top > -40) return;
+    const sum = root.querySelector<HTMLElement>('[data-sumbar]')!.getBoundingClientRect().height;
+    const eb = el.getBoundingClientRect().bottom;
+    const delta = Math.max(r.top - 8, eb - (innerHeight - sum - 12));
+    if (delta < -24) scrollBy({ top: delta, behavior: reduce ? 'auto' : 'smooth' });
+  };
+
   btns.forEach((b) => b.addEventListener('click', () => {
     const id = b.dataset.work!; st.on[id] = !st.on[id]; last = id;
     root.querySelector('.strip--hint')?.classList.remove('strip--hint');
-    ui(); sync();
+    ui(); sync(); reveal(b);
   }));
   root.querySelectorAll<HTMLInputElement>('.var input').forEach((i) => i.addEventListener('change', () => {
-    st.v[i.name.slice(2)] = i.value; ui(); sync();
+    st.v[i.name.slice(2)] = i.value; ui(); sync(); reveal(i.closest('label') as HTMLElement);
   }));
   root.querySelectorAll<HTMLButtonElement>('[data-dim]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.dim as 'm2' | 'windows';
     st[k] = Math.max(k === 'm2' ? 12 : 1, Math.min(k === 'm2' ? 80 : 6, st[k] + Number(b.dataset.step))); ui();
   }));
   addEventListener('hashchange', () => { if (fromHash()) { ui(); sync(); root.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); } });
+
+  // ------------------------------------------------------------ Vorher/Nachher
+  const setCmp = (on: boolean) => {
+    cmp = on; cmpBtn.setAttribute('aria-pressed', String(on)); cmpLine.hidden = !on; stage.classList.toggle('is-cmp', on);
+    cv.classList.toggle('is-bright', st.on.fenster && !live && !cmp);
+    if (on) {   // einmal von rechts nach links wischen, dann in der Mitte stehen bleiben
+      if (reduce) { split = 0.5; place(); redraw(); return; }
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / 900); const e = 1 - Math.pow(1 - k, 3);
+        split = 0.97 - 0.47 * e; place(); redraw();
+        if (k < 1 && cmp) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    } else redraw();
+  };
+  const place = () => cmpLine.style.setProperty('--x', `${split * 100}%`);
+  cmpBtn.addEventListener('click', () => setCmp(!cmp));
+  let drag = false;
+  const toSplit = (e: PointerEvent) => { const r = stage.getBoundingClientRect(); split = Math.min(0.98, Math.max(0.02, (e.clientX - r.left) / r.width)); place(); redraw(); };
+  stage.addEventListener('pointerdown', (e) => {
+    if (!cmp || (e.target as HTMLElement).closest('button')) return;
+    drag = true; toSplit(e);
+    if (e.pointerType === 'mouse') stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', (e) => { if (drag) toSplit(e); });
+  const endDrag = () => { drag = false; };
+  stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+  // Finger: waagerecht ziehen verschiebt die Linie, senkrecht scrollt die Seite (touch-action: pan-y)
+  let tx = 0, ty = 0, lock = '';
+  stage.addEventListener('touchstart', (e) => { if (!cmp) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; lock = ''; }, { passive: true });
+  stage.addEventListener('touchmove', (e) => {
+    if (!cmp) return; const t = e.touches[0];
+    if (!lock) lock = Math.abs(t.clientX - tx) > Math.abs(t.clientY - ty) ? 'x' : 'y';
+    if (lock === 'x') { const r = stage.getBoundingClientRect(); split = Math.min(0.98, Math.max(0.02, (t.clientX - r.left) / r.width)); place(); redraw(); }
+  }, { passive: true });
+
+  // ------------------------------------------------------------ Einziehen
+  let setLive = (_on: boolean) => {};
+  liveBtn.addEventListener('click', () => setLive(!live));
 
   // ------------------------------------------------------------ Bild-Ebenen (WebGL)
   const GROUP: Record<string, string> = { boden: 'floor', waende: 'walls', fenster: 'window', heizung: 'rad', decke: 'ceil', elektrik: 'elec' };
@@ -318,8 +468,10 @@ const works = plan.works;
   type An = { shown: V; to: V; t: number; active: boolean };
   const an: Record<string, An> = {};
   ORDER.forEach((g) => (an[g] = { shown: null, to: null, t: 1, active: false }));
-  const DUR: Record<string, number> = { walls: 1500, floor: 1400, ceil: 1100, window: 900, rad: 800, elec: 700 };
+  const DUR: Record<string, number> = { walls: 2600, floor: 1400, ceil: 1100, window: 900, rad: 800, elec: 700 };
+  const EDGE: Record<string, number> = { walls: 0.006 };   // Breite der weichen Kante (Anteil der Reihenfolge); Wand: scharfe Rollenkante
   let sync = () => {};
+  let glOk = false;
 
   const gl = cv.getContext('webgl', { alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false }) as WebGLRenderingContext | null;
   const enableAll = () => btns.forEach((b) => (b.disabled = false));
@@ -331,18 +483,20 @@ const works = plan.works;
     cv.width = man.w; cv.height = man.h;
     const vs = `attribute vec2 a; uniform vec4 uB; varying vec2 vL; varying vec2 vG;
       void main(){ vL=a; vG=uB.xy+a*uB.zw; gl_Position=vec4(vG.x*2.-1., 1.-vG.y*2., 0., 1.); }`;
-    const fs = `precision mediump float; varying vec2 vL; varying vec2 vG;
-      uniform sampler2D uC, uO, uW; uniform vec4 uWB; uniform float uT, uRev, uFull, uDep, uWT, uWRev, uE;
-      float kk(float t, float o, float rev){ float x = rev>.5 ? 1.-t : t; float k=clamp((x*(1.+uE)-o)/uE,0.,1.); k=k*k*(3.-2.*k); return rev>.5 ? k : k; }
+    const fs = `precision highp float; varying vec2 vL; varying vec2 vG;
+      uniform sampler2D uC, uO, uW; uniform vec4 uWB; uniform float uT, uRev, uFull, uA, uDep, uWT, uWRev, uE, uWE, uO16, uW16;
+      float rd(sampler2D s, vec2 p, float b){ vec4 t=texture2D(s,p); return b>.5 ? (t.r*255.*256.+t.g*255.)/65535. : t.r; }
+      float kk(float t, float o, float e){ float k=clamp((t*(1.+e)-o)/e,0.,1.); return k*k*(3.-2.*k); }
       void main(){
         vec3 c = texture2D(uC, vL).rgb;
-        if (uFull>.5){ gl_FragColor=vec4(c,1.); return; }
-        float o = texture2D(uO, vL).r; if (o < .006) discard;
-        float k = kk(uT, o, uRev);
+        if (uFull>.5){ gl_FragColor=vec4(c,uA); return; }
+        float o = rd(uO, vL, uO16); if (o < .006) discard;
+        float k = kk(uRev>.5 ? 1.-uT : uT, o, uE);
         if (uDep>.5){
           vec2 wl=(vG-uWB.xy)/uWB.zw; float wo=0.;
-          if (wl.x>0. && wl.y>0. && wl.x<1. && wl.y<1.) wo=texture2D(uW, wl).r;
-          float p = wo>.006 ? kk(uWT, wo, uWRev) : smoothstep(0.,1.,uWRev>.5 ? 1.-uWT : uWT);
+          if (wl.x>0. && wl.y>0. && wl.x<1. && wl.y<1.) wo=rd(uW, wl, uW16);
+          float x = uWRev>.5 ? 1.-uWT : uWT;
+          float p = wo>.006 ? kk(x, wo, uWE) : smoothstep(0.,1.,x);
           if (uWRev>.5) p = 1.-p;
           k *= p;
         }
@@ -357,56 +511,63 @@ const works = plan.works;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(pr, n);
-    const u = { B: U('uB'), C: U('uC'), O: U('uO'), W: U('uW'), WB: U('uWB'), T: U('uT'), Rev: U('uRev'), Full: U('uFull'), Dep: U('uDep'), WT: U('uWT'), WRev: U('uWRev'), E: U('uE') };
-    gl.uniform1i(u.C, 0); gl.uniform1i(u.O, 1); gl.uniform1i(u.W, 2); gl.uniform1f(u.E, 0.07);
+    const u = { B: U('uB'), C: U('uC'), O: U('uO'), W: U('uW'), WB: U('uWB'), T: U('uT'), Rev: U('uRev'), Full: U('uFull'), A: U('uA'), Dep: U('uDep'), WT: U('uWT'), WRev: U('uWRev'), E: U('uE'), WE: U('uWE'), O16: U('uO16'), W16: U('uW16') };
+    gl.uniform1i(u.C, 0); gl.uniform1i(u.O, 1); gl.uniform1i(u.W, 2); gl.uniform1f(u.E, 0.07); gl.uniform1f(u.A, 1);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-    const tex = (src: string, nearest = false) => new Promise<WebGLTexture>((res, rej) => {
+    // kind: 'img' (RGB, linear), 'ord' (Graustufen, nearest), 'ord16' (RGB, nearest, 16 Bit in R/G)
+    const tex = (src: string, kind: 'img' | 'ord' | 'ord16' = 'img') => new Promise<WebGLTexture>((res, rej) => {
       const im = new Image(); im.decoding = 'async';
       im.onload = () => {
         const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t);
-        const f = nearest ? gl.NEAREST : gl.LINEAR;
+        const f = kind === 'img' ? gl.LINEAR : gl.NEAREST, fm = kind === 'ord' ? gl.LUMINANCE : gl.RGB;
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texImage2D(gl.TEXTURE_2D, 0, nearest ? gl.LUMINANCE : gl.RGB, nearest ? gl.LUMINANCE : gl.RGB, gl.UNSIGNED_BYTE, im);
+        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, kind === 'img' ? gl.BROWSER_DEFAULT_WEBGL : gl.NONE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, fm, fm, gl.UNSIGNED_BYTE, im);
         res(t);
       };
       im.onerror = rej; im.src = dir + src;
     });
     const L = man.layers;
     const box = (b: number[]) => [b[0] / man.w, b[1] / man.h, b[2] / man.w, b[3] / man.h];
-    const T: any = { base: await tex(man.base) };
-    // erst Basis zeigen, dann Ebenen nachladen (Boden und Wände zuerst)
+    const T: any = { base: await tex(man.base), live: {} as Record<string, WebGLTexture> };
     const load: Promise<void>[] = [];
     for (const g of ['floor', 'walls', 'ceil', 'window', 'rad', 'elec']) {
-      const l = L[g]; T[g] = { box: box(l.bbox), img: {}, ord: {} };
-      if (l.order) load.push(tex(l.order, true).then((t) => { T[g].ord._ = t; }));
+      const l = L[g]; T[g] = { box: box(l.bbox), img: {}, ord: {}, o16: !!l.o16 };
+      if (l.order) load.push(tex(l.order, l.o16 ? 'ord16' : 'ord').then((t) => { T[g].ord._ = t; }));
       for (const [k, v] of Object.entries<any>(l.variants)) {
         if (typeof v === 'string') load.push(tex(v).then((t) => { T[g].img[k] = t; }));
-        else { load.push(tex(v.img).then((t) => { T[g].img[k] = t; })); load.push(tex(v.order, true).then((t) => { T[g].ord[k] = t; })); }
+        else { load.push(tex(v.img).then((t) => { T[g].img[k] = t; })); load.push(tex(v.order, 'ord').then((t) => { T[g].ord[k] = t; })); }
       }
     }
     const bindAll = (img: WebGLTexture, ord: WebGLTexture) => {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, img);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ord);
     };
+    const full = (t: WebGLTexture, a = 1) => {
+      gl.uniform4f(u.B, 0, 0, 1, 1); gl.uniform1f(u.Full, 1); gl.uniform1f(u.A, a); gl.uniform1f(u.Dep, 0);
+      bindAll(t, t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.uniform1f(u.Full, 0); gl.uniform1f(u.A, 1);
+    };
     const wallsVariant = (v: V) => v ?? 'old';
+    const liveKey = () => `${st.v.boden}-${st.v.waende}`;
+    let liveT = 0, liveTo = 0, liveTex: WebGLTexture | null = null, livePrev: WebGLTexture | null = null;
     const draw = () => {
       gl.viewport(0, 0, man.w, man.h);
-      gl.uniform4f(u.B, 0, 0, 1, 1); gl.uniform1f(u.Full, 1); gl.uniform1f(u.Dep, 0);
-      bindAll(T.base, T.base); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      gl.uniform1f(u.Full, 0);
+      full(T.base);
       const wa = an.walls;
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, T.walls.ord._);
       gl.uniform4f(u.WB, ...(T.walls.box as [number, number, number, number]));
+      gl.uniform1f(u.W16, T.walls.o16 ? 1 : 0); gl.uniform1f(u.WE, EDGE.walls ?? 0.07);
       for (const g of ORDER) {
         const a = an[g], t = T[g];
         gl.uniform4f(u.B, ...(t.box as [number, number, number, number]));
+        gl.uniform1f(u.O16, g === 'floor' ? 0 : (t.o16 ? 1 : 0)); gl.uniform1f(u.E, EDGE[g] ?? 0.07);
         const ord = (v: string) => (g === 'floor' ? t.ord[v] : t.ord._);
         const dep = g === 'window' || g === 'rad' || g === 'elec' || g === 'ceil';
         const layer = (v: string, tt: number, rev: boolean) => {
           if (dep) {
-            const from = wallsVariant(wa.active ? wa.shown : wa.shown), to = wallsVariant(wa.active ? wa.to : wa.shown);
+            const from = wallsVariant(wa.shown), to = wallsVariant(wa.active ? wa.to : wa.shown);
             gl.uniform1f(u.Dep, 0); gl.uniform1f(u.T, tt); gl.uniform1f(u.Rev, rev ? 1 : 0);
             bindAll(t.img[from], ord(v)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
             if (wa.active && from !== to) {
@@ -424,6 +585,18 @@ const works = plan.works;
         if (a.shown) layer(a.shown, 1, false);
         layer(a.to, a.t, false);
       }
+      // Abend mit Möbeln: ganzes Bild überblenden
+      if (livePrev && liveT > 0) full(livePrev, 1);
+      if (liveTex && liveT > 0) full(liveTex, liveT);
+      // Vorher-Hälfte: alter Raum links der Linie
+      if (cmp) {
+        const r = stage.getBoundingClientRect();
+        const sc = Math.max(r.width / man.w, r.height / man.h);
+        const pos = parseFloat(getComputedStyle(cv).objectPosition) / 100 || 0.5;
+        const off = (r.width - man.w * sc) * pos;
+        const x = Math.round(Math.min(man.w, Math.max(0, (split * r.width - off) / sc)));
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, x, man.h); full(T.base); gl.disable(gl.SCISSOR_TEST);
+      }
     };
     let raf = 0, lastT = 0;
     const tick = (now: number) => {
@@ -433,10 +606,36 @@ const works = plan.works;
         a.t = Math.min(1, a.t + dt / (reduce ? 160 : DUR[g]));
         if (a.t >= 1) { a.shown = a.to; a.active = false; a.t = 1; } else busy = true;
       }
+      if (liveT !== liveTo) {
+        const sp = dt / (reduce ? 150 : 1100);
+        liveT = liveTo > liveT ? Math.min(liveTo, liveT + sp) : Math.max(liveTo, liveT - sp);
+        if (liveT === 1) livePrev = null;
+        busy = busy || liveT !== liveTo;
+      }
       draw();
       raf = busy ? requestAnimationFrame(tick) : 0; if (!busy) lastT = 0;
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    let rq = 0;
+    redraw = () => { if (raf || rq) return; rq = requestAnimationFrame(() => { rq = 0; draw(); }); };
+    const getLive = async (k: string) => {
+      if (!T.live[k]) T.live[k] = await tex(man.live[k]);
+      return T.live[k] as WebGLTexture;
+    };
+    setLive = async (on: boolean) => {
+      if (on === live && (!on || liveTex === T.live[liveKey()])) return;
+      if (on) {
+        const k = liveKey(); if (!man.live?.[k]) return;
+        liveBtn.setAttribute('aria-busy', 'true');
+        try {
+          const t = await getLive(k);
+          if (!allOn()) return;
+          if (live && liveTex && liveTex !== t) { livePrev = liveTex; liveT = 0; }
+          liveTex = t; live = true; liveTo = 1;
+        } catch { return; } finally { liveBtn.removeAttribute('aria-busy'); }
+      } else { live = false; liveTo = 0; livePrev = null; }
+      ui(); kick();
+    };
     sync = () => {
       for (const g of ORDER) {
         if (!T[g] || !Object.keys(T[g].img).length) continue;
@@ -445,12 +644,14 @@ const works = plan.works;
         if (w === a.shown) continue;
         a.to = w; a.t = 0; a.active = true;
       }
+      if (live && allOn()) setLive(true);   // andere Variante gewählt: passendes Abendbild
       kick();
     };
     draw(); cv.classList.add('is-on');
     await Promise.all(load);
-    // Zustand aus Sitzung/Link sofort (ohne Animation) herstellen
     for (const g of ORDER) { an[g].shown = want(g); }
+    liveReady = !!man.live && Object.keys(man.live).length > 0;
+    glOk = true;
     draw(); enableAll(); ui();
   })().catch(() => { enableAll(); ui(); });
   // Schnellkontakt-Leiste unten ausblenden, solange der Planer (mit eigener Summenleiste) sichtbar ist

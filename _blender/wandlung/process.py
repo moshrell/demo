@@ -61,7 +61,7 @@ for p in PREF:
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float64)
     grow = lambda m, n=2: ndi.binary_dilation(m, iterations=n)
 
-    # Wände: Farbrolle in senkrechten Bahnen, jede Bahn startet etwas versetzt, von oben nach unten
+    # Wände: hier nur Maske (walls.png); die eigentliche Reihenfolge schreibt walls_order.py (walls16.png)
     m = idb == CATS['walls']; bb = bbox(m)
     sw = max(8, W // 18); strip = (xx // sw).astype(int); d = rng.uniform(0, 0.5, strip.max()+2)[strip]
     yn = (yy - bb[1]) / bb[3]
@@ -120,5 +120,6 @@ for p in PREF:
         fl[f] = dict(img=f'floor-{f}.webp', order=f'floor-{f}.png')
     man['layers']['floor'] = dict(bbox=bb, variants=fl)
     json.dump(man, open(f'{od}/scene.json', 'w'), indent=1)
+    os.system(f'python3 {os.path.dirname(os.path.abspath(__file__))}/walls_order.py {O} {p}')   # Wände: Bahnen der Farbrolle, 16 Bit
     tot = sum(os.path.getsize(f'{od}/{f}') for f in os.listdir(od))
     print(p, W, H, 'KB', tot // 1024)

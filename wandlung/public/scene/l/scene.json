@@ -1,14 +1,14 @@
 {
- "w": 900,
- "h": 1600,
+ "w": 1920,
+ "h": 1080,
  "base": "base.webp",
  "layers": {
   "walls": {
    "bbox": [
     0,
-    476,
-    900,
-    508
+    0,
+    1920,
+    1080
    ],
    "order": "walls.png",
    "variants": {
@@ -19,22 +19,26 @@
   },
   "ceil": {
    "bbox": [
+    147,
     0,
-    0,
-    900,
-    562
+    1773,
+    268
    ],
    "order": "ceil.png",
+   "dep": "walls",
    "variants": {
-    "new": "ceil.webp"
+    "old": "ceil-old.webp",
+    "kalk": "ceil-kalk.webp",
+    "salbei": "ceil-salbei.webp",
+    "taube": "ceil-taube.webp"
    }
   },
   "window": {
    "bbox": [
-    248,
-    568,
-    252,
-    264
+    712,
+    285,
+    309,
+    307
    ],
    "order": "window.png",
    "dep": "walls",
@@ -47,10 +51,10 @@
   },
   "rad": {
    "bbox": [
-    275,
-    815,
-    208,
-    134
+    742,
+    578,
+    256,
+    153
    ],
    "order": "rad.png",
    "dep": "walls",
@@ -63,10 +67,10 @@
   },
   "elec": {
    "bbox": [
-    809,
-    754,
-    36,
-    173
+    236,
+    70,
+    1586,
+    788
    ],
    "order": "elec.png",
    "dep": "walls",
@@ -79,10 +83,10 @@
   },
   "floor": {
    "bbox": [
-    0,
-    888,
-    900,
-    712
+    126,
+    670,
+    1794,
+    410
    ],
    "variants": {
     "parkett": {

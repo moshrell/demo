@@ -143,16 +143,19 @@ const works = plan.works;
   .pl__cta { flex: none; padding-inline: .9rem; font-size: .95rem; }
   .pl__cta[aria-disabled='true'] { background: transparent; border-color: rgba(239,241,238,.5); color: rgba(239,241,238,.7); pointer-events: none; }
   .pl__fine { font-size: .78rem; color: var(--muted); }
+  @media (min-width: 700px) and (max-aspect-ratio: 1/1) { .pl__stage { height: 52svh; } }
   .sh { display: none; }
   @media (max-width: 440px) { .lg { display: none; } .sh { display: inline; } }
 
   @media (max-width: 359px) { .pl__cta { font-size: .85rem; padding-inline: .6rem; } .strip__l { font-size: .92rem; } }
   /* Querformat-Telefon, Tablet, Desktop: eigenes Layout (Raum links, Werkzeugkiste rechts) */
   @media (min-aspect-ratio: 1/1) and (min-width: 560px) {
-    .pl { grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); height: calc(100svh - 60px); min-height: 320px; }
+    .pl { grid-template-columns: minmax(0, 1fr) clamp(340px, 34vw, 460px); height: calc(100svh - 60px); min-height: 320px; }
     .pl__stage { height: auto; min-height: 0; }
-    .pl__panel { overflow-y: auto; padding-top: 18px; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 12px; }
-    .pl__sum { margin-top: auto !important; }
+    .pl__panel { overflow-y: auto; padding: 18px 18px 0; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 12px; }
+    .pl__sum { margin-top: auto !important; flex-wrap: wrap; }
+    .pl__tot { flex: 1 1 auto; }
+    .var__row { flex-wrap: wrap; overflow: visible; }
     .pl__sum { position: sticky; bottom: 0; margin: 0 -18px; padding: 12px 18px; }
     .pl__img, .pl__cv { object-position: 50% 50%; }
     .pl__works { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 12px; }
@@ -401,7 +404,7 @@ const works = plan.works;
         const a = an[g], t = T[g];
         gl.uniform4f(u.B, ...(t.box as [number, number, number, number]));
         const ord = (v: string) => (g === 'floor' ? t.ord[v] : t.ord._);
-        const dep = g === 'window' || g === 'rad' || g === 'elec';
+        const dep = g === 'window' || g === 'rad' || g === 'elec' || g === 'ceil';
         const layer = (v: string, tt: number, rev: boolean) => {
           if (dep) {
             const from = wallsVariant(wa.active ? wa.shown : wa.shown), to = wallsVariant(wa.active ? wa.to : wa.shown);

@@ -22,11 +22,15 @@
     0,
     0,
     900,
-    562
+    563
    ],
    "order": "ceil.png",
+   "dep": "walls",
    "variants": {
-    "new": "ceil.webp"
+    "old": "ceil-old.webp",
+    "kalk": "ceil-kalk.webp",
+    "salbei": "ceil-salbei.webp",
+    "taube": "ceil-taube.webp"
    }
   },
   "window": {

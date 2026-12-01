@@ -58,6 +58,8 @@ for p in PREF:
     base.save(f'{od}/base.webp', quality=q, method=6)
     idb = ids(p, 'base')
     man = dict(w=W, h=H, base='base.webp', layers={})
+    if os.path.exists(f'{R}/{p}_props.png'):   # Altzustand mit Möbeln (verschwindet beim ersten Tippen)
+        load(p, 'props').save(f'{od}/props.webp', quality=q, method=6); man['props'] = 'props.webp'
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float64)
     grow = lambda m, n=2: ndi.binary_dilation(m, iterations=n)
 

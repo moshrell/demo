@@ -12,6 +12,7 @@ const works = plan.works;
     <canvas class="pl__cv" data-cv aria-hidden="true"></canvas>
     <div class="cmp" data-cmpline hidden aria-hidden="true"><span class="cmp__k"></span><b class="cmp__l">Vorher</b><b class="cmp__r">Nachher</b></div>
     <p class="pl__badge mono" aria-hidden="true">Visualisierung</p>
+    <p class="pl__cap" data-cap hidden aria-live="polite"></p>
     <div class="pl__tools">
       <button type="button" class="tool" data-cmp hidden aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M6 6l-4 4 4 4M14 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Vorher&nbsp;/&nbsp;Nachher</button>
       <button type="button" class="tool tool--live" data-live hidden aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5V17H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-livel>Einziehen</span></button>
@@ -113,6 +114,11 @@ const works = plan.works;
   @media (prefers-reduced-motion: no-preference) { .tool { transition: background .2s, color .2s; } .tool--pop { animation: pop .5s ease-out; } }
   @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
 
+  .pl__cap { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); margin: 0; max-width: calc(100% - 24px); padding: .45rem .8rem; background: rgba(18,58,64,.9); color: #fff;
+    font-weight: 700; font-size: .92rem; line-height: 1.3; text-align: center; pointer-events: none; border-radius: 3px; }
+  @media (prefers-reduced-motion: no-preference) { .pl__cap { animation: capin .35s ease-out; } }
+  @keyframes capin { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @media (min-aspect-ratio: 1/1) and (min-width: 560px) { .pl__cap { top: auto; bottom: 70px; } }
   /* Vorher/Nachher: Trennlinie, links alter Raum */
   .cmp { position: absolute; inset: 0; pointer-events: none; --x: 50%; }
   .cmp__k { position: absolute; top: 0; bottom: 0; left: var(--x); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.35); }
@@ -346,6 +352,10 @@ const works = plan.works;
   let liveReady = false;          // Abend-Renders vorhanden (scene.json: live)
   let live = false;               // eingezogen
   let cmp = false, split = 0.5;   // Vorher/Nachher
+  let intro = false, endIntro = () => {};   // Einstieg: fertiges Zimmer, dann wischt der alte Raum herein
+  const cap = root.querySelector<HTMLElement>('[data-cap]')!;
+  let capTimer = 0;
+  const say = (t: string, ms = 0) => { clearTimeout(capTimer); cap.textContent = t; cap.hidden = !t; if (t && ms) capTimer = window.setTimeout(() => (cap.hidden = true), ms); };
   let redraw = () => {};
   const gantt = () => {
     const s = sched();
@@ -404,6 +414,7 @@ const works = plan.works;
   };
 
   btns.forEach((b) => b.addEventListener('click', () => {
+    if (intro) endIntro();
     const id = b.dataset.work!; st.on[id] = !st.on[id]; last = id;
     root.querySelector('.strip--hint')?.classList.remove('strip--hint');
     ui(); sync(); reveal(b);
@@ -433,10 +444,11 @@ const works = plan.works;
     } else redraw();
   };
   const place = () => cmpLine.style.setProperty('--x', `${split * 100}%`);
-  cmpBtn.addEventListener('click', () => setCmp(!cmp));
+  cmpBtn.addEventListener('click', () => { if (intro) endIntro(); setCmp(!cmp); });
   let drag = false;
   const toSplit = (e: PointerEvent) => { const r = stage.getBoundingClientRect(); split = Math.min(0.98, Math.max(0.02, (e.clientX - r.left) / r.width)); place(); redraw(); };
   stage.addEventListener('pointerdown', (e) => {
+    if (intro && !(e.target as HTMLElement).closest('button')) { endIntro(); return; }
     if (!cmp || (e.target as HTMLElement).closest('button')) return;
     drag = true; toSplit(e);
     if (e.pointerType === 'mouse') stage.setPointerCapture(e.pointerId);
@@ -531,7 +543,8 @@ const works = plan.works;
     });
     const L = man.layers;
     const box = (b: number[]) => [b[0] / man.w, b[1] / man.h, b[2] / man.w, b[3] / man.h];
-    const T: any = { base: await tex(man.base), live: {} as Record<string, WebGLTexture> };
+    const T: any = { base: await tex(man.base), live: {} as Record<string, WebGLTexture>, props: man.props ? await tex(man.props).catch(() => null) : null };
+    const old = () => T.props && propsA > 0 ? T.props : T.base;
     const load: Promise<void>[] = [];
     for (const g of ['floor', 'walls', 'ceil', 'window', 'rad', 'elec']) {
       const l = L[g]; T[g] = { box: box(l.bbox), img: {}, ord: {}, o16: !!l.o16 };
@@ -551,10 +564,20 @@ const works = plan.works;
     };
     const wallsVariant = (v: V) => v ?? 'old';
     const liveKey = () => `${st.v.boden}-${st.v.waende}`;
+    let propsA = T.props && !anyOn() ? 1 : 0, propsTo = propsA, hold = 0;   // Ausräumen: Möbel des Altzustands verschwinden beim ersten Tippen
+    let introX = 0, introTex: WebGLTexture | null = null;
     let liveT = 0, liveTo = 0, liveTex: WebGLTexture | null = null, livePrev: WebGLTexture | null = null;
+    const cssToCanvas = (f: number) => {
+      const r = stage.getBoundingClientRect();
+      const sc = Math.max(r.width / man.w, r.height / man.h);
+      const pos = parseFloat(getComputedStyle(cv).objectPosition) / 100 || 0.5;
+      const off = (r.width - man.w * sc) * pos;
+      return Math.round(Math.min(man.w, Math.max(0, (f * r.width - off) / sc)));
+    };
     const draw = () => {
       gl.viewport(0, 0, man.w, man.h);
       full(T.base);
+      if (T.props && propsA > 0) full(T.props, propsA);
       const wa = an.walls;
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, T.walls.ord._);
       gl.uniform4f(u.WB, ...(T.walls.box as [number, number, number, number]));
@@ -590,19 +613,22 @@ const works = plan.works;
       if (liveTex && liveT > 0) full(liveTex, liveT);
       // Vorher-Hälfte: alter Raum links der Linie
       if (cmp) {
-        const r = stage.getBoundingClientRect();
-        const sc = Math.max(r.width / man.w, r.height / man.h);
-        const pos = parseFloat(getComputedStyle(cv).objectPosition) / 100 || 0.5;
-        const off = (r.width - man.w * sc) * pos;
-        const x = Math.round(Math.min(man.w, Math.max(0, (split * r.width - off) / sc)));
-        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, x, man.h); full(T.base); gl.disable(gl.SCISSOR_TEST);
+        const x = cssToCanvas(split);
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, x, man.h); full(T.props ?? T.base); gl.disable(gl.SCISSOR_TEST);
+      }
+      // Einstieg: rechts der Linie noch das fertige Zimmer
+      if (intro && introTex) {
+        const x = cssToCanvas(introX);
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(x, 0, man.w - x, man.h); full(introTex); gl.disable(gl.SCISSOR_TEST);
       }
     };
     let raf = 0, lastT = 0;
     const tick = (now: number) => {
       const dt = lastT ? Math.min(64, now - lastT) : 16; lastT = now; let busy = false;
+      if (propsA !== propsTo) { propsA = Math.max(propsTo, propsA - dt / (reduce ? 120 : 650)); busy = true; }
+      const held = now < hold; if (held) busy = true;
       for (const g of ORDER) {
-        const a = an[g]; if (!a.active) continue;
+        const a = an[g]; if (!a.active || held) continue;
         a.t = Math.min(1, a.t + dt / (reduce ? 160 : DUR[g]));
         if (a.t >= 1) { a.shown = a.to; a.active = false; a.t = 1; } else busy = true;
       }
@@ -637,6 +663,10 @@ const works = plan.works;
       ui(); kick();
     };
     sync = () => {
+      if (propsTo > 0 && anyOn()) {   // erstes Gewerk: erst ausräumen, dann geht es los
+        propsTo = 0; hold = performance.now() + (reduce ? 0 : 600);
+        say('Erst wird ausgeräumt, dann geht es los.', 1800);
+      }
       for (const g of ORDER) {
         if (!T[g] || !Object.keys(T[g].img).length) continue;
         const w = want(g), a = an[g];
@@ -652,6 +682,34 @@ const works = plan.works;
     for (const g of ORDER) { an[g].shown = want(g); }
     liveReady = !!man.live && Object.keys(man.live).length > 0;
     glOk = true;
+    let seen = false; try { seen = !!sessionStorage.getItem(KEY + ':intro'); } catch {}
+    const ik = man.intro && man.live?.[man.intro] ? man.intro : null;
+    if (ik && !anyOn() && !reduce && !seen) {
+      try { introTex = await getLive(ik); } catch {}
+      if (introTex && !anyOn()) {
+        intro = true; introX = 0;
+        try { sessionStorage.setItem(KEY + ':intro', '1'); } catch {}
+        say('So kann Ihr Zimmer aussehen.');
+        let t0 = 0, raf2 = 0;
+        endIntro = () => {
+          if (!intro) return; intro = false; cancelAnimationFrame(raf2); cmpLine.hidden = !cmp; say(''); redraw();
+        };
+        const step = (now: number) => {
+          if (!intro) return;
+          if (!t0) t0 = now;
+          const k = (now - t0 - 1600) / 1900;
+          if (k > 0) {
+            if (cmpLine.hidden) { cmpLine.hidden = false; say(''); }
+            const e = k >= 1 ? 1 : k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
+            introX = e; cmpLine.style.setProperty('--x', `${e * 100}%`);
+          }
+          draw();
+          if (k >= 1) { endIntro(); say('Und so sieht er heute aus. Tippen Sie, was neu werden soll.', 4200); return; }
+          raf2 = requestAnimationFrame(step);
+        };
+        raf2 = requestAnimationFrame(step);
+      }
+    }
     draw(); enableAll(); ui();
   })().catch(() => { enableAll(); ui(); });
   // Schnellkontakt-Leiste unten ausblenden, solange der Planer (mit eigener Summenleiste) sichtbar ist

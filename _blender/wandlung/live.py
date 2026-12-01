@@ -17,7 +17,9 @@ for p in (sys.argv[3:] or ['p', 'l']):
             im = Image.open(src).convert('RGB')
             if im.size != (man['w'], man['h']): im = im.resize((man['w'], man['h']), Image.LANCZOS)
             name = f'live-{fl}-{w}.webp'; im.save(f'{d}/{name}', quality=80, method=6); live[f'{fl}-{w}'] = name
-    if live: man['live'] = live
-    else: man.pop('live', None)
+    if live:
+        man['live'] = live
+        if 'parkett-kalk' in live: man['intro'] = 'parkett-kalk'   # Einstieg: fertiges Zimmer (B3)
+    else: man.pop('live', None); man.pop('intro', None)
     json.dump(man, open(f'{d}/scene.json', 'w'), indent=1)
     print(p, len(live), 'Abendbilder')

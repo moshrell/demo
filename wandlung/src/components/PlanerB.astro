@@ -1,0 +1,856 @@
+---
+import plan from '../data/planner.json';
+const base = import.meta.env.BASE_URL;
+const works = plan.works;
+const HP = {"decke": [0.71, 0.335], "fenster": [0.41, 0.43], "heizung": [0.42, 0.555], "waende": [0.2, 0.37], "elektrik": [0.91, 0.565], "boden": [0.56, 0.73]};
+const HL = {"decke": [0.565, 0.225], "fenster": [0.45, 0.38], "heizung": [0.45, 0.6], "waende": [0.29, 0.42], "elektrik": [0.14, 0.74], "boden": [0.5, 0.82]};
+---
+<section class="pl pb" id="planer" aria-labelledby="pl-h">
+  <div class="pl__stage" data-stage>
+    <picture data-pic data-b={`${base}scene/`}>
+      <source media="(min-aspect-ratio: 1/1) and (min-width: 560px)" data-s="l" />
+      <img class="pl__img" alt="" fetchpriority="high" data-baseimg />
+    </picture>
+    <canvas class="pl__cv" data-cv aria-hidden="true"></canvas>
+    <div class="cmp" data-cmpline hidden aria-hidden="true"><span class="cmp__k"><b class="cmp__l">Vorher</b><b class="cmp__r">Nachher</b></span></div>
+    <div class="pb__hots" data-hots data-pp={JSON.stringify(HP)} data-pl={JSON.stringify(HL)}>
+      {works.map((w) => (
+        <button type="button" class="hot" data-work={w.id} data-hot={w.id} aria-pressed="false" disabled>
+          <span class="hot__d" aria-hidden="true"></span>
+          <span class="hot__t"><b>{w.short === 'Heizung' ? 'Heizkörper' : w.short}</b><span data-price={w.id}>&nbsp;</span></span>
+        </button>
+      ))}
+    </div>
+    <div class="pb__title">
+      <h1 id="pl-h">Ihr Raum, saniert.</h1>
+      <p>Tippen Sie im Bild auf das, was neu werden soll.</p>
+    </div>
+    <p class="pl__badge mono" aria-hidden="true">Visualisierung</p>
+    <p class="pl__cap" data-cap hidden aria-live="polite"></p>
+    <div class="pl__tools">
+      <button type="button" class="tool" data-cmp hidden aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M6 6l-4 4 4 4M14 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Vorher&nbsp;/&nbsp;Nachher</button>
+      <button type="button" class="tool tool--live" data-live hidden aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5V17H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-livel>Einziehen</span></button>
+    </div>
+  </div>
+
+    <script is:inline>
+      // Erstes Bild wählen, bevor es lädt: fertiges Zimmer (Einstieg läuft) oder alter Raum (Einstieg gesehen, Plan im Link, wenig Bewegung)
+      (function () {
+        var seen = false; try { seen = !!sessionStorage.getItem('wandlung:plan:intro'); } catch (e) {}
+        var old = seen || /^#plan=/.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var pic = document.querySelector('#planer [data-pic]'), b = pic.getAttribute('data-b'), n = old ? 'props' : 'live-parkett-kalk';
+        pic.querySelector('source').srcset = b + 'l/' + n + '.webp';
+        var im = pic.querySelector('img'); im.src = b + 'p/' + n + '.webp';
+        im.alt = old ? 'Wohnzimmer im Altbau vor der Sanierung: Streifentapete, Linoleum, Holzfenster, Rippenheizkörper, alte Schrankwand und Kartons'
+                     : 'Wohnzimmer nach der Sanierung: weiße Wände, Fischgrätparkett, neues Fenster mit Vorhängen, Sofa und Sessel';
+      })();
+    </script>
+
+  <div class="pl__panel pb__sheet" data-sheet>
+    <button type="button" class="pb__grip" data-grip aria-expanded="false" aria-controls="pb-body"><span class="pb__bar" aria-hidden="true"></span><span data-gripl>Details, Raumgröße, Bauzeitenplan</span></button>
+    <div class="pb__sel" data-sel><h2>Ihre Auswahl</h2><p data-selempty>Noch nichts gewählt. Tippen Sie im Bild auf einen Punkt.</p><ul data-sellist role="list"></ul></div>
+    <div class="pl__var" data-varbox hidden>
+      {works.filter((w) => w.variants).map((w) => (
+        <fieldset class="var" data-var={w.id} hidden>
+          <legend>{w.id === 'boden' ? 'Boden: Belag' : 'Wände: Farbe'}</legend>
+          <div class="var__row">
+            {w.variants.map((v, j) => (
+              <label class="chip">
+                <input type="radio" name={`v-${w.id}`} value={v.id} checked={j === 0} />
+                <span title={v.label}>{v.swatch && <i style={`background:${v.swatch}`}></i>}{v.chip}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <p class="pl__hint" data-hint></p>
+    </div>
+    <div class="pb__body" id="pb-body">
+      <div class="pl__dims">
+        <div class="dim">
+          <span class="dim__l" id="dim-m2">Raumgröße</span>
+          <div class="dim__c" role="group" aria-labelledby="dim-m2">
+            <button type="button" data-dim="m2" data-step="-2" aria-label="Raum kleiner">−</button>
+            <output class="mono" data-out="m2">24 m²</output>
+            <button type="button" data-dim="m2" data-step="2" aria-label="Raum größer">+</button>
+          </div>
+        </div>
+        <div class="dim">
+          <span class="dim__l" id="dim-f">Fenster</span>
+          <div class="dim__c" role="group" aria-labelledby="dim-f">
+            <button type="button" data-dim="windows" data-step="-1" aria-label="Ein Fenster weniger">−</button>
+            <output class="mono" data-out="windows">1</output>
+            <button type="button" data-dim="windows" data-step="1" aria-label="Ein Fenster mehr">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="gt" data-gantt hidden>
+        <h3 class="gt__h">Bauzeitenplan <span>wer kommt wann, in Arbeitstagen</span></h3>
+        <ol class="gt__rows" data-gtrows role="list"></ol>
+        <div class="gt__ax mono" data-gtax aria-hidden="true"></div>
+      </div>
+      <p class="pl__fine">Richtwerte für die Region Hannover, inkl. 19&nbsp;% MwSt., Material und Entsorgung. Verbindlich erst nach Besichtigung.</p>
+    </div>
+    <div class="pl__sum" data-sumbar>
+      <div class="pl__tot" aria-live="polite">
+        <span class="pl__tl" data-sumlabel>Noch nichts gewählt</span>
+        <strong class="mono" data-total>0 €</strong>
+        <span class="pl__days" data-days>Wählen Sie oben</span>
+      </div>
+      <a class="btn btn--main pl__cta" href={`${base}anfrage/`} data-cta><span class="lg">Diese Auswahl anfragen</span><span class="sh">Anfragen</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pl { display: grid; background: var(--paper); }
+  .pl__stage { position: relative; height: 46svh; min-height: 300px; overflow: hidden; background: #2a2620; }
+  .pl__img, .pl__cv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 52%; display: block; }
+  .pl__cv { opacity: 0; transition: opacity .3s, filter .9s; }
+  .pl__cv.is-on { opacity: 1; }
+  .pl__cv.is-bright { filter: brightness(1.05) saturate(1.03); }
+  /* Telefon: Überschrift unter dem Bild, damit Decke und Licht frei bleiben */
+  .pl__title { padding: 14px var(--gutter) 0; }
+  .pl__title h1 { font-size: clamp(1.4rem, 1rem + 2.4vw, 2.6rem); color: var(--ink-2); line-height: 1.15; }
+  .pl__title h1 span { display: inline-block; margin-top: 4px; font: 400 .62em/1.35 var(--body); color: var(--muted); }
+  .pl__badge { position: absolute; right: 8px; top: 8px; margin: 0; padding: .15rem .45rem; background: rgba(239,241,238,.8); font-size: .62rem; pointer-events: none; }
+
+  .pl__tools { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .tool { pointer-events: auto; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .4rem .85rem; border: 2px solid var(--ink); border-radius: 999px;
+    background: rgba(239,241,238,.94); color: var(--ink); font: 700 .86rem/1 var(--body); cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .tool svg { width: 18px; height: 18px; flex: none; }
+  .tool[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .tool--live { margin-left: auto; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .tool--live[aria-pressed='true'] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+  .tool--live[aria-busy='true'] { opacity: .75; cursor: progress; }
+  @media (prefers-reduced-motion: no-preference) { .tool { transition: background .2s, color .2s; } .tool--pop { animation: pop .5s ease-out; } }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+
+  .pl__cap { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); margin: 0; max-width: calc(100% - 24px); padding: .45rem .8rem; background: rgba(18,58,64,.9); color: #fff;
+    font-weight: 700; font-size: .92rem; line-height: 1.3; text-align: center; pointer-events: none; border-radius: 3px; }
+  @media (prefers-reduced-motion: no-preference) { .pl__cap { animation: capin .35s ease-out; } }
+  @keyframes capin { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @media (min-aspect-ratio: 1/1) and (min-width: 560px) { .pl__cap { top: auto; bottom: 70px; } }
+  /* Vorher/Nachher: Trennlinie, links alter Raum */
+  .cmp { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --x: 50%; }
+  .cmp__k { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transform: translateX(var(--x)); }
+  .cmp__k::before { content: ''; position: absolute; top: 0; bottom: 0; left: -1.5px; width: 3px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.35); }
+  .cmp__k::after { content: ''; position: absolute; left: 0; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,.3); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M16 13l-6 7 6 7M24 13l6 7-6 7' fill='none' stroke='%23123a40' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .cmp__l, .cmp__r { position: absolute; bottom: 66px; padding: .2rem .5rem; background: rgba(18,58,64,.85); color: #fff; font-size: .78rem; white-space: nowrap; }
+  .cmp__l { right: calc(100% + 10px); }
+  .cmp__r { left: 10px; }
+  .pl__stage.is-cmp { cursor: ew-resize; touch-action: pan-y; }
+
+  /* Bauzeitenplan */
+  .gt { display: grid; gap: 6px; padding: 12px 12px 10px; background: #fff; border: 1px solid var(--rule); }
+  .gt__h { font-size: .98rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; }
+  .gt__h span { font: 400 .78rem/1.3 var(--body); color: var(--muted); }
+  .gt__rows { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 5px; }
+  .gt :global(.gt__r) { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); align-items: center; gap: 8px; font-size: .8rem; }
+  .gt :global(.gt__n) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gt :global(.gt__t) { position: relative; height: 18px; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--d) - 1px), var(--rule) calc(var(--d) - 1px) var(--d)); }
+  .gt :global(.gt__b) { position: absolute; top: 2px; bottom: 2px; left: var(--s); width: var(--w); background: var(--ink); border-radius: 3px; }
+  .gt :global(.gt__b--side) { background: var(--tape-2); }
+  .gt__ax { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: 8px; font-size: .68rem; color: var(--muted); }
+  .gt :global(.gt__ax div) { display: flex; justify-content: space-between; }
+  @media (prefers-reduced-motion: no-preference) { .gt :global(.gt__b) { transition: left .35s, width .35s; } }
+
+  .pl__panel { padding: 14px var(--gutter) 10px; display: grid; gap: 12px; align-content: start; }
+  .pl__ph { font-size: 1.05rem; display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+  .pl__ph span { font: 400 .82rem/1.3 var(--body); color: var(--muted); }
+  .pl__works { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
+  .strip { position: relative; width: 100%; min-height: 54px; height: 100%; display: grid; align-content: center; gap: 2px; text-align: left; padding: .45rem .5rem .45rem 1.95rem;
+    border: 0; background: color-mix(in srgb, var(--tape) 55%, var(--paper)); color: var(--tape-ink); cursor: pointer;
+    clip-path: polygon(0 8%, 4% 0, 50% 5%, 96% 0, 100% 7%, 99% 50%, 100% 93%, 95% 100%, 50% 95%, 5% 100%, 0 92%, 1% 50%);
+    transform: rotate(-1.4deg); }
+  li:nth-child(2n) .strip { transform: rotate(1.1deg); }
+  li:nth-child(3n) .strip { transform: rotate(-.6deg); }
+  .strip__l { font: 700 .98rem/1.1 var(--head); overflow-wrap: anywhere; }
+  .strip__p { font: 400 .75rem/1.2 var(--body); font-variant-numeric: tabular-nums; opacity: .9; white-space: nowrap; }
+  .strip__s { position: absolute; left: .55rem; top: 50%; width: 18px; height: 18px; margin-top: -9px; border: 2px solid currentColor; border-radius: 3px; }
+  .strip[aria-pressed='true'] { background: var(--tape); transform: rotate(0); filter: drop-shadow(0 2px 0 rgba(18,58,64,.35)); }
+  .strip[aria-pressed='true'] .strip__s { background: var(--ink); border-color: var(--ink); }
+  .strip[aria-pressed='true'] .strip__s::after { content: ''; position: absolute; left: 4px; top: 0; width: 5px; height: 10px; border: solid var(--paper); border-width: 0 2.5px 2.5px 0; transform: rotate(40deg); }
+  .strip:disabled { cursor: progress; opacity: .7; }
+  .strip:focus-visible { outline: none; box-shadow: none; filter: drop-shadow(0 0 0 var(--focus)) drop-shadow(0 0 2px var(--focus)) drop-shadow(0 0 2px var(--focus)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .strip { transition: transform .25s, background .2s, filter .2s; }
+    .strip--hint:not(:disabled) { animation: hint 1.6s ease-in-out 1.2s infinite; }
+  }
+  @keyframes hint { 0%, 100% { transform: rotate(-1.4deg) scale(1); } 50% { transform: rotate(-0.4deg) scale(1.035); } }
+
+  .pl__var { display: grid; gap: 6px; }
+  .var { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .var legend { padding: 0; font-size: .82rem; color: var(--muted); margin-bottom: 4px; }
+  .var__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .chip { min-width: 0; }
+  .chip input { position: absolute; opacity: 0; }
+  .chip span { display: flex; align-items: center; justify-content: center; gap: .4rem; width: 100%; min-height: 44px; padding: .45rem .5rem; border: 2px solid var(--ink); border-radius: 999px; font-weight: 700; font-size: .9rem; line-height: 1.15; text-align: center; cursor: pointer; }
+  .chip i { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+  .chip input:checked + span { background: var(--ink); color: var(--paper); }
+  .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .pl__hint { font-size: .86rem; color: var(--muted); }
+
+  .pl__dims { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dim { display: grid; gap: 4px; }
+  .dim__l { font-size: .82rem; color: var(--muted); }
+  .dim__c { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
+  .dim__c button { width: 44px; height: 44px; border: 0; background: none; color: var(--ink); font-size: 1.35rem; cursor: pointer; }
+  .dim__c button:disabled { opacity: .3; cursor: default; }
+  .dim__c output { font-size: .9rem; font-weight: 600; }
+
+  .pl__sum { position: sticky; bottom: 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 0 calc(var(--gutter) * -1); padding: 10px var(--gutter); background: var(--ink); color: var(--paper); }
+  .pl__tot { display: grid; min-width: 0; }
+  .pl__tl { font-size: .8rem; opacity: .85; }
+  .pl__tot strong { font-size: clamp(.98rem, .8rem + 1vw, 1.25rem); font-weight: 600; white-space: nowrap; }
+  .pl__days { font-size: .78rem; opacity: .9; }
+  .pl__cta { flex: none; padding-inline: .9rem; font-size: .95rem; }
+  .pl__cta[aria-disabled='true'] { background: transparent; border-color: rgba(239,241,238,.5); color: rgba(239,241,238,.7); pointer-events: none; }
+  .pl__fine { font-size: .78rem; color: var(--muted); }
+  @media (min-width: 700px) and (max-aspect-ratio: 1/1) { .pl__stage { height: 52svh; } }
+  .sh { display: none; }
+  @media (max-width: 440px) { .lg { display: none; } .sh { display: inline; } }
+
+  @media (max-width: 359px) { .pl__cta { font-size: .85rem; padding-inline: .6rem; } .strip__l { font-size: .92rem; } }
+  /* Querformat-Telefon, Tablet, Desktop: eigenes Layout (Raum links, Werkzeugkiste rechts) */
+  @media (min-aspect-ratio: 1/1) and (min-width: 560px) {
+    .pl { grid-template-columns: minmax(0, 1fr) clamp(340px, 34vw, 460px); grid-template-rows: minmax(0, 1fr); height: calc(100svh - 60px); min-height: 320px; }
+    .pl__stage { height: auto; min-height: 0; grid-column: 1; grid-row: 1; }
+    .pl__panel { grid-column: 2; grid-row: 1; }
+    /* Querformat/Desktop: Überschrift als Klebestreifen oben links aufs Bild */
+    .pl__title { grid-column: 1; grid-row: 1; align-self: start; z-index: 2; padding: 14px 0 0 var(--gutter); pointer-events: none; max-width: 70%; }
+    .pl__title h1 { display: inline; background: var(--paper); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: .1rem .45rem; line-height: 1.32; }
+    .pl__title h1 span { display: inline; }
+    .pl__panel { overflow-y: auto; padding: 18px 18px 0; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 12px; }
+    .pl__sum { margin-top: auto !important; flex-wrap: wrap; }
+    .pl__tot { flex: 1 1 auto; }
+    .pl__sum { position: sticky; bottom: 0; margin: 0 -18px; padding: 12px 18px; }
+    .pl__img, .pl__cv { object-position: 50% 50%; }
+    .pl__works { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 12px; }
+    .strip { min-height: 64px; padding-left: 2.3rem; }
+    .strip__l { font-size: 1.08rem; }
+    .strip__p { font-size: .8rem; }
+    .strip__s { left: .8rem; }
+    .pl__ph { font-size: 1.25rem; }
+    .gt { padding: 10px 12px 8px; gap: 4px; } .gt :global(.gt__rows) { gap: 3px; } .gt :global(.gt__r) { font-size: .76rem; } .gt :global(.gt__t) { height: 13px; } .gt :global(.gt__b) { top: 1px; bottom: 1px; }
+    .lg { display: inline !important; } .sh { display: none !important; }
+  }
+  /* Querformat-Telefon: kompakt, Summe bleibt unten in der Spalte sichtbar */
+  @media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-height: 560px) {
+    .pl__ph span, .pl__fine, .pl__hint { display: none; }
+    .pl__panel { padding-top: 10px; gap: 8px; }
+    .pl__works { gap: 8px; }
+    .strip { min-height: 46px; padding: .3rem .4rem .3rem 1.9rem; }
+    .strip__s { left: .5rem; width: 16px; height: 16px; margin-top: -8px; }
+    .strip__l { font-size: .92rem; }
+    .strip__p { font-size: .75rem; }
+    .pl__title h1 { font-size: 1.35rem; }
+    .pl__tl { display: none; }
+    .pl__tot strong { font-size: .95rem; }
+    .pl__sum { padding: 8px 14px; gap: 8px; }
+    .pl__cta { padding-inline: .7rem; min-height: 44px; }
+  }
+  @media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-width: 1100px) {
+    .lg { display: none !important; } .sh { display: inline !important; }
+    .pl__cta .lg { display: inline !important; } .pl__cta .sh { display: none !important; }
+  }
+  @media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-width: 900px) {
+    .pl__cta .lg { display: none !important; } .pl__cta .sh { display: inline !important; }
+  }
+  @media (min-width: 1100px) and (min-aspect-ratio: 1/1) { .pl__panel { padding: 24px 28px 16px; } .pl__works { gap: 12px; } }
+
+  /* ===== Variante B: Raum im Vollbild, Punkte auf den Dingen, Schublade unten ===== */
+  .pb { display: block; position: relative; }
+  .pb .pl__stage { height: calc(100svh - 60px); min-height: 420px; }
+  .pb .pl__img, .pb .pl__cv { object-position: 55% 50%; }
+  .pb__title { position: absolute; left: 0; right: 0; top: 0; padding: 14px var(--gutter) 40px; background: linear-gradient(rgba(12,24,26,.62), transparent); color: #fff; pointer-events: none; }
+  .pb__title h1 { font-size: clamp(1.35rem, 1rem + 2vw, 2.2rem); color: #fff; line-height: 1.1; }
+  .pb__title p { margin: 4px 0 0; font-size: .92rem; opacity: .92; }
+  .pb .pl__badge { top: auto; bottom: 150px; right: 8px; }
+  .pb .pl__cap { top: 86px; }
+  .pb .pl__tools { bottom: auto; top: 92px; left: auto; right: 10px; flex-direction: column; align-items: flex-end; }
+  .pb .tool--live { margin-left: 0; }
+  .pb .cmp__l, .pb .cmp__r { bottom: 160px; }
+
+  .pb__hots { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+  .pb__hots.is-placed { visibility: visible; }
+  .pb__stage-hide, .pl__stage.is-intro .pb__hots.is-placed, .pl__stage.is-cmp .pb__hots.is-placed, .pl__stage.is-live .pb__hots.is-placed { opacity: 0; visibility: hidden; }
+  .pb__hots { transition: opacity .3s, visibility .3s; }
+  .hot { position: absolute; left: 0; top: 0; --x: 0px; --y: 0px; transform: translate(calc(var(--x) - 22px), calc(var(--y) - 22px)); display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 0 0 0; border: 0; background: none; cursor: pointer; pointer-events: auto; color: var(--ink); font: inherit; }
+  .hot[hidden] { display: none; }
+  .hot__d { position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
+  .hot__d::before { content: ''; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.95); box-shadow: 0 0 0 3px rgba(18,58,64,.55), 0 2px 8px rgba(0,0,0,.35); }
+  .hot__d::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2px solid #fff; opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) { .hot:not([aria-pressed='true']) .hot__d::after { animation: ping 2.4s ease-out infinite; } .hot:nth-child(2n) .hot__d::after { animation-delay: .8s; } .hot:nth-child(3n) .hot__d::after { animation-delay: 1.6s; } }
+  @keyframes ping { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+  .hot__t { display: grid; padding: .3rem .6rem; background: rgba(239,241,238,.95); border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,.25); text-align: left; line-height: 1.15; white-space: nowrap; }
+  .hot__t b { font-size: .86rem; }
+  .hot__t span { font-size: .8rem; color: var(--muted); }
+  .hot--l { flex-direction: row-reverse; transform: translate(calc(var(--x) - 100% + 22px), calc(var(--y) - 22px)); }
+  .hot[aria-pressed='true'] .hot__d::before { background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.2 3.2L16 8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0,0,0,.35); }
+  .hot[aria-pressed='true'] .hot__t { background: var(--ink); color: var(--paper); }
+  .hot[aria-pressed='true'] .hot__t span { color: rgba(255,255,255,.75); }
+  .hot:focus-visible { outline: none; } .hot:focus-visible .hot__d::before { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+  /* Schublade (Telefon): klebt unten, solange der Planer im Bild ist */
+  .pb__sheet { position: sticky; bottom: 0; z-index: 5; margin-top: -132px; padding: 0 var(--gutter) calc(10px + env(safe-area-inset-bottom)); display: grid; gap: 10px;
+    background: var(--paper); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.25); max-height: 82svh; overflow-y: auto; overscroll-behavior: contain; }
+  .pb__grip { display: grid; justify-items: center; gap: 4px; padding: 8px 0 2px; border: 0; background: none; color: var(--muted); font: 600 .78rem/1 var(--body); cursor: pointer; min-height: 44px; }
+  .pb__bar { width: 44px; height: 5px; border-radius: 3px; background: var(--rule); }
+  .pb .pl__sum { position: static; order: 3; margin: 0 calc(var(--gutter) * -1) calc(-10px - env(safe-area-inset-bottom)); padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom)); }
+  .pb__sel { order: 2; display: grid; gap: 6px; }
+  .pb__sel h2 { font-size: 1rem; }
+  .pb__sel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pb__sel :global(li) { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .55rem; background: #fff; border: 1px solid var(--rule); border-radius: 999px; font-size: .82rem; }
+  .pb__sel :global(li span) { color: var(--muted); font-size: .76rem; }
+  .pb__sel p { margin: 0; font-size: .86rem; color: var(--muted); }
+  .pb__sheet:not(.is-open) .pb__sel { display: none; }
+  .pb__body { display: none; gap: 12px; order: 2; }
+  .pb__sheet.is-open .pb__body { display: grid; }
+  .pb .pl__var { order: 1; }
+  .pb__sheet:not(.is-open) .var:not(.is-last) { display: none; }
+  .pb__sheet:not(.is-open) .pl__hint { display: none; }
+  .pb__grip { order: 0; }
+
+  /* Querformat ab Tablet/PC: schwebende Karte rechts, immer offen */
+  @media (max-height: 500px) { .hot__t span { display: none; } .pb__title p { display: none !important; } }
+  @media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+    .pb .pl__stage { min-height: 360px; }
+    .pb__sheet { position: absolute; top: 16px; right: 16px; bottom: 16px; width: clamp(320px, 30vw, 400px); margin: 0; padding: 14px 16px; border-radius: 12px;
+      max-height: none; background: rgba(239,241,238,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; flex-direction: column; }
+    .pb__grip { display: none; }
+    .pb__body { display: grid; }
+    .pb__sheet:not(.is-open) .var:not(.is-last):not([hidden]) { display: block; }
+    .pb__sheet:not(.is-open) .pl__hint { display: block; }
+    .pb__sheet:not(.is-open) .pb__sel { display: grid; }
+    .pb .pl__sum { order: 4; margin: auto -16px -14px; padding: 12px 16px; border-radius: 0 0 12px 12px; }
+    .pb .pl__var { order: 3; } .pb__body { order: 3; }
+    .pb__title { right: calc(clamp(320px, 30vw, 400px) + 32px); background: none; padding-top: 16px; }
+    .pb__title h1, .pb__title p { color: var(--ink-2); display: inline; background: var(--paper); padding: .1rem .45rem; box-decoration-break: clone; -webkit-box-decoration-break: clone; line-height: 1.5; }
+    .pb__title p { display: table; margin-top: 6px; color: var(--muted); font-size: .9rem; }
+    .pb .pl__tools { right: calc(clamp(320px, 30vw, 400px) + 32px); top: auto; bottom: 16px; flex-direction: row; }
+    .pb .pl__badge { bottom: 16px; right: auto; left: 16px; }
+    .pb .cmp__l, .pb .cmp__r { bottom: 70px; }
+    .pb__sheet { overflow-y: auto; }
+    .pb .pl__cap { left: calc((100% - clamp(320px, 30vw, 400px) - 32px) / 2); top: auto; bottom: 74px; }
+  }
+</style>
+
+<script>
+  import plan from '../data/planner.json';
+  type V = string | null;
+  const BASE = import.meta.env.BASE_URL;
+  const root = document.querySelector<HTMLElement>('#planer')!;
+  const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+  const cv = root.querySelector<HTMLCanvasElement>('[data-cv]')!;
+  const KEY = 'wandlung:plan';
+  const eur = (n: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(n);
+  const works = plan.works as any[];
+  const byId: Record<string, any> = Object.fromEntries(works.map((w) => [w.id, w]));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sideBySide = matchMedia('(min-aspect-ratio: 1/1) and (min-width: 560px)');
+
+  // ------------------------------------------------------------ Zustand
+  type St = { on: Record<string, boolean>; v: Record<string, string>; m2: number; windows: number };
+  const st: St = { on: {}, v: {}, m2: plan.defaults.m2, windows: plan.defaults.windows };
+  works.forEach((w) => { st.on[w.id] = false; if (w.variants) st.v[w.id] = w.variants[0].id; });
+  const fromHash = () => {
+    const m = location.hash.match(/^#plan=(.+)$/); if (!m) return false;
+    works.forEach((w) => (st.on[w.id] = false));
+    decodeURIComponent(m[1]).split(',').forEach((p) => {
+      const [k, val] = p.split(':');
+      if (k === 'm2') st.m2 = +val; else if (k === 'f') st.windows = +val;
+      else if (byId[k]) { st.on[k] = true; if (val) st.v[k] = val; }
+    });
+    return true;
+  };
+  try { const s = sessionStorage.getItem(KEY); if (s) { const o = JSON.parse(s); st.on = { ...st.on, ...o.on }; st.v = { ...st.v, ...o.v }; st.m2 = o.m2 ?? st.m2; st.windows = o.windows ?? st.windows; } } catch {}
+  fromHash();
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ on: st.on, v: st.v, m2: st.m2, windows: st.windows, summary: summary() })); } catch {} };
+
+  // ------------------------------------------------------------ Preise, Tage, Bauzeitenplan
+  const geom = () => {
+    const a = Math.sqrt(st.m2 / 1.1), b = a * 1.1, per = 2 * (a + b);
+    return { wall: Math.max(10, per * 2.6 - st.windows * 2.2), spots: Math.max(4, Math.round(st.m2 / 4)) };
+  };
+  const cost = (w: any) => {
+    const g = geom(); const vv = w.variants?.find((x: any) => x.id === st.v[w.id]);
+    const f = vv?.from ?? w.from, t = vv?.to ?? w.to;
+    if (w.unit === 'm2') return [f * st.m2, t * st.m2];
+    if (w.unit === 'wall') return [f * g.wall, t * g.wall];
+    if (w.unit === 'window') return [f * st.windows, t * st.windows];
+    if (w.unit === 'ceil') return [f * st.m2 + w.spotFrom * g.spots, t * st.m2 + w.spotTo * g.spots];
+    return [0, 0];
+  };
+  const days = (id: string) => {
+    const w = byId[id]; const vv = w.variants?.find((x: any) => x.id === st.v[id]);
+    const d = vv?.days ?? w.days, k = Math.sqrt(st.m2 / 24);
+    if (w.unit === 'window') return 0.5 + 0.5 * st.windows;
+    return d * k;
+  };
+  const r100 = (n: number) => Math.round(n / 100) * 100;
+  // Reihenfolge auf der Baustelle: Fenster und Heizkörper zuerst (laufen teils parallel), dann Elektrik → Decke → Wände → Boden
+  const sched = () => {
+    const rows: { id: string; s: number; e: number; side: boolean }[] = [];
+    const side = ['fenster', 'heizung'].filter((id) => st.on[id]);
+    const chain = ['elektrik', 'decke', 'waende', 'boden'].filter((id) => st.on[id]);
+    let t = 0;
+    if (chain.length) {
+      side.forEach((id) => { const d = days(id); rows.push({ id, s: t, e: t + d, side: true }); t += d * 0.4; });
+      chain.forEach((id) => { const d = days(id); rows.push({ id, s: t, e: t + d, side: false }); t += d; });
+    } else side.forEach((id) => { const d = days(id); rows.push({ id, s: t, e: t + d, side: true }); t += d; });
+    const end = rows.reduce((m, r) => Math.max(m, r.e), 0);
+    return { rows, d: Math.max(1, Math.ceil(end - 1e-6)), end };
+  };
+  const total = () => {
+    let f = 0, t = 0;
+    works.forEach((w) => { if (st.on[w.id]) { const [a, b] = cost(w); f += a; t += b; } });
+    return { f: r100(f), t: r100(t), d: sched().d };
+  };
+  const summary = () => {
+    const tt = total();
+    return {
+      items: works.filter((w) => st.on[w.id]).map((w) => {
+        const vv = w.variants?.find((x: any) => x.id === st.v[w.id]); const [a, b] = cost(w);
+        return { label: w.label + (vv ? `: ${vv.label}` : ''), range: `${eur(r100(a))}–${eur(r100(b))} €` };
+      }),
+      m2: st.m2, windows: st.windows, total: tt.f ? `${eur(tt.f)}–${eur(tt.t)} €` : '', days: tt.f ? `ca. ${tt.d} Arbeitstage` : '',
+    };
+  };
+
+  // ------------------------------------------------------------ UI
+  const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-work]')];
+  const varbox = root.querySelector<HTMLElement>('[data-varbox]')!;
+  const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+  const tot = root.querySelector<HTMLElement>('[data-total]')!;
+  const sumlabel = root.querySelector<HTMLElement>('[data-sumlabel]')!;
+  const dEl = root.querySelector<HTMLElement>('[data-days]')!;
+  const cta = root.querySelector<HTMLAnchorElement>('[data-cta]')!;
+  const gt = root.querySelector<HTMLElement>('[data-gantt]')!;
+  const gtRows = root.querySelector<HTMLElement>('[data-gtrows]')!;
+  const gtAx = root.querySelector<HTMLElement>('[data-gtax]')!;
+  const cmpBtn = root.querySelector<HTMLButtonElement>('[data-cmp]')!;
+  const liveBtn = root.querySelector<HTMLButtonElement>('[data-live]')!;
+  const liveL = root.querySelector<HTMLElement>('[data-livel]')!;
+  const cmpLine = root.querySelector<HTMLElement>('[data-cmpline]')!;
+  const allOn = () => works.every((w) => st.on[w.id]);
+  const anyOn = () => works.some((w) => st.on[w.id]);
+  let last = '';
+  let liveReady = false;          // Abend-Renders vorhanden (scene.json: live)
+  let live = false;               // eingezogen
+  let cmp = false, split = 0.5;   // Vorher/Nachher
+  let intro = false, endIntro = () => {};   // Einstieg: fertiges Zimmer, dann wischt der alte Raum herein
+  const cap = root.querySelector<HTMLElement>('[data-cap]')!;
+  let capTimer = 0;
+  const say = (t: string, ms = 0) => { clearTimeout(capTimer); cap.textContent = t; cap.hidden = !t; if (t && ms) capTimer = window.setTimeout(() => (cap.hidden = true), ms); };
+  let redraw = () => {};
+  const gantt = () => {
+    const s = sched();
+    gt.hidden = !s.rows.length; if (!s.rows.length) return;
+    const span = Math.max(s.d, 1);
+    gt.style.setProperty('--d', `${100 / span}%`);
+    gtRows.innerHTML = s.rows.map((r) => {
+      const w = byId[r.id]; const vv = w.variants?.find((x: any) => x.id === st.v[r.id]);
+      const name = w.short === 'Heizung' ? 'Heizkörper' : w.short;
+      return `<li class="gt__r"><span class="gt__n">${name}${vv && w.id === 'boden' ? ` (${vv.chip})` : ''}</span><span class="gt__t" style="--d:${100 / span}%"><i class="gt__b${r.side ? ' gt__b--side' : ''}" style="--s:${(r.s / span) * 100}%;--w:${Math.max(2, ((r.e - r.s) / span) * 100)}%"></i></span></li>`;
+    }).join('');
+    gtAx.innerHTML = `<span></span><div><span>Tag 1</span><span>Tag ${s.d}</span></div>`;
+  };
+  const ui = () => {
+    btns.forEach((b) => {
+      const id = b.dataset.work!; b.setAttribute('aria-pressed', String(st.on[id]));
+      const [a] = cost(byId[id]); root.querySelector(`[data-price="${id}"]`)!.textContent = `ab ${eur(r100(a))} €`;
+    });
+    let anyVar = false;
+    root.querySelectorAll<HTMLElement>('[data-var]').forEach((f) => { f.hidden = !st.on[f.dataset.var!]; if (!f.hidden) anyVar = true; });
+    varbox.hidden = !anyVar && !(last && st.on[last]);
+    hint.textContent = last && st.on[last] ? byId[last].hint : '';
+    root.querySelectorAll<HTMLInputElement>('.var input').forEach((i) => (i.checked = st.v[i.name.slice(2)] === i.value));
+    root.querySelector('[data-out="m2"]')!.textContent = `${st.m2} m²`;
+    root.querySelector('[data-out="windows"]')!.textContent = String(st.windows);
+    (root.querySelector('[data-dim="m2"][data-step="-2"]') as HTMLButtonElement).disabled = st.m2 <= 12;
+    (root.querySelector('[data-dim="m2"][data-step="2"]') as HTMLButtonElement).disabled = st.m2 >= 80;
+    (root.querySelector('[data-dim="windows"][data-step="-1"]') as HTMLButtonElement).disabled = st.windows <= 1;
+    (root.querySelector('[data-dim="windows"][data-step="1"]') as HTMLButtonElement).disabled = st.windows >= 6;
+    const t = total(); const n = works.filter((w) => st.on[w.id]).length;
+    tot.textContent = t.f ? `${eur(t.f)}–${eur(t.t)} €` : '0 €';
+    sumlabel.textContent = n ? `${n} ${n === 1 ? 'Gewerk' : 'Gewerke'}, ${st.m2} m²` : 'Noch nichts gewählt';
+    dEl.textContent = t.f ? `ca. ${t.d} Arbeitstage` : 'Wählen Sie oben';
+    cta.setAttribute('aria-disabled', String(!n));
+    gantt();
+    // Werkzeuge auf dem Bild
+    if (!anyOn() && cmp) setCmp(false);
+    cmpBtn.hidden = !glOk || !anyOn();
+    const showLive = glOk && liveReady && allOn();
+    if (showLive && liveBtn.hidden) { liveBtn.classList.remove('tool--pop'); void liveBtn.offsetWidth; liveBtn.classList.add('tool--pop'); }
+    liveBtn.hidden = !showLive;
+    if (!allOn() && live) setLive(false);
+    liveBtn.setAttribute('aria-pressed', String(live)); liveL.textContent = live ? 'Leer zeigen' : 'Einziehen';
+    cv.classList.toggle('is-bright', st.on.fenster && !live && !cmp);
+    save();
+  };
+
+  // Telefon: Bild nach oben holen, wenn es beim Antippen weit aus dem Blick ist (die Arbeit soll man sehen)
+  const reveal = (el: HTMLElement) => {
+    if (sideBySide.matches) return;
+    const r = stage.getBoundingClientRect(); if (r.top > -40) return;
+    const sum = root.querySelector<HTMLElement>('[data-sumbar]')!.getBoundingClientRect().height;
+    const eb = el.getBoundingClientRect().bottom;
+    const delta = Math.max(r.top - 8, eb - (innerHeight - sum - 12));
+    if (delta < -24) scrollBy({ top: delta, behavior: reduce ? 'auto' : 'smooth' });
+  };
+
+  btns.forEach((b) => b.addEventListener('click', () => {
+    if (intro) endIntro();
+    const id = b.dataset.work!; st.on[id] = !st.on[id]; last = id;
+    root.querySelector('.strip--hint')?.classList.remove('strip--hint');
+    ui(); sync(); reveal(b);
+  }));
+  root.querySelectorAll<HTMLInputElement>('.var input').forEach((i) => i.addEventListener('change', () => {
+    st.v[i.name.slice(2)] = i.value; ui(); sync(); reveal(i.closest('label') as HTMLElement);
+  }));
+  root.querySelectorAll<HTMLButtonElement>('[data-dim]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.dim as 'm2' | 'windows';
+    st[k] = Math.max(k === 'm2' ? 12 : 1, Math.min(k === 'm2' ? 80 : 6, st[k] + Number(b.dataset.step))); ui();
+  }));
+  addEventListener('hashchange', () => { if (fromHash()) { ui(); sync(); root.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); } });
+
+  // ------------------------------------------------------------ Vorher/Nachher
+  const setCmp = (on: boolean) => {
+    cmp = on; cmpBtn.setAttribute('aria-pressed', String(on)); cmpLine.hidden = !on; stage.classList.toggle('is-cmp', on);
+    cv.classList.toggle('is-bright', st.on.fenster && !live && !cmp);
+    if (on) {   // einmal von rechts nach links wischen, dann in der Mitte stehen bleiben
+      if (reduce) { split = 0.5; place(); redraw(); return; }
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / 900); const e = 1 - Math.pow(1 - k, 3);
+        split = 0.97 - 0.47 * e; place(); redraw();
+        if (k < 1 && cmp) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    } else redraw();
+  };
+  const place = () => cmpLine.style.setProperty('--x', `${split * 100}%`);
+  cmpBtn.addEventListener('click', () => { if (intro) endIntro(); setCmp(!cmp); });
+  let drag = false;
+  const toSplit = (e: PointerEvent) => { const r = stage.getBoundingClientRect(); split = Math.min(0.98, Math.max(0.02, (e.clientX - r.left) / r.width)); place(); redraw(); };
+  stage.addEventListener('pointerdown', (e) => {
+    if (intro && !(e.target as HTMLElement).closest('button')) { endIntro(); return; }
+    if (!cmp || (e.target as HTMLElement).closest('button')) return;
+    drag = true; toSplit(e);
+    if (e.pointerType === 'mouse') stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', (e) => { if (drag) toSplit(e); });
+  const endDrag = () => { drag = false; };
+  stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+  // Finger: waagerecht ziehen verschiebt die Linie, senkrecht scrollt die Seite (touch-action: pan-y)
+  let tx = 0, ty = 0, lock = '';
+  stage.addEventListener('touchstart', (e) => { if (!cmp) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; lock = ''; }, { passive: true });
+  stage.addEventListener('touchmove', (e) => {
+    if (!cmp) return; const t = e.touches[0];
+    if (!lock) lock = Math.abs(t.clientX - tx) > Math.abs(t.clientY - ty) ? 'x' : 'y';
+    if (lock === 'x') { const r = stage.getBoundingClientRect(); split = Math.min(0.98, Math.max(0.02, (t.clientX - r.left) / r.width)); place(); redraw(); }
+  }, { passive: true });
+
+  // ------------------------------------------------------------ Einziehen
+  let setLive = (_on: boolean) => {};
+  liveBtn.addEventListener('click', () => setLive(!live));
+
+  // ------------------------------------------------------------ Bild-Ebenen (WebGL)
+  const GROUP: Record<string, string> = { boden: 'floor', waende: 'walls', fenster: 'window', heizung: 'rad', decke: 'ceil', elektrik: 'elec' };
+  const ORDER = ['walls', 'ceil', 'window', 'rad', 'elec', 'floor'];
+  const want = (g: string): V => {
+    const id = Object.keys(GROUP).find((k) => GROUP[k] === g)!;
+    if (!st.on[id]) return null;
+    return g === 'floor' || g === 'walls' ? st.v[id] : 'new';
+  };
+  type An = { shown: V; to: V; t: number; active: boolean };
+  const an: Record<string, An> = {};
+  ORDER.forEach((g) => (an[g] = { shown: null, to: null, t: 1, active: false }));
+  const DUR: Record<string, number> = { walls: 2600, floor: 1400, ceil: 1100, window: 900, rad: 800, elec: 700 };
+  const EDGE: Record<string, number> = { walls: 0.006 };   // Breite der weichen Kante (Anteil der Reihenfolge); Wand: scharfe Rollenkante
+  let sync = () => {};
+  let glOk = false;
+
+  const gl = cv.getContext('webgl', { alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false }) as WebGLRenderingContext | null;
+  const enableAll = () => btns.forEach((b) => (b.disabled = false));
+  if (!gl) { enableAll(); ui(); }
+  else (async () => {
+    const fmt = matchMedia('(min-aspect-ratio: 1/1) and (min-width: 560px)').matches ? 'l' : 'p';
+    const dir = `${BASE}scene/${fmt}/`;
+    const man = await (await fetch(`${dir}scene.json`)).json();
+    cv.width = man.w; cv.height = man.h;
+    const vs = `attribute vec2 a; uniform vec4 uB; varying vec2 vL; varying vec2 vG;
+      void main(){ vL=a; vG=uB.xy+a*uB.zw; gl_Position=vec4(vG.x*2.-1., 1.-vG.y*2., 0., 1.); }`;
+    const fs = `precision highp float; varying vec2 vL; varying vec2 vG;
+      uniform sampler2D uC, uO, uW; uniform vec4 uWB; uniform float uT, uRev, uFull, uA, uDep, uWT, uWRev, uE, uWE, uO16, uW16;
+      float rd(sampler2D s, vec2 p, float b){ vec4 t=texture2D(s,p); return b>.5 ? (t.r*255.*256.+t.g*255.)/65535. : t.r; }
+      float kk(float t, float o, float e){ float k=clamp((t*(1.+e)-o)/e,0.,1.); return k*k*(3.-2.*k); }
+      void main(){
+        vec3 c = texture2D(uC, vL).rgb;
+        if (uFull>.5){ gl_FragColor=vec4(c,uA); return; }
+        float o = rd(uO, vL, uO16); if (o < .006) discard;
+        float k = kk(uRev>.5 ? 1.-uT : uT, o, uE);
+        if (uDep>.5){
+          vec2 wl=(vG-uWB.xy)/uWB.zw; float wo=0.;
+          if (wl.x>0. && wl.y>0. && wl.x<1. && wl.y<1.) wo=rd(uW, wl, uW16);
+          float x = uWRev>.5 ? 1.-uWT : uWT;
+          float p = wo>.006 ? kk(x, wo, uWE) : smoothstep(0.,1.,x);
+          if (uWRev>.5) p = 1.-p;
+          k *= p;
+        }
+        float e = (1.-abs(k*2.-1.)) * (1.-uDep);
+        c *= 1.-.28*e*(1.-k); c += .07*e*k;
+        gl_FragColor = vec4(c, k);
+      }`;
+    const sh = (t: number, s: string) => { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); return x; };
+    const pr = gl.createProgram()!; gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { enableAll(); ui(); return; }
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
+    const U = (n: string) => gl.getUniformLocation(pr, n);
+    const u = { B: U('uB'), C: U('uC'), O: U('uO'), W: U('uW'), WB: U('uWB'), T: U('uT'), Rev: U('uRev'), Full: U('uFull'), A: U('uA'), Dep: U('uDep'), WT: U('uWT'), WRev: U('uWRev'), E: U('uE'), WE: U('uWE'), O16: U('uO16'), W16: U('uW16') };
+    gl.uniform1i(u.C, 0); gl.uniform1i(u.O, 1); gl.uniform1i(u.W, 2); gl.uniform1f(u.E, 0.07); gl.uniform1f(u.A, 1);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    // kind: 'img' (RGB, linear), 'ord' (Graustufen, nearest), 'ord16' (RGB, nearest, 16 Bit in R/G)
+    const tex = (src: string, kind: 'img' | 'ord' | 'ord16' = 'img') => new Promise<WebGLTexture>((res, rej) => {
+      const im = new Image(); im.decoding = 'async';
+      im.onload = () => {
+        const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t);
+        const f = kind === 'img' ? gl.LINEAR : gl.NEAREST, fm = kind === 'ord' ? gl.LUMINANCE : gl.RGB;
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, kind === 'img' ? gl.BROWSER_DEFAULT_WEBGL : gl.NONE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, fm, fm, gl.UNSIGNED_BYTE, im);
+        res(t);
+      };
+      im.onerror = rej; im.src = dir + src;
+    });
+    const L = man.layers;
+    const box = (b: number[]) => [b[0] / man.w, b[1] / man.h, b[2] / man.w, b[3] / man.h];
+    const T: any = { base: await tex(man.base), live: {} as Record<string, WebGLTexture>, props: man.props ? await tex(man.props).catch(() => null) : null };
+    const old = () => T.props && propsA > 0 ? T.props : T.base;
+    const load: Promise<void>[] = [];
+    for (const g of ['floor', 'walls', 'ceil', 'window', 'rad', 'elec']) {
+      const l = L[g]; T[g] = { box: box(l.bbox), img: {}, ord: {}, o16: !!l.o16 };
+      if (l.order) load.push(tex(l.order, l.o16 ? 'ord16' : 'ord').then((t) => { T[g].ord._ = t; }));
+      for (const [k, v] of Object.entries<any>(l.variants)) {
+        if (typeof v === 'string') load.push(tex(v).then((t) => { T[g].img[k] = t; }));
+        else { load.push(tex(v.img).then((t) => { T[g].img[k] = t; })); load.push(tex(v.order, 'ord').then((t) => { T[g].ord[k] = t; })); }
+      }
+    }
+    const bindAll = (img: WebGLTexture, ord: WebGLTexture) => {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, img);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ord);
+    };
+    const full = (t: WebGLTexture, a = 1) => {
+      gl.uniform4f(u.B, 0, 0, 1, 1); gl.uniform1f(u.Full, 1); gl.uniform1f(u.A, a); gl.uniform1f(u.Dep, 0);
+      bindAll(t, t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.uniform1f(u.Full, 0); gl.uniform1f(u.A, 1);
+    };
+    const wallsVariant = (v: V) => v ?? 'old';
+    const liveKey = () => `${st.v.boden}-${st.v.waende}`;
+    let propsA = T.props && !anyOn() ? 1 : 0, propsTo = propsA, hold = 0;   // Ausräumen: Möbel des Altzustands verschwinden beim ersten Tippen
+    let introX = 0, introTex: WebGLTexture | null = null;
+    let liveT = 0, liveTo = 0, liveTex: WebGLTexture | null = null, livePrev: WebGLTexture | null = null;
+    const cssToCanvas = (f: number) => {
+      const r = stage.getBoundingClientRect();
+      const sc = Math.max(r.width / man.w, r.height / man.h);
+      const pos = parseFloat(getComputedStyle(cv).objectPosition) / 100 || 0.5;
+      const off = (r.width - man.w * sc) * pos;
+      return Math.round(Math.min(man.w, Math.max(0, (f * r.width - off) / sc)));
+    };
+    const draw = () => {
+      gl.viewport(0, 0, man.w, man.h);
+      full(T.base);
+      if (T.props && propsA > 0) full(T.props, propsA);
+      const wa = an.walls;
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, T.walls.ord._);
+      gl.uniform4f(u.WB, ...(T.walls.box as [number, number, number, number]));
+      gl.uniform1f(u.W16, T.walls.o16 ? 1 : 0); gl.uniform1f(u.WE, EDGE.walls ?? 0.07);
+      for (const g of ORDER) {
+        const a = an[g], t = T[g];
+        gl.uniform4f(u.B, ...(t.box as [number, number, number, number]));
+        gl.uniform1f(u.O16, g === 'floor' ? 0 : (t.o16 ? 1 : 0)); gl.uniform1f(u.E, EDGE[g] ?? 0.07);
+        const ord = (v: string) => (g === 'floor' ? t.ord[v] : t.ord._);
+        const dep = g === 'window' || g === 'rad' || g === 'elec' || g === 'ceil';
+        const layer = (v: string, tt: number, rev: boolean) => {
+          if (dep) {
+            const from = wallsVariant(wa.shown), to = wallsVariant(wa.active ? wa.to : wa.shown);
+            gl.uniform1f(u.Dep, 0); gl.uniform1f(u.T, tt); gl.uniform1f(u.Rev, rev ? 1 : 0);
+            bindAll(t.img[from], ord(v)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            if (wa.active && from !== to) {
+              gl.uniform1f(u.Dep, 1); gl.uniform1f(u.WT, wa.t); gl.uniform1f(u.WRev, wa.to === null ? 1 : 0);
+              bindAll(t.img[to], ord(v)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+              gl.uniform1f(u.Dep, 0);
+            }
+            return;
+          }
+          gl.uniform1f(u.T, tt); gl.uniform1f(u.Rev, rev ? 1 : 0);
+          bindAll(t.img[v], ord(v)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        };
+        if (!a.active) { if (a.shown) layer(a.shown, 1, false); continue; }
+        if (a.to === null) { if (a.shown) layer(a.shown, a.t, true); continue; }
+        if (a.shown) layer(a.shown, 1, false);
+        layer(a.to, a.t, false);
+      }
+      // Abend mit Möbeln: ganzes Bild überblenden
+      if (livePrev && liveT > 0) full(livePrev, 1);
+      if (liveTex && liveT > 0) full(liveTex, liveT);
+      // Vorher-Hälfte: alter Raum links der Linie
+      if (cmp) {
+        const x = cssToCanvas(split);
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, x, man.h); full(T.props ?? T.base); gl.disable(gl.SCISSOR_TEST);
+      }
+      // Einstieg: rechts der Linie noch das fertige Zimmer
+      if (intro && introTex) {
+        const x = cssToCanvas(introX);
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(x, 0, man.w - x, man.h); full(introTex); gl.disable(gl.SCISSOR_TEST);
+      }
+    };
+    let raf = 0, lastT = 0;
+    const tick = (now: number) => {
+      const dt = lastT ? Math.min(64, now - lastT) : 16; lastT = now; let busy = false;
+      if (propsA !== propsTo) { propsA = Math.max(propsTo, propsA - dt / (reduce ? 120 : 650)); busy = true; }
+      const held = now < hold; if (held) busy = true;
+      for (const g of ORDER) {
+        const a = an[g]; if (!a.active || held) continue;
+        a.t = Math.min(1, a.t + dt / (reduce ? 160 : DUR[g]));
+        if (a.t >= 1) { a.shown = a.to; a.active = false; a.t = 1; } else busy = true;
+      }
+      if (liveT !== liveTo) {
+        const sp = dt / (reduce ? 150 : 1100);
+        liveT = liveTo > liveT ? Math.min(liveTo, liveT + sp) : Math.max(liveTo, liveT - sp);
+        if (liveT === 1) livePrev = null;
+        busy = busy || liveT !== liveTo;
+      }
+      draw();
+      raf = busy ? requestAnimationFrame(tick) : 0; if (!busy) lastT = 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    let rq = 0;
+    redraw = () => { if (raf || rq) return; rq = requestAnimationFrame(() => { rq = 0; draw(); }); };
+    const getLive = async (k: string) => {
+      if (!T.live[k]) T.live[k] = await tex(man.live[k]);
+      return T.live[k] as WebGLTexture;
+    };
+    setLive = async (on: boolean) => {
+      if (on === live && (!on || liveTex === T.live[liveKey()])) return;
+      if (on) {
+        const k = liveKey(); if (!man.live?.[k]) return;
+        liveBtn.setAttribute('aria-busy', 'true');
+        try {
+          const t = await getLive(k);
+          if (!allOn()) return;
+          if (live && liveTex && liveTex !== t) { livePrev = liveTex; liveT = 0; }
+          liveTex = t; live = true; liveTo = 1;
+        } catch { return; } finally { liveBtn.removeAttribute('aria-busy'); }
+      } else { live = false; liveTo = 0; livePrev = null; }
+      ui(); kick();
+    };
+    sync = () => {
+      if (propsTo > 0 && anyOn()) {   // erstes Gewerk: erst ausräumen, dann geht es los
+        propsTo = 0; hold = performance.now() + (reduce ? 0 : 600);
+        say('Erst wird ausgeräumt, dann geht es los.', 1800);
+      }
+      for (const g of ORDER) {
+        if (!T[g] || !Object.keys(T[g].img).length) continue;
+        const w = want(g), a = an[g];
+        if (a.active) { a.shown = a.to; a.active = false; }
+        if (w === a.shown) continue;
+        a.to = w; a.t = 0; a.active = true;
+      }
+      if (live && allOn()) setLive(true);   // andere Variante gewählt: passendes Abendbild
+      kick();
+    };
+    // Läuft gleich der Einstieg, zeigt das Bild darunter schon das fertige Zimmer: Leinwand erst einblenden, wenn sie es auch zeigt (sonst neu → alt → neu)
+    let seen0 = false; try { seen0 = !!sessionStorage.getItem(KEY + ':intro'); } catch {}
+    const introPlanned = !!(man.intro && man.live?.[man.intro]) && !anyOn() && !reduce && !seen0;
+    if (!introPlanned) { draw(); cv.classList.add('is-on'); }
+    await Promise.all(load);
+    for (const g of ORDER) { an[g].shown = want(g); }
+    liveReady = !!man.live && Object.keys(man.live).length > 0;
+    glOk = true;
+    let seen = false; try { seen = !!sessionStorage.getItem(KEY + ':intro'); } catch {}
+    const ik = man.intro && man.live?.[man.intro] ? man.intro : null;
+    if (ik && !anyOn() && !reduce && !seen) {
+      try { introTex = await getLive(ik); } catch {}
+      if (introTex && !anyOn()) {
+        intro = true; introX = 0; stage.classList.add('is-intro');
+        try { sessionStorage.setItem(KEY + ':intro', '1'); } catch {}
+        say('So kann Ihr Zimmer aussehen.');
+        let t0 = 0, raf2 = 0;
+        endIntro = () => {
+          if (!intro) return; intro = false; stage.classList.remove('is-intro'); cancelAnimationFrame(raf2); cmpLine.hidden = !cmp; say(''); redraw();
+        };
+        const step = (now: number) => {
+          if (!intro) return;
+          if (!t0) t0 = now;
+          const k = (now - t0 - 1600) / 1900;
+          if (k > 0) {
+            if (cmpLine.hidden) { cmpLine.hidden = false; say(''); }
+            const e = k >= 1 ? 1 : k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
+            introX = e; cmpLine.style.setProperty('--x', `${e * 100}%`);
+          }
+          draw();
+          if (k >= 1) { endIntro(); say('Und so sieht er heute aus. Tippen Sie auf die Punkte.', 4200); return; }
+          raf2 = requestAnimationFrame(step);
+        };
+        draw(); cv.classList.add('is-on');
+        raf2 = requestAnimationFrame(step);
+      }
+    }
+    draw(); cv.classList.add('is-on'); enableAll(); ui();
+  })().catch(() => { enableAll(); ui(); });
+
+  // ---- Variante B: Punkte auf die Dinge im Bild legen (object-fit: cover nachrechnen), Schublade
+  {
+    const hots = root.querySelector<HTMLElement>('[data-hots]')!;
+    const img = root.querySelector<HTMLImageElement>('[data-baseimg]')!;
+    const big = matchMedia('(min-aspect-ratio: 1/1) and (min-width: 560px)');
+    const sheet = root.querySelector<HTMLElement>('[data-sheet]')!;
+    const place = () => {
+      const l = big.matches, W = l ? 1920 : 900, H = l ? 1080 : 1600;
+      const pts = JSON.parse(hots.dataset[l ? 'pl' : 'pp']!);
+      const r = stage.getBoundingClientRect(); const cs = getComputedStyle(img).objectPosition.split(' ');
+      const px = (parseFloat(cs[0]) || 50) / 100, py = (parseFloat(cs[1]) || 50) / 100;
+      const sc = Math.max(r.width / W, r.height / H), ox = (r.width - W * sc) * px, oy = (r.height - H * sc) * py;
+      const covered = l && !matchMedia('(max-aspect-ratio: 1/1)').matches ? Math.min(400, Math.max(320, innerWidth * 0.3)) + 32 : 0;
+      const sheetTop = !l || matchMedia('(max-aspect-ratio: 1/1)').matches ? r.height - 140 : r.height;
+      hots.querySelectorAll<HTMLElement>('[data-hot]').forEach((b) => {
+        const [fx, fy] = pts[b.dataset.hot!]; const x = ox + fx * W * sc, y = oy + fy * H * sc;
+        const vis = x > 14 && x < r.width - covered - 12 && y > 70 && y < sheetTop - 20;
+        b.hidden = !vis; b.style.setProperty('--x', `${x}px`); b.style.setProperty('--y', `${y}px`);
+        b.classList.toggle('hot--l', x > (r.width - covered) * 0.62);
+      });
+      hots.classList.add('is-placed');
+    };
+    place(); addEventListener('resize', place); img.addEventListener('load', place);
+    if ('ResizeObserver' in window) new ResizeObserver(place).observe(stage);
+    const grip = root.querySelector<HTMLButtonElement>('[data-grip]')!;
+    grip.addEventListener('click', () => { const o = !sheet.classList.contains('is-open'); sheet.classList.toggle('is-open', o); grip.setAttribute('aria-expanded', String(o)); root.querySelector('[data-gripl]')!.textContent = o ? 'Schließen' : 'Details, Raumgröße, Bauzeitenplan'; });
+    // Zuletzt angetippte Arbeit mit Varianten bleibt in der zugeklappten Schublade sichtbar
+    root.querySelectorAll<HTMLButtonElement>('[data-hot]').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll('.var').forEach((f) => f.classList.toggle('is-last', (f as HTMLElement).dataset.var === b.dataset.hot));
+    }));
+    const selL = root.querySelector<HTMLElement>('[data-sellist]')!, selE = root.querySelector<HTMLElement>('[data-selempty]')!;
+    const sel = () => {
+      const on = [...root.querySelectorAll<HTMLButtonElement>('[data-hot]')].filter((b) => b.getAttribute('aria-pressed') === 'true');
+      selE.hidden = on.length > 0;
+      selL.innerHTML = on.map((b) => `<li>${b.querySelector('b')!.textContent}<span>${b.querySelector('[data-price]')!.textContent}</span></li>`).join('');
+    };
+    root.querySelectorAll('[data-hot]').forEach((b) => new MutationObserver(sel).observe(b, { attributes: true, attributeFilter: ['aria-pressed'] }));
+    sel();
+    new MutationObserver(() => { stage.classList.toggle('is-live', liveBtn.getAttribute('aria-pressed') === 'true'); }).observe(liveBtn, { attributes: true, attributeFilter: ['aria-pressed'] });
+  }
+  // Schnellkontakt-Leiste unten ausblenden, solange der Planer (mit eigener Summenleiste) sichtbar ist
+  const bar = document.querySelector('.bar');
+  if (bar && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(([e]) => bar.classList.toggle('is-hidden', e.isIntersecting && e.intersectionRatio > 0.15), { threshold: [0, 0.15, 0.5] });
+    io.observe(root.querySelector('.pl__panel')!);
+  }
+  ui();
+</script>

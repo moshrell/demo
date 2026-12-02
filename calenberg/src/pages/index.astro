@@ -479,8 +479,10 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
   .prod__preis span, .prod__preis small { color: var(--tinte-2); }
   .prod__tun { display: grid; gap: 0.6rem; grid-template-columns: minmax(0, 1fr); }
   .prod__tun .knopf { white-space: normal; text-align: center; }
-  .prod__fakten { margin: 0.6rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--tinte); }
+  /* 02.12.2026 (Степан): без линий сверху и снизу таблиц, только между строками */
+  .prod__fakten { margin: 0.6rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .prod__fakten div { padding: 0.8rem 0.8rem 0.8rem 0; border-bottom: 1px solid var(--linie); }
+  .prod__fakten div:nth-last-child(-n + 2) { border-bottom: 0; }
   .prod__fakten dt { color: var(--tinte-2); font-size: 0.9rem; }
   .prod__fakten dd { margin: 0.1rem 0 0; font-weight: 500; }
   @media (min-width: 560px) { .prod__tun { grid-template-columns: repeat(2, auto); justify-content: start; } }
@@ -499,9 +501,9 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
   .spec__gruppe + .spec__gruppe { margin-top: clamp(3.2rem, 12vw, 5rem); }
   .spec__mobil { margin: 0 calc(var(--gutter) * -1) 1.6rem; background: var(--nacht); }
   .spec__mobil img { width: 100%; max-height: 52svh; object-fit: contain; }
-  .spec__gruppe dl { margin: 0; border-bottom: 1px solid var(--tinte); }
+  .spec__gruppe dl { margin: 0; }
   .spec__gruppe dl div { display: grid; grid-template-columns: minmax(6.2rem, 9rem) minmax(0, 1fr); gap: 1rem; padding: 0.8rem 0; border-top: 1px solid var(--linie); }
-  .spec__gruppe dl div:first-child { border-top-color: var(--tinte); }
+  .spec__gruppe dl div:first-child { border-top: 0; }
   .spec__gruppe dt { color: var(--tinte-2); } .spec__gruppe dd { margin: 0; font-variant-numeric: lining-nums; }
   .js .spec__gruppe dl div { opacity: 0; transform: translateY(14px); transition: opacity 0.5s ease, transform 0.5s ease; transition-delay: calc(var(--i, 0) * 70ms); }
   .js .spec__gruppe.ist-da dl div { opacity: 1; transform: none; }

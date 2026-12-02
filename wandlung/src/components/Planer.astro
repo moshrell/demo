@@ -691,7 +691,10 @@ const works = plan.works;
       if (live && allOn()) setLive(true);   // andere Variante gewählt: passendes Abendbild
       kick();
     };
-    draw(); cv.classList.add('is-on');
+    // Läuft gleich der Einstieg, zeigt das Bild darunter schon das fertige Zimmer: Leinwand erst einblenden, wenn sie es auch zeigt (sonst neu → alt → neu)
+    let seen0 = false; try { seen0 = !!sessionStorage.getItem(KEY + ':intro'); } catch {}
+    const introPlanned = !!(man.intro && man.live?.[man.intro]) && !anyOn() && !reduce && !seen0;
+    if (!introPlanned) { draw(); cv.classList.add('is-on'); }
     await Promise.all(load);
     for (const g of ORDER) { an[g].shown = want(g); }
     liveReady = !!man.live && Object.keys(man.live).length > 0;
@@ -721,10 +724,11 @@ const works = plan.works;
           if (k >= 1) { endIntro(); say('Und so sieht er heute aus. Tippen Sie, was neu werden soll.', 4200); return; }
           raf2 = requestAnimationFrame(step);
         };
+        draw(); cv.classList.add('is-on');
         raf2 = requestAnimationFrame(step);
       }
     }
-    draw(); enableAll(); ui();
+    draw(); cv.classList.add('is-on'); enableAll(); ui();
   })().catch(() => { enableAll(); ui(); });
   // Schnellkontakt-Leiste unten ausblenden, solange der Planer (mit eigener Summenleiste) sichtbar ist
   const bar = document.querySelector('.bar');

@@ -1,6 +1,6 @@
 # hautnahtur-pause: Übergangsseite für Michaela Jurisch (Stand 04.12.2026)
 
-Statische Seite (kein Astro, wird nicht auf GitHub Pages gebaut): index.html, impressum.html, datenschutz.html, style.css, logo.png. Ersetzt auf dem Fresh-Hosting (hautnahtur-gehrden.de) die alte PHP-Seite, bis die neue live ist. Grund: Wunsch der Kundin (Sprachnachricht 04.12.), keine Abmahnung wegen fehlendem Impressum/Datenschutz.
+Statische Seite (kein Astro, wird nicht auf GitHub Pages gebaut): index.html, impressum.html, datenschutz.html, style.css, hautnahtur-logo.png. Ersetzt auf dem Fresh-Hosting (hautnahtur-gehrden.de) die alte PHP-Seite, bis die neue live ist. Grund: Wunsch der Kundin (Sprachnachricht 04.12.), keine Abmahnung wegen fehlendem Impressum/Datenschutz.
 
 ## Einspielen (Stepan)
 1. Backup der alten Seite per FTP herunterladen.

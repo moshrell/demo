@@ -33,9 +33,8 @@ jede Arbeit „passiert“ im Bild: Dielen werden Brett für Brett verlegt, Wän
 - Einziehen bei Tag, 9 Bilder je Format. Abendvariante bleibt in room.py (`light=abend`), nicht gerendert.
 - Renders: D:\Webdesign\_render\wandlung\out2 (66 Stück, Job `wandlung-v3`), ids/order in der Cloud gerechnet. Varianten-Bögen in `_blender/wandlung/varianten/`.
 
-## Variante B (Vorschau, 02.12., Entscheidung offen)
-`/variante-b/` (`src/pages/variante-b.astro` + `src/components/PlanerB.astro`, gleiche Logik und Bilder wie A): Raum im Vollbild, Punkte direkt auf Boden, Wänden, Fenster, Heizkörper, Decke, Steckdose; Telefon: Schublade unten (zu: Summe + Anfragen, Varianten der zuletzt angetippten Arbeit; auf: Auswahl, Raumgröße, Bauzeitenplan); Querformat: schwebende Karte rechts.
-Punkte-Positionen als Bildanteile (HP/HL) im Kopf von PlanerB, Lage per object-fit-cover-Rechnung. Grenzen: Telefon quer (844×390) Punkte Wände/Fenster liegen eng; Tablet hoch nutzt das Hochformat-Bild (900 px), auf 2×-Displays leicht weich; ohne JavaScript bleibt die Bühne dunkel. Wenn B gewählt wird: A ersetzen, Planer.astro entfernen.
+## Veröffentlicht (04.12.)
+Variante A gewählt und auf kravets-webdesign.de veröffentlicht (`/vorschau/bau/wandlung/`, Bau, Karte `public/works/wandlung.webp`). Variante B (Vollbild-Raum mit Punkten) verworfen und gelöscht (Commit 1d9e8f2 enthält sie noch). `npm run publish` kennt jetzt `KRAVETS_SITE=/pfad`.
 
 ## Bekannte Grenzen
 - Bauzeitenplan: vereinfachte Reihenfolge (Fenster/Heizkörper vorweg und teils parallel, dann Elektrik → Decke → Wände → Boden), dieselbe Rechnung wie die Arbeitstage.

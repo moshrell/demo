@@ -1,0 +1,87 @@
+---
+import Seite from '../layouts/Seite.astro';
+import haus from '../data/haus.json';
+const base = import.meta.env.BASE_URL;
+const leistungen = [
+  { t: 'WEG-Verwaltung', s: 'für Eigentümergemeinschaften', l: ['Eigentümerversammlung: Einladung, Leitung, Protokoll, Beschlusssammlung', 'Wirtschaftsplan und Jahresabrechnung', 'Rücklage, Hausgeld, Mahnwesen', 'Instandhaltung: Angebote einholen, beauftragen, abnehmen', 'Versicherungen und Schadensabwicklung'] },
+  { t: 'Mietverwaltung', s: 'für Mietshäuser und Vermieter', l: ['Mieteingang, Mahnungen, Nebenkostenabrechnung', 'Neuvermietung: Anzeigen, Besichtigung, Auswahl, Vertrag', 'Wohnungsübergabe mit Protokoll und Fotos', 'Ansprechpartner für Mieter, Reparaturen, Notdienst'] },
+  { t: 'Sondereigentumsverwaltung', s: 'für Ihre einzelne vermietete Wohnung', l: ['Miete, Kaution, Nebenkosten Ihrer Wohnung', 'Abstimmung mit der WEG-Verwaltung', 'Jährliche Übersicht für die Steuererklärung'] },
+];
+const extra = [
+  ['Außerordentliche Eigentümerversammlung', '290 € je Versammlung'],
+  ['Begleitung größerer Sanierungen (ab 15.000 €)', '2 % der Bausumme'],
+  ['Kopien und Porto', 'inklusive'],
+  ['Mahnung an säumige Eigentümer', 'inklusive'],
+  ['Zustimmung zu Verkauf (Verwalterzustimmung)', '150 €'],
+];
+const wechsel = [
+  ['Angebot', 'Wir sehen uns Ihr Haus an und schicken ein schriftliches Angebot. Kostenlos.'],
+  ['Beschluss', 'Die Eigentümerversammlung wählt uns. Wir helfen mit Unterlagen und Tagesordnung.'],
+  ['Verwaltervertrag', 'Laufzeit, Leistungen und Preise schwarz auf weiß. Keine versteckten Kosten.'],
+  ['Übergabe', 'Wir holen Unterlagen, Konten und Rücklage bei der alten Verwaltung ab. Sie müssen nichts organisieren.'],
+  ['Erster Monat', 'Ihr fester Ansprechpartner stellt sich allen Eigentümern und Mietern vor.'],
+];
+const faq = [
+  { q: 'Wie schnell können Sie übernehmen?', a: 'In der Regel zum nächsten Monatsersten nach dem Beschluss. Bei einer Kündigung durch den alten Verwalter auch kurzfristig.' },
+  { q: 'Übernehmen Sie auch kleine Häuser?', a: 'WEG ab 6 Wohnungen, Mietshäuser ab 4 Wohnungen. Kleinere Häuser auf Anfrage.' },
+  { q: 'Wie erreiche ich meinen Ansprechpartner?', a: 'Direkt per Telefon und E-Mail. Antwort innerhalb eines Werktags, im Notfall sofort über den Notdienst.' },
+  { q: 'Wo sehe ich Unterlagen und Abrechnungen?', a: 'Im Kundenportal: Protokolle, Abrechnungen, Verträge und den Stand jeder Schadensmeldung.' },
+];
+---
+<Seite title="Für Eigentümer" description="WEG-Verwaltung, Mietverwaltung und Sondereigentumsverwaltung in Hannover." kicker="Für Eigentümer" h1="Wir verwalten, Sie entscheiden." intro="WEG, Mietshaus oder einzelne Wohnung in Hannover und der Region. Feste Preise, ein fester Ansprechpartner.">
+  <p><a class="btn" href={`${base}#dachboden`} id="zum-check">Haus-Check: passt Ihr Haus?</a> <a class="btn hell" href={`${base}anfrage/`}>Angebot anfordern</a></p>
+
+  <h2>Leistungen</h2>
+  <div class="raster">
+    {leistungen.map((x) => (
+      <section class="karte-h"><h3>{x.t}</h3><p class="unter">{x.s}</p><ul>{x.l.map((i) => <li>{i}</li>)}</ul></section>
+    ))}
+  </div>
+
+  <h2>Preise</h2>
+  <div class="tab-wrap">
+    <table class="preise">
+      <thead><tr><th>Wohnungen</th>{haus.arten.map((a) => <th>{a.kurz}</th>)}</tr></thead>
+      <tbody>
+        {[[1, 'bis 9'], [10, '10 bis 24'], [25, '25 bis 49'], [50, 'ab 50']].map(([n, l]) => (
+          <tr><td>{l}</td>{haus.arten.map((a) => { let p = a.ab; for (const s of a.staffel) if ((n as number) >= s.ab) p = s.preis; return <td>{p} €</td>; })}</tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="f-demo">Je Wohnung und Monat, brutto. Mindesthonorar WEG 330 €, Mietshaus 280 € im Monat. Fiktive Demo-Preise.</p>
+  <h3>Zusatzleistungen</h3>
+  <ul class="extra">{extra.map(([a, b]) => <li><span>{a}</span><strong>{b}</strong></li>)}</ul>
+
+  <h2 id="wechsel">Verwaltung wechseln</h2>
+  <ol class="schritte">{wechsel.map(([t, s], i) => <li><span class="nr">{i + 1}</span><div><strong>{t}</strong><p>{s}</p></div></li>)}</ol>
+
+  <h2>Häufige Fragen</h2>
+  {faq.map((f) => <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}
+</Seite>
+
+<style>
+  .raster { display: grid; gap: 1rem; }
+  @media (min-width: 900px) { .papier > .raster { max-width: 70rem; grid-template-columns: repeat(3, 1fr); } }
+  .raster h3 { margin-top: 0; } .unter { margin: 0 0 .5rem; color: #6b665c; font-size: .92rem; }
+  .raster ul { padding-left: 1.1rem; margin: 0; }
+  .tab-wrap { overflow-x: auto; max-width: 100%; }
+  .preise { width: 100%; table-layout: fixed; border-collapse: collapse; hyphens: auto; overflow-wrap: anywhere; background: #fff; border-radius: 12px; overflow: hidden; font-size: .95rem; }
+  .preise th, .preise td { padding: .7rem .5rem; text-align: left; border-bottom: 1px solid #ebe4d6; }
+  .preise th { background: #0f1630; color: #f6e7c8; font-size: .78rem; }
+  .preise th:first-child, .preise td:first-child { width: 30%; }
+  @media (max-width: 420px) { .preise { font-size: .85rem; } }
+  .preise td:not(:first-child) { font-weight: 700; }
+  .extra { list-style: none; padding: 0; margin: 0; display: grid; gap: .1rem; }
+  .extra li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px dotted #c9c0ae; }
+  .extra strong { white-space: nowrap; }
+  .extra span { min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
+  .extra li { flex-wrap: wrap; }
+  .schritte { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+  .schritte li { display: grid; grid-template-columns: 44px 1fr; gap: .8rem; align-items: start; }
+  .nr { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(160deg, #d9b273, #a8834a); font-weight: 800; color: #1a1408; }
+  .schritte p { margin: .2rem 0 0; }
+  .faq { background: #fff; border-radius: 10px; padding: .2rem 1rem; margin-bottom: .5rem; }
+  .faq summary { cursor: pointer; padding: .8rem 0; font-weight: 700; min-height: 24px; }
+  .faq p { margin: 0 0 .9rem; }
+</style>

@@ -1,0 +1,36 @@
+---
+import Seite from '../layouts/Seite.astro';
+const base = import.meta.env.BASE_URL;
+const team = [
+  { n: 'Maren Ahlborn', r: 'Geschäftsführung, WEG Hannover-Mitte', b: 'MA' },
+  { n: 'Jonas Petersen', r: 'WEG List, Oststadt, Langenhagen', b: 'JP' },
+  { n: 'Selin Aydın', r: 'Mietverwaltung, Linden, Ronnenberg', b: 'SA' },
+  { n: 'Thomas Reuter', r: 'Technik, Instandhaltung, Notdienst', b: 'TR' },
+];
+const zahlen = [['140', 'Häuser'], ['2.100', 'Wohnungen'], ['1994', 'gegründet'], ['1 Werktag', 'Antwortzeit']];
+---
+<Seite title="Über uns" description="Familiengeführte Hausverwaltung in Hannover seit 1994." kicker="Über uns" h1="Ein Haus braucht jemanden, der es kennt." intro="Familiengeführt seit 1994. Jedes Haus hat bei uns einen festen Ansprechpartner, der es von innen kennt, vom Keller bis zum Dachboden.">
+  <ul class="zahlen">{zahlen.map(([z, l]) => <li><strong>{z}</strong><span>{l}</span></li>)}</ul>
+  <p class="f-demo">Alle Namen und Zahlen sind fiktiv (Demo).</p>
+  <h2>Ihr Team</h2>
+  <ul class="team">{team.map((t) => <li class="karte-h"><span class="bild" aria-hidden="true">{t.b}</span><div><strong>{t.n}</strong><p>{t.r}</p></div></li>)}</ul>
+  <h2>Wofür wir stehen</h2>
+  <ul class="werte">
+    <li><strong>Erreichbar.</strong> Antwort innerhalb eines Werktags, Notdienst rund um die Uhr.</li>
+    <li><strong>Transparent.</strong> Feste Preise, alle Belege im Kundenportal.</li>
+    <li><strong>Vor Ort.</strong> Wir betreuen nur Häuser in Hannover und der Region, damit wir schnell da sind.</li>
+  </ul>
+  <p>Zertifizierter Verwalter nach § 26a WEG, Erlaubnis nach § 34c GewO. <a href={`${base}impressum/`}>Impressum</a></p>
+</Seite>
+<style>
+  .zahlen { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+  @media (min-width: 640px) { .zahlen { grid-template-columns: repeat(4, 1fr); } }
+  .zahlen li { background: #0f1630; color: #e9e2d2; border-radius: 12px; padding: 1rem; display: grid; gap: .2rem; }
+  .zahlen strong { font: 600 1.7rem/1 'Iowan Old Style', Georgia, serif; color: #f3c98a; }
+  .team { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+  @media (min-width: 640px) { .team { grid-template-columns: 1fr 1fr; } }
+  .team li { display: flex; gap: .9rem; align-items: center; }
+  .team p { margin: .1rem 0 0; color: #6b665c; font-size: .92rem; }
+  .bild { width: 56px; height: 56px; border-radius: 50%; flex: none; display: grid; place-items: center; background: linear-gradient(160deg, #d9b273, #a8834a); color: #1a1408; font-weight: 800; }
+  .werte { padding-left: 1.1rem; }
+</style>

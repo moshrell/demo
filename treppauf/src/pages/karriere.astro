@@ -1,0 +1,23 @@
+---
+import Seite from '../layouts/Seite.astro';
+import site from '../data/site.json';
+const jobs = [
+  { t: 'Immobilienverwalter/in WEG (m/w/d)', d: 'Vollzeit oder 30 Stunden, Hannover', geld: '52.000 bis 62.000 € im Jahr', l: ['Eigener Bestand von rund 25 Häusern, nicht 60', 'Assistenz für Buchhaltung und Termine', '2 Tage Homeoffice pro Woche', 'Weiterbildung nach § 34c GewO bezahlt'] },
+  { t: 'Kaufmännische Assistenz (m/w/d)', d: 'Teilzeit 20 bis 30 Stunden', geld: '18 bis 21 € pro Stunde', l: ['Telefon, Post, Kundenportal', 'Feste Arbeitszeiten, keine Wochenenden', 'Einarbeitung durch das Team'] },
+];
+---
+<Seite title="Karriere" description="Jobs in der Hausverwaltung in Hannover." kicker="Karriere" h1="Weniger Häuser pro Kopf. Mehr Zeit pro Haus." intro="Wir suchen Verstärkung, damit jedes Haus seinen festen Ansprechpartner behält.">
+  {jobs.map((j) => (
+    <section class="karte-h job">
+      <h2>{j.t}</h2><p class="meta">{j.d} · <strong>{j.geld}</strong></p>
+      <ul>{j.l.map((x) => <li>{x}</li>)}</ul>
+    </section>
+  ))}
+  <h2>Bewerben in drei Schritten</h2>
+  <ol><li>Kurze E-Mail mit Lebenslauf an <a href={`mailto:${site.email}`}>{site.email}</a> (kein Anschreiben nötig).</li><li>Telefonat innerhalb einer Woche.</li><li>Kennenlernen im Büro und Probetag.</li></ol>
+  <p class="f-demo">Demo: fiktive Stellen.</p>
+</Seite>
+<style>
+  .job { margin-bottom: 1rem; } .job h2 { margin-top: 0; font-size: 1.35rem; }
+  .meta { color: #4d4639; } .job ul { padding-left: 1.1rem; margin-bottom: 0; }
+</style>

@@ -1,0 +1,26 @@
+---
+import Seite from '../layouts/Seite.astro';
+import site from '../data/site.json';
+const base = import.meta.env.BASE_URL;
+const tel = (s: string) => 'tel:' + s.replace(/\s/g, '');
+---
+<Seite title="Kontakt" description="Kontakt zur Hausverwaltung: Telefon, E-Mail, Bürozeiten, Notdienst." kicker="Kontakt" h1="Ein Mensch, der Ihr Haus kennt." intro="Antwort auf E-Mails innerhalb eines Werktags.">
+  <div class="wege">
+    <a class="karte-h weg" href={tel(site.phone)}><span>Telefon</span><strong>{site.phone}</strong><small>{site.openingHours}</small></a>
+    <a class="karte-h weg" href={`mailto:${site.email}`}><span>E-Mail</span><strong>{site.email}</strong><small>Antwort innerhalb eines Werktags</small></a>
+    <a class="karte-h weg rot" href={tel(site.notdienst)}><span>Notdienst</span><strong>{site.notdienst}</strong><small>rund um die Uhr</small></a>
+  </div>
+  <h2>Schneller zum Ziel</h2>
+  <p><a class="btn" href={`${base}schaden/`}>Schaden melden</a> <a class="btn hell" href={`${base}anfrage/`}>Angebot für Ihr Haus</a></p>
+  <h2>Büro</h2>
+  <p>{site.address.street}<br />{site.address.zip} {site.address.city}<br />Barrierefrei, Parkplätze im Hof. Termine nach Vereinbarung.</p>
+  <p class="f-demo">Demo: fiktive Adresse. Eine Karte binden wir erst nach Ihrer Zustimmung ein (keine Google-Daten ohne Einwilligung).</p>
+</Seite>
+<style>
+  .wege { display: grid; gap: .6rem; }
+  @media (min-width: 760px) { .papier > .wege { max-width: 70rem; grid-template-columns: repeat(3, 1fr); } }
+  .weg { display: grid; gap: .2rem; text-decoration: none; color: #17150f !important; }
+  .weg span { font: 700 .78rem system-ui; letter-spacing: .08em; text-transform: uppercase; color: #8a6a38; }
+  .weg strong { font-size: 1.25rem; word-break: break-word; } .weg small { color: #6b665c; }
+  .weg.rot { background: #c8321f; color: #fff !important; } .weg.rot span, .weg.rot small { color: #ffe1da; }
+</style>

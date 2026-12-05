@@ -131,9 +131,10 @@ const etagen = [
     <nav class="menue" aria-label="Alle Bereiche">
       <h2>Alle Bereiche</h2>
       <ul>
-        {bells.map((b) => <li><button type="button" class:list={['menue-btn', { rot: b.red }]} data-sheet={b.id}>{b.label}</button></li>)}
+        {[['bewohner/#notfall', 'Notfall', true], ['schaden/', 'Schaden melden'], ['bewohner/', 'Ich wohne hier'], ['eigentuemer/', 'Eigentümer'], ['anfrage/', 'Angebot anfordern'], ['ueber-uns/', 'Über uns'], ['karriere/', 'Karriere'], ['kontakt/', 'Kontakt'], ['portal/', 'Kundenportal']].map(([h, l, r]) => (
+          <li><a class:list={['menue-btn', { rot: r }]} href={`${base}${h}`}>{l}</a></li>
+        ))}
       </ul>
-      <p class="proto">Demo in Arbeit: Schadensmeldung, Formulare und die Unterseiten folgen.</p>
     </nav>
   </main>
 
@@ -164,7 +165,7 @@ const etagen = [
     <template id="t-wohnen">
       <p class="kicker">Ich wohne hier</p><h2 id="blatt-t">Antworten ohne Warteschleife.</h2>
       <p>Nebenkostenabrechnung, Kaution, Schlüssel, Umzug, Hausordnung: die häufigsten Fragen und Formulare. Bürozeiten: {site.openingHours}.</p>
-      <p class="proto">Unterseite folgt im fertigen Demo.</p>
+      <a class="cta" href={`${base}bewohner/`}>Alle Fragen und Formulare</a>
     </template>
     <template id="t-eigen">
       <p class="kicker">Eigentümer</p><h2 id="blatt-t">Passt Ihr Haus zu uns?</h2>
@@ -174,11 +175,13 @@ const etagen = [
     <template id="t-wechsel">
       <p class="kicker">Verwaltung wechseln</p><h2 id="blatt-t">Ein Wechsel in fünf Schritten.</h2>
       <ol class="liste"><li>Angebot für Ihr Haus</li><li>Beschluss in der Eigentümerversammlung</li><li>Verwaltervertrag</li><li>Übergabe von Unterlagen, Konten und Rücklage: das erledigen wir mit der alten Verwaltung</li><li>Erster Monat mit festem Ansprechpartner</li></ol>
+      <a class="cta" href={`${base}eigentuemer/#wechsel`}>Mehr zum Wechsel</a>
     </template>
     <template id="t-kontakt">
       <p class="kicker">Kontakt · Bürozeiten</p><h2 id="blatt-t">Ein Mensch, der Ihr Haus kennt.</h2>
       <p><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a><br />{site.address.street}, {site.address.zip} {site.address.city}</p>
       <p class="klein">{site.openingHours}. Antwort auf E-Mails innerhalb eines Werktags. Außerhalb der Bürozeiten: Notdienst {site.notdienst}.</p>
+      <a class="cta" href={`${base}kontakt/`}>Alle Kontaktwege</a>
     </template>
     <template id="t-versamml">
       <p class="kicker">Eigentümerversammlung</p><h2 id="blatt-t">Einmal im Jahr, gut vorbereitet.</h2>
@@ -311,7 +314,7 @@ const etagen = [
   .menue { padding: 2.5rem 1.4rem 1rem; max-width: 40rem; margin: 0 auto; }
   .menue h2 { font: 600 1.6rem/1.1 'Iowan Old Style', Georgia, serif; margin: 0 0 1rem; }
   .menue ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-  .menue-btn { width: 100%; min-height: 56px; text-align: left; padding: 0 1.1rem; font: 600 1.05rem system-ui, sans-serif; color: #1a1712; background: #efe6d3; border: 0; border-radius: 6px; cursor: pointer; }
+  .menue-btn { display: flex; align-items: center; box-sizing: border-box; text-decoration: none; width: 100%; min-height: 56px; text-align: left; padding: 0 1.1rem; font: 600 1.05rem system-ui, sans-serif; color: #1a1712; background: #efe6d3; border: 0; border-radius: 6px; cursor: pointer; }
   .menue-btn.rot { background: #c8321f; color: #fff; }
   .proto { color: #9aa3bb; font-size: .9rem; }
 
@@ -475,6 +478,8 @@ const etagen = [
   }
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', size);
   setup(); size();
+  // Sprung per Link, z. B. /#dachboden aus dem Eigentümer-Bereich
+  const h = location.hash.slice(1); if (ORDER.includes(h)) setTimeout(() => scrollToStop(h), 300);
 
   // Haus-Check (Eingaben bleiben in sessionStorage erhalten)
   const hc = document.getElementById('hc') as HTMLFormElement;

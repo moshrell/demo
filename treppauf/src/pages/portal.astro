@@ -1,0 +1,22 @@
+---
+import Seite from '../layouts/Seite.astro';
+const base = import.meta.env.BASE_URL;
+const teile = [
+  ['Unterlagen', 'Protokolle, Beschlusssammlung, Jahresabrechnung, Wirtschaftsplan, Verträge.'],
+  ['Vorgänge', 'Jede Schadensmeldung mit Vorgangsnummer und aktuellem Stand: gemeldet, Handwerker beauftragt, Termin, erledigt.'],
+  ['Versammlung', 'Einladung, Tagesordnung, Vollmacht online erteilen.'],
+  ['Nachrichten', 'Aushänge für Ihr Haus: Wartung, Ablesung, Bauarbeiten.'],
+];
+---
+<Seite title="Kundenportal" description="Was Eigentümer und Bewohner im Kundenportal finden." kicker="Kundenportal" h1="Alles zu Ihrem Haus, jederzeit." intro="Für Eigentümer und Bewohner unserer Häuser. Die Zugangsdaten bekommen Sie mit der ersten Abrechnung oder auf Nachfrage.">
+  <ul class="teile">{teile.map(([t, s]) => <li class="karte-h"><strong>{t}</strong><p>{s}</p></li>)}</ul>
+  <p><button class="btn" type="button" disabled>Zum Login</button></p>
+  <p class="f-demo">Demo: Das Portal ist nicht angebunden. Bei einer echten Hausverwaltung führt der Knopf zu ihrem Portal-Anbieter.</p>
+  <p><a href={`${base}schaden/`}>Schaden melden ohne Login</a></p>
+</Seite>
+<style>
+  .teile { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .6rem; }
+  @media (min-width: 640px) { .teile { grid-template-columns: 1fr 1fr; } }
+  .teile p { margin: .3rem 0 0; }
+  .btn[disabled] { opacity: .55; cursor: not-allowed; }
+</style>

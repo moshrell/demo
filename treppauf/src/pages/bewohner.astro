@@ -1,0 +1,53 @@
+---
+import Seite from '../layouts/Seite.astro';
+import site from '../data/site.json';
+const base = import.meta.env.BASE_URL;
+const tel = (s: string) => 'tel:' + s.replace(/\s/g, '');
+const faq = [
+  { q: 'Wann kommt die Nebenkostenabrechnung?', a: 'Spätestens zwölf Monate nach Ende des Abrechnungsjahres, meist im Frühjahr. Belege können Sie nach Absprache in unserem Büro oder digital einsehen.' },
+  { q: 'Wann bekomme ich meine Kaution zurück?', a: 'Nach der Wohnungsübergabe prüfen wir offene Punkte. Den Großteil zahlen wir in der Regel innerhalb von acht Wochen zurück, einen kleinen Teil bis zur nächsten Nebenkostenabrechnung.' },
+  { q: 'Ich habe meinen Schlüssel verloren.', a: 'Melden Sie es uns. Bei einer Schließanlage bestellen wir Ersatz über uns (Formular Schlüsselbestellung). Haustür offen und kein Schlüssel? Notdienst anrufen.' },
+  { q: 'Ich ziehe aus. Was muss ich tun?', a: 'Kündigung schriftlich, drei Monate Frist. Wir vereinbaren einen Termin für die Vorabnahme und die Übergabe mit Protokoll.' },
+  { q: 'Die Heizung wird nicht warm.', a: 'Erst entlüften und Thermostat prüfen. Betrifft es mehrere Wohnungen oder bleibt es kalt, melden Sie es. Im Winter bei Ausfall im ganzen Haus: Notdienst.' },
+  { q: 'Lärm von Nachbarn?', a: 'Am besten zuerst direkt ansprechen. Hilft das nicht, schreiben Sie uns mit Datum und Uhrzeit, wir kümmern uns.' },
+];
+const formulare = ['Schlüsselbestellung', 'SEPA-Lastschriftmandat', 'Mieterwechsel / Nachmieter', 'Hausordnung (PDF)', 'Antrag Kleintierhaltung'];
+---
+<Seite title="Für Bewohner" description="Notdienst, Schaden melden, häufige Fragen und Formulare für Mieter und Bewohner." kicker="Ich wohne hier" h1="Schnelle Antworten für alle, die hier wohnen." intro={`Bürozeiten: ${site.openingHours}. Außerhalb: Notdienst.`}>
+  <section class="notfall karte-h" id="notfall">
+    <p class="kicker rot">Notfall</p>
+    <h2>Wasser läuft, Heizung aus im ganzen Haus, Strom weg, Haustür kaputt?</h2>
+    <a class="btn rot gross" href={tel(site.notdienst)}>Notdienst {site.notdienst}</a>
+    <p><strong>Gasgeruch:</strong> Kein Licht schalten, Haus verlassen, von draußen <a href="tel:112">112</a> anrufen.</p>
+  </section>
+
+  <section class="karte-h melden">
+    <h2>Kein Notfall, aber kaputt?</h2>
+    <p>Melden Sie den Schaden online, mit Foto. Sie bekommen sofort eine Vorgangsnummer.</p>
+    <a class="btn" href={`${base}schaden/`}>Schaden melden</a>
+  </section>
+
+  <h2>Häufige Fragen</h2>
+  {faq.map((f) => <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}
+
+  <h2>Formulare</h2>
+  <ul class="formulare">{formulare.map((x) => <li><span>{x}</span><button type="button" class="btn hell" disabled title="Demo: kein Download">PDF</button></li>)}</ul>
+  <p class="f-demo">Demo: Die Formulare sind nicht hinterlegt.</p>
+
+  <h2>So erreichen Sie uns</h2>
+  <p><a href={tel(site.phone)}>{site.phone}</a> · <a href={`mailto:${site.email}`}>{site.email}</a><br />{site.address.street}, {site.address.zip} {site.address.city}</p>
+</Seite>
+
+<style>
+  .notfall { border: 2px solid #c8321f; margin-bottom: 1rem; }
+  .notfall h2 { margin-top: .3rem; font-size: 1.35rem; }
+  .papier .kicker.rot { color: #b42a18; }
+  .gross { font-size: 1.4rem; min-height: 60px; width: 100%; margin: .2rem 0 .6rem; box-sizing: border-box; }
+  .melden h2 { margin-top: 0; font-size: 1.35rem; }
+  .faq { background: #fff; border-radius: 10px; padding: .2rem 1rem; margin-bottom: .5rem; }
+  .faq summary { cursor: pointer; padding: .8rem 0; font-weight: 700; }
+  .faq p { margin: 0 0 .9rem; }
+  .formulare { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+  .formulare li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: #fff; border-radius: 10px; padding: .5rem .6rem .5rem 1rem; }
+  .formulare .btn { min-height: 40px; opacity: .6; }
+</style>

@@ -1,14 +1,14 @@
 ---
-import Base from '../layouts/Base.astro';
+import Seite from '../layouts/Seite.astro';
 import DatenschutzForm from '../components/DatenschutzForm.astro';
-const base = import.meta.env.BASE_URL;
+import site from '../data/site.json';
 ---
-<Base title="Datenschutz">
-  <main style="padding:120px var(--gutter);max-width:760px;margin:auto">
-    <h1>Datenschutz</h1>
-    <!-- Formular-Standard: Abschnitt zum Formular (Pflicht, sobald es ein Formular gibt) -->
-    <DatenschutzForm formName="Vorbestell-Formular" />
-    <!-- TODO: Pflichtangaben vom Kunden (Name, Anschrift, E-Mail, USt-IdNr., Register) bzw. Datenschutzerklärung -->
-    <p><a href={base}>← Zurück</a></p>
-  </main>
-</Base>
+<Seite title="Datenschutz" kicker="Rechtliches" h1="Datenschutz">
+  <p><strong>Demo-Hinweis:</strong> Diese Website ist eine Vorführung mit fiktiver Firma. Formulare senden nichts, es wird nichts gespeichert. Die Texte zeigen, was bei einem echten Betrieb hier stehen muss.</p>
+  <h2>Keine Cookies, keine Tracker</h2>
+  <p>Diese Seite lädt keine Schriften, Karten oder Skripte von fremden Servern und setzt keine Cookies.</p>
+  <DatenschutzForm formName="Schadensmeldung" data="Art und Ort des Schadens, Haus und Wohnung, Beschreibung, Fotos (freiwillig), Name, Telefonnummer, E-Mail-Adresse (freiwillig)" purpose="Wir bearbeiten den Schaden, melden uns bei Rückfragen und geben die nötigen Angaben und Fotos an den beauftragten Handwerker weiter (nur dafür)." retention="Wir löschen die Angaben, wenn der Vorgang abgeschlossen ist und keine Aufbewahrungspflicht mehr besteht (Gewährleistung, Abrechnung gegenüber der Eigentümergemeinschaft)." />
+  <DatenschutzForm formName="Angebotsanfrage und Haus-Check" data="Art der Verwaltung, Anzahl der Wohnungen, Ort, Adresse (freiwillig), Lage, Vertragsende (freiwillig), Name, Rolle, E-Mail-Adresse, Telefonnummer und Nachricht (freiwillig)" purpose="Wir erstellen Ihnen ein Angebot für die Verwaltung Ihres Hauses und melden uns bei Rückfragen." retention="Kommt kein Vertrag zustande, löschen wir Ihre Angaben nach spätestens sechs Monaten." />
+  <p><strong>Haus-Check:</strong> Die Berechnung auf dem Dachboden läuft nur in Ihrem Browser. Die Auswahl wird für dieses Tab zwischengespeichert, damit sie im Anfrageformular schon eingetragen ist.</p>
+  <p class="f-demo">Verantwortlicher (fiktiv): {site.legalName}, {site.address.street}, {site.address.zip} {site.address.city}, {site.email}</p>
+</Seite>

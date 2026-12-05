@@ -159,7 +159,7 @@ const etagen = [
     <template id="t-schaden">
       <p class="kicker">Schaden melden</p><h2 id="blatt-t">In zwei Minuten gemeldet, mit Vorgangsnummer.</h2>
       <p>Was ist passiert, wo, wie dringend, ein Foto. Ist es ein Notfall, zeigen wir Ihnen sofort die Nummer statt eines Formulars.</p>
-      <p class="proto">Formular folgt im fertigen Demo.</p>
+      <a class="cta" href={`${base}schaden/`}>Jetzt Schaden melden</a>
     </template>
     <template id="t-wohnen">
       <p class="kicker">Ich wohne hier</p><h2 id="blatt-t">Antworten ohne Warteschleife.</h2>
@@ -205,7 +205,8 @@ const etagen = [
     <template id="t-angebot">
       <p class="kicker">Angebot anfordern</p><h2 id="blatt-t">Ihre Angaben sind schon drin.</h2>
       <p id="angebot-zus" class="zus"></p>
-      <p class="proto">Im fertigen Demo folgt hier das Anfrageformular mit Kontaktdaten und Datenschutz-Einwilligung.</p>
+      <p>Noch Name und E-Mail, dann erstellen wir Ihr schriftliches Angebot.</p>
+      <a class="cta" href={`${base}anfrage/`}>Weiter zum Angebot</a>
     </template>
   </div>
 </Base>
@@ -329,7 +330,7 @@ const etagen = [
   .blatt :global(.wem) { display: inline-block; padding: .2rem .6rem; border-radius: 99px; background: #e5dcc6; font-weight: 700; font-size: .85rem; }
   .blatt :global(.zus) { padding: .8rem 1rem; background: #fff; border-radius: 8px; }
   .blatt :global(a) { color: #8a3a12; }
-  .blatt :global(.cta) { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.1rem; border-radius: 8px; border: 0; background: #1a2238; color: #f6e7c8; font: 700 1rem system-ui; cursor: pointer; }
+  .blatt :global(.cta) { margin-top: .8rem; text-decoration: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.1rem; border-radius: 8px; border: 0; background: #1a2238; color: #f6e7c8; font: 700 1rem system-ui; cursor: pointer; }
 
   .pc .kopf { padding-left: clamp(2rem, 6vw, 6rem); padding-top: 2.4rem; }
   .pc h1 { font-size: clamp(2.6rem, 4.6vw, 4.4rem); }

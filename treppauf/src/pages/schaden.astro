@@ -1,0 +1,218 @@
+---
+// Schadensmeldung mit Dringlichkeits-Weiche: Notfall -> sofort Nummer statt Formular. Demo: nichts wird gesendet.
+import Seite from '../layouts/Seite.astro';
+import site from '../data/site.json';
+const base = import.meta.env.BASE_URL;
+const tel = (s: string) => 'tel:' + s.replace(/\s/g, '');
+const was = [
+  { id: 'wasser', label: 'Wasser läuft / Rohr undicht', notfall: 'Läuft das Wasser gerade und lässt sich nicht stoppen?' },
+  { id: 'heizung', label: 'Heizung oder Warmwasser aus', notfall: 'Ist die Heizung im ganzen Haus aus (Oktober bis April)?' },
+  { id: 'strom', label: 'Strom weg', notfall: 'Ist der Strom im ganzen Haus oder Treppenhaus weg?' },
+  { id: 'gas', label: 'Gasgeruch', notfall: 'gas' },
+  { id: 'tuer', label: 'Tür, Schloss, Klingel', notfall: 'Lässt sich die Haustür nicht schließen?' },
+  { id: 'feucht', label: 'Feuchtigkeit, Schimmel', notfall: '' },
+  { id: 'licht', label: 'Licht im Treppenhaus', notfall: '' },
+  { id: 'sonst', label: 'Etwas anderes', notfall: '' },
+];
+const wo = ['In meiner Wohnung', 'Treppenhaus / Flur', 'Keller', 'Dach / Dachboden', 'Hof / außen'];
+const haeuser = ['Musterstraße 17, Hannover-List', 'Lindenallee 4, Hannover-Linden', 'Am Kanal 22, Langenhagen', 'Gartenweg 8, Ronnenberg'];
+---
+<Seite title="Schaden melden" description="Schaden in zwei Minuten melden, mit Vorgangsnummer." kicker="Schaden melden" h1="In zwei Minuten gemeldet." intro="Mit Foto und Vorgangsnummer. Ist es ein Notfall, zeigen wir Ihnen sofort die Nummer.">
+  <form id="sm" class="sm karte-h" novalidate>
+    <input type="hidden" name="schritt" value="" />
+    <fieldset class="f-kacheln" id="sm-was">
+      <legend class="f-legend">1. Was ist passiert?</legend>
+      {was.map((w) => <label><input type="radio" name="was" value={w.id} data-frage={w.notfall} /><span>{w.label}</span></label>)}
+    </fieldset>
+    <p class="f-err" id="err-was" hidden>Bitte wählen Sie aus, was passiert ist.</p>
+
+    <!-- 2. Dringlichkeit (nur wenn es ein möglicher Notfall ist) -->
+    <div class="sm-frage" id="sm-frage" hidden>
+      <p class="f-legend" id="sm-frage-t"></p>
+      <div class="sm-jn">
+        <button type="button" class="btn rot" data-notfall="ja">Ja, jetzt</button>
+        <button type="button" class="btn hell" data-notfall="nein">Nein</button>
+      </div>
+    </div>
+
+    <!-- Notfall: Nummer statt Formular -->
+    <div class="sm-notfall" id="sm-notfall" hidden role="alert">
+      <p class="kicker">Notfall</p>
+      <h2>Bitte jetzt anrufen.</h2>
+      <a class="btn rot gross" href={tel(site.notdienst)}>{site.notdienst}</a>
+      <p>Der Notdienst ist rund um die Uhr erreichbar (Demo-Nummer). Bis er da ist:</p>
+      <ul id="sm-tipps"></ul>
+      <button type="button" class="btn hell" id="sm-doch">Kein Notfall, trotzdem schriftlich melden</button>
+    </div>
+    <div class="sm-notfall" id="sm-gas" hidden role="alert">
+      <p class="kicker">Gasgeruch</p>
+      <h2>Haus verlassen, dann 112.</h2>
+      <ol><li>Kein Licht schalten, keine Klingel, kein Handy im Haus.</li><li>Fenster und Türen öffnen.</li><li>Haus verlassen, Nachbarn warnen.</li><li>Von draußen <a href="tel:112">112</a> anrufen.</li></ol>
+    </div>
+
+    <!-- 3. Details (kein Notfall) -->
+    <div id="sm-details" hidden>
+      <fieldset class="f-kacheln sm-wo">
+        <legend class="f-legend">2. Wo?</legend>
+        {wo.map((w, i) => <label><input type="radio" name="wo" value={w} checked={i === 0} /><span>{w}</span></label>)}
+      </fieldset>
+      <div class="f-feld">
+        <label for="sm-haus">3. Welches Haus?</label>
+        <select id="sm-haus" name="haus" autocomplete="off">
+          <option value="">Bitte wählen</option>
+          {haeuser.map((h) => <option>{h}</option>)}
+          <option value="anders">Anderes Haus (bitte unten angeben)</option>
+        </select>
+        <p class="f-err" id="err-haus" hidden>Bitte wählen Sie das Haus.</p>
+      </div>
+      <div class="f-feld">
+        <label for="sm-lage">Etage und Wohnung <span class="f-opt">(optional)</span></label>
+        <input id="sm-lage" name="lage" type="text" autocomplete="off" placeholder="z. B. 2. OG links, Name an der Klingel" maxlength="120" />
+      </div>
+      <div class="f-feld">
+        <label for="sm-text">4. Was genau? </label>
+        <textarea id="sm-text" name="text" rows="4" maxlength="2000" placeholder="z. B. Unter dem Waschbecken tropft es seit gestern, Eimer steht drunter."></textarea>
+        <p class="f-err" id="err-text" hidden>Bitte beschreiben Sie den Schaden kurz.</p>
+      </div>
+      <div class="f-feld">
+        <label for="sm-foto">Fotos <span class="f-opt">(optional, bis zu 3)</span></label>
+        <input id="sm-foto" name="foto" type="file" accept="image/*" multiple />
+        <div class="sm-vorschau" id="sm-vorschau"></div>
+      </div>
+      <fieldset class="f-kacheln">
+        <legend class="f-legend">Wann können wir in die Wohnung? <span class="f-opt">(falls nötig)</span></legend>
+        {['Vormittags', 'Nachmittags', 'Nur nach Absprache'].map((z, i) => <label><input type="radio" name="zeit" value={z} checked={i === 2} /><span>{z}</span></label>)}
+      </fieldset>
+      <h3>5. Ihre Kontaktdaten</h3>
+      <div class="f-feld">
+        <label for="sm-name">Name</label>
+        <input id="sm-name" name="name" type="text" autocomplete="name" placeholder="Vor- und Nachname" maxlength="120" required />
+        <p class="f-err" id="err-name" hidden>Bitte geben Sie Ihren Namen an.</p>
+      </div>
+      <div class="f-feld">
+        <label for="sm-tel">Telefon</label>
+        <input id="sm-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 0511 23125 123" maxlength="40" required />
+        <p class="f-err" id="err-tel" hidden>Bitte geben Sie eine Telefonnummer an, unter der wir Sie erreichen.</p>
+      </div>
+      <div class="f-feld">
+        <label for="sm-mail">E-Mail <span class="f-opt">(optional, für die Bestätigung)</span></label>
+        <input id="sm-mail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" maxlength="160" />
+        <p class="f-err" id="err-mail" hidden>Bitte prüfen Sie die E-Mail-Adresse, z. B. name@example.com.</p>
+      </div>
+      <label class="f-check">
+        <input type="checkbox" name="privacy" id="sm-privacy" required />
+        <span>Ich bin einverstanden, dass {site.name} meine Angaben und Fotos zur Bearbeitung des Schadens verwendet und an den beauftragten Handwerker weitergibt. <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Hinweise zum Datenschutz</a></span>
+      </label>
+      <p class="f-err" id="err-privacy" hidden>Bitte stimmen Sie zu, sonst können wir den Schaden nicht bearbeiten.</p>
+      <div class="sm-senden">
+        <button class="btn" type="submit">Schaden melden</button>
+        <p class="f-demo">Demo: Es wird nichts gesendet oder gespeichert.</p>
+      </div>
+    </div>
+  </form>
+
+  <div class="karte-h sm-fertig" id="sm-fertig" tabindex="-1" hidden>
+    <p class="kicker">Gemeldet</p>
+    <h2>Danke. Ihre Vorgangsnummer: <span id="sm-nr"></span></h2>
+    <dl id="sm-zus"></dl>
+    <h3>So geht es weiter</h3>
+    <ol><li>Wir melden uns innerhalb eines Werktags.</li><li>Wir beauftragen den passenden Handwerker und sagen Ihnen den Termin.</li><li>Den Stand sehen Sie im Kundenportal unter Ihrer Vorgangsnummer.</li></ol>
+    <p class="f-demo">Demo: Diese Meldung wurde nicht gesendet. Vorgangsnummer und Status sind nur eine Vorführung.</p>
+    <a class="btn hell" href={base}>Zur Startseite</a>
+  </div>
+</Seite>
+
+<style>
+  .sm-frage { margin: .5rem 0 1rem; padding: 1rem; border-radius: 10px; background: #fbf3e7; border: 1px solid #e3c99a; }
+  .sm-jn { display: flex; gap: .6rem; margin-top: .6rem; flex-wrap: wrap; }
+  .sm-notfall { margin: 1rem 0; padding: 1.2rem; border-radius: 12px; background: #fff1ee; border: 2px solid #c8321f; }
+  .sm-notfall h2 { margin-top: .2rem; }
+  .gross { font-size: 1.6rem; min-height: 64px; width: 100%; margin: .4rem 0 .8rem; }
+  .sm-vorschau { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .sm-vorschau img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; }
+  .sm-senden { margin-top: 1.2rem; display: grid; gap: .5rem; justify-items: start; }
+  .sm-fertig dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; }
+  .sm-fertig dt { font-weight: 700; } .sm-fertig dd { margin: 0; }
+  #sm-nr { white-space: nowrap; color: #8a3a12; }
+</style>
+
+<script>
+  const f = document.getElementById('sm') as HTMLFormElement;
+  const $ = (id: string) => document.getElementById(id)!;
+  const KEY = 'treppauf-schaden';
+  const TIPPS: Record<string, string[]> = {
+    wasser: ['Haupthahn im Keller oder Absperrventil der Wohnung zudrehen.', 'Strom im betroffenen Raum ausschalten.', 'Nachbarn darunter Bescheid geben, Fotos machen.'],
+    heizung: ['Prüfen, ob die Sicherung für die Heizung drin ist.', 'Warm anziehen, keine Gasöfen in Innenräumen.', 'Nachbarn fragen, ob es das ganze Haus betrifft.'],
+    strom: ['Sicherungskasten prüfen (Fehlerstromschalter).', 'Kerzen nur mit Aufsicht, besser Taschenlampe.', 'Kühlschrank geschlossen halten.'],
+    tuer: ['Tür so gut es geht anlehnen und sichern.', 'Nichts Wertvolles im Flur lassen.', 'Wir schicken den Schlüsseldienst.'],
+  };
+  // Formular-Daten nie verlieren (außer Einwilligung und Fotos)
+  try {
+    const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    if (s) for (const [k, v] of Object.entries(s)) {
+      const els = f.querySelectorAll<HTMLInputElement>(`[name="${k}"]`);
+      els.forEach((el) => { if (el.type === 'radio') el.checked = el.value === v; else if (el.type !== 'file' && el.type !== 'checkbox') el.value = String(v); });
+    }
+  } catch {}
+  function save() {
+    const d: Record<string, string> = {};
+    new FormData(f).forEach((v, k) => { if (k !== 'privacy' && k !== 'foto') d[k] = String(v); });
+    try { sessionStorage.setItem(KEY, JSON.stringify(d)); } catch {}
+  }
+  f.addEventListener('input', save);
+
+  function zeige(id: string | null) {
+    for (const x of ['sm-frage', 'sm-notfall', 'sm-gas', 'sm-details']) $(x).hidden = x !== id;
+  }
+  const schritt = f.elements.namedItem('schritt') as HTMLInputElement;
+  function details() { schritt.value = 'details'; save(); zeige('sm-details'); }
+  function onWas() {
+    const r = f.querySelector<HTMLInputElement>('input[name=was]:checked'); if (!r) return;
+    $('err-was').hidden = true;
+    const frage = r.dataset.frage || '';
+    if (frage === 'gas') { zeige('sm-gas'); return; }
+    if (frage && schritt.value !== 'details') { $('sm-frage-t').textContent = frage; zeige('sm-frage'); return; }
+    details();
+  }
+  f.querySelectorAll('input[name=was]').forEach((r) => r.addEventListener('change', () => { schritt.value = ''; save(); onWas(); }));
+  f.querySelectorAll<HTMLButtonElement>('[data-notfall]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.notfall === 'ja') {
+      const w = (f.querySelector('input[name=was]:checked') as HTMLInputElement).value;
+      const ul = $('sm-tipps'); ul.replaceChildren(...(TIPPS[w] || []).map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+      zeige('sm-notfall'); $('sm-notfall').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } else { details(); $('sm-details').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  }));
+  $('sm-doch').addEventListener('click', details);
+  if (f.querySelector('input[name=was]:checked')) onWas();
+
+  // Foto-Vorschau (nur im Browser)
+  const foto = $('sm-foto') as HTMLInputElement;
+  foto.addEventListener('change', () => {
+    const files = [...(foto.files || [])].slice(0, 3);
+    $('sm-vorschau').replaceChildren(...files.map((fl) => Object.assign(document.createElement('img'), { src: URL.createObjectURL(fl), alt: 'Foto ' + fl.name })));
+  });
+
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = (n: string) => ((f.elements.namedItem(n) as HTMLInputElement)?.value || '').trim();
+    const fehler: [string, boolean][] = [
+      ['err-was', !f.querySelector('input[name=was]:checked')],
+      ['err-haus', !val('haus')],
+      ['err-text', val('text').length < 5],
+      ['err-name', val('name').length < 2],
+      ['err-tel', val('tel').replace(/\D/g, '').length < 6],
+      ['err-mail', !!val('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))],
+      ['err-privacy', !($('sm-privacy') as HTMLInputElement).checked],
+    ];
+    let erst: HTMLElement | null = null;
+    for (const [id, bad] of fehler) { $(id).hidden = !bad; if (bad && !erst) erst = $(id); }
+    if (erst) { erst.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    const nr = 'AH-' + new Date().getFullYear() + '-' + String(Math.floor(1000 + Math.random() * 9000));
+    $('sm-nr').textContent = nr;
+    const was = (f.querySelector('input[name=was]:checked') as HTMLInputElement).nextElementSibling!.textContent!;
+    const zeilen: [string, string][] = [['Schaden', was], ['Wo', val('wo') || (f.querySelector('input[name=wo]:checked') as HTMLInputElement).value], ['Haus', val('haus')], ['Etage', val('lage') || '–'], ['Fotos', String(Math.min(3, foto.files?.length || 0))], ['Rückruf', val('tel')]];
+    $('sm-zus').replaceChildren(...zeilen.flatMap(([k, v]) => [Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })]));
+    f.hidden = true; $('sm-fertig').hidden = false; $('sm-fertig').focus();
+    try { sessionStorage.removeItem(KEY); } catch {} f.reset();
+  });
+</script>

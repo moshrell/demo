@@ -1,0 +1,137 @@
+---
+// Angebotsanfrage für Eigentümer. Übernimmt die Angaben aus dem Haus-Check (sessionStorage 'treppauf-hc').
+import Seite from '../layouts/Seite.astro';
+import site from '../data/site.json';
+import haus from '../data/haus.json';
+const base = import.meta.env.BASE_URL;
+---
+<Seite title="Angebot anfordern" description="Angebot für die Verwaltung Ihres Hauses anfordern." kicker="Für Eigentümer" h1="Angebot für Ihr Haus." intro="Ihre Angaben aus dem Haus-Check sind schon eingetragen. Sie bekommen ein schriftliches Angebot innerhalb von drei Werktagen.">
+  <form id="af" class="karte-h" novalidate>
+    <h2 class="af-h">Ihr Haus</h2>
+    <fieldset class="f-kacheln af-art">
+      <legend class="f-legend">Was soll verwaltet werden?</legend>
+      {haus.arten.map((a, i) => <label><input type="radio" name="art" value={a.id} checked={i === 0} /><span>{a.label}</span></label>)}
+    </fieldset>
+    <div class="af-zwei">
+      <div class="f-feld">
+        <label for="af-n">Anzahl Wohnungen</label>
+        <input id="af-n" name="einheiten" type="number" inputmode="numeric" min="1" max="500" value="12" autocomplete="off" />
+      </div>
+      <div class="f-feld">
+        <label for="af-ort">Ort</label>
+        <select id="af-ort" name="ort" autocomplete="address-level2">{haus.orte.map((o) => <option value={o.id}>{o.label}</option>)}</select>
+      </div>
+    </div>
+    <div class="f-feld">
+      <label for="af-adr">Adresse des Hauses <span class="f-opt">(optional)</span></label>
+      <input id="af-adr" name="adresse" type="text" autocomplete="street-address" placeholder="z. B. Lindenallee 4" maxlength="160" />
+    </div>
+    <fieldset class="f-kacheln">
+      <legend class="f-legend">Ihre Lage</legend>
+      {['Verwalter kündigt', 'Wir sind unzufrieden', 'Neubau', 'Bisher selbst verwaltet'].map((l, i) => <label><input type="radio" name="lage" value={l} checked={i === 1} /><span>{l}</span></label>)}
+    </fieldset>
+    <div class="f-feld">
+      <label for="af-ende">Bisheriger Vertrag endet <span class="f-opt">(optional)</span></label>
+      <input id="af-ende" name="ende" type="month" autocomplete="off" />
+    </div>
+    <div class="af-preis" aria-live="polite">
+      <p>Orientierung: <strong id="af-satz">ab 34 €</strong> je Wohnung und Monat, ca. <strong id="af-summe">408 €</strong> im Monat (brutto).</p>
+      <p class="f-demo" id="af-plan"></p>
+    </div>
+
+    <h2 class="af-h">Ihre Kontaktdaten</h2>
+    <div class="f-feld">
+      <label for="af-name">Name</label>
+      <input id="af-name" name="name" type="text" autocomplete="name" placeholder="Vor- und Nachname" maxlength="120" required />
+      <p class="f-err" id="err-name" hidden>Bitte geben Sie Ihren Namen an.</p>
+    </div>
+    <div class="f-feld">
+      <label for="af-rolle">Sie sind <span class="f-opt">(optional)</span></label>
+      <select id="af-rolle" name="rolle" autocomplete="off"><option>Eigentümer/in</option><option>Mitglied im Verwaltungsbeirat</option><option>Vermieter/in</option><option>Andere</option></select>
+    </div>
+    <div class="f-feld">
+      <label for="af-mail">E-Mail</label>
+      <input id="af-mail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" maxlength="160" required />
+      <p class="f-err" id="err-mail" hidden>Bitte geben Sie eine gültige E-Mail-Adresse an, z. B. name@example.com.</p>
+    </div>
+    <div class="f-feld">
+      <label for="af-tel">Telefon <span class="f-opt">(optional)</span></label>
+      <input id="af-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 0511 23125 123" maxlength="40" />
+    </div>
+    <div class="f-feld">
+      <label for="af-note">Nachricht <span class="f-opt">(optional)</span></label>
+      <textarea id="af-note" name="note" rows="3" maxlength="2000" placeholder="z. B. Besonderheiten des Hauses, geplante Sanierung, Fragen"></textarea>
+    </div>
+    <label class="f-check">
+      <input type="checkbox" name="privacy" id="af-privacy" required />
+      <span>Ich bin einverstanden, dass {site.name} meine Angaben zur Erstellung eines Angebots verwendet. <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Hinweise zum Datenschutz</a></span>
+    </label>
+    <p class="f-err" id="err-privacy" hidden>Bitte stimmen Sie zu, sonst können wir kein Angebot erstellen.</p>
+    <div class="af-senden">
+      <button class="btn" type="submit">Angebot anfordern</button>
+      <p class="f-demo">Demo: Es wird nichts gesendet oder gespeichert.</p>
+    </div>
+  </form>
+
+  <div class="karte-h" id="af-fertig" tabindex="-1" hidden>
+    <p class="kicker">Angefragt</p>
+    <h2>Danke. Ihr Angebot kommt innerhalb von drei Werktagen.</h2>
+    <p id="af-zus"></p>
+    <h3>Wie es weitergeht</h3>
+    <ol><li>Wir sehen uns Ihr Haus an (kostenlos, ca. 1 Stunde).</li><li>Sie bekommen das Angebot mit allen Leistungen und Preisen schriftlich.</li><li>Sie stellen es in der Eigentümerversammlung vor, den Wechsel übernehmen wir.</li></ol>
+    <p class="f-demo">Demo: Diese Anfrage wurde nicht gesendet.</p>
+    <a class="btn hell" href={base}>Zur Startseite</a>
+  </div>
+</Seite>
+
+<script is:inline define:vars={{ haus }}>window.__HAUS = haus;</script>
+<style>
+  .af-h { margin-top: .4rem !important; }
+  .af-zwei { display: grid; gap: 0 1rem; grid-template-columns: 1fr 1.4fr; }
+  .af-art { grid-template-columns: repeat(3, 1fr) !important; }
+  .af-preis { margin: .4rem 0 1rem; padding: .9rem 1rem; border-radius: 10px; background: #0f1630; color: #e9e2d2; }
+  .af-preis strong { color: #f3c98a; } .af-preis .f-demo { color: #aab3c9; margin: .3rem 0 0; }
+  .af-senden { margin-top: 1.2rem; display: grid; gap: .5rem; justify-items: start; }
+</style>
+<script>
+  const HAUS = (window as any).__HAUS;
+  const f = document.getElementById('af') as HTMLFormElement; const $ = (id: string) => document.getElementById(id)!;
+  const KEY = 'treppauf-anfrage';
+  const el = (n: string) => f.elements.namedItem(n) as HTMLInputElement;
+  const eur = (v: number) => v.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
+  // 1) eigene Entwürfe, 2) sonst Werte aus dem Haus-Check
+  try {
+    const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    const hc = JSON.parse(sessionStorage.getItem('treppauf-hc') || 'null');
+    const src = s || (hc ? { art: hc.art, einheiten: hc.n, ort: hc.ort } : null);
+    if (src) for (const [k, v] of Object.entries(src)) f.querySelectorAll<HTMLInputElement>(`[name="${k}"]`).forEach((x) => { if (x.type === 'radio') x.checked = x.value === v; else if (x.type !== 'checkbox') x.value = String(v); });
+  } catch {}
+  function rechne() {
+    const art = (f.querySelector('input[name=art]:checked') as HTMLInputElement).value; const A = HAUS.arten.find((a: any) => a.id === art);
+    const n = Math.max(1, +el('einheiten').value || 1);
+    let satz = A.ab; for (const st of A.staffel) if (n >= st.ab) satz = st.preis;
+    $('af-satz').textContent = 'ab ' + eur(satz); $('af-summe').textContent = eur(Math.max(A.mindest, satz * n));
+    const ende = el('ende').value;
+    if (ende) {
+      const [y, m] = ende.split('-').map(Number); const d = new Date(y, m - 1, 1); const heute = new Date();
+      const monate = (d.getFullYear() - heute.getFullYear()) * 12 + d.getMonth() - heute.getMonth();
+      const mon = (k: number) => new Date(y, m - 1 - k, 1).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+      $('af-plan').textContent = monate < 3 ? 'Knapp: Bis zum Vertragsende sind es weniger als drei Monate. Wir helfen bei einer außerordentlichen Versammlung oder Übergangslösung.'
+        : `Fahrplan: Angebot jetzt, Beschluss in der Versammlung bis ${mon(2)}, Übergabe der Unterlagen im ${mon(1)}, Start am ${d.toLocaleDateString('de-DE')}.`;
+    } else $('af-plan').textContent = 'Tragen Sie das Vertragsende ein, dann zeigen wir Ihnen den Fahrplan für den Wechsel.';
+  }
+  function save() { const d: Record<string, string> = {}; new FormData(f).forEach((v, k) => { if (k !== 'privacy') d[k] = String(v); }); try { sessionStorage.setItem(KEY, JSON.stringify(d)); } catch {} }
+  f.addEventListener('input', () => { rechne(); save(); }); rechne();
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (n: string) => (el(n)?.value || '').trim();
+    const fehler: [string, boolean][] = [['err-name', v('name').length < 2], ['err-mail', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))], ['err-privacy', !($('af-privacy') as HTMLInputElement).checked]];
+    let erst: HTMLElement | null = null; for (const [id, bad] of fehler) { $(id).hidden = !bad; if (bad && !erst) erst = $(id); }
+    if (erst) { erst.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    const A = HAUS.arten.find((a: any) => a.id === (f.querySelector('input[name=art]:checked') as HTMLInputElement).value);
+    const O = HAUS.orte.find((o: any) => o.id === v('ort'));
+    $('af-zus').textContent = `${A.label}, ${v('einheiten')} Wohnungen, ${O.label}. ${$('af-satz').textContent} je Wohnung, ca. ${$('af-summe').textContent} im Monat. Antwort an ${v('email')}.`;
+    f.hidden = true; $('af-fertig').hidden = false; $('af-fertig').focus();
+    try { sessionStorage.removeItem(KEY); } catch {} f.reset();
+  });
+</script>

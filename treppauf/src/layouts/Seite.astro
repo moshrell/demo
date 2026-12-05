@@ -52,15 +52,15 @@ const tel = (s: string) => 'tel:' + s.replace(/\s/g, '');
 </script>
 
 <style is:global>
-  body { background: #0b1226; color: #1b1a17; font-family: 'Avenir Next', 'Segoe UI', system-ui, sans-serif; }
+  body { background: #0b1226; color: #1b1a17; font-family: 'Archivo Variable', system-ui, sans-serif; }
   footer { padding: 2rem 1.25rem 3rem; color: #9aa3bb; font-size: .875rem; background: #0b1226; }
   footer a { color: #d8c8a6; }
   .sk { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     padding: max(.7rem, env(safe-area-inset-top)) clamp(1rem, 4vw, 3rem) .7rem; background: #0b1226; color: #f6e7c8; }
-  .sk-marke { color: #f6e7c8; text-decoration: none; font: 700 1.1rem/1 'Avenir Next', system-ui, sans-serif; display: grid; gap: .2rem; }
+  .sk-marke { color: #f6e7c8; text-decoration: none; font: 700 1.1rem/1 'Archivo Variable', system-ui, sans-serif; display: grid; gap: .2rem; }
   .sk-marke span { font-weight: 500; font-size: .74rem; color: #b9c2da; }
   .sk-klingel { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 .9rem 0 .6rem; border-radius: 8px; cursor: pointer;
-    background: linear-gradient(160deg, #d9b273, #a8834a); color: #1a1408; border: 0; font: 700 .9rem system-ui, sans-serif; }
+    background: linear-gradient(160deg, #d9b273, #a8834a); color: #1a1408; border: 0; font: 700 .9rem 'Archivo Variable', system-ui, sans-serif; }
   .sk-ico { display: grid; gap: 3px; margin-right: 8px; } .sk-ico i { display: block; width: 18px; height: 4px; border-radius: 2px; background: #f4eee0; position: relative; }
   .sk-ico i::after { content: ''; position: absolute; right: -6px; top: -1px; width: 6px; height: 6px; border-radius: 50%; background: #3a2c14; }
   .sk-brett { position: absolute; right: clamp(1rem, 4vw, 3rem); top: calc(100% + .4rem); width: min(20rem, calc(100vw - 2rem)); padding: 1rem;
@@ -69,7 +69,7 @@ const tel = (s: string) => 'tel:' + s.replace(/\s/g, '');
   .sk-brett ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
   .sk-brett a { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
   .sk-schild { flex: 1; min-height: 44px; display: flex; align-items: center; padding: 0 .8rem; background: #efe9dc; color: #17150f; border-radius: 3px;
-    font: 600 1rem system-ui, sans-serif; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25); }
+    font: 600 1rem 'Archivo Variable', system-ui, sans-serif; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25); }
   .rot .sk-schild { color: #a3200f; }
   .sk-knopf { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f1d29a, #8a6a38); box-shadow: 0 0 0 3px #3a2c14 inset, 0 1px 2px rgba(0, 0, 0, .4); }
   .rot .sk-knopf { background: radial-gradient(circle at 40% 35%, #ff8a70, #b8200c); }
@@ -81,22 +81,22 @@ const tel = (s: string) => 'tel:' + s.replace(/\s/g, '');
   .papier.breit > * { max-width: 70rem; }
   .seite-kopf { margin-bottom: 2rem; }
   .papier .kicker { margin: 0; font: 700 .78rem system-ui; letter-spacing: .08em; text-transform: uppercase; color: #8a6a38; }
-  .papier h1 { font: 600 clamp(2rem, 7vw, 3.2rem)/1.05 'Iowan Old Style', 'Palatino Linotype', Georgia, serif; margin: .3rem 0 .8rem; color: #0f1630; text-wrap: balance; }
-  .papier h2 { font: 600 clamp(1.4rem, 5vw, 2rem)/1.1 'Iowan Old Style', Georgia, serif; color: #0f1630; margin: 2.4rem 0 .8rem; }
+  .papier h1 { font: 600 clamp(2rem, 7vw, 3.2rem)/1.05 'Newsreader Variable', Georgia, serif; margin: .3rem 0 .8rem; color: #0f1630; text-wrap: balance; }
+  .papier h2 { font: 600 clamp(1.4rem, 5vw, 2rem)/1.1 'Newsreader Variable', Georgia, serif; color: #0f1630; margin: 2.4rem 0 .8rem; }
   .papier h3 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; color: #0f1630; }
   .papier p, .papier li { line-height: 1.55; }
   .papier a { color: #8a3a12; }
   .papier a.btn { color: #f6e7c8; } .papier a.btn.rot { color: #fff; } .papier a.btn.hell { color: #0f1630; }
   .intro { font-size: 1.1rem; color: #3d3a33; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.2rem; border-radius: 8px; border: 0; cursor: pointer;
-    background: #0f1630; color: #f6e7c8; font: 700 1rem system-ui, sans-serif; text-decoration: none; }
+    background: #0f1630; color: #f6e7c8; font: 700 1rem 'Archivo Variable', system-ui, sans-serif; text-decoration: none; }
   .btn.rot { background: #c8321f; color: #fff; } .btn.hell { background: transparent; color: #0f1630; border: 1px solid #0f1630; }
   .papier .karte-h { background: #fff; border-radius: 12px; padding: 1.2rem 1.2rem; box-shadow: 0 1px 0 rgba(0, 0, 0, .05), 0 8px 30px rgba(15, 22, 48, .07); }
   /* Formular-Grundstil (alle Formulare der Demo) */
   .f-feld { display: grid; gap: .35rem; margin-bottom: 1rem; }
   .f-feld label, .f-legend { font-weight: 600; font-size: .95rem; color: #1b1a17; }
   .f-opt { font-weight: 400; color: #6b665c; }
-  .f-feld input, .f-feld select, .f-feld textarea { font: 16px/1.4 system-ui, sans-serif; padding: .75rem .8rem; border-radius: 8px; border: 1px solid #c9c0ae; background: #fff; color: #17150f; width: 100%; box-sizing: border-box; }
+  .f-feld input, .f-feld select, .f-feld textarea { font: 16px/1.4 'Archivo Variable', system-ui, sans-serif; padding: .75rem .8rem; border-radius: 8px; border: 1px solid #c9c0ae; background: #fff; color: #17150f; width: 100%; box-sizing: border-box; }
   .f-feld input:focus, .f-feld select:focus, .f-feld textarea:focus { outline: 2px solid #0f1630; outline-offset: 1px; border-color: #0f1630; }
   .f-feld input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text-fill-color: #17150f; }
   .f-err { margin: 0; color: #b42a18; font-size: .9rem; }

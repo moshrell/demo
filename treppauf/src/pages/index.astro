@@ -219,7 +219,7 @@ const etagen = [
 </script>
 
 <style>
-  :global(body) { background: #0b1226; color: #f1ece2; font-family: 'Avenir Next', 'Segoe UI', system-ui, sans-serif; }
+  :global(body) { background: #0b1226; color: #f1ece2; font-family: 'Archivo Variable', system-ui, sans-serif; }
   :global(footer) { padding: 2rem 1.25rem 3rem; color: #9aa3bb; font-size: .875rem; }
   :global(footer a) { color: #d8c8a6; }
   .fahrt { position: relative; height: 2600svh; }
@@ -229,9 +229,9 @@ const etagen = [
   .erst { transition: opacity .4s; } .erst.weg { opacity: 0; }
   .scrim { position: absolute; inset: 0 0 auto; height: 60%; transition: opacity .4s; background: linear-gradient(rgba(6, 12, 34, .72), rgba(6, 12, 34, 0)); pointer-events: none; }
   .kopf { position: absolute; inset: 0 0 auto; padding: max(1.25rem, env(safe-area-inset-top)) 4.2rem 0 1.4rem; pointer-events: none; }
-  .marke { margin: 0 0 2.2rem; font: 700 1.05rem/1.05 'Avenir Next', system-ui, sans-serif; color: #f6e7c8; }
+  .marke { margin: 0 0 2.2rem; font: 700 1.05rem/1.05 'Archivo Variable', system-ui, sans-serif; color: #f6e7c8; }
   .marke span { font-weight: 500; font-size: .8rem; color: #b9c2da; }
-  h1 { margin: 0; max-width: 15ch; font: 600 clamp(2rem, 9.2vw, 3.6rem)/1.04 'Iowan Old Style', 'Palatino Linotype', Georgia, serif; color: #fbf3e4; text-wrap: balance; text-shadow: 0 2px 24px rgba(5, 10, 30, .6); }
+  h1 { margin: 0; max-width: 15ch; font: 600 clamp(2rem, 9.2vw, 3.6rem)/1.04 'Newsreader Variable', Georgia, serif; color: #fbf3e4; text-wrap: balance; text-shadow: 0 2px 24px rgba(5, 10, 30, .6); }
   .sub { margin: 1rem 0 0; max-width: 30ch; color: #c9d0e2; font-size: 1rem; line-height: 1.45; }
   .hinweis { position: absolute; left: 50%; bottom: max(1.5rem, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; display: flex; align-items: center; gap: .6rem; color: #f6e7c8; font-size: .9rem; }
   .hinweis span { width: 1px; height: 28px; background: linear-gradient(#f6e7c8, transparent); animation: tropf 1.6s infinite; }
@@ -239,7 +239,7 @@ const etagen = [
 
   .etagen { position: absolute; right: max(.6rem, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: grid; gap: 6px; z-index: 3; }
   .etagen button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(246, 231, 200, .45); background: rgba(8, 14, 34, .55); color: #f6e7c8;
-    font: 600 .72rem system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(4px); transition: background .25s, color .25s, border-color .25s; }
+    font: 600 .72rem 'Archivo Variable', system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(4px); transition: background .25s, color .25s, border-color .25s; }
   .etagen button.an { background: #e8c48a; color: #1a1408; border-color: #e8c48a; box-shadow: 0 0 16px rgba(232, 196, 138, .55); }
 
   .ov { position: absolute; pointer-events: none; }
@@ -260,22 +260,22 @@ const etagen = [
   @keyframes punkt { 50% { box-shadow: 0 0 0 11px rgba(232, 196, 138, .12), 0 0 18px rgba(232, 196, 138, .8); } }
   /* gestochen scharfe Beschriftung über dem gerenderten Schild (Render-Text ist bei kleiner Auflösung unscharf) */
   .klingel .txt { position: absolute; display: flex; align-items: center; padding: 0 5%;
-    background: #ece6d8; color: #17150f; border-radius: 2px; font: 600 12px/1 'Avenir Next', system-ui, sans-serif; white-space: nowrap; overflow: hidden;
+    background: #ece6d8; color: #17150f; border-radius: 2px; font: 600 12px/1 'Archivo Variable', system-ui, sans-serif; white-space: nowrap; overflow: hidden;
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
   .klingel.rot .txt { color: #a3200f; }
   .zettel .txt { position: absolute; left: 50%; top: 0; transform: translate(-50%, -115%); white-space: nowrap; padding: .15rem .45rem; border-radius: 99px;
-    background: rgba(8, 14, 34, .78); color: #f6e7c8; font: 600 .72rem system-ui, sans-serif; }
+    background: rgba(8, 14, 34, .78); color: #f6e7c8; font: 600 .72rem 'Archivo Variable', system-ui, sans-serif; }
   .zettel[data-z='notdienst'] .txt { background: #c8321f; color: #fff; }
   .zettel:not([data-z='notdienst']):not([data-z='briefkasten']) .txt { display: none; }
   .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; pointer-events: auto; }
-  .chips button { min-height: 40px; padding: 0 .8rem; border-radius: 99px; border: 1px solid rgba(246, 231, 200, .45); background: rgba(8, 14, 34, .6); color: #f6e7c8; font: 600 .85rem system-ui, sans-serif; cursor: pointer; }
+  .chips button { min-height: 40px; padding: 0 .8rem; border-radius: 99px; border: 1px solid rgba(246, 231, 200, .45); background: rgba(8, 14, 34, .6); color: #f6e7c8; font: 600 .85rem 'Archivo Variable', system-ui, sans-serif; cursor: pointer; }
   .chips button.rot { background: #c8321f; border-color: #c8321f; color: #fff; }
   .pc .zettel .txt { font-size: .85rem; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
   .karte { position: absolute; z-index: 2; opacity: 0; pointer-events: none; transition: opacity .35s; color: #f1ece2; }
   .karte.an { opacity: 1; pointer-events: auto; }
-  .karte h2 { font: 600 clamp(1.5rem, 6.4vw, 2.4rem)/1.08 'Iowan Old Style', Georgia, serif; margin: .25rem 0 .6rem; color: #fbf3e4; text-shadow: 0 2px 20px rgba(0, 0, 0, .7); }
+  .karte h2 { font: 600 clamp(1.5rem, 6.4vw, 2.4rem)/1.08 'Newsreader Variable', Georgia, serif; margin: .25rem 0 .6rem; color: #fbf3e4; text-shadow: 0 2px 20px rgba(0, 0, 0, .7); }
   .karte p { margin: 0; color: #d3d9e8; text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
   .kicker-hell { font-size: .78rem !important; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e3bf84 !important; }
   .karte.unten { left: 0; right: 0; bottom: 0; padding: 4rem 4.2rem max(1.4rem, env(safe-area-inset-bottom)) 1.4rem; background: linear-gradient(transparent, rgba(5, 9, 24, .88) 40%); }
@@ -288,7 +288,7 @@ const etagen = [
   .karte small { color: #9aa3bb; }
   .cta-reihe { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
   .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.1rem; border-radius: 8px; border: 0; background: #e8c48a; color: #1a1408;
-    font: 700 1rem system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+    font: 700 1rem 'Archivo Variable', system-ui, sans-serif; text-decoration: none; cursor: pointer; }
   .cta.hell { background: rgba(8, 14, 34, .55); color: #f6e7c8; border: 1px solid rgba(246, 231, 200, .45); }
 
   .hc { display: grid; gap: .7rem; margin-top: .3rem; }
@@ -301,20 +301,20 @@ const etagen = [
   .art input:checked + span { background: #e8c48a; color: #1a1408; border-color: #e8c48a; font-weight: 700; }
   .art input:focus-visible + span { outline: 2px solid #fff; }
   .anz, .ort { display: grid; gap: .3rem; font-size: .85rem; color: #c9d0e2; }
-  .anz output { font: 700 1.1rem system-ui; color: #fbf3e4; justify-self: end; margin-top: -1.55rem; }
+  .anz output { font: 700 1.1rem 'Archivo Variable', system-ui; color: #fbf3e4; justify-self: end; margin-top: -1.55rem; }
   .anz input { width: 100%; accent-color: #e8c48a; height: 32px; }
   .ort select { min-height: 44px; font-size: 16px; border-radius: 8px; padding: 0 .6rem; background: #f4efe4; color: #17150f; border: 0; }
   .ergebnis { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid rgba(246, 231, 200, .2); display: grid; gap: .2rem; }
   .urteil { font-weight: 700; color: #a9dfa4 !important; }
   .urteil.pruefen { color: #f3c98a !important; } .urteil.nein { color: #ffab9c !important; }
-  .preis span { font: 700 1.5rem system-ui; color: #fbf3e4; }
+  .preis span { font: 700 1.5rem 'Archivo Variable', system-ui; color: #fbf3e4; }
   .summe strong { color: #fbf3e4; }
   .ergebnis .cta { margin-top: .6rem; }
 
   .menue { padding: 2.5rem 1.4rem 1rem; max-width: 40rem; margin: 0 auto; }
-  .menue h2 { font: 600 1.6rem/1.1 'Iowan Old Style', Georgia, serif; margin: 0 0 1rem; }
+  .menue h2 { font: 600 1.6rem/1.1 'Newsreader Variable', Georgia, serif; margin: 0 0 1rem; }
   .menue ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-  .menue-btn { display: flex; align-items: center; box-sizing: border-box; text-decoration: none; width: 100%; min-height: 56px; text-align: left; padding: 0 1.1rem; font: 600 1.05rem system-ui, sans-serif; color: #1a1712; background: #efe6d3; border: 0; border-radius: 6px; cursor: pointer; }
+  .menue-btn { display: flex; align-items: center; box-sizing: border-box; text-decoration: none; width: 100%; min-height: 56px; text-align: left; padding: 0 1.1rem; font: 600 1.05rem 'Archivo Variable', system-ui, sans-serif; color: #1a1712; background: #efe6d3; border: 0; border-radius: 6px; cursor: pointer; }
   .menue-btn.rot { background: #c8321f; color: #fff; }
   .proto { color: #9aa3bb; font-size: .9rem; }
 
@@ -322,11 +322,11 @@ const etagen = [
   .blatt::backdrop { background: rgba(4, 8, 22, .6); }
   .blatt-in { position: relative; padding: 1.6rem 1.4rem 2rem; }
   .zu { position: absolute; right: .6rem; top: .5rem; width: 48px; height: 48px; font-size: 1.8rem; background: none; border: 0; cursor: pointer; color: #333; }
-  .blatt :global(h2) { font: 600 1.55rem/1.15 'Iowan Old Style', Georgia, serif; margin: .2rem 2.5rem .8rem 0; }
+  .blatt :global(h2) { font: 600 1.55rem/1.15 'Newsreader Variable', Georgia, serif; margin: .2rem 2.5rem .8rem 0; }
   .blatt :global(h3) { font-size: 1rem; margin: 1.3rem 0 .4rem; }
   .blatt :global(.kicker) { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6b5a3c; }
   .blatt :global(.kicker.rot) { color: #b42a18; }
-  .blatt :global(.nummer) { display: block; margin: .4rem 0; padding: 1rem; text-align: center; border-radius: 10px; background: #c8321f; color: #fff; font: 700 1.7rem/1 system-ui, sans-serif; text-decoration: none; }
+  .blatt :global(.nummer) { display: block; margin: .4rem 0; padding: 1rem; text-align: center; border-radius: 10px; background: #c8321f; color: #fff; font: 700 1.7rem/1 'Archivo Variable', system-ui, sans-serif; text-decoration: none; }
   .blatt :global(.gas) { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #c8321f; background: #fff; }
   .blatt :global(.liste) { padding-left: 1.2rem; margin: 0; }
   .blatt :global(.klein) { font-size: .9rem; color: #4d4639; }
@@ -443,10 +443,14 @@ const etagen = [
   }
   // Schrift so groß wie möglich, aber ohne Abschneiden
   function fitLabels() {
-    ov.querySelectorAll<HTMLElement>('.klingel .txt').forEach((t) => {
-      const h = t.clientHeight; if (!h) return; let fs = h * 0.62; t.style.fontSize = fs + 'px';
-      let guard = 0; while (t.scrollWidth > t.clientWidth + 1 && guard++ < 30) { fs *= 0.93; t.style.fontSize = fs + 'px'; }
+    // einheitliche Größe für alle Schilder: die kleinste, bei der jedes Schild passt
+    const ts = [...ov.querySelectorAll<HTMLElement>('.klingel .txt')]; let min = Infinity;
+    ts.forEach((t) => {
+      const h = t.clientHeight; if (!h) return; let fs = h * 0.58; t.style.fontSize = fs + 'px';
+      let guard = 0; while (t.scrollWidth > t.clientWidth + 1 && guard++ < 30) { fs *= 0.94; t.style.fontSize = fs + 'px'; }
+      min = Math.min(min, fs);
     });
+    if (min < Infinity) ts.forEach((t) => (t.style.fontSize = min + 'px'));
   }
   function box(el: HTMLElement, r: number[]) {
     const x0 = Math.max(0, r[0]), x1 = Math.min(1, r[2]);

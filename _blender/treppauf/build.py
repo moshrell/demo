@@ -386,9 +386,10 @@ wn = world.node_tree; bg = wn.nodes['Background']
 tcw = wn.nodes.new('ShaderNodeTexCoord'); sep = wn.nodes.new('ShaderNodeSeparateXYZ')
 wn.links.new(tcw.outputs['Generated'], sep.inputs[0])
 rw = wn.nodes.new('ShaderNodeValToRGB'); el = rw.color_ramp.elements
-el[0].position = 0.5; el[0].color = (0.13, 0.09, 0.10, 1)      # Horizont: Restlicht, leicht violett
-el[1].position = 0.85; el[1].color = (0.012, 0.03, 0.10, 1)   # Zenit: tiefes Blau
-e2 = rw.color_ramp.elements.new(0.54); e2.color = (0.04, 0.06, 0.17, 1)
+el[0].position = 0.5; el[0].color = (0.10, 0.065, 0.07, 1)      # Horizont: Restlicht, leicht violett
+el[1].position = 0.85; el[1].color = (0.008, 0.02, 0.07, 1)   # Zenit: tiefes Blau
+e2 = rw.color_ramp.elements.new(0.515); e2.color = (0.05, 0.06, 0.15, 1)
+e3 = rw.color_ramp.elements.new(0.58); e3.color = (0.022, 0.038, 0.115, 1)
 wn.links.new(sep.outputs['Z'], rw.inputs['Fac']); wn.links.new(rw.outputs['Color'], bg.inputs['Color'])
 bg.inputs['Strength'].default_value = 1.0
 lp = wn.nodes.new('ShaderNodeLightPath'); mx = wn.nodes.new('ShaderNodeMixShader'); bg2 = wn.nodes.new('ShaderNodeBackground')
@@ -396,6 +397,19 @@ wn.links.new(rw.outputs['Color'], bg2.inputs['Color']); bg2.inputs['Strength'].d
 wo = wn.nodes['World Output']
 wn.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); wn.links.new(bg2.outputs[0], mx.inputs[1]); wn.links.new(bg.outputs[0], mx.inputs[2])
 wn.links.new(mx.outputs[0], wo.inputs['Surface'])
+st_v = wn.nodes.new('ShaderNodeTexVoronoi'); st_v.inputs['Scale'].default_value = 420; st_v.feature = 'DISTANCE_TO_EDGE'
+st_v2 = wn.nodes.new('ShaderNodeTexVoronoi'); st_v2.inputs['Scale'].default_value = 420
+st_c = wn.nodes.new('ShaderNodeMath'); st_c.operation = 'LESS_THAN'; st_c.inputs[1].default_value = 0.035
+nt_dir = wn.nodes.new('ShaderNodeTexCoord'); wn.links.new(nt_dir.outputs['Generated'], st_v2.inputs['Vector'])
+wn.links.new(st_v2.outputs['Distance'], st_c.inputs[0])
+st_up = wn.nodes.new('ShaderNodeMath'); st_up.operation = 'GREATER_THAN'; st_up.inputs[1].default_value = 0.6
+wn.links.new(sep.outputs['Z'], st_up.inputs[0])
+st_m = wn.nodes.new('ShaderNodeMath'); st_m.operation = 'MULTIPLY'; wn.links.new(st_c.outputs[0], st_m.inputs[0]); wn.links.new(st_up.outputs[0], st_m.inputs[1])
+st_e = wn.nodes.new('ShaderNodeBackground'); st_e.inputs['Color'].default_value = (0.9, 0.92, 1.0, 1); st_e.inputs['Strength'].default_value = 1.6
+st_add = wn.nodes.new('ShaderNodeAddShader'); st_mix = wn.nodes.new('ShaderNodeMixShader')
+wn.links.new(st_m.outputs[0], st_mix.inputs[0]); wn.links.new(mx.outputs[0], st_mix.inputs[1])
+wn.links.new(st_add.outputs[0], st_mix.inputs[2]); wn.links.new(mx.outputs[0], st_add.inputs[0]); wn.links.new(st_e.outputs[0], st_add.inputs[1])
+wn.links.new(st_mix.outputs[0], wo.inputs['Surface'])
 bpy.ops.object.light_add(type='SPOT', location=(-7.5, -3.2, 6.2)); sp = bpy.context.object
 sp.data.energy = 2600; sp.data.color = (1.0, 0.72, 0.45); sp.data.spot_size = math.radians(120); sp.data.spot_blend = 1.0; sp.data.shadow_soft_size = 0.25
 sp.rotation_euler = (math.radians(40), 0, math.radians(-72))
@@ -426,7 +440,7 @@ KEYS = [
     (134, (-0.95, 2.95, 1.62), (HX, 2.95, 1.6),  22, 2.5, 5, {'pc': ((-1.0, 2.75, 1.62), (HX, 2.75, 1.6), 20)}),
     (152, (0.0, 4.8, 1.75),   (0.0, 9.0, 2.0),   22, 4.0, 6),
     (170, (0.0, 8.7, 1.9),    (0.0, 9.3, 6.0),   18, 4.0, 8),
-    (194, (0.2, 9.6, LV[1] + 1.65), (-1.0, 7.1, LV[1] + 1.25), 20, 3.0, 6),
+    (194, (0.2, 9.6, LV[1] + 1.65), (-1.0, 7.1, LV[1] + 1.25), 20, 3.0, 6, {'pc': ((0.55, 10.3, LV[1] + 2.0), (-0.9, 7.2, LV[1] + 1.1), 15)}),
     (214, (0.0, 9.3, LV[1] + 3.2), (0.0, 9.3, 14.0), 16, 5.0, 8),
     (246, (0.0, 9.3, LA - 1.4), (0.0, 9.4, LA + 3.0), 16, 4.0, 8),
     (264, (0.0, 9.3, LA + 1.5), (0.0, 5.0, LA + 1.8), 18, 4.0, 8),

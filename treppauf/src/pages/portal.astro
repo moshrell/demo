@@ -12,7 +12,7 @@ const teile = [
   <ul class="teile">{teile.map(([t, s]) => <li class="karte-h"><strong>{t}</strong><p>{s}</p></li>)}</ul>
   <p><button class="btn" type="button" disabled>Zum Login</button></p>
   <p class="f-demo">Demo: Das Portal ist nicht angebunden. Bei einer echten Hausverwaltung führt der Knopf zu ihrem Portal-Anbieter.</p>
-  <p><a href={`${base}schaden/`}>Schaden melden ohne Login</a></p>
+  <p><a class="btn hell" href={`${base}schaden/`}>Schaden melden ohne Login</a></p>
 </Seite>
 <style>
   .teile { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .6rem; }

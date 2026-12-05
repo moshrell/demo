@@ -44,14 +44,21 @@ def stadtmat(name, base_col, seed):
     br.inputs['Color1'].default_value = (1, 1, 1, 1); br.inputs['Color2'].default_value = (0, 0, 0, 1)
     br.inputs['Mortar'].default_value = (0, 0, 0, 1)
     nt.links.new(cmb.outputs[0], br.inputs['Vector'])
-    vo = nt.nodes.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 0.55
+    vo = nt.nodes.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 0.62
     nt.links.new(cmb.outputs[0], vo.inputs['Vector'])
-    gt = nt.nodes.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = 0.62
-    nt.links.new(vo.outputs['Color'], gt.inputs[0])
+    sepv = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(vo.outputs['Color'], sepv.inputs[0])
+    gt = nt.nodes.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = 0.7   # ca. 30 % der Fenster an
+    nt.links.new(sepv.outputs[0], gt.inputs[0])
     mu = nt.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'
     sepc = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(br.outputs['Color'], sepc.inputs[0])
     nt.links.new(sepc.outputs[0], mu.inputs[0]); nt.links.new(gt.outputs[0], mu.inputs[1])
-    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.68, 0.38, 1); em.inputs['Strength'].default_value = 1.4 + seed * 0.4
+    em = nt.nodes.new('ShaderNodeEmission')
+    # Farbe pro Fenster: warm bis kühl (Fernseher), Helligkeit variiert
+    cr = nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (1.0, 0.55, 0.25, 1); cr.color_ramp.elements[1].color = (0.65, 0.75, 1.0, 1)
+    cr.color_ramp.elements.new(0.75).color = (1.0, 0.78, 0.5, 1)
+    nt.links.new(sepv.outputs[1], cr.inputs['Fac']); nt.links.new(cr.outputs['Color'], em.inputs['Color'])
+    mr2 = nt.nodes.new('ShaderNodeMapRange'); mr2.inputs['To Min'].default_value = 0.4; mr2.inputs['To Max'].default_value = 2.4 + seed * 0.3
+    nt.links.new(sepv.outputs[2], mr2.inputs['Value']); nt.links.new(mr2.outputs['Result'], em.inputs['Strength'])
     mx = nt.nodes.new('ShaderNodeMixShader')
     nt.links.new(mu.outputs[0], mx.inputs[0]); nt.links.new(p.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2])
     nt.links.new(mx.outputs[0], o.inputs[0]); M[name] = m

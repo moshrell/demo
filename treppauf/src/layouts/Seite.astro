@@ -54,11 +54,11 @@ const tel = (s: string) => 'tel:' + s.replace(/\s/g, '');
 <style is:global>
   body { background: #0b1226; color: #1b1a17; font-family: 'Archivo Variable', system-ui, sans-serif; }
   footer { padding: 2rem 1.25rem 3rem; color: #9aa3bb; font-size: .875rem; background: #0b1226; }
-  footer a { color: #d8c8a6; }
+  footer a { color: #d8c8a6; display: inline-block; padding: .75rem .25rem; }
   .sk { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     padding: max(.7rem, env(safe-area-inset-top)) clamp(1rem, 4vw, 3rem) .7rem; background: #0b1226; color: #f6e7c8; }
-  .sk-marke { color: #f6e7c8; text-decoration: none; font: 700 1.1rem/1 'Archivo Variable', system-ui, sans-serif; display: grid; gap: .2rem; }
-  .sk-marke span { font-weight: 500; font-size: .74rem; color: #b9c2da; }
+  .sk-marke { min-height: 44px; align-content: center; color: #f6e7c8; text-decoration: none; font: 700 1.1rem/1 'Archivo Variable', system-ui, sans-serif; display: grid; gap: .2rem; }
+  .sk-marke span { font-weight: 500; font-size: .8rem; color: #c3cbe0; }
   .sk-klingel { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 .9rem 0 .6rem; border-radius: 8px; cursor: pointer;
     background: linear-gradient(160deg, #d9b273, #a8834a); color: #1a1408; border: 0; font: 700 .9rem 'Archivo Variable', system-ui, sans-serif; }
   .sk-ico { display: grid; gap: 3px; margin-right: 8px; } .sk-ico i { display: block; width: 18px; height: 4px; border-radius: 2px; background: #f4eee0; position: relative; }
@@ -80,7 +80,7 @@ const tel = (s: string) => 'tel:' + s.replace(/\s/g, '');
   .papier > * { max-width: 46rem; margin-left: auto; margin-right: auto; }
   .papier.breit > * { max-width: 70rem; }
   .seite-kopf { margin-bottom: 2rem; }
-  .papier .kicker { margin: 0; font: 700 .78rem system-ui; letter-spacing: .08em; text-transform: uppercase; color: #8a6a38; }
+  .papier .kicker { margin: 0; font: 700 .78rem system-ui; letter-spacing: .08em; text-transform: uppercase; color: #6f5226; }
   .papier h1 { font: 600 clamp(2rem, 7vw, 3.2rem)/1.05 'Newsreader Variable', Georgia, serif; margin: .3rem 0 .8rem; color: #0f1630; text-wrap: balance; }
   .papier h2 { font: 600 clamp(1.4rem, 5vw, 2rem)/1.1 'Newsreader Variable', Georgia, serif; color: #0f1630; margin: 2.4rem 0 .8rem; }
   .papier h3 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; color: #0f1630; }

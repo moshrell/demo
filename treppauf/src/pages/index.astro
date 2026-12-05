@@ -1,30 +1,53 @@
 ---
-// PROTOTYP Stopp 1: Kamerafahrt (Scroll) von der Straße bis zum Klingelbrett, Klingelbrett = Menü.
-// Weitere Stopps (Hausflur, Treppenhaus, Dachboden, Dach) folgen laut _briefs/hausverwaltung/01_TZ_treppauf.txt
+// Treppauf: eine Kamerafahrt durch die Gemeinschaftsflächen des Hauses. Scroll = Fahrt, an 5 Stopps hält die Kamera
+// und es erscheint ein Interaktiv. Frames: public/fly/{tel,pc}/NNNN.webp (Frame 0..336, Schritt 2).
+// Hotspots kommen aus Blender (Projektion der 3D-Objekte): src/data/stops_{tel,pc}.json
 import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
+import stopsTel from '../data/stops_tel.json';
+import stopsPc from '../data/stops_pc.json';
+import haus from '../data/haus.json';
 const base = import.meta.env.BASE_URL;
-const FRAMES = 72;
-// Klingelschilder in Bild-Koordinaten des letzten Frames (Anteil von Breite/Höhe)
 const bells = [
-  { id: 'notfall',  label: 'Notfall',             y: 0.334, yp: 0.304, red: true, info: 'Sofort die Nummer des Notdienstes' },
-  { id: 'schaden',  label: 'Schaden melden',      y: 0.414, yp: 0.383, info: 'Meldung mit Foto und Vorgangsnummer' },
-  { id: 'wohnen',   label: 'Ich wohne hier',      y: 0.492, yp: 0.459, info: 'Fragen, Formulare, Bürozeiten' },
-  { id: 'eigen',    label: 'Eigentümer',          y: 0.569, yp: 0.538, info: 'Passt Ihr Haus zu uns? Mit Preis' },
-  { id: 'wechsel',  label: 'Verwaltung wechseln', y: 0.645, yp: 0.610, info: 'So läuft der Wechsel ab' },
-  { id: 'kontakt',  label: 'Kontakt',             y: 0.719, yp: 0.684, info: 'Ein Mensch, der Ihr Haus kennt' },
+  { id: 'notfall', label: 'Notfall', red: true, info: 'Sofort die Nummer des Notdienstes' },
+  { id: 'schaden', label: 'Schaden melden', info: 'Meldung mit Foto und Vorgangsnummer' },
+  { id: 'wohnen', label: 'Ich wohne hier', info: 'Fragen, Formulare, Bürozeiten' },
+  { id: 'eigen', label: 'Eigentümer', info: 'Passt Ihr Haus zu uns? Mit Preis' },
+  { id: 'wechsel', label: 'Verwaltung wechseln', info: 'So läuft der Wechsel ab' },
+  { id: 'kontakt', label: 'Kontakt', info: 'Ein Mensch, der Ihr Haus kennt' },
+];
+const zettel = [
+  { id: 'notdienst', sheet: 'notfall', label: 'Notdienst' },
+  { id: 'buero', sheet: 'kontakt', label: 'Bürozeiten' },
+  { id: 'versamml', sheet: 'versamml', label: 'Eigentümerversammlung' },
+  { id: 'hausord', sheet: 'hausord', label: 'Hausordnung' },
+  { id: 'muell', sheet: 'muell', label: 'Müllabfuhr' },
+  { id: 'briefkasten', sheet: 'post', label: 'Post von uns' },
+];
+const punkte = [
+  { id: 'treppe', titel: 'Treppe und Stufen', wem: 'Gemeinschaftseigentum', text: 'Lose Stufe, Riss, Schmutz: Das ist Sache der Eigentümergemeinschaft. Wir beauftragen den Handwerker. Melden Sie es einfach.' },
+  { id: 'gelaender', titel: 'Geländer', wem: 'Gemeinschaftseigentum', text: 'Wackelt das Geländer, ist das ein Sicherheitsthema. Bitte sofort melden, wir kommen innerhalb eines Werktags.' },
+  { id: 'tuer', titel: 'Wohnungstür', wem: 'Meist Gemeinschaftseigentum', text: 'Die Außenseite gehört oft der Gemeinschaft (einheitliches Bild im Treppenhaus). Schloss und Schlüssel innen: Sache der Wohnung. Wir sagen Ihnen, was in Ihrer Teilungserklärung steht.' },
+  { id: 'lampe', titel: 'Treppenhauslicht', wem: 'Gemeinschaftseigentum', text: 'Licht aus im Treppenhaus? Melden, wir tauschen. Kosten laufen über die Nebenkosten (Allgemeinstrom).' },
+];
+const etagen = [
+  { id: 'klingel', label: 'Tür', titel: 'Haustür' },
+  { id: 'aushang', label: 'EG', titel: 'Hausflur' },
+  { id: 'treppe', label: '1', titel: 'Treppenhaus' },
+  { id: 'dachboden', label: 'DG', titel: 'Dachboden' },
+  { id: 'dach', label: 'Dach', titel: 'Über den Dächern' },
 ];
 ---
-<Base title="Ahlborn Hausverwaltung · Demo (Prototyp)" description="Prototyp: Kamerafahrt zum Klingelbrett">
+<Base title="Ahlborn Hausverwaltung · Hannover (Demo)" description="Hausverwaltung für WEG und Mietshäuser in Hannover. Demo.">
   <main id="inhalt">
-    <section class="fahrt" id="fahrt" data-frames={FRAMES} data-base={`${base}fly/`}>
-      <div class="buehne">
+    <section class="fahrt" id="fahrt" data-base={`${base}fly/`}>
+      <div class="buehne" id="buehne">
         <canvas id="cv" aria-hidden="true"></canvas>
         <picture>
-          <source media="(min-aspect-ratio: 1/1)" srcset={`${base}fly/pc/0001.webp`} width="960" height="540" />
-          <img class="erst" src={`${base}fly/tel/0001.webp`} alt="Altbau-Fassade am Abend, beleuchtete Haustür" width="540" height="960" />
+          <source media="(min-aspect-ratio: 1/1)" srcset={`${base}fly/pc/0000.webp`} width="768" height="432" />
+          <img class="erst" src={`${base}fly/tel/0000.webp`} alt="Altbau-Fassade am Abend, beleuchtete Haustür" width="360" height="640" />
         </picture>
-        <div class="scrim" aria-hidden="true"></div>
+        <div class="scrim" id="scrim" aria-hidden="true"></div>
 
         <header class="kopf" id="kopf">
           <p class="marke">Ahlborn<br /><span>Hausverwaltung · Hannover</span></p>
@@ -33,253 +56,465 @@ const bells = [
         </header>
         <p class="hinweis" id="hinweis" aria-hidden="true"><span></span>Zur Haustür</p>
 
-        <div class="brett" id="brett" aria-hidden="true">
-          <p class="brett-titel">Bitte klingeln</p>
-          {bells.map((b) => (
-            <button type="button" class:list={['klingel', { rot: b.red }]} data-sheet={b.id} style={`--yt:${b.y * 100}%;--yp:${b.yp * 100}%`} tabindex="-1">
-              <span class="sr">{b.label}</span>
-            </button>
-          ))}
+        <nav class="etagen" aria-label="Stationen">
+          {etagen.map((e) => <button type="button" data-goto={e.id} title={e.titel}><span>{e.label}</span></button>)}
+        </nav>
+
+        <div class="ov" id="ov">
+          <div class="stopp" data-stopp="klingel">
+            {bells.map((b, i) => (
+              <button type="button" class:list={['klingel', 'hot', { rot: b.red }]} data-sheet={b.id} data-i={i} tabindex="-1"><span class="txt">{b.label}</span></button>
+            ))}
+          </div>
+          <div class="stopp" data-stopp="aushang">
+            {zettel.map((z) => (
+              <button type="button" class="zettel hot" data-sheet={z.sheet} data-z={z.id} tabindex="-1"><span class="txt">{z.label}</span></button>
+            ))}
+          </div>
+          <div class="stopp" data-stopp="treppe">
+            {punkte.map((pt) => (
+              <button type="button" class="punkt hot" data-p={pt.id} data-sheet={`p-${pt.id}`} tabindex="-1"><span class="sr">{pt.titel}</span></button>
+            ))}
+          </div>
         </div>
-        <aside class="legende" id="legende" aria-hidden="true">
+
+        <aside class="karte" data-karte="klingel" aria-hidden="true">
           <p class="kicker-hell">Bitte klingeln</p>
           <h2>Wohin möchten Sie?</h2>
-          <ul>{bells.map((b) => <li class:list={{ rot: b.red }}><button type="button" data-sheet={b.id} tabindex="-1"><strong>{b.label}</strong><span>{b.info}</span></button></li>)}</ul>
+          <ul class="legende">{bells.map((b) => <li class:list={{ rot: b.red }}><button type="button" data-sheet={b.id} tabindex="-1"><strong>{b.label}</strong><span>{b.info}</span></button></li>)}</ul>
+        </aside>
+        <aside class="karte unten" data-karte="aushang" aria-hidden="true">
+          <p class="kicker-hell">Hausflur · Schwarzes Brett</p>
+          <h2>Alles Wichtige hängt hier. Und online.</h2>
+          <div class="chips">{zettel.map((z) => <button type="button" class:list={{ rot: z.id === 'notdienst' }} data-sheet={z.sheet} tabindex="-1">{z.label}</button>)}</div>
+        </aside>
+        <aside class="karte unten" data-karte="treppe" aria-hidden="true">
+          <p class="kicker-hell">Treppenhaus · 1. Obergeschoss</p>
+          <h2>Wem gehört was?</h2>
+          <p>Tippen Sie auf einen Punkt im Bild oder hier:</p>
+          <div class="chips">{punkte.map((pt) => <button type="button" data-sheet={`p-${pt.id}`} tabindex="-1">{pt.titel}</button>)}</div>
+        </aside>
+        <aside class="karte check" data-karte="dachboden" aria-hidden="true">
+          <p class="kicker-hell">Dachboden · für Eigentümer</p>
+          <h2>Passt Ihr Haus zu uns?</h2>
+          <form class="hc" id="hc" novalidate>
+            <fieldset class="art"><legend>Was soll verwaltet werden?</legend>
+              {haus.arten.map((a, i) => <label><input type="radio" name="art" value={a.id} checked={i === 0} tabindex="-1" /><span>{a.label}</span></label>)}
+            </fieldset>
+            <label class="anz">Anzahl Wohnungen <output id="hc-n">12</output>
+              <input type="range" name="einheiten" min="1" max="80" value="12" tabindex="-1" />
+            </label>
+            <label class="ort">Ort
+              <select name="ort" tabindex="-1">{haus.orte.map((o) => <option value={o.id}>{o.label}</option>)}</select>
+            </label>
+          </form>
+          <div class="ergebnis" id="hc-erg" aria-live="polite">
+            <p class="urteil" id="hc-urteil">Passt</p>
+            <p class="preis"><span id="hc-preis">ab 34 €</span> je Wohnung und Monat</p>
+            <p class="summe">ca. <strong id="hc-summe">408 €</strong> im Monat für Ihr Haus (brutto)</p>
+            <button type="button" class="cta" data-sheet="angebot" tabindex="-1">Angebot anfordern</button>
+          </div>
+        </aside>
+        <aside class="karte finale" data-karte="dach" aria-hidden="true">
+          <p class="kicker-hell">Ahlborn Hausverwaltung · Hannover</p>
+          <h2>Ihr Haus. Unsere Verantwortung.</h2>
+          <p>Seit 1994 betreuen wir 140 Häuser in Hannover und der Region. Ein fester Ansprechpartner, Antwort innerhalb eines Werktags. <small>(fiktive Angaben)</small></p>
+          <div class="cta-reihe">
+            <a class="cta" href={`tel:${site.phone.replace(/\s/g, '')}`} tabindex="-1">{site.phone}</a>
+            <button type="button" class="cta hell" data-sheet="kontakt" tabindex="-1">Kontakt</button>
+            <button type="button" class="cta hell" data-goto="dachboden" tabindex="-1">Haus prüfen</button>
+          </div>
         </aside>
       </div>
     </section>
 
-    <!-- Fallback/Barrierefreiheit: dasselbe Menü als normale Liste -->
-    <nav class="menue" aria-label="Wohin möchten Sie?">
-      <h2>Wohin möchten Sie?</h2>
+    <nav class="menue" aria-label="Alle Bereiche">
+      <h2>Alle Bereiche</h2>
       <ul>
         {bells.map((b) => <li><button type="button" class:list={['menue-btn', { rot: b.red }]} data-sheet={b.id}>{b.label}</button></li>)}
       </ul>
-      <p class="proto">Prototyp: Nach der Haustür geht die Fahrt weiter in den Hausflur, das Treppenhaus hinauf bis aufs Dach.</p>
+      <p class="proto">Demo in Arbeit: Schadensmeldung, Formulare und die Unterseiten folgen.</p>
     </nav>
   </main>
 
   <dialog class="blatt" id="blatt" aria-labelledby="blatt-t">
     <div class="blatt-in">
       <button type="button" class="zu" data-close aria-label="Schließen">×</button>
-      <template id="t-notfall">
-        <p class="kicker rot">Notfall</p>
-        <h2 id="blatt-t">Jetzt anrufen, nicht schreiben.</h2>
-        <a class="nummer" href={`tel:${site.notdienst.replace(/\s/g, '')}`}>{site.notdienst}</a>
-        <p class="klein">Notdienst rund um die Uhr, auch am Wochenende und an Feiertagen (Demo-Nummer).</p>
-        <h3>Ein Notfall ist zum Beispiel</h3>
-        <ul class="liste">
-          <li>Wasser läuft und hört nicht auf</li>
-          <li>Heizung im ganzen Haus aus (Oktober bis April)</li>
-          <li>Strom im ganzen Haus weg</li>
-          <li>Haustür lässt sich nicht schließen</li>
-        </ul>
-        <div class="gas"><strong>Gasgeruch?</strong> Kein Licht schalten, Fenster auf, Haus verlassen und von draußen <a href="tel:112">112</a> anrufen.</div>
-        <h3>Bis der Notdienst da ist</h3>
-        <ol class="liste">
-          <li>Wasser: Haupthahn im Keller zudrehen, Strom im betroffenen Raum aus.</li>
-          <li>Fotos machen, das hilft uns und der Versicherung.</li>
-          <li>Nachbarn darunter Bescheid geben.</li>
-        </ol>
-      </template>
-      <template id="t-schaden">
-        <p class="kicker">Schaden melden</p>
-        <h2 id="blatt-t">In zwei Minuten gemeldet, mit Vorgangsnummer.</h2>
-        <p>Was ist passiert, wo, wie dringend, ein Foto. Ist es ein Notfall, zeigen wir Ihnen sofort die Nummer statt eines Formulars.</p>
-        <p class="proto">Im Prototyp noch nicht gebaut.</p>
-      </template>
-      <template id="t-wohnen">
-        <p class="kicker">Ich wohne hier</p>
-        <h2 id="blatt-t">Antworten ohne Warteschleife.</h2>
-        <p>Nebenkostenabrechnung, Kaution, Schlüssel, Umzug, Hausordnung: die häufigsten Fragen, Formulare und unsere Bürozeiten ({site.openingHours}).</p>
-        <p class="proto">Im Prototyp noch nicht gebaut.</p>
-      </template>
-      <template id="t-eigen">
-        <p class="kicker">Eigentümer</p>
-        <h2 id="blatt-t">Passt Ihr Haus zu uns?</h2>
-        <p>Art, Anzahl der Wohnungen, Ort, Ihre Lage: Sie sehen sofort, ob wir Ihr Haus übernehmen, was es kostet und wie der Wechsel abläuft.</p>
-        <p class="proto">Im Prototyp noch nicht gebaut. Im fertigen Demo auf dem Dachboden.</p>
-      </template>
-      <template id="t-wechsel">
-        <p class="kicker">Verwaltung wechseln</p>
-        <h2 id="blatt-t">Ein Wechsel in fünf Schritten.</h2>
-        <ol class="liste">
-          <li>Angebot für Ihr Haus</li>
-          <li>Beschluss in der Eigentümerversammlung</li>
-          <li>Verwaltervertrag</li>
-          <li>Übergabe von Unterlagen, Konten und Rücklage: das erledigen wir mit der alten Verwaltung</li>
-          <li>Erster Monat mit festem Ansprechpartner</li>
-        </ol>
-      </template>
-      <template id="t-kontakt">
-        <p class="kicker">Kontakt</p>
-        <h2 id="blatt-t">Ein Mensch, der Ihr Haus kennt.</h2>
-        <p><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a><br />{site.address.street}, {site.address.zip} {site.address.city}</p>
-        <p class="klein">{site.openingHours}. Antwort auf E-Mails innerhalb eines Werktags.</p>
-      </template>
       <div id="blatt-body"></div>
     </div>
   </dialog>
+
+  <div hidden id="vorlagen">
+    <template id="t-notfall">
+      <p class="kicker rot">Notfall</p>
+      <h2 id="blatt-t">Jetzt anrufen, nicht schreiben.</h2>
+      <a class="nummer" href={`tel:${site.notdienst.replace(/\s/g, '')}`}>{site.notdienst}</a>
+      <p class="klein">Notdienst rund um die Uhr, auch am Wochenende und an Feiertagen (Demo-Nummer).</p>
+      <h3>Ein Notfall ist zum Beispiel</h3>
+      <ul class="liste"><li>Wasser läuft und hört nicht auf</li><li>Heizung im ganzen Haus aus (Oktober bis April)</li><li>Strom im ganzen Haus weg</li><li>Haustür lässt sich nicht schließen</li></ul>
+      <div class="gas"><strong>Gasgeruch?</strong> Kein Licht schalten, Fenster auf, Haus verlassen und von draußen <a href="tel:112">112</a> anrufen.</div>
+      <h3>Bis der Notdienst da ist</h3>
+      <ol class="liste"><li>Wasser: Haupthahn im Keller zudrehen, Strom im betroffenen Raum aus.</li><li>Fotos machen, das hilft uns und der Versicherung.</li><li>Nachbarn darunter Bescheid geben.</li></ol>
+    </template>
+    <template id="t-schaden">
+      <p class="kicker">Schaden melden</p><h2 id="blatt-t">In zwei Minuten gemeldet, mit Vorgangsnummer.</h2>
+      <p>Was ist passiert, wo, wie dringend, ein Foto. Ist es ein Notfall, zeigen wir Ihnen sofort die Nummer statt eines Formulars.</p>
+      <p class="proto">Formular folgt im fertigen Demo.</p>
+    </template>
+    <template id="t-wohnen">
+      <p class="kicker">Ich wohne hier</p><h2 id="blatt-t">Antworten ohne Warteschleife.</h2>
+      <p>Nebenkostenabrechnung, Kaution, Schlüssel, Umzug, Hausordnung: die häufigsten Fragen und Formulare. Bürozeiten: {site.openingHours}.</p>
+      <p class="proto">Unterseite folgt im fertigen Demo.</p>
+    </template>
+    <template id="t-eigen">
+      <p class="kicker">Eigentümer</p><h2 id="blatt-t">Passt Ihr Haus zu uns?</h2>
+      <p>Der Haus-Check wartet oben auf dem Dachboden: Art, Anzahl der Wohnungen, Ort. Sie sehen sofort Preis und ob wir Ihr Haus übernehmen.</p>
+      <button type="button" class="cta" data-goto="dachboden">Zum Haus-Check</button>
+    </template>
+    <template id="t-wechsel">
+      <p class="kicker">Verwaltung wechseln</p><h2 id="blatt-t">Ein Wechsel in fünf Schritten.</h2>
+      <ol class="liste"><li>Angebot für Ihr Haus</li><li>Beschluss in der Eigentümerversammlung</li><li>Verwaltervertrag</li><li>Übergabe von Unterlagen, Konten und Rücklage: das erledigen wir mit der alten Verwaltung</li><li>Erster Monat mit festem Ansprechpartner</li></ol>
+    </template>
+    <template id="t-kontakt">
+      <p class="kicker">Kontakt · Bürozeiten</p><h2 id="blatt-t">Ein Mensch, der Ihr Haus kennt.</h2>
+      <p><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a><br />{site.address.street}, {site.address.zip} {site.address.city}</p>
+      <p class="klein">{site.openingHours}. Antwort auf E-Mails innerhalb eines Werktags. Außerhalb der Bürozeiten: Notdienst {site.notdienst}.</p>
+    </template>
+    <template id="t-versamml">
+      <p class="kicker">Eigentümerversammlung</p><h2 id="blatt-t">Einmal im Jahr, gut vorbereitet.</h2>
+      <p>Die Einladung kommt drei Wochen vorher per Post und im Kundenportal, mit Tagesordnung, Wirtschaftsplan und Abrechnung. Das Protokoll haben Sie spätestens zwei Wochen danach.</p>
+    </template>
+    <template id="t-hausord">
+      <p class="kicker">Hausordnung</p><h2 id="blatt-t">Kurz gesagt.</h2>
+      <ul class="liste"><li>Ruhezeiten 22 bis 6 Uhr und sonntags</li><li>Treppenhaus und Flur frei halten (Fluchtweg)</li><li>Fahrräder und Kinderwagen in den Keller oder Hof</li><li>Haustür nachts geschlossen halten</li></ul>
+    </template>
+    <template id="t-muell">
+      <p class="kicker">Müllabfuhr</p><h2 id="blatt-t">Tonnen am Abend vorher raus.</h2>
+      <p>Restmüll und Bio wöchentlich, Papier und Gelber Sack alle zwei Wochen. Den Kalender für Ihr Haus finden Sie im Kundenportal.</p>
+    </template>
+    <template id="t-post">
+      <p class="kicker">Post von uns</p><h2 id="blatt-t">Was wir Ihnen schicken.</h2>
+      <ul class="liste"><li><strong>Nebenkostenabrechnung</strong> einmal im Jahr, mit Belegeinsicht auf Anfrage</li><li><strong>Einladung zur Versammlung</strong> (Eigentümer)</li><li><strong>Ankündigungen</strong>: Wartung, Ablesung, Bauarbeiten, mindestens eine Woche vorher</li></ul>
+    </template>
+    {punkte.map((pt) => (
+      <template id={`t-p-${pt.id}`}>
+        <p class="kicker">Wem gehört was?</p><h2 id="blatt-t">{pt.titel}</h2>
+        <p class="wem">{pt.wem}</p><p>{pt.text}</p>
+      </template>
+    ))}
+    <template id="t-angebot">
+      <p class="kicker">Angebot anfordern</p><h2 id="blatt-t">Ihre Angaben sind schon drin.</h2>
+      <p id="angebot-zus" class="zus"></p>
+      <p class="proto">Im fertigen Demo folgt hier das Anfrageformular mit Kontaktdaten und Datenschutz-Einwilligung.</p>
+    </template>
+  </div>
 </Base>
+
+<script is:inline define:vars={{ stopsTel, stopsPc, haus }}>
+  window.__STOPS = { tel: stopsTel, pc: stopsPc }; window.__HAUS = haus;
+</script>
 
 <style>
   :global(body) { background: #0b1226; color: #f1ece2; font-family: 'Avenir Next', 'Segoe UI', system-ui, sans-serif; }
   :global(footer) { padding: 2rem 1.25rem 3rem; color: #9aa3bb; font-size: .875rem; }
   :global(footer a) { color: #d8c8a6; }
-  .fahrt { position: relative; height: 520svh; }
+  .fahrt { position: relative; height: 2600svh; }
   .buehne { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #0b1226; }
   canvas, .erst { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .erst { transition: opacity .4s; }
   picture { position: absolute; inset: 0; }
-  .scrim { position: absolute; inset: 0 0 auto; height: 55%; background: linear-gradient(rgba(6, 12, 34, .72), rgba(6, 12, 34, 0)); pointer-events: none; transition: opacity .3s; }
-  .erst.weg { opacity: 0; }
-  .kopf { position: absolute; inset: 0 0 auto; padding: max(1.25rem, env(safe-area-inset-top)) 1.4rem 0; pointer-events: none;
-    transition: opacity .3s, transform .3s; }
-  .marke { margin: 0 0 2.2rem; font: 700 1.05rem/1.05 'Avenir Next', system-ui, sans-serif; letter-spacing: .01em; color: #f6e7c8; }
+  .erst { transition: opacity .4s; } .erst.weg { opacity: 0; }
+  .scrim { position: absolute; inset: 0 0 auto; height: 60%; transition: opacity .4s; background: linear-gradient(rgba(6, 12, 34, .72), rgba(6, 12, 34, 0)); pointer-events: none; }
+  .kopf { position: absolute; inset: 0 0 auto; padding: max(1.25rem, env(safe-area-inset-top)) 4.2rem 0 1.4rem; pointer-events: none; }
+  .marke { margin: 0 0 2.2rem; font: 700 1.05rem/1.05 'Avenir Next', system-ui, sans-serif; color: #f6e7c8; }
   .marke span { font-weight: 500; font-size: .8rem; color: #b9c2da; }
-  h1 { margin: 0; max-width: 15ch; font: 600 clamp(2rem, 9.2vw, 3.6rem)/1.04 'Iowan Old Style', 'Palatino Linotype', Georgia, serif; color: #fbf3e4;
-    text-wrap: balance; text-shadow: 0 2px 24px rgba(5, 10, 30, .6); }
+  h1 { margin: 0; max-width: 15ch; font: 600 clamp(2rem, 9.2vw, 3.6rem)/1.04 'Iowan Old Style', 'Palatino Linotype', Georgia, serif; color: #fbf3e4; text-wrap: balance; text-shadow: 0 2px 24px rgba(5, 10, 30, .6); }
   .sub { margin: 1rem 0 0; max-width: 30ch; color: #c9d0e2; font-size: 1rem; line-height: 1.45; }
-  .hinweis { position: absolute; left: 50%; transition: opacity .3s; bottom: max(1.5rem, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0;
-    display: flex; align-items: center; gap: .6rem; color: #f6e7c8; font-size: .9rem; }
+  .hinweis { position: absolute; left: 50%; bottom: max(1.5rem, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; display: flex; align-items: center; gap: .6rem; color: #f6e7c8; font-size: .9rem; }
   .hinweis span { width: 1px; height: 28px; background: linear-gradient(#f6e7c8, transparent); animation: tropf 1.6s infinite; }
   @keyframes tropf { from { transform: scaleY(.2); transform-origin: top; } to { transform: scaleY(1); transform-origin: top; } }
-  .brett { position: absolute; opacity: 0; pointer-events: none; transition: opacity .35s; }
-  .brett.an { opacity: 1; pointer-events: auto; }
-  .brett-titel { position: absolute; left: 0; right: 0; top: 12%; margin: 0; text-align: center; color: #f6e7c8; font-size: .95rem;
-    letter-spacing: .02em; text-shadow: 0 1px 10px #000; }
-  .klingel { position: absolute; top: var(--yt); left: 31%; width: 40%; height: 5.6%; transform: translateY(-50%); border: 0; border-radius: 6px;
-    background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .klingel::after { content: ''; position: absolute; right: 3%; top: 50%; width: 15%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%;
-    box-shadow: 0 0 0 2px rgba(246, 231, 200, .0); transition: box-shadow .2s, background .2s; }
+
+  .etagen { position: absolute; right: max(.6rem, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: grid; gap: 6px; z-index: 3; }
+  .etagen button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(246, 231, 200, .45); background: rgba(8, 14, 34, .55); color: #f6e7c8;
+    font: 600 .72rem system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(4px); transition: background .25s, color .25s, border-color .25s; }
+  .etagen button.an { background: #e8c48a; color: #1a1408; border-color: #e8c48a; box-shadow: 0 0 16px rgba(232, 196, 138, .55); }
+
+  .ov { position: absolute; pointer-events: none; }
+  .stopp { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; pointer-events: none; }
+  .stopp.an { opacity: 1; }
+  .stopp.an .hot { pointer-events: auto; }
+  .hot { position: absolute; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; padding: 0; }
+  .klingel::after { content: ''; position: absolute; right: 2%; top: 50%; height: 80%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; transition: box-shadow .2s, background .2s; }
   .klingel:hover::after, .klingel:focus-visible::after { box-shadow: 0 0 0 2px rgba(246, 231, 200, .9); }
   .klingel.druck::after { background: rgba(255, 210, 140, .55); box-shadow: 0 0 22px 6px rgba(255, 190, 110, .7); }
-  .klingel.an-hint::after { animation: puls 2.4s infinite; }
+  .klingel.rot::after { animation: puls 2.4s infinite; }
   @keyframes puls { 0%, 100% { box-shadow: 0 0 0 0 rgba(246, 231, 200, 0); } 50% { box-shadow: 0 0 0 3px rgba(246, 231, 200, .75); } }
-  .pc .klingel { top: var(--yp); left: 48%; width: 12.6%; height: 4.6%; }
-  .pc .brett-titel { display: none; }
-  .legende { display: none; }
-  .pc .legende { display: block; position: absolute; left: clamp(2rem, 6vw, 6rem); top: 50%; transform: translateY(-50%); width: min(30vw, 26rem);
-    opacity: 0; pointer-events: none; transition: opacity .35s; }
-  .pc .legende.an { opacity: 1; pointer-events: auto; }
-  .legende h2 { font: 600 2.4rem/1.05 'Iowan Old Style', Georgia, serif; margin: .3rem 0 1.2rem; color: #fbf3e4; text-shadow: 0 2px 20px #000; }
-  .legende ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
-  .legende li { display: grid; gap: .1rem; padding-left: .9rem; border-left: 2px solid #c9a46a; text-shadow: 0 1px 10px #000; }
-  .legende li.rot { border-color: #e0452f; }
-  .legende button { display: grid; gap: .1rem; text-align: left; background: none; border: 0; padding: .2rem 0; color: inherit; font: inherit; cursor: pointer; }
-  .legende button:hover strong, .legende button:focus-visible strong { color: #f3c98a; }
-  .legende strong { color: #fbf3e4; } .legende span { color: #c9d0e2; font-size: .95rem; }
-  .kicker-hell { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #d9b67a; }
-  .pc .kopf { padding-left: clamp(2rem, 6vw, 6rem); padding-top: 2.4rem; }
-  .pc h1 { font-size: clamp(2.6rem, 4.6vw, 4.4rem); }
+  .zettel { border-radius: 3px; outline: 2px solid rgba(246, 231, 200, 0); transition: outline-color .2s; animation: zettel 3s infinite; }
+  .zettel:hover, .zettel:focus-visible { outline-color: rgba(246, 231, 200, .9); }
+  @keyframes zettel { 0%, 100% { box-shadow: 0 0 0 0 rgba(246, 231, 200, 0); } 50% { box-shadow: 0 0 0 3px rgba(246, 231, 200, .55); } }
+  .punkt { width: 44px; height: 44px; transform: translate(-50%, -50%); }
+  .punkt::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: #e8c48a; box-shadow: 0 0 0 6px rgba(232, 196, 138, .3), 0 0 18px rgba(232, 196, 138, .8); animation: punkt 2s infinite; }
+  @keyframes punkt { 50% { box-shadow: 0 0 0 11px rgba(232, 196, 138, .12), 0 0 18px rgba(232, 196, 138, .8); } }
+  /* gestochen scharfe Beschriftung über dem gerenderten Schild (Render-Text ist bei kleiner Auflösung unscharf) */
+  .klingel .txt { position: absolute; display: flex; align-items: center; padding: 0 5%;
+    background: #ece6d8; color: #17150f; border-radius: 2px; font: 600 12px/1 'Avenir Next', system-ui, sans-serif; white-space: nowrap; overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .klingel.rot .txt { color: #a3200f; }
+  .zettel .txt { position: absolute; left: 50%; top: 0; transform: translate(-50%, -115%); white-space: nowrap; padding: .15rem .45rem; border-radius: 99px;
+    background: rgba(8, 14, 34, .78); color: #f6e7c8; font: 600 .72rem system-ui, sans-serif; }
+  .zettel[data-z='notdienst'] .txt { background: #c8321f; color: #fff; }
+  .zettel:not([data-z='notdienst']):not([data-z='briefkasten']) .txt { display: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; pointer-events: auto; }
+  .chips button { min-height: 40px; padding: 0 .8rem; border-radius: 99px; border: 1px solid rgba(246, 231, 200, .45); background: rgba(8, 14, 34, .6); color: #f6e7c8; font: 600 .85rem system-ui, sans-serif; cursor: pointer; }
+  .chips button.rot { background: #c8321f; border-color: #c8321f; color: #fff; }
+  .pc .zettel .txt { font-size: .85rem; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  .karte { position: absolute; z-index: 2; opacity: 0; pointer-events: none; transition: opacity .35s; color: #f1ece2; }
+  .karte.an { opacity: 1; pointer-events: auto; }
+  .karte h2 { font: 600 clamp(1.5rem, 6.4vw, 2.4rem)/1.08 'Iowan Old Style', Georgia, serif; margin: .25rem 0 .6rem; color: #fbf3e4; text-shadow: 0 2px 20px rgba(0, 0, 0, .7); }
+  .karte p { margin: 0; color: #d3d9e8; text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+  .kicker-hell { font-size: .78rem !important; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e3bf84 !important; }
+  .karte.unten { left: 0; right: 0; bottom: 0; padding: 4rem 4.2rem max(1.4rem, env(safe-area-inset-bottom)) 1.4rem; background: linear-gradient(transparent, rgba(5, 9, 24, .88) 40%); }
+  .karte[data-karte='klingel'] { display: none; }
+  .karte.check { left: .7rem; right: 3.9rem; bottom: max(.7rem, env(safe-area-inset-bottom)); padding: 1.1rem 1.1rem 1rem; border-radius: 14px;
+    background: rgba(14, 20, 40, .84); backdrop-filter: blur(10px); border: 1px solid rgba(232, 196, 138, .25); }
+  .karte.check h2 { font-size: 1.45rem; }
+  .karte.finale { left: 1.4rem; right: 4.2rem; top: max(1.4rem, env(safe-area-inset-top)); }
+  .karte.finale h2 { font-size: clamp(2rem, 9vw, 3.6rem); }
+  .karte small { color: #9aa3bb; }
+  .cta-reihe { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.1rem; border-radius: 8px; border: 0; background: #e8c48a; color: #1a1408;
+    font: 700 1rem system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+  .cta.hell { background: rgba(8, 14, 34, .55); color: #f6e7c8; border: 1px solid rgba(246, 231, 200, .45); }
+
+  .hc { display: grid; gap: .7rem; margin-top: .3rem; }
+  .art { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; border: 0; padding: 0; margin: 0; }
+  .art legend { font-size: .85rem; color: #c9d0e2; margin-bottom: .35rem; }
+  .art label { position: relative; }
+  .art input { position: absolute; opacity: 0; inset: 0; }
+  .art span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: .2rem .3rem; text-align: center; border-radius: 8px; font-size: .82rem; line-height: 1.15;
+    border: 1px solid rgba(246, 231, 200, .3); color: #e8e2d5; }
+  .art input:checked + span { background: #e8c48a; color: #1a1408; border-color: #e8c48a; font-weight: 700; }
+  .art input:focus-visible + span { outline: 2px solid #fff; }
+  .anz, .ort { display: grid; gap: .3rem; font-size: .85rem; color: #c9d0e2; }
+  .anz output { font: 700 1.1rem system-ui; color: #fbf3e4; justify-self: end; margin-top: -1.55rem; }
+  .anz input { width: 100%; accent-color: #e8c48a; height: 32px; }
+  .ort select { min-height: 44px; font-size: 16px; border-radius: 8px; padding: 0 .6rem; background: #f4efe4; color: #17150f; border: 0; }
+  .ergebnis { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid rgba(246, 231, 200, .2); display: grid; gap: .2rem; }
+  .urteil { font-weight: 700; color: #a9dfa4 !important; }
+  .urteil.pruefen { color: #f3c98a !important; } .urteil.nein { color: #ffab9c !important; }
+  .preis span { font: 700 1.5rem system-ui; color: #fbf3e4; }
+  .summe strong { color: #fbf3e4; }
+  .ergebnis .cta { margin-top: .6rem; }
+
   .menue { padding: 2.5rem 1.4rem 1rem; max-width: 40rem; margin: 0 auto; }
   .menue h2 { font: 600 1.6rem/1.1 'Iowan Old Style', Georgia, serif; margin: 0 0 1rem; }
   .menue ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-  .menue-btn { width: 100%; min-height: 56px; text-align: left; padding: 0 1.1rem; font: 600 1.05rem system-ui, sans-serif; color: #1a1712;
-    background: #efe6d3; border: 0; border-radius: 6px; cursor: pointer; }
+  .menue-btn { width: 100%; min-height: 56px; text-align: left; padding: 0 1.1rem; font: 600 1.05rem system-ui, sans-serif; color: #1a1712; background: #efe6d3; border: 0; border-radius: 6px; cursor: pointer; }
   .menue-btn.rot { background: #c8321f; color: #fff; }
   .proto { color: #9aa3bb; font-size: .9rem; }
-  .blatt { width: min(100%, 34rem); max-height: 88svh; margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0;
-    background: #f4efe4; color: #17150f; }
+
+  .blatt { width: min(100%, 34rem); max-height: 88svh; margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0; background: #f4efe4; color: #17150f; }
   .blatt::backdrop { background: rgba(4, 8, 22, .6); }
-  @media (min-width: 760px) { .blatt { margin: auto; border-radius: 12px; } }
   .blatt-in { position: relative; padding: 1.6rem 1.4rem 2rem; }
   .zu { position: absolute; right: .6rem; top: .5rem; width: 48px; height: 48px; font-size: 1.8rem; background: none; border: 0; cursor: pointer; color: #333; }
   .blatt :global(h2) { font: 600 1.55rem/1.15 'Iowan Old Style', Georgia, serif; margin: .2rem 2.5rem .8rem 0; }
   .blatt :global(h3) { font-size: 1rem; margin: 1.3rem 0 .4rem; }
   .blatt :global(.kicker) { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6b5a3c; }
   .blatt :global(.kicker.rot) { color: #b42a18; }
-  .blatt :global(.nummer) { display: block; margin: .4rem 0; padding: 1rem; text-align: center; border-radius: 10px; background: #c8321f; color: #fff;
-    font: 700 1.7rem/1 system-ui, sans-serif; text-decoration: none; letter-spacing: .02em; }
+  .blatt :global(.nummer) { display: block; margin: .4rem 0; padding: 1rem; text-align: center; border-radius: 10px; background: #c8321f; color: #fff; font: 700 1.7rem/1 system-ui, sans-serif; text-decoration: none; }
   .blatt :global(.gas) { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #c8321f; background: #fff; }
   .blatt :global(.liste) { padding-left: 1.2rem; margin: 0; }
   .blatt :global(.klein) { font-size: .9rem; color: #4d4639; }
+  .blatt :global(.wem) { display: inline-block; padding: .2rem .6rem; border-radius: 99px; background: #e5dcc6; font-weight: 700; font-size: .85rem; }
+  .blatt :global(.zus) { padding: .8rem 1rem; background: #fff; border-radius: 8px; }
   .blatt :global(a) { color: #8a3a12; }
-  @media (max-height: 520px) { .sub { display: none; } .pc h1 { font-size: clamp(1.8rem, 7vh, 2.6rem); } .marke { margin-bottom: 1rem; } }
-  @media (prefers-reduced-motion: reduce) { .hinweis span { animation: none; } }
+  .blatt :global(.cta) { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.1rem; border-radius: 8px; border: 0; background: #1a2238; color: #f6e7c8; font: 700 1rem system-ui; cursor: pointer; }
+
+  .pc .kopf { padding-left: clamp(2rem, 6vw, 6rem); padding-top: 2.4rem; }
+  .pc h1 { font-size: clamp(2.6rem, 4.6vw, 4.4rem); }
+  .pc .karte[data-karte='klingel'] { display: block; left: clamp(2rem, 6vw, 6rem); top: 50%; transform: translateY(-50%); width: min(30vw, 26rem); }
+  .pc .karte.unten { left: clamp(2rem, 6vw, 6rem); right: auto; bottom: 3rem; width: min(34vw, 30rem); padding: 1.4rem 1.6rem; border-radius: 14px; background: rgba(8, 13, 32, .72); backdrop-filter: blur(8px); }
+  .pc .karte.check { left: auto; right: 6rem; top: 50%; bottom: auto; transform: translateY(-50%); width: 25rem; }
+  .pc .karte.finale { left: clamp(2rem, 6vw, 6rem); top: 3rem; width: min(46vw, 40rem); }
+  .pc .etagen { right: 1.5rem; }
+  .pc .mobil-nur { display: none; }
+  .legende { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+  .legende li { padding-left: .9rem; border-left: 2px solid #c9a46a; }
+  .legende li.rot { border-color: #e0452f; }
+  .legende button { display: grid; gap: .1rem; text-align: left; background: none; border: 0; padding: .2rem 0; color: inherit; font: inherit; cursor: pointer; text-shadow: 0 1px 10px #000; }
+  .legende button:hover strong { color: #f3c98a; }
+  .legende strong { color: #fbf3e4; } .legende span { color: #c9d0e2; font-size: .95rem; }
+  @media (max-height: 520px) { .sub { display: none; } .pc h1 { font-size: clamp(1.8rem, 7vh, 2.6rem); } .marke { margin-bottom: 1rem; }
+    .pc .karte.check { top: .6rem; bottom: .6rem; transform: none; overflow: auto; } }
+  @media (prefers-reduced-motion: reduce) { .hinweis span, .klingel.rot::after, .zettel, .punkt::before { animation: none; } }
 </style>
 
 <script>
+  type Stops = { frames: number; stops: Record<string, number>; hot: any };
+  const STOPS = (window as any).__STOPS as { tel: Stops; pc: Stops };
+  const HAUS = (window as any).__HAUS;
   const sec = document.getElementById('fahrt')!;
-  const cv = document.getElementById('cv') as HTMLCanvasElement;
-  const ctx = cv.getContext('2d')!;
+  const buehne = document.getElementById('buehne')!;
+  const cv = document.getElementById('cv') as HTMLCanvasElement; const ctx = cv.getContext('2d')!;
   const erst = document.querySelector('.erst') as HTMLImageElement;
-  const kopf = document.getElementById('kopf')!;
-  const brett = document.getElementById('brett')!;
-  const N = Number(sec.dataset.frames);
-  const buehne = sec.querySelector('.buehne')!; const legende = document.getElementById('legende')!;
-  const hinweis = document.getElementById('hinweis')!; const scrim = sec.querySelector('.scrim') as HTMLElement;
-  const isPC = () => innerWidth / innerHeight >= 1;
-  let mode = isPC() ? 'pc' : 'tel';
-  let src = `${sec.dataset.base}${mode}/`;
-  let imgs: (HTMLImageElement | null)[] = new Array(N).fill(null);
-  let IW = mode === 'pc' ? 960 : 540, IH = mode === 'pc' ? 540 : 960;
-  buehne.classList.toggle('pc', mode === 'pc');
-  let cur = -1, want = 0;
+  const ov = document.getElementById('ov')!;
+  const kopf = document.getElementById('kopf')!, hinweis = document.getElementById('hinweis')!, scrim = document.getElementById('scrim')!;
+  const STEP = 2;
+  const ORDER = ['klingel', 'aushang', 'treppe', 'dachboden', 'dach'];
 
-  // Laden: erst jedes 6. Bild (grobe Fahrt sofort), dann die übrigen
-  const order: number[] = [];
-  function buildOrder() { for (let i = 0; i < N; i += 6) order.push(i); for (let i = 0; i < N; i++) if (!order.includes(i)) order.push(i); }
-  buildOrder();
-  let q = 0;
-  function loadNext() {
-    if (q >= order.length) return;
+  let mode: 'tel' | 'pc' = innerWidth / innerHeight >= 1 ? 'pc' : 'tel';
+  let S: Stops = STOPS[mode];
+  let IW = 0, IH = 0;
+  let imgs: (HTMLImageElement | null)[] = [];
+  let order: number[] = []; let q = 0; let gen = 0;
+
+  // Zeitleiste: Fahrt-Abschnitte + Halte an den Stopps (Einheit: Bildschirmhöhen)
+  const HOLD = 1.1, PER_FRAME = 0.045;
+  type Seg = { a: number; b: number; f0: number; f1: number; stop?: string };
+  let segs: Seg[] = []; let total = 0;
+  function timeline() {
+    segs = []; let pos = 0.6; let prev = 0;
+    segs.push({ a: 0, b: pos, f0: 0, f1: 0 });
+    for (const id of ORDER) {
+      const f = S.stops[id]; const len = (f - prev) * PER_FRAME;
+      segs.push({ a: pos, b: pos + len, f0: prev, f1: f }); pos += len;
+      segs.push({ a: pos, b: pos + HOLD, f0: f, f1: f, stop: id }); pos += HOLD; prev = f;
+    }
+    total = pos; sec.style.height = `${(total + 1) * 100}svh`;
+  }
+  function frameAt(u: number): { f: number; stop?: string } {
+    for (const s of segs) if (u <= s.b) { const t = s.b > s.a ? (u - s.a) / (s.b - s.a) : 0; return { f: s.f0 + (s.f1 - s.f0) * t, stop: s.stop }; }
+    const last = segs[segs.length - 1]; return { f: last.f1, stop: last.stop };
+  }
+  function scrollToStop(id: string) {
+    const s = segs.find((x) => x.stop === id); if (!s) return;
+    const y = sec.offsetTop + ((s.a + s.b) / 2) * innerHeight;
+    scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  function setup() {
+    gen++; S = STOPS[mode]; IW = mode === 'pc' ? 768 : 360; IH = mode === 'pc' ? 432 : 640;
+    const n = Math.floor(S.frames / STEP) + 1; imgs = new Array(n).fill(null);
+    const pri = [0, ...ORDER.map((id) => S.stops[id] / STEP)];
+    order = [...pri]; for (let i = 0; i < n; i += 4) if (!order.includes(i)) order.push(i);
+    for (let i = 0; i < n; i++) if (!order.includes(i)) order.push(i);
+    q = 0; buehne.classList.toggle('pc', mode === 'pc');
+    for (let k = 0; k < 4; k++) loadNext(gen);
+    timeline(); placeHot();
+  }
+  function loadNext(g: number) {
+    if (g !== gen || q >= order.length) return;
     const i = order[q++]; const im = new Image(); im.decoding = 'async';
-    const set = imgs;
-    im.onload = () => { set[i] = im; if (set === imgs && Math.abs(i - want) < 3) draw(true); loadNext(); };
-    im.onerror = loadNext;
-    im.src = `${src}${String(i + 1).padStart(4, '0')}.webp`;
+    im.onload = () => { if (g !== gen) return; imgs[i] = im; if (Math.abs(i - want) < 3) draw(true); loadNext(g); };
+    im.onerror = () => loadNext(g);
+    im.src = `${sec.dataset.base}${mode}/${String(i * STEP).padStart(4, '0')}.webp`;
   }
-  for (let k = 0; k < 4; k++) loadNext();
-
-  function cover() {
-    const w = innerWidth, h = innerHeight; const s = Math.max(w / IW, h / IH);
-    return { s, x: (w - IW * s) / 2, y: (h - IH * s) / 2 };
-  }
-  function size() {
-    const m = isPC() ? 'pc' : 'tel';
-    if (m !== mode) { mode = m; src = `${sec.dataset.base}${mode}/`; imgs = new Array(N).fill(null); IW = mode === 'pc' ? 960 : 540; IH = mode === 'pc' ? 540 : 960;
-      buehne.classList.toggle('pc', mode === 'pc'); order.length = 0; buildOrder(); q = 0; for (let k = 0; k < 4; k++) loadNext(); }
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const c = cover(); Object.assign(brett.style, { left: c.x + 'px', top: c.y + 'px', width: IW * c.s + 'px', height: IH * c.s + 'px' });
-    cur = -1; draw(true);
-  }
-  function nearest(i: number) {
-    for (let d = 0; d < N; d++) { if (imgs[i - d]) return i - d; if (imgs[i + d]) return i + d; }
-    return -1;
-  }
+  function cover() { const w = innerWidth, h = innerHeight; const s = Math.max(w / IW, h / IH); return { s, x: (w - IW * s) / 2, y: (h - IH * s) / 2 }; }
+  let cur = -1, want = 0;
+  function nearest(i: number) { for (let d = 0; d < imgs.length; d++) { if (imgs[i - d]) return i - d; if (imgs[i + d]) return i + d; } return -1; }
   function draw(force = false) {
     const i = nearest(want); if (i < 0 || (i === cur && !force)) return;
     cur = i; const c = cover(); ctx.drawImage(imgs[i]!, c.x, c.y, IW * c.s, IH * c.s);
-    if (!erst.classList.contains('weg')) erst.classList.add('weg');
+    erst.classList.add('weg');
   }
+  function size() {
+    const m = innerWidth / innerHeight >= 1 ? 'pc' : 'tel';
+    const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (m !== mode) { mode = m; setup(); }
+    const c = cover(); Object.assign(ov.style, { left: c.x + 'px', top: c.y + 'px', width: IW * c.s + 'px', height: IH * c.s + 'px' });
+    cur = -1; draw(true); onScroll(); requestAnimationFrame(fitLabels);
+  }
+  function placeHot() {
+    const H = S.hot;
+    ov.querySelectorAll<HTMLElement>('.klingel').forEach((el) => {
+      const k = H.klingel[+el.dataset.i!]; const u = k.u || k, l = k.l || u; box(el, u);
+      const t = el.querySelector<HTMLElement>('.txt')!; const w = u[2] - u[0], h = u[3] - u[1];
+      Object.assign(t.style, { left: ((l[0] - u[0]) / w) * 100 + '%', width: ((l[2] - l[0]) / w) * 100 + '%', top: ((l[1] - u[1]) / h) * 100 + '%', height: ((l[3] - l[1]) / h) * 100 + '%' });
+    });
+    requestAnimationFrame(fitLabels);
+    ov.querySelectorAll<HTMLElement>('.zettel').forEach((el) => box(el, H.aushang[el.dataset.z!]));
+    ov.querySelectorAll<HTMLElement>('.punkt').forEach((el) => { const p = H.treppe[el.dataset.p!]; el.style.left = p[0] * 100 + '%'; el.style.top = p[1] * 100 + '%';
+      el.hidden = p[0] < 0.03 || p[0] > 0.97 || p[1] < 0.03 || p[1] > 0.97; });
+  }
+  // Schrift so groß wie möglich, aber ohne Abschneiden
+  function fitLabels() {
+    ov.querySelectorAll<HTMLElement>('.klingel .txt').forEach((t) => {
+      const h = t.clientHeight; if (!h) return; let fs = h * 0.62; t.style.fontSize = fs + 'px';
+      let guard = 0; while (t.scrollWidth > t.clientWidth + 1 && guard++ < 30) { fs *= 0.93; t.style.fontSize = fs + 'px'; }
+    });
+  }
+  function box(el: HTMLElement, r: number[]) {
+    const x0 = Math.max(0, r[0]), x1 = Math.min(1, r[2]);
+    Object.assign(el.style, { left: x0 * 100 + '%', top: r[1] * 100 + '%', width: (x1 - x0) * 100 + '%', height: (r[3] - r[1]) * 100 + '%' });
+  }
+
+  let aktiv = '-';
   function onScroll() {
-    const r = sec.getBoundingClientRect(); const total = sec.offsetHeight - innerHeight;
-    const p = Math.min(1, Math.max(0, -r.top / total));
-    // letzte 15 % der Strecke: Kamera steht, Klingelbrett ist bedienbar
-    want = Math.round(Math.min(1, p / 0.85) * (N - 1));
-    const fade = String(Math.max(0, 1 - p * 5));
-    kopf.style.opacity = fade; hinweis.style.opacity = fade; scrim.style.opacity = fade; kopf.style.transform = `translateY(${-p * 120}px)`;
-    const an = p > 0.84; brett.classList.toggle('an', an); legende.classList.toggle('an', an);
-    [...brett.querySelectorAll('button'), ...legende.querySelectorAll('button')].forEach((b) => ((b as HTMLButtonElement).tabIndex = an ? 0 : -1));
-    legende.setAttribute('aria-hidden', String(!an));
-    brett.setAttribute('aria-hidden', String(!an));
+    const u = Math.max(0, (scrollY - sec.offsetTop) / innerHeight);
+    const { f, stop } = frameAt(u);
+    want = Math.round(f / STEP);
+    const fade = Math.max(0, 1 - u / 0.9);
+    kopf.style.opacity = hinweis.style.opacity = String(fade);
+    scrim.style.opacity = String(stop === 'dach' ? 1 : fade);
+    const id = stop || '';
+    if (id !== aktiv) {
+      aktiv = id;
+      document.querySelectorAll<HTMLElement>('[data-stopp]').forEach((el) => el.classList.toggle('an', el.dataset.stopp === id));
+      document.querySelectorAll<HTMLElement>('[data-karte]').forEach((el) => {
+        const an = el.dataset.karte === id; el.classList.toggle('an', an); el.setAttribute('aria-hidden', String(!an));
+        el.querySelectorAll<HTMLElement>('button, input, select, a').forEach((b) => (b.tabIndex = an ? 0 : -1));
+      });
+      ov.querySelectorAll<HTMLElement>('.hot').forEach((b) => (b.tabIndex = b.closest('.stopp')!.classList.contains('an') ? 0 : -1));
+    }
+    let reached = '';
+    for (const s of segs) if (s.stop && u >= s.a - 0.6) reached = s.stop;
+    document.querySelectorAll<HTMLElement>('.etagen button').forEach((b) => b.classList.toggle('an', b.dataset.goto === reached));
     requestAnimationFrame(() => draw());
   }
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', size);
-  size(); onScroll();
-  // Hinweis-Puls auf "Notfall", sobald das Brett da ist
-  brett.querySelector('.klingel')?.classList.add('an-hint');
+  setup(); size();
 
-  const dlg = document.getElementById('blatt') as HTMLDialogElement;
-  const body = document.getElementById('blatt-body')!;
-  document.querySelectorAll<HTMLButtonElement>('[data-sheet]').forEach((b) => b.addEventListener('click', () => {
-    b.classList.add('druck'); setTimeout(() => b.classList.remove('druck'), 450);
-    const t = document.getElementById('t-' + b.dataset.sheet) as HTMLTemplateElement;
-    body.replaceChildren(t.content.cloneNode(true));
-    setTimeout(() => dlg.showModal(), b.classList.contains('klingel') ? 280 : 0);
-  }));
-  dlg.addEventListener('click', (e) => { if (e.target === dlg || (e.target as HTMLElement).closest('[data-close]')) dlg.close(); });
+  // Haus-Check (Eingaben bleiben in sessionStorage erhalten)
+  const hc = document.getElementById('hc') as HTMLFormElement;
+  const KEY = 'treppauf-hc';
+  try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s) { (hc.elements.namedItem('einheiten') as HTMLInputElement).value = s.n; (hc.elements.namedItem('ort') as HTMLSelectElement).value = s.ort;
+    hc.querySelectorAll<HTMLInputElement>('input[name=art]').forEach((r) => (r.checked = r.value === s.art)); } } catch {}
+  const eur = (v: number) => v.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
+  function rechne() {
+    const art = (hc.querySelector('input[name=art]:checked') as HTMLInputElement).value;
+    const n = +(hc.elements.namedItem('einheiten') as HTMLInputElement).value;
+    const ort = HAUS.orte.find((o: any) => o.id === (hc.elements.namedItem('ort') as HTMLSelectElement).value);
+    const A = HAUS.arten.find((a: any) => a.id === art);
+    document.getElementById('hc-n')!.textContent = String(n);
+    let satz = A.ab; for (const st of A.staffel) if (n >= st.ab) satz = st.preis;
+    const summe = Math.max(A.mindest, satz * n);
+    const u = document.getElementById('hc-urteil')!;
+    u.classList.remove('pruefen', 'nein');
+    if (!ort.drin) { u.textContent = 'Leider außerhalb unseres Gebiets.'; u.classList.add('nein'); }
+    else if (n < A.minEinheiten) { u.textContent = `Wir prüfen gern: unter ${A.minEinheiten} Wohnungen nur auf Anfrage.`; u.classList.add('pruefen'); }
+    else u.textContent = `Passt. Wir haben aktuell Kapazität in ${ort.label}.`;
+    document.getElementById('hc-preis')!.textContent = 'ab ' + eur(satz);
+    document.getElementById('hc-summe')!.textContent = eur(summe);
+    try { sessionStorage.setItem(KEY, JSON.stringify({ art, n, ort: ort.id })); } catch {}
+    return { A, n, ort, satz, summe };
+  }
+  hc.addEventListener('input', rechne); rechne();
+
+  const dlg = document.getElementById('blatt') as HTMLDialogElement; const body = document.getElementById('blatt-body')!;
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const g = t.closest<HTMLElement>('[data-goto]');
+    if (g) { if (dlg.open) dlg.close(); scrollToStop(g.dataset.goto!); return; }
+    const b = t.closest<HTMLElement>('[data-sheet]');
+    if (b) {
+      b.classList.add('druck'); setTimeout(() => b.classList.remove('druck'), 450);
+      const tpl = document.getElementById('t-' + b.dataset.sheet) as HTMLTemplateElement; if (!tpl) return;
+      body.replaceChildren(tpl.content.cloneNode(true));
+      if (b.dataset.sheet === 'angebot') { const r = rechne(); body.querySelector('#angebot-zus')!.textContent = `${r.A.label}, ${r.n} Wohnungen, ${r.ort.label}: ab ${eur(r.satz)} je Wohnung, ca. ${eur(r.summe)} im Monat (brutto).`; }
+      setTimeout(() => dlg.showModal(), b.classList.contains('klingel') ? 260 : 0);
+      return;
+    }
+    if (t === dlg || t.closest('[data-close]')) dlg.close();
+  });
 </script>

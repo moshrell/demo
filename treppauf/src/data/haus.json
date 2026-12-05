@@ -1,0 +1,19 @@
+{
+  "arten": [
+    { "id": "weg", "label": "WEG (Eigentümer­gemeinschaft)", "ab": 38, "minEinheiten": 6, "mindest": 330, "staffel": [{ "ab": 10, "preis": 34 }, { "ab": 25, "preis": 31 }, { "ab": 50, "preis": 29 }] },
+    { "id": "miet", "label": "Mietshaus", "ab": 35, "minEinheiten": 4, "mindest": 280, "staffel": [{ "ab": 10, "preis": 31 }, { "ab": 25, "preis": 28 }] },
+    { "id": "sev", "label": "Einzelne Wohnung", "ab": 39, "minEinheiten": 1, "mindest": 39, "staffel": [] }
+  ],
+  "orte": [
+    { "id": "hannover", "label": "Hannover", "drin": true },
+    { "id": "langenhagen", "label": "Langenhagen", "drin": true },
+    { "id": "garbsen", "label": "Garbsen", "drin": true },
+    { "id": "laatzen", "label": "Laatzen", "drin": true },
+    { "id": "hemmingen", "label": "Hemmingen", "drin": true },
+    { "id": "ronnenberg", "label": "Ronnenberg", "drin": true },
+    { "id": "seelze", "label": "Seelze", "drin": true },
+    { "id": "gehrden", "label": "Gehrden", "drin": true },
+    { "id": "barsinghausen", "label": "Barsinghausen", "drin": true },
+    { "id": "andere", "label": "Anderer Ort", "drin": false }
+  ]
+}

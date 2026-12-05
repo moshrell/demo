@@ -7,7 +7,7 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ap = argparse.ArgumentParser()
 ap.add_argument('--out', default='/tmp/tp'); ap.add_argument('--fmt', default='tel')
-ap.add_argument('--samples', type=int, default=40); ap.add_argument('--frames', type=int, default=72); ap.add_argument('--res', type=int, default=540); ap.add_argument('--save', default='')
+ap.add_argument('--samples', type=int, default=40); ap.add_argument('--still', default='72'); ap.add_argument('--frames', type=int, default=0); ap.add_argument('--res', type=int, default=540); ap.add_argument('--start', type=int, default=-1); ap.add_argument('--end', type=int, default=-1); ap.add_argument('--save', default='')
 A = ap.parse_args(argv)
 random.seed(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -193,6 +193,7 @@ md = arc.modifiers.new('c', 'BOOLEAN'); md.object = ac; md.operation = 'DIFFEREN
 box('schluss', (0.24, 0.2, 0.36), (0, -0.1, DH + DW/2 + 0.1), 'stuck', 0.015)
 for s in (-1, 1):
     box(f'laib{s}', (0.04, REC, DH + DW/2), (s * (DW/2 - 0.02), REC/2, (DH + DW/2)/2), 'putz')
+_pre_door = set(bpy.data.objects.keys())
 for s in (-1, 1):
     x0 = s * DW/4
     box(f'fl{s}', (DW/2 - 0.012, 0.07, DH), (x0, REC, DH/2), 'lack', 0.006)
@@ -209,6 +210,16 @@ for s in (-1, 1):
         box(f'kas{s}{zc}', (DW/2 - 0.3, 0.03, 0.36), (x0, REC - 0.045, zc), 'lack', 0.015, 3)
     cyl(f'knauf{s}', 0.024, 0.07, (s * 0.1, REC - 0.07, 1.12), 'messing', verts=32)
 box('briefschlitz', (0.28, 0.02, 0.055), (DW/4, REC - 0.04, 1.3), 'messing', 0.004)
+HINGE = {}
+for s_ in (-1, 1):
+    bpy.ops.object.empty_add(location=(s_ * DW/2, REC, 0)); HINGE[s_] = bpy.context.object; HINGE[s_].name = f'hinge{s_}'
+bpy.context.view_layer.update()
+for nm in set(bpy.data.objects.keys()) - _pre_door:
+    ob = bpy.data.objects[nm]
+    if ob.name.startswith('hinge'): continue
+    cx = ob.location.x if ob.type != 'MESH' else sum((ob.matrix_world @ Vector(v)).x for v in ob.bound_box) / 8
+    h = HINGE[-1] if cx < 0 else HINGE[1]
+    ob.parent = h; ob.matrix_parent_inverse = h.matrix_world.inverted()
 box('kaempfer', (DW, 0.1, 0.09), (0, REC - 0.01, DH), 'lack', 0.008)
 og = cyl('oberlicht', DW/2 - 0.02, 0.012, (0, REC, DH), 'milch', verts=64)
 oc = box('olc', (DW, 0.3, DW), (0, REC, DH - DW/2), 'milch')
@@ -219,10 +230,6 @@ for i in range(7):
                                     rotation=(0, -a + math.pi/2, 0))
     o = bpy.context.object; o.scale = (0.022, 0.03, DW/2 - 0.04); o.data.materials.append(M['lack'])
 cyl('nabe', 0.12, 0.04, (0, REC - 0.02, DH + 0.02), 'lack', verts=32)
-box('flur_back', (3, 0.1, 4.5), (0, REC + 4, 2), 'putz'); box('flur_l', (0.1, 4, 4.5), (-1.4, REC + 2, 2), 'putz')
-box('flur_r', (0.1, 4, 4.5), (1.4, REC + 2, 2), 'putz'); box('flur_d', (3, 4, 0.1), (0, REC + 2, 4.0), 'putz')
-bpy.ops.object.light_add(type='POINT', location=(0, REC + 1.6, 3.3)); L = bpy.context.object
-L.data.energy = 220; L.data.color = (1.0, 0.66, 0.36); L.data.shadow_soft_size = 0.3
 for i, (w, d) in enumerate([(2.7, 1.0), (2.3, 0.68), (2.0, 0.36)]):
     box(f'stufe{i}', (w, d, 0.16), (0, -d/2 + REC - 0.02, -0.08 + i * 0.155 + 0.08), 'sand', 0.012)
 
@@ -236,7 +243,7 @@ def window(name, x, zb, w, h, room, recess=0.24, frame_mat='stuck', hood=None, s
     box(f'{name}_mv', (0.05, 0.055, h), (x, yb, zb + h/2), 'fenster')
     box(f'{name}_mh', (w, 0.055, 0.05), (x, yb, zb + h * 0.72), 'fenster')
     box(f'{name}_glas', (w - 0.08, 0.008, h - 0.08), (x, yb + 0.02, zb + h/2), 'glas')
-    box(f'{name}_raum', (w + 0.8, 0.05, h + 0.6), (x, yb + 1.6, zb + h/2), room)
+    box(f'{name}_raum', (w + 0.4, 0.05, h + 0.6), (x, yb + 1.6, zb + h/2), room)
     if room != 'raum_dunkel':
         for side in (-1, 1):
             bpy.ops.mesh.primitive_plane_add(size=1, location=(x + side * (w/2 - 0.12), yb + 0.25, zb + h/2), rotation=(math.pi/2, 0, 0))
@@ -307,12 +314,7 @@ for i in range(int(W / 0.16)):
 zz += 0.1
 for i, (proj, h) in enumerate([(0.36, 0.06), (0.5, 0.14), (0.56, 0.05)]):
     box(f'hgo{i}', (W, proj, h), (0, -proj/2 + 0.05, zz + h/2), 'stuck', 0.012); zz += h
-bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 1.6, zz + 1.1), rotation=(math.radians(-55), 0, 0))
-roof = bpy.context.object; roof.scale = (W, 4.0, 1); roof.data.materials.append(M['schiefer'])
-box('gaube', (1.5, 1.2, 1.4), (2.5, 0.75, zz + 0.75), 'putz', 0.01)
-box('gaube_dach', (1.75, 1.4, 0.12), (2.5, 0.7, zz + 1.5), 'schiefer', 0.01)
-box('gaube_fen', (0.9, 0.05, 0.9), (2.5, 0.14, zz + 0.75), 'raum_warm')
-
+EAVE_Z = zz
 apply_cuts(wall)
 
 for side, mat, h, off in [(-1, 'nachbarA', ZT + 0.6, 0.1), (1, 'nachbarB', ZT - 0.6, -0.05)]:
@@ -359,32 +361,34 @@ laterne(-1.35); laterne(1.35)
 box('nr', (0.28, 0.015, 0.21), (-1.35, -0.012, 1.95), 'email', 0.012)
 txt('17', (-1.35, -0.021, 1.95), 0.15, 'weiss')
 
-KX, KZ = 1.35, 1.42; PW, PH = 0.17, 0.54
+KX, KZ = 1.35, 1.42; PW, PH = 0.23, 0.54
 box('kb', (PW, 0.016, PH), (KX, -0.009, KZ), 'messing', 0.006)
 for r in range(4):
     for c in range(5):
-        cyl(f'gr{r}{c}', 0.0034, 0.004, (KX - 0.04 + c * 0.02, -0.0175, KZ + PH/2 - 0.05 - r * 0.018), 'tinte', verts=12)
-cyl('kam1', 0.013, 0.006, (KX + 0.045, -0.018, KZ + PH/2 - 0.075), 'eisen', verts=32)
-cyl('kam2', 0.007, 0.007, (KX + 0.045, -0.02, KZ + PH/2 - 0.075), 'tinte', verts=24)
+        cyl(f'gr{r}{c}', 0.0034, 0.004, (KX - 0.06 + c * 0.02, -0.0175, KZ + PH/2 - 0.05 - r * 0.018), 'tinte', verts=12)
+cyl('kam1', 0.013, 0.006, (KX + 0.07, -0.018, KZ + PH/2 - 0.075), 'eisen', verts=32)
+cyl('kam2', 0.007, 0.007, (KX + 0.07, -0.02, KZ + PH/2 - 0.075), 'tinte', verts=24)
 NAMES = ['Notfall', 'Schaden melden', 'Ich wohne hier', 'Eigentümer', 'Verwaltung wechseln', 'Kontakt', 'Ahlborn Hausverwaltung']
 for i, n in enumerate(NAMES):
     z = KZ + PH/2 - 0.135 - i * 0.054
-    box(f'lab{i}', (0.105, 0.003, 0.031), (KX - 0.022, -0.0175, z), 'label')
-    txt(n, (KX - 0.072, -0.0195, z), 0.0112 if len(n) < 20 else 0.0085, 'tinte', align='LEFT')
-    cyl(f'bring{i}', 0.0135, 0.004, (KX + 0.055, -0.018, z), 'eisen', verts=32)
-    cyl(f'b{i}', 0.0105, 0.006, (KX + 0.055, -0.0205, z), 'led_rot' if i == 0 else 'messing', verts=32)
+    box(f'lab{i}', (0.155, 0.003, 0.033), (KX - 0.022, -0.0175, z), 'label')
+    txt(n, (KX - 0.094, -0.0195, z), 0.0135 if len(n) < 20 else 0.0105, 'tinte', align='LEFT')
+    cyl(f'bring{i}', 0.0135, 0.004, (KX + 0.08, -0.018, z), 'eisen', verts=32)
+    cyl(f'b{i}', 0.0105, 0.006, (KX + 0.08, -0.0205, z), 'led_rot' if i == 0 else 'messing', verts=32)
 
 # Anbauteile sitzen auf der Rustika-Oberfläche (Quader stehen ~6 cm vor)
 for nm in set(bpy.data.objects.keys()) - _before:
     bpy.data.objects[nm].location.y -= 0.062
+import os
+exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P') + 1])), 'inside.py')).read())
 world = bpy.data.worlds.new('w'); S.world = world; world.use_nodes = True
 wn = world.node_tree; bg = wn.nodes['Background']
 tcw = wn.nodes.new('ShaderNodeTexCoord'); sep = wn.nodes.new('ShaderNodeSeparateXYZ')
 wn.links.new(tcw.outputs['Generated'], sep.inputs[0])
 rw = wn.nodes.new('ShaderNodeValToRGB'); el = rw.color_ramp.elements
-el[0].position = 0.5; el[0].color = (0.34, 0.30, 0.40, 1)      # Horizont: Restlicht, leicht violett
+el[0].position = 0.5; el[0].color = (0.13, 0.09, 0.10, 1)      # Horizont: Restlicht, leicht violett
 el[1].position = 0.85; el[1].color = (0.012, 0.03, 0.10, 1)   # Zenit: tiefes Blau
-e2 = rw.color_ramp.elements.new(0.58); e2.color = (0.10, 0.15, 0.34, 1)
+e2 = rw.color_ramp.elements.new(0.54); e2.color = (0.04, 0.06, 0.17, 1)
 wn.links.new(sep.outputs['Z'], rw.inputs['Fac']); wn.links.new(rw.outputs['Color'], bg.inputs['Color'])
 bg.inputs['Strength'].default_value = 1.0
 lp = wn.nodes.new('ShaderNodeLightPath'); mx = wn.nodes.new('ShaderNodeMixShader'); bg2 = wn.nodes.new('ShaderNodeBackground')
@@ -402,39 +406,101 @@ bpy.ops.object.camera_add(); cam = bpy.context.object; S.camera = cam; cam.data.
 def aim(loc, tgt, lens, focus, f=4.0):
     cam.location = loc; cam.data.lens = lens; cam.data.dof.focus_distance = focus; cam.data.dof.aperture_fstop = f
     cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
-SHOTS = {  # (Kameraort, Ziel, Brennweite, Fokus, Blende)
-    'tel':      ((0.9, -8.8, 1.0), (0.2, 0, 6.6), 18, 8.8, 8),
-    'telclose': ((1.16, -0.62, 1.5), (1.35, -0.06, 1.44), 30, 0.6, 2.0),
-    'pc':       ((-2.2, -10.5, 1.3), (0.6, 0, 5.2), 22, 10.0, 8),
-    'pcclose':  ((0.95, -0.96, 1.52), (1.3, -0.06, 1.42), 28, 0.95, 2.4),
-}
+# ---- Modifikatoren/Texte einbacken: sonst rechnet Blender Booleans in jedem Frame neu ----
+bpy.ops.object.select_all(action='DESELECT')
+_conv = [o for o in S.objects if o.type in ('MESH', 'CURVE', 'FONT') and not o.hide_viewport and (o.modifiers or o.type != 'MESH')]
+for o in _conv: o.select_set(True)
+if _conv:
+    bpy.context.view_layer.objects.active = _conv[0]; bpy.ops.object.convert(target='MESH')
+for o in [o for o in S.objects if o.type == 'MESH' and o.hide_viewport]: bpy.data.objects.remove(o)
+# ================= Kamerafahrt (ganzer Weg) =================
+# Keyframes: (Frame, Ort, Ziel, Brennweite, Fokus, Blende[, {fmt: (Ort, Ziel, Brennweite)}])
+KB = (1.35, -0.06 - 0.062 + 0.0, 1.42)   # Klingelbrett-Mitte (inkl. Rustika-Versatz)
+KEYS = [
+    (1,   (0.9, -8.8, 1.0),   (0.2, 0, 6.6),     18, 8.8, 8),
+    (40,  (0.7, -3.6, 1.35),  (0.6, 0, 2.2),     24, 3.6, 5),
+    (72,  (KB[0], KB[1] - 0.53, KB[2]), KB,        30, 0.53, 2.8, {'pc': ((KB[0] - 0.2, KB[1] - 1.05, KB[2]), (KB[0] - 0.2, KB[1], KB[2]), 30)}),
+    (90,  (0.55, -1.7, 1.65), (0.0, 1.0, 1.6),   24, 2.4, 5),
+    (106, (0.0, 0.25, 1.75),  (0.0, 4.0, 1.6),   22, 3.0, 6),
+    (122, (-0.4, 2.2, 1.7),   (1.6, 3.2, 1.55),  22, 2.2, 5),
+    (134, (-0.95, 2.95, 1.62), (HX, 2.95, 1.6),  22, 2.5, 5, {'pc': ((-1.0, 2.75, 1.62), (HX, 2.75, 1.6), 20)}),
+    (152, (0.0, 4.8, 1.75),   (0.0, 9.0, 2.0),   22, 4.0, 6),
+    (170, (0.0, 8.7, 1.9),    (0.0, 9.3, 6.0),   18, 4.0, 8),
+    (194, (0.2, 9.6, LV[1] + 1.65), (-1.0, 7.1, LV[1] + 1.25), 20, 3.0, 6),
+    (214, (0.0, 9.3, LV[1] + 3.2), (0.0, 9.3, 14.0), 16, 5.0, 8),
+    (246, (0.0, 9.3, LA - 1.4), (0.0, 9.4, LA + 3.0), 16, 4.0, 8),
+    (264, (0.0, 9.3, LA + 1.5), (0.0, 5.0, LA + 1.8), 18, 4.0, 8),
+    (282, (0.4, 7.6, LA + 1.55), (0.0, 2.6, LA + 1.6), 18, 4.5, 6),
+    (300, (0.0, 2.75, LA + 1.75), (0.0, -2.0, SKY_Z + 0.9), 20, 2.5, 6),
+    (316, (0.0, 1.0, SKY_Z + 0.25), (0.0, -20.0, SKY_Z - 2.0), 22, 8.0, 8),
+    (336, (0.0, -1.3, SKY_Z + 1.3), (0.0, -60.0, 4.0), 22, 30.0, 8),
+]
+STOPS = {'klingel': 72, 'aushang': 134, 'treppe': 194, 'dachboden': 282, 'dach': 336}
+vert = A.fmt.startswith('tel'); fmt_key = 'tel' if vert else 'pc'
 fly = A.fmt.endswith('fly')
-if fly:
-    a, b = ('tel', 'telclose') if A.fmt.startswith('tel') else ('pc', 'pcclose')
-    vert = A.fmt.startswith('tel')
-    S.render.resolution_x, S.render.resolution_y = (A.res, int(A.res * 16/9)) if vert else (int(A.res * 16/9), A.res)
-    bpy.ops.object.empty_add(location=SHOTS[a][1]); tgt = bpy.context.object
-    tc_ = cam.constraints.new('TRACK_TO'); tc_.target = tgt; tc_.track_axis = 'TRACK_NEGATIVE_Z'; tc_.up_axis = 'UP_Y'
-    N = A.frames; S.frame_start, S.frame_end = 1, N
-    # Zwischenpunkt: erst auf die Tür zu, dann seitlich zum Klingelbrett
-    mid_loc = (0.7, -3.6, 1.35); mid_tgt = (0.6, 0, 2.2)
-    keys = [(1, SHOTS[a]), (int(N*0.55), (mid_loc, mid_tgt, (SHOTS[a][2] + SHOTS[b][2]) / 2, 3.6, 4.5)), (N, SHOTS[b])]
-    for f, (loc, t, lens, foc, fs) in keys:
-        cam.location = loc; tgt.location = t; cam.data.lens = lens; cam.data.dof.focus_distance = foc; cam.data.dof.aperture_fstop = fs
-        for obj, path in [(cam, 'location'), (tgt, 'location')]: obj.keyframe_insert(path, frame=f)
-        cam.data.keyframe_insert('lens', frame=f); cam.data.dof.keyframe_insert('focus_distance', frame=f); cam.data.dof.keyframe_insert('aperture_fstop', frame=f)
-    for fc in (cam.animation_data.action.fcurves[:] + tgt.animation_data.action.fcurves[:] + cam.data.animation_data.action.fcurves[:]):
-        for kp in fc.keyframe_points: kp.interpolation = 'BEZIER'; kp.easing = 'AUTO'
-else:
-    vert = A.fmt.startswith('tel')
-    S.render.resolution_x, S.render.resolution_y = (720, 1280) if vert else (1600, 900)
-    aim(*SHOTS[A.fmt])
+bpy.ops.object.empty_add(location=KEYS[0][2]); tgt = bpy.context.object; tgt.name = 'cam_ziel'
+tc_ = cam.constraints.new('TRACK_TO'); tc_.target = tgt; tc_.track_axis = 'TRACK_NEGATIVE_Z'; tc_.up_axis = 'UP_Y'
+for key in KEYS:
+    f, loc, t, lens, foc, fs = key[:6]
+    if len(key) > 6 and fmt_key in key[6]: loc, t, lens = key[6][fmt_key]
+    cam.location = loc; tgt.location = t; cam.data.lens = lens; cam.data.dof.focus_distance = foc; cam.data.dof.aperture_fstop = fs
+    cam.keyframe_insert('location', frame=f); tgt.keyframe_insert('location', frame=f)
+    cam.data.keyframe_insert('lens', frame=f); cam.data.dof.keyframe_insert('focus_distance', frame=f); cam.data.dof.keyframe_insert('aperture_fstop', frame=f)
+# Haustür öffnet sich (nach innen), Dachfenster klappt auf
+for f, a_ in [(80, 0), (100, 100)]:
+    HINGE[-1].rotation_euler = (0, 0, math.radians(a_)); HINGE[1].rotation_euler = (0, 0, math.radians(-a_))
+    HINGE[-1].keyframe_insert('rotation_euler', frame=f); HINGE[1].keyframe_insert('rotation_euler', frame=f)
+for f, a_ in [(286, 0), (304, 115)]:
+    SKYH.rotation_euler = (ang_v + math.radians(a_), 0, 0); SKYH.keyframe_insert('rotation_euler', frame=f)
+for ob in (cam, tgt, cam.data, HINGE[-1], HINGE[1], SKYH):
+    ad = ob.animation_data
+    if ad and ad.action:
+        for fc in ad.action.fcurves:
+            for kp in fc.keyframe_points: kp.interpolation = 'BEZIER'; kp.easing = 'AUTO'
+for ob in (HINGE[-1], HINGE[1], SKYH):
+    for fc in ob.animation_data.action.fcurves:
+        for kp in fc.keyframe_points: kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
+# Kamera-Kurven: an den Stopps Geschwindigkeit 0 (Halt), dazwischen weich
+for ob in (cam, tgt):
+    for fc in ob.animation_data.action.fcurves:
+        for kp in fc.keyframe_points:
+            if int(kp.co.x) in STOPS.values() or int(kp.co.x) == 1: kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
+NF = KEYS[-1][0]
+S.frame_start, S.frame_end = 1, NF
+if A.frames and A.frames < NF:  # Vorschau: jeden n-ten Frame
+    S.frame_step = max(1, NF // A.frames); S.frame_start = 0
+if A.start >= 0: S.frame_start = A.start
+if A.end >= 0: S.frame_end = A.end
+S.render.resolution_x, S.render.resolution_y = (A.res, int(A.res * 16/9)) if vert else (int(A.res * 16/9), A.res)
+
+# ---- Hotspots der Stopps in Bildkoordinaten exportieren ----
+import json
+from bpy_extras.object_utils import world_to_camera_view
+def proj(co):
+    v = world_to_camera_view(S, cam, Vector(co)); return (round(v.x, 4), round(1 - v.y, 4))
+def rect(ob):
+    pts = [proj(ob.matrix_world @ Vector(c)) for c in ob.bound_box]
+    xs = [p_[0] for p_ in pts]; ys = [p_[1] for p_ in pts]; return [min(xs), min(ys), max(xs), max(ys)]
+out = {'frames': NF, 'stops': STOPS, 'hot': {}}
+S.frame_set(STOPS['klingel']); bpy.context.view_layer.update()
+out['hot']['klingel'] = []
+for i in range(6):
+    r1 = rect(bpy.data.objects[f'lab{i}']); r2 = rect(bpy.data.objects[f'bring{i}'])
+    out['hot']['klingel'].append({'u': [min(r1[0], r2[0]), min(r1[1], r2[1]), max(r1[2], r2[2]), max(r1[3], r2[3])], 'l': r1})
+S.frame_set(STOPS['aushang']); bpy.context.view_layer.update()
+out['hot']['aushang'] = {z[0]: rect(bpy.data.objects[f'zettel_{z[0]}']) for z in ZETTEL}
+out['hot']['aushang']['briefkasten'] = rect(bpy.data.objects['bk_rahmen'])
+S.frame_set(STOPS['treppe']); bpy.context.view_layer.update()
+out['hot']['treppe'] = {n: proj(bpy.data.objects[f'hs_{n}'].matrix_world.translation) for n in ('lampe', 'gelaender', 'tuer', 'treppe')}
+json.dump(out, open(f'{A.out}_{fmt_key}_stops.json', 'w'), indent=1)
+S.frame_set(1)
+
 S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = A.samples
 S.cycles.use_denoising = True; S.cycles.max_bounces = 6
 S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.view_settings.exposure = 0.2
 S.use_nodes = True; ct = S.node_tree; ct.nodes.clear()
 rl = ct.nodes.new('CompositorNodeRLayers'); gl = ct.nodes.new('CompositorNodeGlare'); gl.glare_type = 'FOG_GLOW'
-gl.quality = 'HIGH'; gl.threshold = 0.8; gl.size = 8; gl.mix = -0.7
+gl.quality = 'MEDIUM'; gl.threshold = 0.8; gl.size = 8; gl.mix = -0.7
 ld = ct.nodes.new('CompositorNodeLensdist'); ld.inputs[2].default_value = 0.01
 co = ct.nodes.new('CompositorNodeComposite')
 ct.links.new(rl.outputs['Image'], gl.inputs['Image']); ct.links.new(gl.outputs['Image'], ld.inputs['Image']); ct.links.new(ld.outputs['Image'], co.inputs['Image'])
@@ -444,6 +510,7 @@ if fly:
     S.render.filepath = f'{A.out}_{A.fmt}/'
     bpy.ops.render.render(animation=True)
 else:
-    S.render.filepath = f'{A.out}_{A.fmt}.png'
-    bpy.ops.render.render(write_still=True)
+    for fr in [int(v) for v in A.still.split(',')]:
+        S.frame_set(fr); S.render.filepath = f'{A.out}_{A.fmt}_{fr:04d}.png'
+        bpy.ops.render.render(write_still=True)
 print('DONE', S.render.filepath)

@@ -1,0 +1,10 @@
+{
+  "name": "Ahlborn Hausverwaltung",
+  "legalName": "Ahlborn Hausverwaltung GmbH (fiktiv, Demo)",
+  "address": { "street": "Musterstraße 17", "zip": "30161", "city": "Hannover" },
+  "email": "kontakt@example.com",
+  "phone": "0511 23125 400",
+  "notdienst": "0511 23125 499",
+  "openingHours": "Mo-Do 08:30-16:30, Fr 08:30-13:00",
+  "areaServed": ["Hannover", "Region Hannover"]
+}

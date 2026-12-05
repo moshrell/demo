@@ -1,0 +1,285 @@
+---
+// PROTOTYP Stopp 1: Kamerafahrt (Scroll) von der Straße bis zum Klingelbrett, Klingelbrett = Menü.
+// Weitere Stopps (Hausflur, Treppenhaus, Dachboden, Dach) folgen laut _briefs/hausverwaltung/01_TZ_treppauf.txt
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+const base = import.meta.env.BASE_URL;
+const FRAMES = 72;
+// Klingelschilder in Bild-Koordinaten des letzten Frames (Anteil von Breite/Höhe)
+const bells = [
+  { id: 'notfall',  label: 'Notfall',             y: 0.334, yp: 0.304, red: true, info: 'Sofort die Nummer des Notdienstes' },
+  { id: 'schaden',  label: 'Schaden melden',      y: 0.414, yp: 0.383, info: 'Meldung mit Foto und Vorgangsnummer' },
+  { id: 'wohnen',   label: 'Ich wohne hier',      y: 0.492, yp: 0.459, info: 'Fragen, Formulare, Bürozeiten' },
+  { id: 'eigen',    label: 'Eigentümer',          y: 0.569, yp: 0.538, info: 'Passt Ihr Haus zu uns? Mit Preis' },
+  { id: 'wechsel',  label: 'Verwaltung wechseln', y: 0.645, yp: 0.610, info: 'So läuft der Wechsel ab' },
+  { id: 'kontakt',  label: 'Kontakt',             y: 0.719, yp: 0.684, info: 'Ein Mensch, der Ihr Haus kennt' },
+];
+---
+<Base title="Ahlborn Hausverwaltung · Demo (Prototyp)" description="Prototyp: Kamerafahrt zum Klingelbrett">
+  <main id="inhalt">
+    <section class="fahrt" id="fahrt" data-frames={FRAMES} data-base={`${base}fly/`}>
+      <div class="buehne">
+        <canvas id="cv" aria-hidden="true"></canvas>
+        <picture>
+          <source media="(min-aspect-ratio: 1/1)" srcset={`${base}fly/pc/0001.webp`} width="960" height="540" />
+          <img class="erst" src={`${base}fly/tel/0001.webp`} alt="Altbau-Fassade am Abend, beleuchtete Haustür" width="540" height="960" />
+        </picture>
+        <div class="scrim" aria-hidden="true"></div>
+
+        <header class="kopf" id="kopf">
+          <p class="marke">Ahlborn<br /><span>Hausverwaltung · Hannover</span></p>
+          <h1>Wir kümmern uns um alles, was allen gehört.</h1>
+          <p class="sub">Treppenhaus, Dach, Heizung, Abrechnung. Für Eigentümer und alle, die hier wohnen.</p>
+        </header>
+        <p class="hinweis" id="hinweis" aria-hidden="true"><span></span>Zur Haustür</p>
+
+        <div class="brett" id="brett" aria-hidden="true">
+          <p class="brett-titel">Bitte klingeln</p>
+          {bells.map((b) => (
+            <button type="button" class:list={['klingel', { rot: b.red }]} data-sheet={b.id} style={`--yt:${b.y * 100}%;--yp:${b.yp * 100}%`} tabindex="-1">
+              <span class="sr">{b.label}</span>
+            </button>
+          ))}
+        </div>
+        <aside class="legende" id="legende" aria-hidden="true">
+          <p class="kicker-hell">Bitte klingeln</p>
+          <h2>Wohin möchten Sie?</h2>
+          <ul>{bells.map((b) => <li class:list={{ rot: b.red }}><button type="button" data-sheet={b.id} tabindex="-1"><strong>{b.label}</strong><span>{b.info}</span></button></li>)}</ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Fallback/Barrierefreiheit: dasselbe Menü als normale Liste -->
+    <nav class="menue" aria-label="Wohin möchten Sie?">
+      <h2>Wohin möchten Sie?</h2>
+      <ul>
+        {bells.map((b) => <li><button type="button" class:list={['menue-btn', { rot: b.red }]} data-sheet={b.id}>{b.label}</button></li>)}
+      </ul>
+      <p class="proto">Prototyp: Nach der Haustür geht die Fahrt weiter in den Hausflur, das Treppenhaus hinauf bis aufs Dach.</p>
+    </nav>
+  </main>
+
+  <dialog class="blatt" id="blatt" aria-labelledby="blatt-t">
+    <div class="blatt-in">
+      <button type="button" class="zu" data-close aria-label="Schließen">×</button>
+      <template id="t-notfall">
+        <p class="kicker rot">Notfall</p>
+        <h2 id="blatt-t">Jetzt anrufen, nicht schreiben.</h2>
+        <a class="nummer" href={`tel:${site.notdienst.replace(/\s/g, '')}`}>{site.notdienst}</a>
+        <p class="klein">Notdienst rund um die Uhr, auch am Wochenende und an Feiertagen (Demo-Nummer).</p>
+        <h3>Ein Notfall ist zum Beispiel</h3>
+        <ul class="liste">
+          <li>Wasser läuft und hört nicht auf</li>
+          <li>Heizung im ganzen Haus aus (Oktober bis April)</li>
+          <li>Strom im ganzen Haus weg</li>
+          <li>Haustür lässt sich nicht schließen</li>
+        </ul>
+        <div class="gas"><strong>Gasgeruch?</strong> Kein Licht schalten, Fenster auf, Haus verlassen und von draußen <a href="tel:112">112</a> anrufen.</div>
+        <h3>Bis der Notdienst da ist</h3>
+        <ol class="liste">
+          <li>Wasser: Haupthahn im Keller zudrehen, Strom im betroffenen Raum aus.</li>
+          <li>Fotos machen, das hilft uns und der Versicherung.</li>
+          <li>Nachbarn darunter Bescheid geben.</li>
+        </ol>
+      </template>
+      <template id="t-schaden">
+        <p class="kicker">Schaden melden</p>
+        <h2 id="blatt-t">In zwei Minuten gemeldet, mit Vorgangsnummer.</h2>
+        <p>Was ist passiert, wo, wie dringend, ein Foto. Ist es ein Notfall, zeigen wir Ihnen sofort die Nummer statt eines Formulars.</p>
+        <p class="proto">Im Prototyp noch nicht gebaut.</p>
+      </template>
+      <template id="t-wohnen">
+        <p class="kicker">Ich wohne hier</p>
+        <h2 id="blatt-t">Antworten ohne Warteschleife.</h2>
+        <p>Nebenkostenabrechnung, Kaution, Schlüssel, Umzug, Hausordnung: die häufigsten Fragen, Formulare und unsere Bürozeiten ({site.openingHours}).</p>
+        <p class="proto">Im Prototyp noch nicht gebaut.</p>
+      </template>
+      <template id="t-eigen">
+        <p class="kicker">Eigentümer</p>
+        <h2 id="blatt-t">Passt Ihr Haus zu uns?</h2>
+        <p>Art, Anzahl der Wohnungen, Ort, Ihre Lage: Sie sehen sofort, ob wir Ihr Haus übernehmen, was es kostet und wie der Wechsel abläuft.</p>
+        <p class="proto">Im Prototyp noch nicht gebaut. Im fertigen Demo auf dem Dachboden.</p>
+      </template>
+      <template id="t-wechsel">
+        <p class="kicker">Verwaltung wechseln</p>
+        <h2 id="blatt-t">Ein Wechsel in fünf Schritten.</h2>
+        <ol class="liste">
+          <li>Angebot für Ihr Haus</li>
+          <li>Beschluss in der Eigentümerversammlung</li>
+          <li>Verwaltervertrag</li>
+          <li>Übergabe von Unterlagen, Konten und Rücklage: das erledigen wir mit der alten Verwaltung</li>
+          <li>Erster Monat mit festem Ansprechpartner</li>
+        </ol>
+      </template>
+      <template id="t-kontakt">
+        <p class="kicker">Kontakt</p>
+        <h2 id="blatt-t">Ein Mensch, der Ihr Haus kennt.</h2>
+        <p><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a><br />{site.address.street}, {site.address.zip} {site.address.city}</p>
+        <p class="klein">{site.openingHours}. Antwort auf E-Mails innerhalb eines Werktags.</p>
+      </template>
+      <div id="blatt-body"></div>
+    </div>
+  </dialog>
+</Base>
+
+<style>
+  :global(body) { background: #0b1226; color: #f1ece2; font-family: 'Avenir Next', 'Segoe UI', system-ui, sans-serif; }
+  :global(footer) { padding: 2rem 1.25rem 3rem; color: #9aa3bb; font-size: .875rem; }
+  :global(footer a) { color: #d8c8a6; }
+  .fahrt { position: relative; height: 520svh; }
+  .buehne { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #0b1226; }
+  canvas, .erst { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .erst { transition: opacity .4s; }
+  picture { position: absolute; inset: 0; }
+  .scrim { position: absolute; inset: 0 0 auto; height: 55%; background: linear-gradient(rgba(6, 12, 34, .72), rgba(6, 12, 34, 0)); pointer-events: none; transition: opacity .3s; }
+  .erst.weg { opacity: 0; }
+  .kopf { position: absolute; inset: 0 0 auto; padding: max(1.25rem, env(safe-area-inset-top)) 1.4rem 0; pointer-events: none;
+    transition: opacity .3s, transform .3s; }
+  .marke { margin: 0 0 2.2rem; font: 700 1.05rem/1.05 'Avenir Next', system-ui, sans-serif; letter-spacing: .01em; color: #f6e7c8; }
+  .marke span { font-weight: 500; font-size: .8rem; color: #b9c2da; }
+  h1 { margin: 0; max-width: 15ch; font: 600 clamp(2rem, 9.2vw, 3.6rem)/1.04 'Iowan Old Style', 'Palatino Linotype', Georgia, serif; color: #fbf3e4;
+    text-wrap: balance; text-shadow: 0 2px 24px rgba(5, 10, 30, .6); }
+  .sub { margin: 1rem 0 0; max-width: 30ch; color: #c9d0e2; font-size: 1rem; line-height: 1.45; }
+  .hinweis { position: absolute; left: 50%; transition: opacity .3s; bottom: max(1.5rem, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0;
+    display: flex; align-items: center; gap: .6rem; color: #f6e7c8; font-size: .9rem; }
+  .hinweis span { width: 1px; height: 28px; background: linear-gradient(#f6e7c8, transparent); animation: tropf 1.6s infinite; }
+  @keyframes tropf { from { transform: scaleY(.2); transform-origin: top; } to { transform: scaleY(1); transform-origin: top; } }
+  .brett { position: absolute; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .brett.an { opacity: 1; pointer-events: auto; }
+  .brett-titel { position: absolute; left: 0; right: 0; top: 12%; margin: 0; text-align: center; color: #f6e7c8; font-size: .95rem;
+    letter-spacing: .02em; text-shadow: 0 1px 10px #000; }
+  .klingel { position: absolute; top: var(--yt); left: 31%; width: 40%; height: 5.6%; transform: translateY(-50%); border: 0; border-radius: 6px;
+    background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .klingel::after { content: ''; position: absolute; right: 3%; top: 50%; width: 15%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(246, 231, 200, .0); transition: box-shadow .2s, background .2s; }
+  .klingel:hover::after, .klingel:focus-visible::after { box-shadow: 0 0 0 2px rgba(246, 231, 200, .9); }
+  .klingel.druck::after { background: rgba(255, 210, 140, .55); box-shadow: 0 0 22px 6px rgba(255, 190, 110, .7); }
+  .klingel.an-hint::after { animation: puls 2.4s infinite; }
+  @keyframes puls { 0%, 100% { box-shadow: 0 0 0 0 rgba(246, 231, 200, 0); } 50% { box-shadow: 0 0 0 3px rgba(246, 231, 200, .75); } }
+  .pc .klingel { top: var(--yp); left: 48%; width: 12.6%; height: 4.6%; }
+  .pc .brett-titel { display: none; }
+  .legende { display: none; }
+  .pc .legende { display: block; position: absolute; left: clamp(2rem, 6vw, 6rem); top: 50%; transform: translateY(-50%); width: min(30vw, 26rem);
+    opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .pc .legende.an { opacity: 1; pointer-events: auto; }
+  .legende h2 { font: 600 2.4rem/1.05 'Iowan Old Style', Georgia, serif; margin: .3rem 0 1.2rem; color: #fbf3e4; text-shadow: 0 2px 20px #000; }
+  .legende ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+  .legende li { display: grid; gap: .1rem; padding-left: .9rem; border-left: 2px solid #c9a46a; text-shadow: 0 1px 10px #000; }
+  .legende li.rot { border-color: #e0452f; }
+  .legende button { display: grid; gap: .1rem; text-align: left; background: none; border: 0; padding: .2rem 0; color: inherit; font: inherit; cursor: pointer; }
+  .legende button:hover strong, .legende button:focus-visible strong { color: #f3c98a; }
+  .legende strong { color: #fbf3e4; } .legende span { color: #c9d0e2; font-size: .95rem; }
+  .kicker-hell { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #d9b67a; }
+  .pc .kopf { padding-left: clamp(2rem, 6vw, 6rem); padding-top: 2.4rem; }
+  .pc h1 { font-size: clamp(2.6rem, 4.6vw, 4.4rem); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .menue { padding: 2.5rem 1.4rem 1rem; max-width: 40rem; margin: 0 auto; }
+  .menue h2 { font: 600 1.6rem/1.1 'Iowan Old Style', Georgia, serif; margin: 0 0 1rem; }
+  .menue ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .menue-btn { width: 100%; min-height: 56px; text-align: left; padding: 0 1.1rem; font: 600 1.05rem system-ui, sans-serif; color: #1a1712;
+    background: #efe6d3; border: 0; border-radius: 6px; cursor: pointer; }
+  .menue-btn.rot { background: #c8321f; color: #fff; }
+  .proto { color: #9aa3bb; font-size: .9rem; }
+  .blatt { width: min(100%, 34rem); max-height: 88svh; margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0;
+    background: #f4efe4; color: #17150f; }
+  .blatt::backdrop { background: rgba(4, 8, 22, .6); }
+  @media (min-width: 760px) { .blatt { margin: auto; border-radius: 12px; } }
+  .blatt-in { position: relative; padding: 1.6rem 1.4rem 2rem; }
+  .zu { position: absolute; right: .6rem; top: .5rem; width: 48px; height: 48px; font-size: 1.8rem; background: none; border: 0; cursor: pointer; color: #333; }
+  .blatt :global(h2) { font: 600 1.55rem/1.15 'Iowan Old Style', Georgia, serif; margin: .2rem 2.5rem .8rem 0; }
+  .blatt :global(h3) { font-size: 1rem; margin: 1.3rem 0 .4rem; }
+  .blatt :global(.kicker) { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6b5a3c; }
+  .blatt :global(.kicker.rot) { color: #b42a18; }
+  .blatt :global(.nummer) { display: block; margin: .4rem 0; padding: 1rem; text-align: center; border-radius: 10px; background: #c8321f; color: #fff;
+    font: 700 1.7rem/1 system-ui, sans-serif; text-decoration: none; letter-spacing: .02em; }
+  .blatt :global(.gas) { margin-top: 1rem; padding: .8rem 1rem; border-left: 4px solid #c8321f; background: #fff; }
+  .blatt :global(.liste) { padding-left: 1.2rem; margin: 0; }
+  .blatt :global(.klein) { font-size: .9rem; color: #4d4639; }
+  .blatt :global(a) { color: #8a3a12; }
+  @media (max-height: 520px) { .sub { display: none; } .pc h1 { font-size: clamp(1.8rem, 7vh, 2.6rem); } .marke { margin-bottom: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { .hinweis span { animation: none; } }
+</style>
+
+<script>
+  const sec = document.getElementById('fahrt')!;
+  const cv = document.getElementById('cv') as HTMLCanvasElement;
+  const ctx = cv.getContext('2d')!;
+  const erst = document.querySelector('.erst') as HTMLImageElement;
+  const kopf = document.getElementById('kopf')!;
+  const brett = document.getElementById('brett')!;
+  const N = Number(sec.dataset.frames);
+  const buehne = sec.querySelector('.buehne')!; const legende = document.getElementById('legende')!;
+  const hinweis = document.getElementById('hinweis')!; const scrim = sec.querySelector('.scrim') as HTMLElement;
+  const isPC = () => innerWidth / innerHeight >= 1;
+  let mode = isPC() ? 'pc' : 'tel';
+  let src = `${sec.dataset.base}${mode}/`;
+  let imgs: (HTMLImageElement | null)[] = new Array(N).fill(null);
+  let IW = mode === 'pc' ? 960 : 540, IH = mode === 'pc' ? 540 : 960;
+  buehne.classList.toggle('pc', mode === 'pc');
+  let cur = -1, want = 0;
+
+  // Laden: erst jedes 6. Bild (grobe Fahrt sofort), dann die übrigen
+  const order: number[] = [];
+  function buildOrder() { for (let i = 0; i < N; i += 6) order.push(i); for (let i = 0; i < N; i++) if (!order.includes(i)) order.push(i); }
+  buildOrder();
+  let q = 0;
+  function loadNext() {
+    if (q >= order.length) return;
+    const i = order[q++]; const im = new Image(); im.decoding = 'async';
+    const set = imgs;
+    im.onload = () => { set[i] = im; if (set === imgs && Math.abs(i - want) < 3) draw(true); loadNext(); };
+    im.onerror = loadNext;
+    im.src = `${src}${String(i + 1).padStart(4, '0')}.webp`;
+  }
+  for (let k = 0; k < 4; k++) loadNext();
+
+  function cover() {
+    const w = innerWidth, h = innerHeight; const s = Math.max(w / IW, h / IH);
+    return { s, x: (w - IW * s) / 2, y: (h - IH * s) / 2 };
+  }
+  function size() {
+    const m = isPC() ? 'pc' : 'tel';
+    if (m !== mode) { mode = m; src = `${sec.dataset.base}${mode}/`; imgs = new Array(N).fill(null); IW = mode === 'pc' ? 960 : 540; IH = mode === 'pc' ? 540 : 960;
+      buehne.classList.toggle('pc', mode === 'pc'); order.length = 0; buildOrder(); q = 0; for (let k = 0; k < 4; k++) loadNext(); }
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const c = cover(); Object.assign(brett.style, { left: c.x + 'px', top: c.y + 'px', width: IW * c.s + 'px', height: IH * c.s + 'px' });
+    cur = -1; draw(true);
+  }
+  function nearest(i: number) {
+    for (let d = 0; d < N; d++) { if (imgs[i - d]) return i - d; if (imgs[i + d]) return i + d; }
+    return -1;
+  }
+  function draw(force = false) {
+    const i = nearest(want); if (i < 0 || (i === cur && !force)) return;
+    cur = i; const c = cover(); ctx.drawImage(imgs[i]!, c.x, c.y, IW * c.s, IH * c.s);
+    if (!erst.classList.contains('weg')) erst.classList.add('weg');
+  }
+  function onScroll() {
+    const r = sec.getBoundingClientRect(); const total = sec.offsetHeight - innerHeight;
+    const p = Math.min(1, Math.max(0, -r.top / total));
+    // letzte 15 % der Strecke: Kamera steht, Klingelbrett ist bedienbar
+    want = Math.round(Math.min(1, p / 0.85) * (N - 1));
+    const fade = String(Math.max(0, 1 - p * 5));
+    kopf.style.opacity = fade; hinweis.style.opacity = fade; scrim.style.opacity = fade; kopf.style.transform = `translateY(${-p * 120}px)`;
+    const an = p > 0.84; brett.classList.toggle('an', an); legende.classList.toggle('an', an);
+    [...brett.querySelectorAll('button'), ...legende.querySelectorAll('button')].forEach((b) => ((b as HTMLButtonElement).tabIndex = an ? 0 : -1));
+    legende.setAttribute('aria-hidden', String(!an));
+    brett.setAttribute('aria-hidden', String(!an));
+    requestAnimationFrame(() => draw());
+  }
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', size);
+  size(); onScroll();
+  // Hinweis-Puls auf "Notfall", sobald das Brett da ist
+  brett.querySelector('.klingel')?.classList.add('an-hint');
+
+  const dlg = document.getElementById('blatt') as HTMLDialogElement;
+  const body = document.getElementById('blatt-body')!;
+  document.querySelectorAll<HTMLButtonElement>('[data-sheet]').forEach((b) => b.addEventListener('click', () => {
+    b.classList.add('druck'); setTimeout(() => b.classList.remove('druck'), 450);
+    const t = document.getElementById('t-' + b.dataset.sheet) as HTMLTemplateElement;
+    body.replaceChildren(t.content.cloneNode(true));
+    setTimeout(() => dlg.showModal(), b.classList.contains('klingel') ? 280 : 0);
+  }));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || (e.target as HTMLElement).closest('[data-close]')) dlg.close(); });
+</script>

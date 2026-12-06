@@ -27,8 +27,11 @@ const zettel = [
 const orte = [
   { id: 'rathaus', label: 'Neues Rathaus' },
   { id: 'kirche', label: 'Marktkirche' },
-  { id: 'leine', label: 'Leine' },
 ];
+// Echte Foto-Kulisse fürs Finale: nur aktiv, wenn beide Bilder in public/img/ liegen (siehe PROMPTS.txt)
+import fs from 'node:fs';
+import pins from '../data/panorama.json';
+const pano = fs.existsSync('public/img/hannover-nacht-tel.jpg') && fs.existsSync('public/img/hannover-nacht-pc.jpg');
 const punkte = [
   { id: 'treppe', titel: 'Treppe und Stufen', wem: 'Gemeinschaftseigentum', text: 'Lose Stufe, Riss, Schmutz: Das ist Sache der Eigentümergemeinschaft. Wir beauftragen den Handwerker. Melden Sie es einfach.' },
   { id: 'gelaender', titel: 'Geländer', wem: 'Gemeinschaftseigentum', text: 'Wackelt das Geländer, ist das ein Sicherheitsthema. Bitte sofort melden, wir kommen innerhalb eines Werktags.' },
@@ -65,6 +68,14 @@ const etagen = [
           {etagen.map((e) => <button type="button" data-goto={e.id} title={e.titel}><span>{e.label}</span></button>)}
         </nav>
 
+        {pano && (
+          <div class="pano" id="pano" aria-hidden="true">
+            <div class="pano-in" id="pano-in">
+              <img id="pano-img" alt="Nächtlicher Blick über die Dächer von Hannover" decoding="async" />
+              {orte.map((o) => <span class="marke" data-o={o.id}>{o.label}</span>)}
+            </div>
+          </div>
+        )}
         <div class="ov" id="ov">
           <div class="stopp" data-stopp="klingel">
             {bells.map((b, i) => (
@@ -75,9 +86,6 @@ const etagen = [
             {zettel.map((z) => (
               <button type="button" class="zettel hot" data-sheet={z.sheet} data-z={z.id} tabindex="-1"><span class="txt">{z.label}</span></button>
             ))}
-          </div>
-          <div class="stopp" data-stopp="dach">
-            {orte.map((o) => <span class="ort" data-o={o.id}>{o.label}</span>)}
           </div>
           <div class="stopp" data-stopp="treppe">
             {punkte.map((pt) => (
@@ -123,7 +131,7 @@ const etagen = [
             <button type="button" class="cta" data-sheet="angebot" tabindex="-1">Angebot anfordern</button>
           </div>
         </aside>
-        <aside class="karte finale" data-karte="dach" aria-hidden="true">
+        <aside class="karte unten finale" data-karte="dach" aria-hidden="true">
           <p class="kicker-hell">Ahlborn Hausverwaltung · Hannover</p>
           <h2>Ihr Haus. Unsere Verantwortung.</h2>
           <p>Seit 1994 betreuen wir 140 Häuser in Hannover und der Region. Ein fester Ansprechpartner, Antwort innerhalb eines Werktags. <small>(fiktive Angaben)</small></p>
@@ -222,8 +230,8 @@ const etagen = [
   </div>
 </Base>
 
-<script is:inline define:vars={{ stopsTel, stopsPc, haus }}>
-  window.__STOPS = { tel: stopsTel, pc: stopsPc }; window.__HAUS = haus;
+<script is:inline define:vars={{ stopsTel, stopsPc, haus, pins, base }}>
+  window.__STOPS = { tel: stopsTel, pc: stopsPc }; window.__HAUS = haus; window.__PINS = pins; window.__BASE = base;
 </script>
 
 <style>
@@ -263,9 +271,15 @@ const etagen = [
   .zettel { border-radius: 3px; outline: 2px solid rgba(246, 231, 200, 0); transition: outline-color .2s; animation: zettel 3s infinite; }
   .zettel:hover, .zettel:focus-visible { outline-color: rgba(246, 231, 200, .9); }
   @keyframes zettel { 0%, 100% { box-shadow: 0 0 0 0 rgba(246, 231, 200, 0); } 50% { box-shadow: 0 0 0 3px rgba(246, 231, 200, .55); } }
-  .ort { position: absolute; transform: translate(-50%, -100%); padding-bottom: 14px; font: 600 .8rem/1.1 'Archivo Variable', system-ui, sans-serif; letter-spacing: .04em; color: #f6e3bd; text-shadow: 0 1px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); white-space: nowrap; pointer-events: none; }
-  .ort::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1px; height: 10px; background: rgba(246, 227, 189, .8); }
-  .ort::before { content: ''; position: absolute; left: calc(50% - 2px); bottom: -2px; width: 5px; height: 5px; border-radius: 50%; background: #f6e3bd; box-shadow: 0 0 8px rgba(246, 227, 189, .9); }
+  .pano { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; background: #070d20; overflow: hidden; }
+  .pano.an { opacity: 1; }
+  .pano-in { position: absolute; }
+  .pano-in img { display: block; width: 100%; height: 100%; }
+  .pano.an .pano-in { animation: pan 70s ease-in-out infinite alternate; }
+  @keyframes pan { from { transform: translateX(var(--pan, 0px)) scale(1.04); } to { transform: translateX(calc(var(--pan, 0px) * -1)) scale(1.04); } }
+  .marke { position: absolute; transform: translate(-50%, -100%); padding-bottom: 16px; font: 600 .8rem/1.1 'Archivo Variable', system-ui, sans-serif; letter-spacing: .05em; color: #f6e3bd; text-shadow: 0 1px 6px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.95); white-space: nowrap; }
+  .marke::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1px; height: 12px; background: rgba(246, 227, 189, .85); }
+  .marke::before { content: ''; position: absolute; left: calc(50% - 2.5px); bottom: -2px; width: 5px; height: 5px; border-radius: 50%; background: #f6e3bd; box-shadow: 0 0 8px rgba(246, 227, 189, .9); }
   .punkt { width: 44px; height: 44px; transform: translate(-50%, -50%); }
   .punkt::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: #e8c48a; box-shadow: 0 0 0 6px rgba(232, 196, 138, .3), 0 0 18px rgba(232, 196, 138, .8); animation: punkt 2s infinite; }
   @keyframes punkt { 50% { box-shadow: 0 0 0 11px rgba(232, 196, 138, .12), 0 0 18px rgba(232, 196, 138, .8); } }
@@ -294,7 +308,6 @@ const etagen = [
   .karte.check { left: .7rem; right: 3.9rem; bottom: max(.7rem, env(safe-area-inset-bottom)); padding: 1.1rem 1.1rem 1rem; border-radius: 14px;
     background: rgba(14, 20, 40, .84); backdrop-filter: blur(10px); border: 1px solid rgba(232, 196, 138, .25); }
   .karte.check h2 { font-size: 1.45rem; }
-  .karte.finale { left: 1.4rem; right: 4.2rem; top: max(1.4rem, env(safe-area-inset-top)); }
   .karte.finale h2 { font-size: clamp(2rem, 9vw, 3.6rem); }
   .karte small { color: #9aa3bb; }
   .cta-reihe { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
@@ -351,7 +364,7 @@ const etagen = [
   .pc .karte[data-karte='klingel'] { display: block; left: clamp(2rem, 6vw, 6rem); top: 50%; transform: translateY(-50%); width: min(30vw, 26rem); }
   .pc .karte.unten { left: clamp(2rem, 6vw, 6rem); right: auto; bottom: 3rem; width: min(34vw, 30rem); padding: 1.4rem 1.6rem; border-radius: 14px; background: rgba(8, 13, 32, .72); backdrop-filter: blur(8px); }
   .pc .karte.check { left: auto; right: 6rem; top: 50%; bottom: auto; transform: translateY(-50%); width: 25rem; }
-  .pc .karte.finale { left: clamp(2rem, 6vw, 6rem); top: 3rem; width: min(46vw, 40rem); }
+  .pc .karte.finale { width: min(40vw, 36rem); }
   .pc .etagen { right: 1.5rem; }
   .pc .mobil-nur { display: none; }
   .legende { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
@@ -362,7 +375,7 @@ const etagen = [
   .legende strong { color: #fbf3e4; } .legende span { color: #c9d0e2; font-size: .95rem; }
   @media (max-height: 520px) { .sub { display: none; } .pc h1 { font-size: clamp(1.8rem, 7vh, 2.6rem); } .marke { margin-bottom: 1rem; }
     .pc .karte.check { top: .6rem; bottom: .6rem; transform: none; overflow: auto; } }
-  @media (prefers-reduced-motion: reduce) { .hinweis span, .klingel.rot::after, .zettel, .punkt::before { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .pano.an .pano-in { animation: none; } .hinweis span, .klingel.rot::after, .zettel, .punkt::before { animation: none; } }
 </style>
 
 <script>
@@ -438,7 +451,18 @@ const etagen = [
     const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (m !== mode) { mode = m; setup(); }
     const c = cover(); Object.assign(ov.style, { left: c.x + 'px', top: c.y + 'px', width: IW * c.s + 'px', height: IH * c.s + 'px' });
-    cur = -1; draw(true); onScroll(); requestAnimationFrame(fitLabels);
+    sizePano(); cur = -1; draw(true); onScroll(); requestAnimationFrame(fitLabels);
+  }
+  const panoEl = document.getElementById('pano'), panoIn = document.getElementById('pano-in') as HTMLElement | null, panoImg = document.getElementById('pano-img') as HTMLImageElement | null;
+  const PINS = (window as any).__PINS as Record<string, Record<string, number[]>>; const BASE = (window as any).__BASE as string;
+  function sizePano() {
+    if (!panoIn || !panoImg) return;
+    const AR = mode === 'pc' ? 16 / 9 : 9 / 16;
+    const src = `${BASE}img/hannover-nacht-${mode}.jpg`; if (!panoImg.src.endsWith(src.split('/').pop()!)) panoImg.src = src;
+    const w = Math.max(innerWidth, innerHeight * AR), h = w / AR;
+    Object.assign(panoIn.style, { width: w + 'px', height: h + 'px', left: (innerWidth - w) / 2 + 'px', top: (innerHeight - h) / 2 + 'px' });
+    panoIn.style.setProperty('--pan', Math.max(0, (w - innerWidth) / 2 * 0.85) + 'px');
+    panoIn.querySelectorAll<HTMLElement>('.marke').forEach((el) => { const p = PINS[mode][el.dataset.o!]; el.style.left = p[0] * 100 + '%'; el.style.top = p[1] * 100 + '%'; });
   }
   function placeHot() {
     const H = S.hot;
@@ -448,9 +472,7 @@ const etagen = [
       Object.assign(t.style, { left: ((l[0] - u[0]) / w) * 100 + '%', width: ((l[2] - l[0]) / w) * 100 + '%', top: ((l[1] - u[1]) / h) * 100 + '%', height: ((l[3] - l[1]) / h) * 100 + '%' });
     });
     requestAnimationFrame(fitLabels);
-    ov.querySelectorAll<HTMLElement>('.zettel').forEach((el) => box(el, H.aushang[el.dataset.z!]));
-    ov.querySelectorAll<HTMLElement>('.ort').forEach((el) => { const p = H.dach && H.dach[el.dataset.o!]; if (!p) { el.hidden = true; return; }
-      el.style.left = p[0] * 100 + '%'; el.style.top = p[1] * 100 + '%'; el.hidden = p[0] < 0.08 || p[0] > 0.92 || p[1] < 0.05 || p[1] > 0.9; });
+    ov.querySelectorAll<HTMLElement>('.zettel').forEach((el) => { const r = [...H.aushang[el.dataset.z!]]; if (el.dataset.z === 'briefkasten') r[2] = Math.min(r[2], 0.8); box(el, r); });
     ov.querySelectorAll<HTMLElement>('.punkt').forEach((el) => { const p = H.treppe[el.dataset.p!]; el.style.left = p[0] * 100 + '%'; el.style.top = p[1] * 100 + '%';
       el.hidden = p[0] < 0.03 || p[0] > 0.97 || p[1] < 0.03 || p[1] > 0.97; });
   }
@@ -477,7 +499,8 @@ const etagen = [
     want = Math.round(f / STEP);
     const fade = Math.max(0, 1 - u / 0.9);
     kopf.style.opacity = hinweis.style.opacity = String(fade);
-    scrim.style.opacity = String(stop === 'dach' ? 1 : fade);
+    scrim.style.opacity = String(stop === 'dach' && !panoEl ? 1 : fade);
+    if (panoEl) panoEl.classList.toggle('an', stop === 'dach');
     const id = stop || '';
     if (id !== aktiv) {
       aktiv = id;

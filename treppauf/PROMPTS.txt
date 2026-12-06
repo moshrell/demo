@@ -1,0 +1,14 @@
+TREPPAUF: Bilder fuers Finale (Blick ueber Hannover bei Nacht)
+Zwei Bilder, gleiche Szene, in dieser Reihenfolge im selben Gemini-Chat erzeugen.
+Dateien nach  public/img/  des Projekts treppauf legen (Namen genau so). Ohne die Bilder bleibt das 3D-Finale als Ersatz.
+Stil beider Bilder: fotorealistisch, Nachtaufnahme von einem Dach, tiefes Nachtblau, warme Fensterlichter, keine Menschen, kein Text, keine Logos.
+
+------------------------------------------------------------
+1) hannover-nacht-tel.jpg  (Format 9:16, Hochformat)
+------------------------------------------------------------
+Photorealistic night photograph taken from a rooftop terrace looking out over the historic city centre of Hannover, Germany. Tall vertical 9:16 composition. The upper third is a deep navy night sky (colour close to #0b1226) with a bright full moon in the upper left and a few faint stars. In the middle of the frame the skyline: on the left the Neues Rathaus (New Town Hall) with its large green copper central dome and four smaller corner towers, warmly floodlit; on the right the red-brick Gothic Marktkirche with its single tall slender tower and pointed spire, softly floodlit, with a small red aviation light at the top. Between and around them dense rows of historic German city houses and rooftops with many warm yellow lit windows, string lights along some streets, a gentle blue-hour glow on the horizon. The lower 40 percent of the picture is calm and dark: slate rooftops, brick chimneys and a few warm fairy lights in the near foreground, leaving quiet dark space for text. Long-exposure look, sharp, cinematic, natural colours, subtle atmospheric haze. No people, no text, no logos, no watermarks.
+
+------------------------------------------------------------
+2) hannover-nacht-pc.jpg  (Format 16:9, Querformat)
+------------------------------------------------------------
+The same scene as before, now as a wide 16:9 landscape photograph: photorealistic night view from a rooftop over the historic centre of Hannover, Germany. Deep navy night sky (colour close to #0b1226) with the same bright full moon in the upper left. Across the middle of the frame a wide skyline: on the left the Neues Rathaus with its large green copper central dome and four smaller corner towers, warmly floodlit; on the right, further away, the red-brick Gothic Marktkirche with a single tall slender tower and pointed spire, floodlit, with a small red light on top; in between a wide carpet of historic rooftops, church and building silhouettes with many warm yellow lit windows and glowing streets with string lights, and a soft blue-hour glow on the horizon. The lower 35 percent is dark slate rooftops, chimneys and a few warm fairy lights in the foreground, leaving calm dark space for text. Long-exposure look, sharp, cinematic, natural colours, subtle haze. No people, no text, no logos, no watermarks.

@@ -17,8 +17,11 @@ const rubriken = [
 ];
 ---
 <Base title="Hautnahtur Kosmetikstudio Gehrden" description="Kosmetikstudio Hautnahtur in Gehrden: Studio für natürliche Schönheit, schonende Haarentfernung und ganzheitliche Kosmetik." aktiv="home">
-  <section class="start spalte" aria-labelledby="start-h">
-    <Foto name="honig" alt="Goldene Zuckerpaste mit Luftbläschen" sizes="(min-width: 48rem) 20rem, 94vw" class="start__bild" eager />
+  <section class="start spalte abschnitt" aria-labelledby="start-h">
+    <div class="start__film">
+      <img class="start__poster" src={`${base}video/paste-pc.jpg`} alt="" width="1920" height="1080" fetchpriority="high" />
+      <video class="start__video" muted loop playsinline preload="none" aria-hidden="true" data-film={`${base}video/paste-pc.mp4`}></video>
+    </div>
     <div class="start__text">
       <h1 id="start-h">Willkommen bei Hautnahtur</h1>
       <p class="lede">Ihr Studio für natürliche Schönheit, schonende Haarentfernung und ganzheitliche Kosmetik in {site.address.city}.</p>
@@ -62,26 +65,40 @@ const rubriken = [
   </section>
 </Base>
 
+<script>
+  // Zuckerpaste als ruhige Endlosschleife (7,5 s); bei «weniger Bewegung» bleibt das Standbild
+  const v = document.querySelector<HTMLVideoElement>('[data-film]');
+  if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    v.addEventListener('playing', () => v.classList.add('an'));
+    v.src = v.dataset.film!;
+    v.play().catch((e) => console.info('start: Autoplay blockiert, Standbild bleibt', e?.name));
+  }
+</script>
+
 <style>
-  .start { display: grid; gap: 1.4rem; padding-block: 1.8rem 2.6rem; }
-  .start :global(.start__bild) { width: 100%; aspect-ratio: 470 / 330; object-fit: cover; border-radius: 6px; }
-  .start__text { display: grid; gap: 0.9rem; text-align: center; }
+  .start { display: grid; gap: var(--s4); }
+  .start__film { position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: #2a1a0e; }
+  .start__poster, .start__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+  .start__video { opacity: 0; transition: opacity 0.8s; }
+  .start__video:global(.an) { opacity: 1; }
+  .start__text { display: grid; gap: var(--s2); text-align: center; }
   .start__text p + p { margin-top: 0; }
-  .start__knoepfe { margin-top: 0.4rem; }
-  @media (min-width: 40rem) { .start :global(.start__bild) { max-width: 23.5rem; margin-inline: auto; } }
+  .start__text h1 { margin-bottom: var(--s1); }
+  .start__knoepfe { margin-top: var(--s1); }
+  @media (min-width: 40rem) and (max-width: 47.99rem) { .start__film { max-width: 34rem; width: 100%; margin-inline: auto; } }
   @media (min-width: 48rem) {
-    .start { grid-template-columns: 20rem minmax(0, 1fr); gap: 2.4rem; align-items: center; padding-top: 2.6rem; }
-    .start :global(.start__bild) { aspect-ratio: 470 / 390; }
+    .start { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s5); align-items: center; }
     .start__text { text-align: left; }
     .start__knoepfe { justify-content: flex-start; }
   }
-  .saeulen { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.3rem; text-align: center; }
-  .saeulen h3 { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.45rem; margin-bottom: 0.3rem; }
-  @media (min-width: 48rem) { .saeulen { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
-  .rubriken { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.2rem; }
-  .mehr { text-align: center; margin-top: 1.6rem; }
-  .ich { display: grid; gap: 1.2rem; justify-items: center; text-align: center; }
+  .saeulen { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); text-align: center; }
+  .saeulen h3 { margin-bottom: var(--s1); }
+  @media (min-width: 48rem) { .saeulen { grid-template-columns: repeat(3, 1fr); gap: var(--s4); } }
+  .rubriken { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s5); }
+  .mehr { text-align: center; margin-top: var(--s4); }
+  .ich { display: grid; gap: var(--s3); justify-items: center; text-align: center; }
   .ich :global(.ich__foto) { width: 7.5rem; aspect-ratio: 249 / 322; object-fit: cover; border-radius: 999px 999px 8px 8px; }
-  .ich__satz { margin: 0.6rem 0; font-family: var(--serif); font-style: italic; font-size: 1.5rem; line-height: 1.25; color: var(--braun); }
-  @media (min-width: 48rem) { .ich { grid-template-columns: auto minmax(0, 1fr); text-align: left; justify-items: start; gap: 2.4rem; align-items: center; } }
+  .ich h2 { margin-bottom: var(--s2); }
+  .ich__satz { margin: 0 0 var(--s2); font-family: var(--serif); font-size: 1.5rem; line-height: 1.25; color: var(--braun); }
+  @media (min-width: 48rem) { .ich { grid-template-columns: auto minmax(0, 1fr); text-align: left; justify-items: start; gap: var(--s5); align-items: center; } }
 </style>

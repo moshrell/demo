@@ -4,7 +4,7 @@ import site from '../data/site.json';
 ---
 <Base title="Datenschutz | Hautnahtur Kosmetikstudio Gehrden">
   <div class="seitentitel spalte"><h1>Datenschutz</h1></div>
-  <div class="spalte recht">
+  <div class="spalte recht abschnitt">
     <p><strong>Vorschau:</strong> In dieser Vorschau wird nichts gesendet oder gespeichert. Der Text muss vor der Veröffentlichung von der Inhaberin geprüft und bestätigt werden.</p>
     <h2>Verantwortlich</h2>
     <p>{site.legalName}, {site.address.street}, {site.address.zip} {site.address.city}. E-Mail: {site.email}, Telefon: {site.phone}.</p>
@@ -23,7 +23,7 @@ import site from '../data/site.json';
   </div>
 </Base>
 <style>
-  .recht { max-width: 44rem; padding-bottom: 2rem; display: grid; gap: 0.9rem; }
+  .recht { max-width: 42rem; display: grid; gap: var(--s2); }
   .recht p + p { margin-top: 0; }
-  .recht h2 { font-size: 1.6rem; margin-top: 0.8rem; }
+  .recht h2 { font-size: 1.6rem; margin-top: var(--s3); }
 </style>

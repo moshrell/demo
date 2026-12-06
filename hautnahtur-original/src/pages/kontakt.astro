@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Karte from '../components/Karte.astro';
 import site from '../data/site.json';
 import zeiten from '../data/oeffnungszeiten.json';
 const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
@@ -7,31 +8,33 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
 ---
 <Base title="Kontakt | Hautnahtur Kosmetikstudio Gehrden" description={`Kontakt und Öffnungszeiten: ${site.name}, ${site.address.street}, ${site.address.zip} ${site.address.city}. Telefon ${site.phone}.`} aktiv="kontakt">
   <div class="seitentitel spalte"><h1>Kontakt</h1><p class="lede">Termine vereinbaren Sie am besten telefonisch.</p></div>
-  <section class="spalte kontakt" aria-label="Kontaktdaten">
-    <div class="karte">
-      <h2>So erreichen Sie mich</h2>
+  <section class="spalte abschnitt kontakt" aria-label="Kontaktdaten">
+    <div>
+      <h2>Adresse</h2>
       <p><strong>{site.owner}</strong><br />{site.name}<br />{site.address.street}<br />{site.address.zip} {site.address.city}</p>
-      <div class="knoepfe links">
-        <a class="btn" href={`tel:${site.phoneHref}`}>Telefon {site.phone}</a>
-        <a class="btn btn--rand" href={mob}>Mobil {site.mobile}</a>
-      </div>
-      <p class="mail">E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a></p>
-      <p><a href={site.mapUrl} target="_blank" rel="noopener">Weg auf der Karte (Google Maps)</a></p>
+      <dl class="wege">
+        <div><dt>Telefon</dt><dd><a href={`tel:${site.phoneHref}`}>{site.phone}</a></dd></div>
+        <div><dt>Mobil</dt><dd><a href={mob}>{site.mobile}</a></dd></div>
+        <div><dt>E-Mail</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+      </dl>
     </div>
-    <div class="karte">
+    <div>
       <h2>Öffnungszeiten</h2>
       <dl class="woche">
         {zeiten.tage.map((t, i) => <div data-tag={i}><dt>{t.name}</dt><dd>{t.zeiten.length ? <Fragment set:html={fmtZeit(t.zeiten)} /> : (t.hinweis ?? 'geschlossen')}</dd></div>)}
       </dl>
     </div>
+    <div class="kontakt__karte"><h2>Anfahrt</h2><Karte /></div>
   </section>
 </Base>
 <style>
-  .kontakt { display: grid; gap: 1.2rem; padding-bottom: 1rem; }
-  .karte { padding: 1.4rem; border-radius: 10px; background: var(--creme); border: 1px solid var(--linie); display: grid; gap: 0.9rem; align-content: start; }
-  .karte p + p { margin-top: 0; }
-  .karte h2 { font-size: 1.8rem; }
-  .links { justify-content: flex-start; }
-  .mail a { overflow-wrap: anywhere; }
-  @media (min-width: 48rem) { .kontakt { grid-template-columns: 1fr 1fr; gap: 1.6rem; } }
+  .kontakt { display: grid; gap: var(--s5); }
+  .kontakt h2 { margin-bottom: var(--s3); }
+  .wege { margin: var(--s3) 0 0; }
+  .wege > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); }
+  .wege > div + div { border-top: 1px solid var(--linie); }
+  .wege dt { flex: 0 0 5rem; color: var(--text-2); }
+  .wege dd { margin: 0; min-width: 0; }
+  .wege a { display: inline-flex; align-items: center; min-height: 2.9rem; font-weight: 600; overflow-wrap: anywhere; }
+  @media (min-width: 48rem) { .kontakt { grid-template-columns: 1fr 1fr; column-gap: var(--s5); } .kontakt__karte { grid-column: 1 / -1; } }
 </style>

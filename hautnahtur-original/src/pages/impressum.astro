@@ -4,7 +4,7 @@ import site from '../data/site.json';
 ---
 <Base title="Impressum | Hautnahtur Kosmetikstudio Gehrden">
   <div class="seitentitel spalte"><h1>Impressum</h1></div>
-  <div class="spalte recht">
+  <div class="spalte recht abschnitt">
     <p><strong>Vorschau:</strong> Diese Seite zeigt die neue Website in der Vorschau. Die Angaben stammen von der bisherigen Website und müssen vor der Veröffentlichung von der Inhaberin bestätigt werden.</p>
     <h2>Angaben gemäß § 5 DDG</h2>
     <p>{site.legalName}<br />{site.address.street}<br />{site.address.zip} {site.address.city}</p>
@@ -20,7 +20,7 @@ import site from '../data/site.json';
   </div>
 </Base>
 <style>
-  .recht { max-width: 44rem; padding-bottom: 2rem; display: grid; gap: 0.9rem; }
+  .recht { max-width: 42rem; display: grid; gap: var(--s2); }
   .recht p + p { margin-top: 0; }
-  .recht h2 { font-size: 1.6rem; margin-top: 0.8rem; }
+  .recht h2 { font-size: 1.6rem; margin-top: var(--s3); }
 </style>

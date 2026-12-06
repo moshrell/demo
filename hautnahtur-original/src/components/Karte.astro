@@ -1,0 +1,24 @@
+---
+/** Eigene Karte des Viertels (aus OpenStreetMap-Daten gezeichnet, tools/karte.py), als Bild ohne fremde Anfragen.
+ *  Antippen öffnet Google Maps mit der Adresse. Quellenangabe nach ODbL ist Pflicht. */
+import site from '../data/site.json';
+const base = import.meta.env.BASE_URL;
+---
+<figure class="karte">
+  <a href={site.mapUrl} target="_blank" rel="noopener" aria-label={`${site.address.street}, ${site.address.zip} ${site.address.city} in Google Maps öffnen`}>
+    <img src={`${base}img/karte.svg`} alt={`Karte: ${site.name}, ${site.address.street} in ${site.address.city}`} width="960" height="600" loading="lazy" decoding="async" />
+    <span class="karte__knopf">In Google Maps öffnen</span>
+  </a>
+  <figcaption class="small muted">Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a></figcaption>
+</figure>
+<style>
+  .karte { margin: 0; }
+  .karte > a { position: relative; display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--linie); text-decoration: none; }
+  /* Handy: quadratischer Ausschnitt um die Adresse, damit die Straßennamen lesbar bleiben */
+  .karte img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 54% 50%; }
+  @media (min-width: 36rem) { .karte img { aspect-ratio: 16 / 10; } }
+  .karte__knopf { position: absolute; left: 0.75rem; bottom: 0.75rem; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; background: #fff; color: var(--orange-text); font-weight: 650; box-shadow: 0 6px 16px -8px rgba(74, 47, 26, 0.5); }
+  .karte > a:hover .karte__knopf { background: var(--orange-text); color: #fff; }
+  .karte figcaption { margin-top: var(--s1); }
+  .karte figcaption a { color: inherit; display: inline-block; padding-block: 0.7rem; margin-block: -0.7rem; }
+</style>

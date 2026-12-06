@@ -1,8 +1,12 @@
 /* Hautnahtur, вариант «Original»: дизайн её старого сайта (2010), освежённый и под телефон.
-   От старого: логотип по центру, под ним медово-оранжевая полоса, меню в строку и второе меню «Leistungen»,
-   узкая колонка по центру, баннеры услуг с курсивной подписью и подзаголовком, тёплая полоса подвала с контактами.
-   Курсив с засечками (было Times italic) → Cormorant Garamond; текст → Source Sans 3 (читается на телефоне).
-   Цвета взяты из её логотипа и баннеров: мёд, оранжевый, тёплый коричневый. */
+   От старого: логотип по центру, медово-оранжевая полоса, меню в строку и вторая строка «Leistungen»,
+   узкая колонка по центру, баннеры услуг с курсивной подписью (как было: Times italic), тёплый подвал.
+   Шрифтов два: Cormorant Garamond (заголовки прямые; курсив только у подписей баннеров, как на старом сайте)
+   и Source Sans 3 (текст, меню, кнопки).
+   Отступы по одной шкале (--s1…--s6) и одному «шагу блока» (--block):
+   - между соседними блоками всегда --block; два белых блока подряд не складывают отступы;
+   - заголовок ближе к своему содержимому (--s3), чем к предыдущему блоку (--block): правило близости;
+   - никаких линий перед первым пунктом и после последнего. */
 :root {
   --grund: #FFFDF9;
   --creme: #FBF3E7;
@@ -10,32 +14,33 @@
   --linie: #E8D7C0;
   --honig: #E9A62E;
   --orange: #D4560C;
-  --orange-text: #A8420A;   /* 6.0:1 на светлом */
+  --orange-text: #A8420A;
   --braun: #4A2F1A;
   --text: #3C3330;
-  --text-2: #6B5E55;        /* 5.9:1 */
+  --text-2: #6B5E55;
   --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --sans: 'Source Sans 3 Variable', system-ui, sans-serif;
+  --s1: 0.5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2rem; --s5: 3rem;
+  --block: 3.5rem;
   --spalte: 52rem;
-  --gutter: clamp(1.1rem, 5vw, 2rem);
-  --bar-h: 68px;
+  --gutter: clamp(1.25rem, 5vw, 2rem);
 }
-@media (min-width: 48rem) { :root { --bar-h: 0px; } }
+@media (min-width: 48rem) { :root { --block: 5rem; } }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-padding-top: 5rem; background: var(--grund); }
-body { margin: 0; overflow-x: clip; background: var(--grund); color: var(--text); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+body { margin: 0; overflow-x: clip; background: var(--grund); color: var(--text); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 @media (min-width: 48rem) { body { font-size: 1.125rem; } }
-img { display: block; max-width: 100%; height: auto; }
+img, video { display: block; max-width: 100%; height: auto; }
 a { color: var(--orange-text); text-underline-offset: 0.2em; }
 a:hover { color: var(--orange); }
 :focus-visible { outline: 3px solid var(--honig); outline-offset: 3px; border-radius: 4px; }
-h1, h2, h3 { margin: 0; color: var(--braun); line-height: 1.15; overflow-wrap: break-word; text-wrap: balance; }
-h1, h2 { font-family: var(--serif); font-style: italic; font-weight: 500; letter-spacing: 0.005em; }
-h1 { font-size: clamp(2.3rem, 1.6rem + 3vw, 3.3rem); }
-h2 { font-size: clamp(1.8rem, 1.4rem + 1.8vw, 2.4rem); }
-h3 { font-size: 1.125rem; font-weight: 650; }
+h1, h2, h3 { margin: 0; color: var(--braun); overflow-wrap: break-word; text-wrap: balance; }
+h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; letter-spacing: 0.005em; }
+h1 { font-size: clamp(2.3rem, 1.7rem + 2.6vw, 3.2rem); }
+h2 { font-size: clamp(1.85rem, 1.5rem + 1.5vw, 2.4rem); }
+h3 { font-size: 1.125rem; font-weight: 650; line-height: 1.3; }
 p { margin: 0; }
-p + p { margin-top: 0.85em; }
+p + p { margin-top: var(--s2); }
 .spalte { width: min(100% - 2 * var(--gutter), var(--spalte)); margin-inline: auto; }
 .lede { font-size: 1.15em; color: var(--text-2); }
 .muted { color: var(--text-2); }
@@ -43,44 +48,46 @@ p + p { margin-top: 0.85em; }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .num, .preis { font-variant-numeric: tabular-nums lining-nums; }
 
-/* Abschnitte: ruhig untereinander, zentrierte Titel wie auf der alten Seite */
-.abschnitt { padding-block: 2.6rem; }
-.abschnitt + .abschnitt { padding-top: 0; }
-.titel { text-align: center; margin-bottom: 1.4rem; }
-.titel::after { content: ''; display: block; width: 4.5rem; height: 3px; margin: 0.7rem auto 0; border-radius: 3px; background: linear-gradient(90deg, var(--honig), var(--orange)); }
+/* Blöcke: ein Rhythmus für die ganze Seite */
+.abschnitt { padding-block: var(--block); }
+.abschnitt:not(.creme) + .abschnitt:not(.creme) { padding-top: 0; }
 .creme { background: var(--creme); }
-
-/* Seitentitel unter dem Menü */
-.seitentitel { text-align: center; padding: 2rem 0 1.2rem; }
-.seitentitel .lede { margin: 0.6rem auto 0; max-width: 36rem; }
+.titel { text-align: center; margin-bottom: var(--s3); }
+.seitentitel { text-align: center; padding-top: var(--block); padding-bottom: var(--s4); }
+.seitentitel .lede { margin: var(--s1) auto 0; max-width: 36rem; }
+.seitentitel + .abschnitt { padding-top: 0; }
+.text { max-width: 42rem; }
 
 /* Knöpfe */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 3.1rem; padding: 0.6rem 1.5rem; border-radius: 999px; border: 2px solid var(--orange-text); background: var(--orange-text); color: #fff; font: inherit; font-weight: 650; text-decoration: none; line-height: 1.2; text-align: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 3rem; padding: 0.6rem 1.5rem; border-radius: 999px; border: 2px solid var(--orange-text); background: var(--orange-text); color: #fff; font: inherit; font-weight: 650; text-decoration: none; line-height: 1.2; text-align: center; }
 .btn:hover { background: #8A3608; border-color: #8A3608; color: #fff; }
 .btn--rand { background: transparent; color: var(--orange-text); }
 .btn--rand:hover { background: var(--creme); color: var(--orange-text); }
-.knoepfe { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: var(--s1); justify-content: center; }
 p > a:only-child { display: inline-block; padding-block: 0.6rem; }
 
 /* Banner einer Leistung: Foto, darunter kursiver Name und Untertitel (wie früher) */
 .banner { display: block; text-align: center; text-decoration: none; color: var(--braun); }
 /* Fotos sind 757 px breit: höchstens 37rem, sonst auf 2×-Bildschirmen unscharf */
-.banner img { width: 100%; max-width: 37rem; margin-inline: auto; aspect-ratio: 757 / 216; object-fit: cover; border-radius: 6px; box-shadow: 0 10px 24px -18px rgba(74, 47, 26, 0.6); transition: filter 0.2s; }
-.banner__name { display: block; margin-top: 0.7rem; font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.75rem; line-height: 1.1; }
-.banner__unter { display: block; margin-top: 0.15rem; font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--text-2); }
+.banner img { width: 100%; max-width: 37rem; margin-inline: auto; aspect-ratio: 757 / 216; object-fit: cover; border-radius: 6px; transition: filter 0.2s; }
+.banner__name { display: block; margin-top: var(--s2); font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.75rem; line-height: 1.1; }
+.banner__unter { display: block; margin-top: 0.25rem; font-family: var(--serif); font-style: italic; font-size: 1.2rem; line-height: 1.3; color: var(--text-2); }
 .banner:hover img { filter: brightness(1.06); }
 .banner:hover .banner__name { color: var(--orange-text); }
 
-/* Preisliste: Name links, Preis rechts, darunter Dauer und Beschreibung */
-.liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linie); }
-.liste > li { padding: 0.85rem 0; border-bottom: 1px solid var(--linie); }
-.zeile { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+/* Preisliste: Linien nur zwischen den Einträgen */
+.liste { list-style: none; margin: 0; padding: 0; }
+.liste > li { padding-block: var(--s2); }
+.liste > li + li { border-top: 1px solid var(--linie); }
+.liste > li:first-child { padding-top: 0; }
+.liste > li:last-child { padding-bottom: 0; }
+.zeile { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); }
 .zeile .name { font-weight: 650; color: var(--braun); min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .zeile .preis { white-space: nowrap; font-weight: 650; color: var(--orange-text); }
 .preis .ab { font-weight: 400; color: var(--text-2); font-size: 0.88em; margin-right: 0.2em; }
-.liste .info { margin-top: 0.2rem; color: var(--text-2); font-size: 0.95em; }
+.liste .info { margin-top: 0.25rem; color: var(--text-2); font-size: 0.95em; }
 .liste .dauer { font-weight: 600; color: var(--text); margin-right: 0.4rem; }
-.hinweis { margin-top: 1rem; padding: 0.9rem 1.1rem; border-left: 3px solid var(--honig); background: var(--creme); color: var(--text); font-size: 0.95em; }
+.hinweis { margin-top: var(--s4); padding: var(--s2) 1.1rem; border-left: 3px solid var(--honig); background: var(--creme); font-size: 0.95em; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
-@media print { .kopf__menue, .leiste, .fuss__knoepfe { display: none !important; } body { background: #fff; } }
+@media print { .kopf__menue, .anruf { display: none !important; } body { background: #fff; } }

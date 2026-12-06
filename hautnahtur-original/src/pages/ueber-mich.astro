@@ -15,7 +15,7 @@ const weg = [
 ];
 ---
 <Base title={`Über mich: ${site.owner} | Hautnahtur Kosmetikstudio Gehrden`} description={`${site.owner}, Kosmetikerin und Fußpflegerin, selbstständig seit ${site.since} in Gehrden. Ausbildung und Grundsatz.`} aktiv="ueber">
-  <section class="spalte um" aria-labelledby="um-h">
+  <section class="spalte um abschnitt" aria-labelledby="um-h">
     <Foto name="michaela" alt={`${site.owner}, Inhaberin von Hautnahtur`} sizes="9rem" class="um__foto" eager />
     <div class="um__text">
       <h1 id="um-h">Über mich</h1>
@@ -43,15 +43,16 @@ const weg = [
   </section>
 </Base>
 <style>
-  .um { display: grid; gap: 1.3rem; justify-items: center; text-align: center; padding-block: 2rem 2.6rem; }
+  .um { display: grid; gap: var(--s4); justify-items: center; text-align: center; }
   .um :global(.um__foto) { width: 9rem; aspect-ratio: 249 / 322; object-fit: cover; border-radius: 999px 999px 8px 8px; box-shadow: 0 10px 24px -18px rgba(74, 47, 26, 0.6); }
-  .um__text { display: grid; gap: 0.9rem; max-width: 40rem; }
+  .um__text { display: grid; gap: var(--s2); max-width: 40rem; }
   .um__text p + p { margin-top: 0; }
-  @media (min-width: 48rem) { .um { grid-template-columns: auto minmax(0, 1fr); text-align: left; justify-items: start; gap: 2.6rem; align-items: center; } }
+  @media (min-width: 48rem) { .um { grid-template-columns: auto minmax(0, 1fr); text-align: left; justify-items: start; gap: var(--s5); align-items: center; } }
   .weg { list-style: none; margin: 0 auto; padding: 0; max-width: 40rem; }
-  .weg li { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0.8rem; padding: 0.6rem 0; border-bottom: 1px solid var(--linie); }
-  .weg__j { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.35rem; color: var(--orange-text); line-height: 1.25; }
-  .weg__mehr { max-width: 40rem; margin: 1rem auto 0; }
+  .weg li { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: var(--s2); padding: var(--s1) 0; }
+  .weg li + li { border-top: 1px solid var(--linie); }
+  .weg__j { font-weight: 650; color: var(--orange-text); }
+  .weg__mehr { max-width: 40rem; margin: var(--s4) auto 0; }
   .satz { max-width: 40rem; text-align: center; }
-  .satz blockquote { margin: 0 0 1rem; font-family: var(--serif); font-style: italic; font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.2rem); line-height: 1.2; color: var(--braun); }
+  .satz blockquote { margin: 0 0 var(--s3); font-family: var(--serif); font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.2rem); line-height: 1.2; color: var(--braun); }
 </style>

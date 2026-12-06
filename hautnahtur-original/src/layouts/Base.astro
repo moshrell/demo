@@ -1,12 +1,13 @@
 ---
 // Вариант «Original»: структура и вид её старого сайта, свежо и под телефон. Vorschau: noindex.
-import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/600-italic.css';
 import '@fontsource-variable/source-sans-3/wght.css';
 import schriftUrl from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import site from '../data/site.json';
 import zeiten from '../data/oeffnungszeiten.json';
+import Karte from '../components/Karte.astro';
 const { title = site.name, description = '', index = false, aktiv = '', unter = '' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -50,7 +51,7 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
     <link rel="preload" href={schriftUrl} as="font" type="font/woff2" crossorigin />
     {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
   </head>
-  <body>
+  <body class={aktiv === "kontakt" ? "seite-kontakt" : undefined}>
     <a class="skip" href="#inhalt">Zum Inhalt</a>
     <header class="kopf">
       <div class="kopf__oben">
@@ -93,7 +94,7 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
             <span>Mobil <a href={mob}>{site.mobile}</a></span>
             <span>E-Mail <a href={`mailto:${site.email}`}>{site.email}</a></span>
           </p>
-          <p><a href={site.mapUrl} target="_blank" rel="noopener">Weg auf der Karte</a></p>
+          <div class="fuss__karte"><Karte /></div>
         </div>
         <div class="fuss__block">
           <h2 class="fuss__titel">Öffnungszeiten</h2>
@@ -106,14 +107,11 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
       )}
       <div class="spalte fuss__unten">
         <p class="small"><a href={`${base}impressum/`}>Impressum</a> <a href={`${base}datenschutz/`}>Datenschutz</a></p>
-        <p class="small muted">Vorschau der neuen Website, erstellt von Kravets Webdesign. Noch nicht veröffentlicht.</p>
       </div>
     </footer>
 
-    <div class="leiste">
-      <a class="btn" href={tel}>Anrufen</a>
-      <a class="btn btn--rand" href={mob}>Mobil</a>
-    </div>
+    <!-- Handy: kleiner runder Anrufknopf in der Ecke. TODO Kundin: über welche Nummer nimmt sie Termine an (Festnetz oder Mobil)? -->
+    <a class="anruf" href={tel} aria-label={`Anrufen: ${site.phone}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5l3 3.2-1.8 2.4a11 11 0 0 0 6.7 6.7l2.4-1.8 3.2 3-1.6 2.5C13 19.8 4.2 11 4.5 5.1z" /></svg></a>
 
     <script>
       // Menü auf dem Handy; ohne JavaScript bleibt es einfach offen
@@ -148,7 +146,7 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
   .js .menue.offen { display: block; }
   .menue { padding: 0 var(--gutter) 0.6rem; }
   .menue__haupt > li { border-bottom: 1px solid var(--linie); }
-  .menue__haupt > li > a { font-family: var(--serif); font-style: italic; font-size: 1.5rem; font-weight: 600; }
+  .menue__haupt > li > a { font-size: 1.2rem; font-weight: 650; }
   .menue__unter--mobil { padding: 0 0 0.5rem 1rem !important; }
   .menue__unter--mobil a { min-height: 2.75rem; font-weight: 500; }
   .unter { display: none; }
@@ -161,36 +159,40 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
     .js .menue, .menue { display: block; position: static; max-height: none; overflow: visible; padding: 0; background: none; border: 0; box-shadow: none; }
     .menue__haupt { display: flex; justify-content: center; gap: 0.4rem; border-bottom: 1px solid var(--linie); }
     .menue__haupt > li { border: 0; }
-    .menue__haupt > li > a { padding: 0 1rem; font-size: 1.45rem; }
+    .menue__haupt > li > a { padding: 0 1rem; font-size: 1.05rem; }
     .menue__haupt > li > a[aria-current] { color: var(--orange-text); box-shadow: inset 0 -3px 0 var(--honig); }
     .menue__unter--mobil { display: none; }
     .unter { display: block; background: var(--creme); border-bottom: 1px solid var(--linie); }
     .unter ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.2rem 0.4rem; }
-    .unter a { padding: 0 0.9rem; font-family: var(--serif); font-style: italic; font-size: 1.2rem; }
+    .unter a { padding: 0 0.9rem; font-size: 0.98rem; font-weight: 600; }
     .unter a[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--orange); }
   }
 
   /* Fuß: warme Fläche mit Band oben, wie das alte Fußbild */
-  .fuss { margin-top: 2rem; background: linear-gradient(180deg, var(--sand), var(--creme)); padding-bottom: calc(var(--bar-h) + 1.2rem + env(safe-area-inset-bottom)); }
+  .fuss { background: linear-gradient(180deg, var(--sand), var(--creme)); padding-bottom: calc(var(--s4) + env(safe-area-inset-bottom)); }
   .fuss__band { height: 6px; background: linear-gradient(90deg, var(--honig), var(--orange), var(--honig)); }
-  .fuss__in { display: grid; gap: 1.6rem; padding-top: 2rem; }
-  .fuss__titel { font-size: 1.7rem; margin-bottom: 0.5rem; }
-  .fuss__wege { display: grid; gap: 0.1rem; margin-top: 0.7rem; }
+  .fuss__in { display: grid; gap: var(--s5); padding-top: var(--s5); }
+  .fuss__titel { font-size: 1.7rem; margin-bottom: var(--s2); }
+  .fuss__block > p + p { margin-top: var(--s2); }
+  .fuss__wege { display: grid; gap: 0; }
   .fuss__wege a { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; }
-  .woche { margin: 0 0 0.6rem; }
-  .woche > div { display: flex; flex-wrap: wrap; gap: 0 0.8rem; padding: 0.35rem 0; border-bottom: 1px solid var(--linie); font-variant-numeric: tabular-nums; }
+  .fuss__karte { margin-top: var(--s3); }
+  .woche { margin: 0 0 var(--s2); }
+  .woche > div { display: flex; flex-wrap: wrap; gap: 0 0.8rem; padding: 0.4rem 0; font-variant-numeric: tabular-nums; }
+  .woche > div + div { border-top: 1px solid var(--linie); }
   .woche dt { flex: 0 0 6.4rem; font-weight: 600; color: var(--braun); }
   .woche dd { margin: 0; flex: 1 1 10rem; }
   .woche .zt { white-space: nowrap; }
   .woche > div.heute { color: var(--orange-text); }
   .woche > div.heute dt { color: var(--orange-text); }
-  .fuss__unten { margin-top: 1.4rem; padding-top: 0.8rem; border-top: 1px solid var(--linie); display: grid; gap: 0.3rem; }
+  .fuss__unten { margin-top: var(--s4); padding-top: var(--s1); border-top: 1px solid var(--linie); }
   .fuss__unten a { display: inline-flex; min-height: 2.75rem; align-items: center; margin-right: 1.2rem; }
-  @media (min-width: 48rem) { .fuss__in { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+  @media (min-width: 48rem) { .fuss__in { grid-template-columns: 1fr 1fr; gap: var(--s5); } }
+  .seite-kontakt .fuss__unten { margin-top: 0; border-top: 0; padding-top: var(--s2); }
 
-  /* Handy: Anrufleiste unten (Termine am besten telefonisch) */
-  .leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.5rem; padding: 0.5rem var(--gutter) calc(0.5rem + env(safe-area-inset-bottom)); background: rgba(255, 253, 249, 0.97); border-top: 1px solid var(--linie); }
-  .leiste .btn { min-height: 3rem; }
-  @media (min-width: 48rem) { .leiste { display: none; } }
-  @media (orientation: landscape) and (max-height: 500px) { .leiste { left: auto; width: 20rem; border-left: 1px solid var(--linie); border-radius: 14px 0 0 0; } .kopf { position: static; } }
+  /* Handy: kleiner Anrufknopf in der Ecke statt fester Leiste */
+  .anruf { position: fixed; right: var(--gutter); bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 40; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--orange-text); color: #fff; box-shadow: 0 10px 24px -10px rgba(74, 47, 26, 0.7); }
+  .anruf svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .anruf:hover { background: #8A3608; color: #fff; }
+  @media (min-width: 48rem) { .anruf { display: none; } }
 </style>

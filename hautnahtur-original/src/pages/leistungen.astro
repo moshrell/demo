@@ -12,7 +12,7 @@ const alle = [
 ---
 <Base title="Leistungen | Hautnahtur Kosmetikstudio Gehrden" description="Sugaring, ganzheitliche Kosmetik, Zucker dich schön!, atamé Gesundheitskosmetik und Zusatz-Angebote von Kopf bis Fuß." aktiv="leistungen">
   <div class="seitentitel spalte"><h1>Meine Leistungen</h1></div>
-  <section class="spalte" aria-label="Alle Leistungen">
+  <section class="spalte abschnitt" aria-label="Alle Leistungen">
     <ul class="alle">
       {alle.map((r) => <li><a class="banner" href={base + r.href}><Foto name={r.bild} alt={r.alt} sizes="(min-width: 40rem) 37rem, 94vw" /><span class="banner__name">{r.name}</span><span class="banner__unter">{r.unter}</span></a></li>)}
     </ul>
@@ -20,6 +20,6 @@ const alle = [
   </section>
 </Base>
 <style>
-  .alle { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.2rem; }
-  .marken { text-align: center; margin: 2.2rem auto 1rem; max-width: 34rem; }
+  .alle { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s5); }
+  .marken { text-align: center; margin: var(--s5) auto 0; max-width: 34rem; }
 </style>

@@ -1,15 +1,16 @@
 ---
-/** Тёмная полоса-заголовок подстраниц (продолжает шапку). */
-const { titel, lede = '' } = Astro.props;
+/** Шапка подстраницы варианта B: тёмная полоса с кадром пасты под затемнением, тонкий крупный заголовок,
+ *  пояснение и строка фактов медовым цветом. Шапка сайта лежит поверх полосы прозрачной. */
+import Foto from './Foto.astro';
+interface Props { titel: string; lede?: string; fakten?: string[] }
+const { titel, lede = '', fakten = [] } = Astro.props;
 ---
-<section class="seitenkopf dunkel">
+<section class="seitenkopf" data-dunkel-start>
+  <div class="seitenkopf__bild" aria-hidden="true"><Foto name="paste-band" alt="" sizes="100vw" eager /></div>
   <div class="wrap">
-    <h1>{titel}</h1>
+    <h1 set:html={titel} />
     {lede && <p class="lede">{lede}</p>}
+    {fakten.length > 0 && <ul class="fakten-reihe">{fakten.map((f) => <li>{f}</li>)}</ul>}
     <slot />
   </div>
 </section>
-<style>
-  .seitenkopf { background: radial-gradient(70% 120% at 85% 0%, rgba(227, 162, 31, 0.16), transparent 60%), var(--nacht); }
-  .seitenkopf h1 { font-size: clamp(2.4rem, 1.6rem + 3.6vw, 4.6rem); max-width: 22ch; hyphens: manual; }
-</style>

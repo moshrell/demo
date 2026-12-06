@@ -6,68 +6,87 @@ import beh from '../data/behandlungen.json';
 import zusatz from '../data/zusatz.json';
 import site from '../data/site.json';
 import { euro, dauer } from '../lib/fmt.mjs';
-const gruppen = [
-  { id: 'sugaring-damen', name: 'Sugaring Damen', items: zonen.zonen.filter((z) => z.g === 'damen') },
-  { id: 'sugaring-herren', name: 'Sugaring Herren', items: zonen.zonen.filter((z) => z.g === 'herren') },
-  ...beh.linien.map((l) => ({ id: l.id, name: `Gesicht: ${l.name}`, items: beh.behandlungen.filter((b) => b.linie === l.id) })),
-  ...zusatz.gruppen.map((g) => ({ id: g.id, name: g.name, items: g.items })),
+const kapitel = [
+  { id: 'sugaring', name: 'Sugaring', gruppen: [
+    { id: 'sugaring-damen', name: 'Damen', items: zonen.zonen.filter((z) => z.g === 'damen') },
+    { id: 'sugaring-herren', name: 'Herren', items: zonen.zonen.filter((z) => z.g === 'herren') },
+  ] },
+  { id: 'gesicht', name: 'Gesichtsbehandlungen', gruppen: beh.linien.map((l) => ({ id: l.id, name: l.name, items: beh.behandlungen.filter((b) => b.linie === l.id) })) },
+  ...zusatz.gruppen.map((g) => ({ id: g.id, name: g.name, gruppen: [{ id: `${g.id}-liste`, name: '', items: g.items }] })),
 ];
+const alle = kapitel.flatMap((k) => k.gruppen.flatMap((g) => g.items));
 ---
-<Base title="Preisliste | Hautnahtur Kosmetikstudio Gehrden" description="Alle Preise für Sugaring, Gesichtsbehandlungen, Maniküre, Fußpflege, Wimpern- und Brauenfärben und Make-up." aktiv="preise" prices={gruppen.flatMap((g) => g.items.map((i) => ({ name: i.name, price: i.preis })))}>
-  <Seitenkopf titel="Preisliste" lede="Sugaring, Gesichtsbehandlungen, Hände und Füße, Wimpern und Brauen, Make-up.">
-    <button type="button" class="btn btn--ghost pl__druck" data-druck>Preisliste drucken</button>
+<Base title="Preisliste | Hautnahtur Kosmetikstudio Gehrden" description="Alle Preise für Sugaring, Gesichtsbehandlungen, Maniküre, Fußpflege, Wimpern- und Brauenfärben und Make-up." aktiv="preise" prices={alle.map((i) => ({ name: i.name, price: i.preis }))}>
+  <Seitenkopf titel="Preisliste" lede="Alle Leistungen auf einer Seite. Tippen Sie auf ein Kapitel, um es aufzuklappen. Sugaring-Preise sind Ab-Preise, den genauen Preis besprechen wir beim Termin.">
+    <p><button type="button" class="btn btn--hell preise__druck" data-druck>Preisliste drucken</button></p>
   </Seitenkopf>
-  <section class="wrap pl">
-    <nav class="pl__sprung" aria-label="Zu einer Gruppe springen">
-      {gruppen.map((g) => <a href={`#${g.id}`}>{g.name.replace('Gesicht: ', '')}</a>)}
-    </nav>
-    {gruppen.map((g) => (
-      <section class="pl__gruppe" id={g.id} aria-labelledby={`${g.id}-h`}>
-        <h2 id={`${g.id}-h`}>{g.name}</h2>
-        <ul>
-          {g.items.map((i) => (
-            <li><span class="pl__n">{i.name}</span><span class="pl__punkte" aria-hidden="true"></span><span class="pl__m muted num">{dauer(i.min)}</span><span class="pl__p num">{i.ab ? 'ab ' : ''}{euro(i.preis)}</span></li>
+
+  <div class="wrap preise section">
+    {kapitel.map((k, n) => (
+      <details class="kap" id={k.id} open={n === 0}>
+        <summary class="kap__kopf">
+          <h2 class="kap__name">{k.name}</h2>
+          <span class="kap__ab"><span class="ab">ab</span>{euro(Math.min(...k.gruppen.flatMap((g) => g.items.map((i) => i.preis))))}</span>
+          <span class="kap__zeichen" aria-hidden="true"></span>
+        </summary>
+        <div class="kap__gruppen">
+          {k.gruppen.map((g) => (
+            <div class="gr" id={g.id}>
+              {g.name && <h3 class="gr__titel">{g.name}</h3>}
+              <ul>
+                {g.items.map((i) => (
+                  <li>
+                    <span class="karte-zeile"><span class="name">{i.name}</span><span class="preis">{i.ab ? <span class="ab">ab</span> : ''}{euro(i.preis)}</span></span>
+                    {i.min > 0 && <span class="gr__dauer num">{dauer(i.min)}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
-      </section>
+        </div>
+      </details>
     ))}
-    <p class="small muted pl__fuss">{zonen.hinweis} Bei einer Kosmetikbehandlung ist eine gewünschte Haarentfernung im Gesicht im Behandlungspreis inbegriffen. Bei der Make-up-Beratung mit Produkten von Mary Kay Cosmetics ist die Beratung beim Kauf der Produkte kostenfrei.</p>
-    <p class="pl__druckadresse">{site.name} · {site.address.street} · {site.address.zip} {site.address.city} · {site.phone}</p>
-  </section>
+    <p class="preise__fuss muted small">Fragen zu einer Behandlung beantwortet {site.owner.split(' ')[0]} gern am Telefon: <a href={`tel:${site.phoneHref}`}>{site.phone}</a></p>
+  </div>
 </Base>
 
-<style>
-  .pl { padding-top: var(--space-xl); max-width: 52rem; }
-  .pl__kopf { display: grid; gap: 0.6rem; }
-  .pl__druck { justify-self: start; margin-top: 0.4rem; }
-  .pl__sprung { display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x proximity; padding: var(--space-lg) 0 0.6rem; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
-  .pl__sprung a { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; background: var(--grau); text-decoration: none; font-weight: 500; white-space: nowrap; }
-  @media (min-width: 48rem) { .pl__sprung { flex-wrap: wrap; overflow: visible; } }
-  .pl__gruppe { padding-top: var(--space-xl); scroll-margin-top: 1rem; }
-  .pl__gruppe h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); }
-  .pl__gruppe ul { list-style: none; margin: 0.8rem 0 0; padding: 0; }
-  .pl__gruppe li { display: grid; grid-template-columns: auto minmax(1rem, 1fr) auto auto; align-items: baseline; gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid var(--linie); }
-  .pl__n { min-width: 0; }
-  .pl__punkte { border-bottom: 1.5px dotted var(--linie); transform: translateY(-0.3em); }
-  .pl__m { font-size: 1rem; text-align: right; }
-  .pl__p { font-weight: var(--strong-weight); min-width: 4.4rem; text-align: right; }
-  @media (max-width: 30rem) {
-    .pl__gruppe li { grid-template-columns: minmax(0, 1fr) auto; }
-    .pl__punkte { display: none; }
-    .pl__m { grid-column: 1; grid-row: 2; text-align: left; }
-    .pl__p { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-  }
-  .pl__fuss { margin-top: var(--space-xl); }
-  .pl__druckadresse { display: none; }
-  @media print {
-    :global(.kopf), :global(.fuss), .pl__sprung, .pl__druck { display: none !important; }
-    .pl { max-width: none; padding: 0; font-size: 10.5pt; }
-    .pl__gruppe { padding-top: 10pt; break-inside: avoid; }
-    .pl__gruppe li { padding: 2pt 0; }
-    .pl__druckadresse { display: block; margin-top: 12pt; font-weight: 600; }
-    @page { size: A4; margin: 14mm; }
-  }
-</style>
 <script>
-  document.querySelector('[data-druck]')?.addEventListener('click', () => print());
+  // Sprung von außen (#haende, #farbe, #makeup …) klappt das Kapitel auf; Drucken zeigt alles
+  const oeffne = () => {
+    const id = location.hash.slice(1); if (!id) return;
+    const ziel = document.getElementById(id);
+    const kap = ziel?.closest('details');
+    if (kap) { kap.open = true; requestAnimationFrame(() => ziel!.scrollIntoView({ block: 'start' })); }
+  };
+  oeffne(); addEventListener('hashchange', oeffne);
+  addEventListener('beforeprint', () => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+  document.querySelector('[data-druck]')?.addEventListener('click', () => window.print());
 </script>
+
+<style>
+  .preise__druck { margin-top: 0.4rem; }
+  .preise { max-width: 56rem; }
+  .kap { border-top: 1px solid var(--tinte); scroll-margin-top: 5.5rem; }
+  .kap:last-of-type { border-bottom: 1px solid var(--tinte); }
+  .kap__kopf { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 1rem; min-height: 4.6rem; padding-block: 0.8rem; cursor: pointer; list-style: none; }
+  .kap__kopf::-webkit-details-marker { display: none; }
+  .kap__name { font-weight: 300; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); letter-spacing: -0.025em; line-height: 1.1; hyphens: auto; }
+  .kap__ab { color: var(--tinte-2); white-space: nowrap; }
+  .kap__ab .ab { font-size: 0.85em; margin-right: 0.2em; }
+  .kap__zeichen { position: relative; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--tinte); }
+  .kap__zeichen::before, .kap__zeichen::after { content: ''; position: absolute; left: 50%; top: 50%; width: 0.8rem; height: 1.5px; margin: -0.75px 0 0 -0.4rem; background: currentColor; transition: transform 0.2s; }
+  .kap__zeichen::after { transform: rotate(90deg); }
+  .kap[open] .kap__zeichen::after { transform: rotate(0deg); }
+  .kap[open] .kap__ab { visibility: hidden; }
+  .kap__kopf:hover .kap__name { text-decoration: underline; text-decoration-color: var(--honig); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .kap__gruppen { display: grid; gap: var(--space-lg); padding-bottom: var(--space-xl); }
+  .gr { scroll-margin-top: 5.5rem; }
+  .gr .gr__titel { font-size: var(--text-sm); font-weight: 600; color: var(--honig-text); margin-bottom: 0.3rem; }
+  .gr ul { list-style: none; margin: 0; padding: 0; }
+  .gr li { display: grid; gap: 0.1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--linie); }
+  .gr li:last-child { border-bottom: 0; }
+  .gr__dauer { font-size: var(--text-sm); color: var(--tinte-2); }
+  .preise__fuss { margin-top: var(--space-lg); }
+  @media (min-width: 48rem) { .kap__gruppen:has(.gr + .gr) { grid-template-columns: 1fr 1fr; column-gap: var(--space-xl); } }
+  @media print { .kap__zeichen, .preise__druck { display: none; } .kap__ab { visibility: hidden; } }
+</style>

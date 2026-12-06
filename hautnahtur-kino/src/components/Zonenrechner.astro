@@ -1,5 +1,5 @@
 ---
-/** Калькулятор зон: фигура лежит на кушетке (вид сверху), зоны заливаются мёдом, цена подписью у зоны.
+/** Калькулятор зон (вариант A): фигура без кушетки, выбранные зоны мягко светятся оранжевым из логотипа, цена подписью у зоны.
  *  Фигуры — готовые SVG (src/lib/koerper.mjs, MIT). Лицо — отдельная вкладка «Gesicht». Один экран: заголовок, переключатели, фигура, быстрые чипы. */
 import { ANSICHTEN } from '../lib/koerper.mjs';
 import { GESICHTER, GESICHT_VB } from '../lib/gesicht.mjs';
@@ -26,10 +26,10 @@ const gesichtG = ['damen', 'herren'].filter((g) => zonenData.zonen.some((z) => z
 const kurz = Object.fromEntries(zonenData.zonen.map((z) => [z.id, z.kurz]));
 const gesichtIds = zonenData.zonen.filter(istGesicht).map((z) => z.id);
 ---
-<section class="zr dunkel" id={id} aria-labelledby={`${id}-h`} data-zr data-anchors={JSON.stringify(anchors)} data-kurz={JSON.stringify(kurz)} data-gesicht-ids={JSON.stringify(gesichtIds)} data-gesicht-g={JSON.stringify(gesichtG)}>
+<section class="zr" id={id} aria-labelledby={`${id}-h`} data-zr data-anchors={JSON.stringify(anchors)} data-kurz={JSON.stringify(kurz)} data-gesicht-ids={JSON.stringify(gesichtIds)} data-gesicht-g={JSON.stringify(gesichtG)}>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id={`${id}-honig`} x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#F7C65A" /><stop offset="0.5" stop-color="#E49B1F" /><stop offset="1" stop-color="#A25C08" /></linearGradient>
+      <linearGradient id={`${id}-honig`} x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#FFD58A" /><stop offset="0.55" stop-color="#E9A84A" /><stop offset="1" stop-color="#B9771F" /></linearGradient>
       <filter id={`${id}-glanz`} x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
         <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b" />
         <feSpecularLighting in="b" surfaceScale="5" specularConstant="0.6" specularExponent="26" lighting-color="#FFF6E2" result="s"><feDistantLight azimuth="235" elevation="52" /></feSpecularLighting>
@@ -177,10 +177,12 @@ const gesichtIds = zonenData.zonen.filter(istGesicht).map((z) => z.id);
 </section>
 
 <style>
-  .zr { padding-block: 1rem var(--space-2xl); scroll-margin-top: 0; background: var(--nacht); }
+  .zr { padding-block: 1.6rem var(--space-2xl); scroll-margin-top: 4.25rem; background: var(--nebel); }
+  .liege { display: none; }
+  .koerper { filter: drop-shadow(0 18px 22px rgba(35, 24, 18, 0.12)); }
   .zr__grid { display: grid; gap: var(--space-lg); }
-  .zr__app { display: grid; gap: 0.6rem; grid-template-rows: auto auto minmax(0, 1fr) auto; height: calc(100svh - 10.4rem); min-height: 31rem; }
-  .zr__kopf h2 { font-size: clamp(1.6rem, 1.2rem + 2vw, 3.2rem); }
+  .zr__app { display: grid; gap: 0.6rem; grid-template-rows: auto auto minmax(0, 1fr) auto; height: calc(100svh - 4.25rem - var(--bar-h) - 2.4rem); min-height: 31rem; }
+  .zr__kopf h2 { font-size: clamp(1.6rem, 1.2rem + 2vw, 3rem); }
   @media (max-height: 700px) and (max-width: 63.99rem) { .zr__lede { display: none; } .zr__app { gap: 0.45rem; } }
   .zr__lede { color: var(--licht-2); margin-top: 0.2rem; font-size: 1rem; }
   .zr__steuer { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
@@ -195,7 +197,7 @@ const gesichtIds = zonenData.zonen.filter(istGesicht).map((z) => z.id);
   .zr__chips { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; }
   .zr__chips[hidden] { display: none; }
   .extra { display: inline-flex; gap: 0.5rem; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; border-radius: 999px; border: 1px solid var(--nacht-3); background: var(--nacht-2); color: var(--licht); font: inherit; font-size: 1rem; cursor: pointer; }
-  .extra .preis { color: var(--honig-hell); font-weight: var(--strong-weight); }
+  .extra .preis { color: var(--honig-text); font-weight: var(--strong-weight); }
   .extra[aria-pressed='true'] { background: var(--akzent); color: var(--weiss); border-color: var(--akzent); }
   .extra[aria-pressed='true'] .preis { color: var(--weiss); }
   .extra[aria-pressed='true'] .preis { color: var(--tinte); }
@@ -212,8 +214,9 @@ const gesichtIds = zonenData.zonen.filter(istGesicht).map((z) => z.id);
   .g__braue { fill: #6B4E3F; }
   .g__lippe { fill: #C98F84; opacity: 0.7; }
   .g__linie { fill: none; stroke: #5A4538; stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; }
-  .zr__kopf { fill: transparent; cursor: pointer; outline: none; }
-  .zr__kopf:hover, .zr__kopf:focus-visible { fill: rgba(227, 162, 31, 0.14); }
+  /* Kopf antippen → Gesicht. Kreis liegt unter den Zonen, deshalb darf er groß sein (≥ 44 px auch auf 360 px) */
+  .zr__kopf { fill: transparent; cursor: pointer; outline: none; r: 140px; }
+  .zr__kopf:focus-visible { stroke: var(--orange); stroke-width: 3; }
   /* Einladung: beim ersten Sichtbarwerden leuchten die Zonen einmal nacheinander auf */
   :global(.zr.einladen .fig[data-on='1'] .zone[aria-checked='false']:not(:hover):not(:focus-visible) .zone__glanz) { display: inline; animation: einladen 1.2s ease-in-out both; animation-delay: calc(var(--i) * 0.14s + 0.15s); }
   @keyframes einladen { 0%, 100% { opacity: 0; } 45% { opacity: 0.32; } }
@@ -230,31 +233,31 @@ const gesichtIds = zonenData.zonen.filter(istGesicht).map((z) => z.id);
   :global(.zone[aria-checked='true']:hover .zone__glanz), :global(.zone[aria-checked='true']:focus-visible .zone__glanz) { opacity: 1; }
   /* Фокус с клавиатуры: светлое кольцо вокруг зоны, видно и на выбранной (медовой) зоне */
   :global(.zone:focus-visible) { filter: drop-shadow(0 0 1.5px #FFF6E2) drop-shadow(0 0 1.5px #FFF6E2) drop-shadow(0 0 5px rgba(255, 210, 122, 0.9)); }
-  :global(.zone__umriss) { fill: rgba(227, 162, 31, 0.08); stroke: #C08A3E; stroke-width: 0.6; stroke-dasharray: 2 1.6; pointer-events: none; }
+  :global(.zone__umriss) { fill: rgba(227, 165, 72, 0.08); stroke: #C9965A; stroke-width: 0.6; stroke-dasharray: 2 1.6; pointer-events: none; }
   :global(.zone[aria-checked='true'] .zone__umriss) { display: none; }
   .zr__leitungen { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   .zr__leitungen :global(line) { stroke: var(--honig); stroke-width: 1; }
-  .zr__leitungen :global(circle) { fill: var(--honig-hell); }
+  .zr__leitungen :global(circle) { fill: var(--honig); }
   .zr__labels { position: absolute; inset: 0; pointer-events: none; }
-  .zr__labels :global(.lbl) { position: absolute; display: grid; line-height: 1.15; padding: 0.35rem 0.6rem; border-radius: 10px; background: rgba(255, 255, 255, 0.95); border: 1px solid var(--nacht-3); box-shadow: 0 6px 16px -10px rgba(42, 29, 22, 0.4); max-width: 8.5rem; animation: lbl 0.22s ease-out; }
+  .zr__labels :global(.lbl) { position: absolute; display: grid; line-height: 1.15; padding: 0.35rem 0.6rem; border-radius: 4px; background: rgba(255, 255, 255, 0.95); border: 1px solid var(--nacht-3); box-shadow: 0 6px 16px -10px rgba(42, 29, 22, 0.4); max-width: 8.5rem; animation: lbl 0.22s ease-out; }
   .zr__labels :global(.lbl--l) { text-align: right; }
   .zr__labels :global(.lbl__n) { font-size: 0.875rem; color: var(--licht); }
-  .zr__labels :global(.lbl__p) { font-size: 1rem; font-weight: 700; color: var(--honig-hell); font-variant-numeric: tabular-nums; }
+  .zr__labels :global(.lbl__p) { font-size: 1rem; font-weight: 600; color: var(--honig-text); font-variant-numeric: tabular-nums; }
   .zr__labels :global(.lbl--kurz) { display: flex; align-items: baseline; gap: 0.35rem; padding: 0.2rem 0.5rem; border-radius: 999px; max-width: none; white-space: nowrap; }
   .zr__labels :global(.lbl--kurz .lbl__n) { font-size: 0.8125rem; }
   .zr__labels :global(.lbl--kurz .lbl__p) { font-size: 0.875rem; }
   @keyframes lbl { from { opacity: 0; transform: translateY(4px); } }
   .kombi[hidden] { display: none !important; }
   .kombi p { font-weight: 600; line-height: 1.3; }
-  .kombi--karte { margin-top: 1rem; padding: 0.8rem 0.9rem; border-radius: 14px; background: #FBEDE2; border: 1px solid #EBC9AE; display: grid; gap: 0.6rem; animation: rein 0.25s ease-out; }
+  .kombi--karte { margin-top: 1rem; padding: 0.8rem 0.9rem; border-radius: 0; background: var(--papier); border-left: 3px solid var(--honig); display: grid; gap: 0.6rem; animation: rein 0.25s ease-out; }
   .kombi__btns { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .kombi--karte .btn--ghost { color: var(--licht); border-color: var(--licht); }
   @keyframes rein { from { opacity: 0; transform: translateY(8px); } }
 
-  .zr__summe { padding: 1.2rem 1.3rem; background: var(--nacht-2); border: 1px solid var(--nacht-3); border-radius: 20px; }
+  .zr__summe { padding: 1.2rem 1.3rem; background: var(--papier); border: 0; border-radius: var(--radius); }
   .zr__leer { font-weight: 500; }
   .zr__zahl { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; color: var(--licht-2); }
-  .zr__zahl strong { font-size: 2.4rem; font-family: var(--font-display); font-weight: var(--display-weight); color: var(--licht); }
+  .zr__zahl strong { font-size: 2.8rem; font-weight: 200; letter-spacing: -0.02em; color: var(--tinte); }
   .zr__weiter { width: 100%; margin-top: 1rem; white-space: normal; text-align: center; }
   .zr__hinweis { margin-top: 0.9rem; }
   .zr__andere { margin-top: 0.6rem; padding: 0.55rem 0.8rem; border-radius: 12px; background: rgba(42, 29, 22, 0.05); color: var(--licht); font-size: 0.95rem; }
@@ -264,21 +267,22 @@ const gesichtIds = zonenData.zonen.filter(istGesicht).map((z) => z.id);
   .zr__liste ul { list-style: none; margin: 0.4rem 0 0; padding: 0; }
   .zr__liste ul[hidden] { display: none; }
   .zl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 0.75rem; align-items: center; min-height: 3rem; padding: 0.35rem 0; border-bottom: 1px solid var(--nacht-3); cursor: pointer; }
-  .zl input { width: 1.3rem; height: 1.3rem; accent-color: var(--honig); margin: 0; }
+  .zl input { width: 1.3rem; height: 1.3rem; accent-color: var(--espresso-2); margin: 0; }
   .zl__m { font-size: 1rem; color: var(--licht-2); }
-  .zl .preis { font-weight: var(--strong-weight); min-width: 3.6rem; text-align: right; color: var(--honig-hell); }
+  .zl .preis { font-weight: 500; min-width: 3.6rem; text-align: right; color: var(--tinte); }
   .zr__links { margin-top: var(--space-md); color: var(--licht-2); }
   @media (max-width: 63.99rem) and (max-height: 500px) and (orientation: landscape) {
     .zr__app { height: auto; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: 'kopf buehne' 'steuer buehne' 'fuss buehne'; column-gap: 1.5rem; }
     .zr__kopf { grid-area: kopf; } .zr__steuer { grid-area: steuer; } .zr__fuss { grid-area: fuss; align-self: start; }
     .zr__buehne { grid-area: buehne; height: calc(100svh - var(--bar-h) - var(--bar-gap) - 1.6rem); }
   }
-  @media (min-width: 64rem) {
+  /* ПК и планшет стоя: фигура слева, управление справа */
+  @media (min-width: 64rem), (min-width: 48rem) and (min-height: 501px) {
     .zr { padding-block: var(--space-xl) var(--space-2xl); scroll-margin-top: 4.5rem; }
     .zr__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: 'buehne kopf' 'buehne steuer' 'buehne fuss' 'buehne seite'; grid-template-rows: auto auto auto 1fr; column-gap: var(--space-2xl); row-gap: 1rem; align-items: start; }
     .zr__app { display: contents; }
     .zr__kopf { grid-area: kopf; } .zr__steuer { grid-area: steuer; } .zr__fuss { grid-area: fuss; } .zr__seite { grid-area: seite; }
-    .zr__buehne { grid-area: buehne; height: min(calc(100vh - 11rem), 50rem); min-height: 30rem; position: sticky; top: 5.5rem; }
+    .zr__buehne { grid-area: buehne; height: min(calc(100vh - 11rem), 46rem); min-height: 30rem; position: sticky; top: 5.5rem; }
   }
 </style>
 

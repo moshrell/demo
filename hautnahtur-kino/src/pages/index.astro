@@ -2,114 +2,237 @@
 import Base from '../layouts/Base.astro';
 import Foto from '../components/Foto.astro';
 import Held from '../components/Held.astro';
-import Zonenrechner from '../components/Zonenrechner.astro';
-import Finder from '../components/Finder.astro';
-import zonen from '../data/zonen.json';
 import site from '../data/site.json';
+import zonen from '../data/zonen.json';
+import beh from '../data/behandlungen.json';
+import zusatz from '../data/zusatz.json';
+import { euro } from '../lib/fmt.mjs';
 const base = import.meta.env.BASE_URL;
 const jahre = new Date().getFullYear() - site.since;
-const saeulen = [
-  { t: 'Natürliche, ganzheitlich wirkende Produkte', d: 'Gesundheitskosmetik von atamé, reine Zuckerpaste und Pflege von Pandy’s Comfort Sugaring, reine Farb-Öle von Maria Pieper.' },
-  { t: 'Behandlung ohne Apparate', d: 'Alle Behandlungen werden mit den Händen und ohne Geräte durchgeführt. Die Tonics reinigen sanft und bringen die Wirkstoffe gleichzeitig in die Haut.' },
-  { t: 'Ganz individuell', d: 'Ihr Wohlbefinden und Ihr Hautgefühl liegen mir am Herzen. Gemeinsam suchen wir die Behandlung heraus, die zu Ihnen passt, auch ganz klassisch mit Mary Kay.' },
+const min = (a) => Math.min(...a.map((x) => x.preis));
+const z = (id) => zonen.zonen.find((x) => x.id === id);
+// Schnellpreis: die häufigsten Damen-Zonen (gleiche Daten wie im Rechner auf /sugaring/)
+const schnell = ['d-oberlippe', 'd-brauen', 'd-achseln', 'd-arme', 'd-bikini', 'd-unterschenkel', 'd-oberschenkel', 'd-intim'].map(z);
+const grp = (id) => zusatz.gruppen.find((g) => g.id === id);
+const wege = [
+  { titel: 'Sugaring', text: 'Haarentfernung mit körperwarmer Zuckerpaste, in Wuchsrichtung. Für Damen und Herren, vom Gesicht bis zum Fuß.', preis: min(zonen.zonen), einheit: 'pro Zone', href: 'sugaring/', link: 'Zonen und Preise', bild: 'paste-karte', alt: 'Zuckerpaste läuft in Bahnen ineinander' },
+  { titel: 'Gesichtsbehandlungen', text: 'Mit Zucker, mit atamé Kräuter-Tonics oder klassisch mit Mary Kay. Alles mit den Händen, ohne Apparate.', preis: min(beh.behandlungen), einheit: 'pro Behandlung', href: 'gesicht/', link: 'Behandlungen ansehen', bild: 'gesicht-3x4', alt: 'Entspannte Frau bei einer Gesichtsbehandlung' },
 ];
-const blick = [
+const ausserdem = [
+  { titel: 'Hände und Füße', text: 'Maniküre, Naturnagelpflege, Wellness-Fußpflege', preis: min(grp('haende').items), href: 'preise/#haende' },
+  { titel: 'Wimpern und Augenbrauen', text: 'Färben und Zupfen, gern zur Behandlung dazu', preis: min(grp('farbe').items), href: 'preise/#farbe' },
+  { titel: 'Make-up', text: 'Tages-, Abend- und Braut-Make-up mit Beratung', preis: min(grp('makeup').items), href: 'preise/#makeup' },
+];
+const schritte = [
+  { t: 'Anfragen', d: 'Online in drei kurzen Schritten oder per Telefon. Ihre Auswahl aus dem Preisrechner wird übernommen.' },
+  { t: 'Rückruf', d: `${site.owner.split(' ')[0]} ruft Sie zurück, und Sie legen gemeinsam die Uhrzeit fest.` },
+  { t: 'Im Studio', d: `${site.address.street} in ${site.address.city}. Dienstag und Donnerstag bis 22 Uhr, samstags nach Absprache.` },
+];
+const studio = [
   ['studio-kabine', 'Behandlungsliege mit orangefarbenen Handtüchern und einer weißen Lilie'],
-  ['studio-empfang', 'Empfangstresen im orangefarbenen Eingangsbereich des Studios'],
-  ['studio-lampe', 'Lampe in Form einer Pusteblume an der Wand des Studios'],
-  ['studio-pandys', 'Reihe der Pflegeprodukte von Pandy’s Safe Cosmetic'],
-  ['studio-lilie', 'Weiße Lilie auf orangefarbenen Handtüchern'],
+  ['studio-empfang', 'Empfangstresen im orangefarbenen Eingangsbereich'],
+  ['studio-lampe', 'Lampe in Form einer Pusteblume'],
   ['studio-regale', 'Orangefarbene Regale mit Pflegeprodukten'],
+  ['studio-pandys', 'Pflegeprodukte von Pandy’s im Regal'],
+  ['studio-lilie', 'Weiße Lilie auf orangefarbenen Handtüchern'],
 ];
 ---
-<Base title="Hautnahtur Kosmetikstudio Gehrden: Sugaring und Kosmetik" description="Kosmetikstudio in Gehrden: Sugaring mit reiner Zuckerpaste, ganzheitliche Gesichtsbehandlungen mit atamé und Mary Kay, Maniküre, Fußpflege, Make-up. Preis für Ihre Zonen sofort berechnen." aktiv="start">
+<Base title="Hautnahtur Kosmetikstudio Gehrden: Sugaring und Kosmetik" description={`Kosmetikstudio in Gehrden seit ${site.since}: Sugaring mit reiner Zuckerpaste ab ${euro(min(zonen.zonen))}, Gesichtsbehandlungen ohne Apparate, Maniküre, Fußpflege, Make-up. Preis für Ihre Zonen sofort sehen.`} aktiv="start">
   <Held />
-  <Zonenrechner />
-  <Finder foto="gesicht-3x4" />
 
-  <section class="ablauf section" aria-labelledby="ablauf-h">
-    <div class="wrap ablauf__grid">
-      <div>
-        <h2 id="ablauf-h">Die Säulen meiner Kosmetikbehandlung</h2>
-        <ol class="faden">
-          {saeulen.map((s) => <li><h3>{s.t}</h3><p>{s.d}</p></li>)}
-        </ol>
+  <section class="preis-sek section" id="preis" aria-labelledby="preis-h">
+    <div class="wrap preis-sek__in">
+      <div class="kopfzeile">
+        <h2 id="preis-h">Was kostet es bei Ihnen?</h2>
+        <p class="lede">Tippen Sie die Zonen an, die glatt werden sollen. Die Summe steht sofort darunter.</p>
       </div>
-      <aside class="vorher honig" data-honig aria-labelledby="vorher-h">
-        <h3 id="vorher-h">So rechne ich Sugaring ab</h3>
-        <ul>
-          <li>Die Preise sind eine Richtlinie.</li>
-          <li>Berechnet werden die Zeit des reinen Zuckerns und das Material, im Durchschnitt 50 € pro Stunde.</li>
-          <li>Bei einer Kosmetikbehandlung ist die Haarentfernung im Gesicht schon im Preis enthalten.</li>
-        </ul>
-        <a href={`${base}preise/`}>Zur Preisliste</a>
-      </aside>
-    </div>
-  </section>
-
-  <section class="ich section" aria-labelledby="ich-h">
-    <div class="wrap ich__grid">
-      <Foto name="michaela" alt={`${site.owner}, Inhaberin von Hautnahtur`} sizes="(min-width: 64rem) 24rem, 70vw" class="ich__foto" />
-      <div class="ich__text">
-        <p class="muted">Selbstständig seit {site.since}, seit {jahre} Jahren</p>
-        <h2 id="ich-h">Ich bin {site.owner.split(' ')[0]}</h2>
-        <p class="lede">Ihre individuellen Wünsche sind mir wichtig. Deshalb biete ich neben Zucker und Kräuter-Tonics auch die klassische Kosmetikbehandlung an.</p>
-        <blockquote class="ich__satz">„Behandele andere so, wie auch du behandelt werden möchtest.“</blockquote>
-        <p><a href={`${base}ueber-mich/`}>Mehr über mich und meine Ausbildung</a></p>
+      <ul class="zonen" data-schnell>
+        {schnell.map((x) => (
+          <li><button type="button" class="zone" data-zone={x.id} aria-pressed="false"><span class="zone__name">{x.kurz}</span><span class="preis"><span class="ab">ab</span>{euro(x.preis)}</span><span class="zone__marke" aria-hidden="true"></span></button></li>
+        ))}
+      </ul>
+      <div class="summe" data-pille-weg>
+        <p class="summe__n muted" data-schnell-n>Noch nichts gewählt</p>
+        <p class="summe__wert num" data-schnell-summe>0 €</p>
+        <div class="btn-row">
+          <a class="btn" href={`${base}termin/`}>Mit dieser Auswahl anfragen</a>
+          <a class="pfeil" href={`${base}sugaring/#zonen`}>Alle Zonen am Körper, auch Herren</a>
+        </div>
+        <p class="small muted summe__hinweis">{zonen.hinweis}</p>
       </div>
     </div>
   </section>
 
-  <section class="raum dunkel" aria-labelledby="raum-h">
-    <div class="wrap raum__text">
-      <h2 id="raum-h">Das Studio in Gehrden</h2>
-      <ul class="fakten">
-        <li>{site.address.street}, {site.address.zip} {site.address.city} · <a href={site.mapUrl} target="_blank" rel="noopener">Weg auf der Karte</a></li>
-        <li>Dienstag und Donnerstag bis 22 Uhr geöffnet</li>
-        <li>Samstags nach Terminabsprache</li>
+  <section class="wege" aria-labelledby="wege-h">
+    <div class="wrap">
+      <div class="kopfzeile linie-oben">
+        <h2 id="wege-h">Zwei Wege zu schöner Haut</h2>
+      </div>
+      <ul class="wege__liste">
+        {wege.map((w) => (
+          <li>
+            <a class="weg" href={base + w.href}>
+              <Foto name={w.bild} alt={w.alt} sizes="(min-width: 48rem) 46vw, 92vw" class="weg__bild" />
+              <span class="weg__text">
+                <span class="weg__titel">{w.titel}</span>
+                <span class="weg__preis"><span class="gross-preis preis"><span class="ab">ab</span>{euro(w.preis)}</span> <span class="weg__einheit">{w.einheit}</span></span>
+                <span class="weg__info">{w.text}</span>
+                <span class="weg__link">{w.link}</span>
+              </span>
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
-    <ul class="blick" aria-label="Bilder aus dem Studio">
-      {blick.map(([n, alt]) => <li><Foto name={n} alt={alt} sizes="(min-width: 48rem) 33vw, 76vw" class="blick__foto" /></li>)}
+  </section>
+
+  <section class="section" aria-labelledby="mehr-h">
+    <div class="wrap mehr">
+      <h2 id="mehr-h" class="mehr__titel">Außerdem</h2>
+      <ul class="mehr__liste">
+        {ausserdem.map((a) => (
+          <li><a class="mehr__zeile" href={base + a.href}><span class="mehr__name">{a.titel}<span class="muted">{a.text}</span></span><span class="preis gross-preis"><span class="ab">ab</span>{euro(a.preis)}</span></a></li>
+        ))}
+      </ul>
+      <p class="mehr__alle"><a class="pfeil" href={`${base}preise/`}>Die ganze Preisliste</a></p>
+    </div>
+  </section>
+
+  <section class="seit" aria-labelledby="seit-h">
+    <div class="wrap seit__in">
+      <p class="seit__jahr" aria-hidden="true">{site.since}</p>
+      <div class="seit__text">
+        <h2 id="seit-h">Seit {jahre} Jahren in {site.address.city}</h2>
+        <div class="seit__person">
+          <Foto name="michaela" alt={`${site.owner}, Inhaberin von Hautnahtur`} sizes="7.5rem" class="seit__foto" />
+          <p class="lede">{site.owner}, Kosmetikerin und Fußpflegerin. Ihre Wünsche entscheiden, deshalb gibt es bei ihr Zucker, Kräuter-Tonics und die klassische Behandlung.</p>
+        </div>
+        <blockquote class="seit__satz">„Behandele andere so, wie auch du behandelt werden möchtest.“</blockquote>
+        <p><a class="pfeil" href={`${base}ueber-mich/`}>Ausbildung und Arbeitsweise</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="weg-h">
+    <div class="wrap">
+      <div class="kopfzeile">
+        <h2 id="weg-h">So kommen Sie zum Termin</h2>
+      </div>
+      <ol class="schritte">
+        {schritte.map((s, i) => <li><span class="schritte__n num" aria-hidden="true">{i + 1}</span><h3>{s.t}</h3><p class="muted">{s.d}</p></li>)}
+      </ol>
+      <p class="schritte__los"><a class="btn" href={`${base}termin/`}>Termin anfragen</a></p>
+    </div>
+  </section>
+
+  <section class="raum-sek" aria-labelledby="raum-h">
+    <div class="wrap">
+      <div class="kopfzeile linie-oben">
+        <h2 id="raum-h">Das Studio</h2>
+        <p class="lede">Orange wie das Logo, ruhig, mit einer Liege und viel Zeit.</p>
+      </div>
+    </div>
+    <ul class="raum" aria-label="Bilder aus dem Studio">
+      {studio.map(([n, alt]) => <li><Foto name={n} alt={alt} sizes="(min-width: 48rem) 15vw, 33vw" class="raum__foto" /></li>)}
     </ul>
   </section>
 </Base>
 
+<script>
+  import * as cart from '../lib/cart';
+  const root = document.querySelector<HTMLElement>('[data-schnell]');
+  if (root) {
+    const ids = [...root.querySelectorAll<HTMLButtonElement>('[data-zone]')].map((b) => b.dataset.zone!);
+    const render = () => {
+      root.querySelectorAll<HTMLButtonElement>('[data-zone]').forEach((b) => b.setAttribute('aria-pressed', String(cart.active(b.dataset.zone!))));
+      const c = cart.get();
+      const n = c.lines.length;
+      document.querySelector('[data-schnell-n]')!.textContent = n ? `Ihre Auswahl: ${cart.anzahl(n)}` : 'Noch nichts gewählt';
+      document.querySelector('[data-schnell-summe]')!.textContent = (n && c.ab ? 'ab ' : '') + cart.euro(n ? c.summe : 0);
+    };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-zone]');
+      if (b && ids.includes(b.dataset.zone!)) cart.toggle(b.dataset.zone!);
+    });
+    window.addEventListener('zf:cart', render);
+    render();
+  }
+</script>
+
 <style>
-  .ablauf__grid { display: grid; gap: var(--space-xl); }
-  .faden { list-style: none; margin: var(--space-xl) 0 0; padding: 0; counter-reset: s; display: grid; }
-  .faden li { position: relative; counter-increment: s; padding: 0 0 var(--space-lg) 3.6rem; }
-  .faden li::before { content: counter(s); position: absolute; left: 0; top: -0.1rem; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--tinte); font-family: var(--font-display); font-size: 1.15rem; }
-  .faden li::after { content: ''; position: absolute; left: 1.15rem; top: 2.6rem; bottom: 0.3rem; width: 1.5px; background: var(--linie); }
-  .faden li:last-child::after { display: none; }
-  .faden h3 { margin-bottom: 0.3rem; }
-  .faden p { color: var(--tinte-2); max-width: 34rem; }
-  .vorher { padding: 1.5rem 1.6rem; border-radius: 26px; align-self: start; }
-  .vorher ul { margin: 0.7rem 0 1rem; padding-left: 1.2rem; display: grid; gap: 0.4rem; }
-  .vorher a { font-weight: 600; }
-  @media (min-width: 64rem) { .ablauf__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: end; gap: var(--space-2xl); } }
-
-  .ich { background: var(--grau); }
-  .ich__grid { display: grid; gap: var(--space-xl); }
-  .ich__grid :global(.ich__foto) { border-radius: 26px; max-width: 17rem; width: 100%; height: auto; }
-  .ich__text { display: grid; gap: 0.9rem; align-content: start; }
-  .ich__satz { margin: 0.6rem 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.15; letter-spacing: var(--display-tracking); max-width: 28rem; }
-  @media (min-width: 64rem) { .ich__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: var(--space-3xl); } }
-
-  .raum { padding-block: var(--space-2xl); }
-  .raum__text { display: grid; gap: var(--space-md); margin-bottom: var(--space-xl); }
-  .raum__text > * { max-width: 40rem; }
-  .fakten { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; color: var(--licht-2); }
-  .fakten li { padding-left: 1.4rem; position: relative; }
-  .fakten li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--honig); }
-  .fakten a { color: var(--honig-hell); }
-  .blick { list-style: none; margin: 0; padding: 0 var(--gutter) 0.4rem; display: grid; grid-auto-flow: column; grid-auto-columns: min(76vw, 20rem); gap: 0.8rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .blick::-webkit-scrollbar { display: none; }
-  .blick li { scroll-snap-align: start; }
-  .blick :global(.blick__foto) { width: 100%; height: auto; aspect-ratio: 9 / 7; object-fit: cover; border-radius: 18px; }
+  /* ---------- Preis: строки-переключатели и крупная сумма ---------- */
+  .zonen { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--linie); }
+  .zone { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 1rem; width: 100%; min-height: 3.6rem; padding: 0.5rem 0.25rem; border: 0; border-bottom: 1px solid var(--linie); background: none; color: inherit; font: inherit; font-size: var(--text-lg); text-align: left; cursor: pointer; transition: background-color 0.15s, padding 0.2s; }
+  .zone:hover { background: var(--nebel); }
+  .zone .preis { color: var(--tinte-2); }
+  .zone__marke { width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1.5px solid #B9AFA7; display: grid; place-items: center; transition: background-color 0.15s, border-color 0.15s; }
+  .zone[aria-pressed='true'] { background: var(--nebel); padding-left: 0.9rem; }
+  .zone[aria-pressed='true'] .zone__name { font-weight: 600; }
+  .zone[aria-pressed='true'] .preis { color: var(--tinte); }
+  .zone[aria-pressed='true'] .zone__marke { background: var(--espresso-2); border-color: var(--espresso-2); }
+  .zone[aria-pressed='true'] .zone__marke::after { content: ''; width: 0.4rem; height: 0.75rem; border: solid var(--honig); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  .summe { margin-top: var(--space-lg); display: grid; gap: 0.6rem; }
+  .summe__wert { font-weight: 200; font-size: clamp(3.4rem, 2rem + 7vw, 6rem); letter-spacing: -0.045em; line-height: 1; }
+  .summe .btn-row { align-items: center; gap: 0.6rem 1.4rem; }
+  .summe__hinweis { max-width: 34rem; }
   @media (min-width: 48rem) {
-    .blick { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; padding: 0; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); gap: 1rem; }
+    .zonen { grid-template-columns: 1fr 1fr; column-gap: var(--space-xl); }
+  }
+  @media (min-width: 64rem) {
+    .preis-sek__in { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--space-2xl); align-items: start; }
+    .preis-sek .kopfzeile { grid-column: 1 / -1; }
+    .summe { margin-top: 0; position: sticky; top: 6.5rem; padding-left: var(--space-xl); border-left: 1px solid var(--linie); }
   }
 
+  /* ---------- Zwei Wege: два больших кадра ---------- */
+  .wege__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xl); }
+  .weg { display: grid; gap: 1.1rem; text-decoration: none; }
+  .weg :global(.weg__bild) { aspect-ratio: 4 / 3; object-position: 50% 78%; }
+  .weg__text { display: grid; gap: 0.5rem; }
+  .weg__titel { font-weight: 300; font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); letter-spacing: var(--display-tracking); line-height: 1.05; }
+  .weg__preis { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+  .weg__einheit { color: var(--tinte-2); }
+  .weg__info { color: var(--tinte-2); max-width: 34rem; }
+  .weg__link { font-weight: 600; text-decoration: underline; text-decoration-color: var(--honig); text-decoration-thickness: 2px; text-underline-offset: 0.35em; min-height: 2.75rem; display: inline-flex; align-items: center; }
+  .weg:hover .weg__link { text-decoration-color: currentColor; }
+  .weg:hover :global(.weg__bild) { filter: brightness(1.05); }
+  @media (min-width: 48rem) {
+    .wege__liste { grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
+    .weg :global(.weg__bild) { aspect-ratio: 4 / 5; max-height: 36rem; }
+    .wege__liste li:nth-child(2) { margin-top: var(--space-2xl); }
+  }
 
+  /* ---------- Außerdem ---------- */
+  .mehr { display: grid; gap: var(--space-lg); }
+  .mehr__liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tinte); }
+  .mehr__zeile { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--linie); text-decoration: none; }
+  .mehr__zeile:hover .mehr__name { text-decoration: underline; text-decoration-color: var(--honig); text-underline-offset: 0.3em; }
+  .mehr__name { display: grid; gap: 0.15rem; font-size: var(--text-lg); font-weight: 600; min-width: 0; }
+  .mehr__name .muted { font-weight: 400; font-size: var(--text-sm); }
+  .mehr__zeile .gross-preis { font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.4rem); }
+  @media (min-width: 64rem) { .mehr { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--space-2xl); align-items: start; } .mehr__alle { grid-column: 2; } }
+
+  /* ---------- Seit 1999: типографская полоса ---------- */
+  .seit { background: var(--nebel); padding-block: var(--space-2xl); overflow: hidden; }
+  .seit__in { display: grid; gap: var(--space-md); }
+  .seit__jahr { font-weight: 200; font-size: clamp(6rem, 3rem + 18vw, 16rem); letter-spacing: -0.06em; line-height: 0.8; color: var(--honig); margin-left: -0.05em; }
+  .seit__text { display: grid; gap: var(--space-md); max-width: 40rem; }
+  .seit__person { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .seit :global(.seit__foto) { aspect-ratio: 249 / 322; border-radius: 999px 999px var(--radius) var(--radius); }
+  .seit__satz { margin: 0; font-weight: 300; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); line-height: 1.25; letter-spacing: -0.02em; }
+  @media (min-width: 64rem) { .seit { padding-block: var(--space-3xl); } .seit__in { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-2xl); align-items: center; } .seit__person { grid-template-columns: 7.5rem minmax(0, 1fr); } }
+
+  /* ---------- Schritte (настоящая последовательность) ---------- */
+  .schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-lg); counter-reset: s; }
+  .schritte li { display: grid; gap: 0.35rem; padding-top: 1rem; border-top: 1px solid var(--tinte); }
+  .schritte__n { font-weight: 200; font-size: 3rem; line-height: 1; color: var(--honig-text); }
+  .schritte__los { margin-top: var(--space-xl); }
+  @media (min-width: 48rem) { .schritte { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl); } }
+
+  /* ---------- Studio: лента во всю ширину; оригиналы 356 px, поэтому кадры маленькие ---------- */
+  .raum-sek { padding-bottom: var(--space-2xl); }
+  .raum { list-style: none; margin: 0; padding: 0 var(--gutter); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; max-width: var(--maxw); margin-inline: auto; }
+  .raum :global(.raum__foto) { aspect-ratio: 1; border-radius: 0; }
+  @media (min-width: 48rem) { .raum { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .raum-sek { padding-bottom: var(--space-3xl); } }
 </style>

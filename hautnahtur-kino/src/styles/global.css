@@ -1,139 +1,173 @@
-/* Hautnahtur (вариант «кино»): светлый сайт, тёмный только герой с видео. Имена токенов исторические: --nacht = второй светлый фон,
-   --licht = текст на нём; герой переопределяет их на тёмные локально. Цвет и шрифт только через переменные. */
+/* Hautnahtur, вариант B «Abendstudio» (вечерняя студия).
+   Идея: кино на входе, тихий светлый салон внутри. Каждая страница начинается тёмным кадром с пастой
+   (на главной во весь экран, на подстраницах полосой), всё остальное белое. Тёмный подвал повторяет вход.
+   Шрифт один: Hanken Grotesk, заголовки и цены тонкие и крупные (300) — это фирменный приём B.
+   Цвета: эспрессо (тёмное и кнопки на светлом), мёд из видео (кнопка на тёмном, цифры), тонкие линии вместо карточек.
+   Старые имена токенов (--nacht, --licht, --honig…) оставлены псевдонимами для калькулятора и формы. */
 :root {
-  --nacht: #F5F0EA;        /* второй светлый фон (секции) */
-  --nacht-2: #FFFFFF;      /* карточки на нём */
-  --nacht-3: #E3D9CF;      /* линии */
-  --licht: #2A1D16;        /* текст на втором фоне */
-  --licht-2: #6B5A4E;      /* второстепенный (6.3:1) */
-  --weiss: #FFFFFF;
-  --grau: #F4F1ED;         /* редкий второй светлый фон */
-  --tinte: #2A1D16;        /* текст на белом */
-  --tinte-2: #6B5A4E;      /* второстепенный на белом */
-  --linie: #E8E0D8;
-  --honig: #E08A1E;        /* оранжевый из логотипа: линии, точки, подсветка */
-  --honig-hell: #A9531F;   /* акцентный текст на светлом (5.4:1) */
-  --honig-tief: #B4482F;   /* ржавый из логотипа: основная кнопка (белый текст 5.2:1) */
-  --akzent: #B4482F;
-  --porzellan: #EFE5DC;
+  --papier: #FFFFFF;
+  --nebel: #F6F4F2;        /* редкий второй фон (поля, выбранные строки) */
+  --espresso: #19110C;     /* тёмные кадры и подвал */
+  --espresso-2: #2A1E17;   /* кнопки на светлом */
+  --tinte: #1F1712;
+  --tinte-2: #645A53;      /* 6.9:1 на белом */
+  --linie: #E7E2DD;
+  --linie-dunkel: rgba(255, 255, 255, 0.16);
+  --honig: #E3A548;        /* мёд: кнопка на тёмном, линии */
+  --honig-text: #8C5A12;   /* мёд текстом на белом (5.6:1) */
+  --honig-hell: #F2C27A;   /* мёд текстом на тёмном */
+  --hell-2: rgba(255, 255, 255, 0.74);
   --alert: #B3261B;
-  --focus: #E08A1E;
+  --focus: #E3A548;
 
-  --font-display: 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --font-text: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  /* псевдонимы для калькулятора и формы */
+  --weiss: var(--papier); --grau: var(--nebel); --nacht: var(--papier); --nacht-2: var(--papier); --nacht-3: var(--linie);
+  --licht: var(--tinte); --licht-2: var(--tinte-2); --honig-tief: var(--espresso-2); --akzent: var(--espresso-2); --porzellan: var(--nebel);
+  --sand: var(--nebel); --sand-2: var(--linie); --orange: var(--honig); --orange-text: var(--honig-text); --rost: var(--espresso-2);
+
+  --font: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: var(--font);
+  --font-text: var(--font);
   --display-weight: 300;
-  --display-tracking: -0.03em;
+  --display-tracking: -0.035em;
   --strong-weight: 600;
-  --lh: 1.55;
+  --lh: 1.6;
 
-  --text-base: 1.125rem;
-  --text-sm: 1rem;
-  --text-lg: 1.25rem;
-  --h1: clamp(2.6rem, 1.6rem + 4.6vw, 5.6rem);
-  --h2: clamp(2rem, 1.35rem + 2.6vw, 3.4rem);
-  --h3: 1.25rem;
+  --text-base: 1.0625rem;
+  --text-sm: 0.9375rem;
+  --text-lg: 1.1875rem;
+  --h1: clamp(2.75rem, 1.6rem + 5vw, 6rem);
+  --h2: clamp(2rem, 1.3rem + 2.8vw, 3.6rem);
+  --h3: 1.1875rem;
 
-  --space-xs: 0.25rem; --space-sm: 0.5rem; --space-smd: 0.75rem; --space-md: 1rem; --space-lg: 1.5rem; --space-xl: 2.5rem; --space-2xl: 4rem; --space-3xl: 7rem;
-  --gutter: clamp(1.15rem, 4.5vw, 3rem);
+  --space-xs: 0.25rem; --space-sm: 0.5rem; --space-smd: 0.75rem; --space-md: 1rem; --space-lg: 1.5rem; --space-xl: 2.5rem; --space-2xl: 4.5rem; --space-3xl: 7rem;
+  --gutter: clamp(1.15rem, 5vw, 3.5rem);
   --maxw: 76rem;
-  --bar-h: 56px;
-  --bar-gap: 12px;
+  --radius: 4px;           /* B почти без скруглений: кадры и линии, а не карточки */
+  --kopf-h: 4.25rem;
+  --bar-h: 76px;           /* плавающая капсула снизу (телефон) */
+  --bar-gap: 0px;
 }
-@media (min-width: 64rem) { :root { --text-base: 1.1875rem; --text-sm: 1.0625rem; } }
+@media (min-width: 48rem) and (min-height: 501px) { :root { --bar-h: 0px; --kopf-h: 4.75rem; } }
+@media (min-width: 64rem) { :root { --text-base: 1.125rem; --text-sm: 1rem; --text-lg: 1.3125rem; } }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { overflow-x: clip; -webkit-text-size-adjust: 100%; background: var(--weiss); }
-body { overflow-x: clip; margin: 0; background: var(--weiss); color: var(--tinte); font-family: var(--font-text); font-size: var(--text-base); line-height: var(--lh); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-img, svg, canvas { display: block; max-width: 100%; }
-h1, h2 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); line-height: 1.04; margin: 0; font-style: normal; text-wrap: balance; overflow-wrap: break-word; hyphens: manual; min-width: 0; }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; background: var(--papier); scroll-padding-top: 5.5rem; }
+body { overflow-x: clip; margin: 0; background: var(--papier); color: var(--tinte); font-family: var(--font); font-size: var(--text-base); line-height: var(--lh); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img, svg, canvas, video { display: block; max-width: 100%; }
+h1, h2 { font-family: var(--font); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); line-height: 1.02; margin: 0; text-wrap: balance; overflow-wrap: break-word; hyphens: manual; min-width: 0; }
 h1 { font-size: var(--h1); }
 h2 { font-size: var(--h2); }
-h3 { font-family: var(--font-text); font-weight: var(--strong-weight); font-size: var(--h3); line-height: 1.3; margin: 0; }
+h3 { font-weight: var(--strong-weight); font-size: var(--h3); line-height: 1.3; margin: 0; letter-spacing: -0.01em; }
 p { margin: 0; }
 p + p { margin-top: 0.8em; }
 strong, b { font-weight: var(--strong-weight); }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.24em; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
 .num, .preis { font-variant-numeric: tabular-nums lining-nums; }
 .wrap { max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
-.lede { font-size: var(--text-lg); max-width: 40rem; }
+.lede { font-size: var(--text-lg); color: var(--tinte-2); max-width: 36rem; }
 .muted { color: var(--tinte-2); }
 .small { font-size: var(--text-sm); }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .section { padding-block: var(--space-2xl); }
-@media (min-width: 64rem) { .section { padding-block: 5rem; } }
+@media (min-width: 64rem) { .section { padding-block: var(--space-3xl); } }
 
-/* Тёмные секции */
-.dunkel { background: var(--nacht); color: var(--licht); }
-.dunkel .muted { color: var(--licht-2); }
-.dunkel a { color: var(--licht); }
+/* Тёмный кадр: только вход и подвал */
+.dunkel { background: var(--espresso); color: #fff; }
+.dunkel .muted, .dunkel .lede { color: var(--hell-2); }
 
-/* Кнопки: основная — ржавая из логотипа (на тёмном герое — светлая), вторичная — контур. */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 3.25rem; padding: 0.8rem 1.5rem; border-radius: 999px; border: 1.5px solid var(--akzent); background: var(--akzent); color: var(--weiss); font: inherit; font-weight: var(--strong-weight); text-decoration: none; cursor: pointer; white-space: normal; text-align: center; line-height: 1.2; transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s; }
-.btn:hover { text-decoration: none; transform: translateY(-1px); }
-.btn--ghost { background: transparent; color: var(--tinte); }
-.btn--ghost:hover { background: rgba(27, 17, 11, 0.05); }
-.btn:not(.btn--ghost):hover { background: #9C3C26; border-color: #9C3C26; }
-.nacht .btn:not(.btn--ghost) { border-color: #F4EEE8; background: #F4EEE8; color: #120C08; }
-.nacht .btn--ghost { color: #F4EEE8; border-color: rgba(244, 238, 232, 0.45); }
-.dunkel .btn--ghost { color: var(--licht); border-color: var(--licht); }
+/* Заголовок секции: тонкая линия над ним, заголовок и пояснение */
+.kopfzeile { display: grid; gap: 0.8rem; margin-bottom: var(--space-xl); max-width: 46rem; }
+.linie-oben { border-top: 1px solid var(--linie); padding-top: var(--space-lg); }
+
+/* Кнопки: на светлом эспрессо, на тёмном мёд */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 3.25rem; padding: 0.75rem 1.6rem; border-radius: 999px; border: 1.5px solid var(--espresso-2); background: var(--espresso-2); color: #fff; font: inherit; font-weight: var(--strong-weight); text-decoration: none; cursor: pointer; text-align: center; line-height: 1.2; transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+.btn:hover { background: #000; border-color: #000; text-decoration: none; }
+.btn--ghost { background: transparent; color: var(--tinte); border-color: var(--tinte); }
+.btn--ghost:hover { background: var(--tinte); border-color: var(--tinte); color: #fff; }
+.btn--honig { background: var(--honig); border-color: var(--honig); color: var(--espresso); }
+.btn--honig:hover { background: var(--honig-hell); border-color: var(--honig-hell); }
+.btn--hell { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.7); }
+.btn--hell:hover { background: #fff; color: var(--espresso); border-color: #fff; }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--space-smd); }
 @media (max-width: 26rem) { .btn-row .btn { flex: 1 1 100%; } }
+.pfeil { display: inline-flex; align-items: center; gap: 0.5em; font-weight: var(--strong-weight); text-decoration: underline; text-decoration-color: var(--honig); text-decoration-thickness: 2px; text-underline-offset: 0.35em; min-height: 2.75rem; }
+.pfeil:hover { text-decoration-color: currentColor; }
 
-/* Медовые блоки на странице (за них цепляется нить панели) */
-.honig { color: var(--tinte); background: linear-gradient(180deg, #FFFCF7 0%, #FBF3E8 100%); border: 1px solid #EEDFCB; border-top: 6px solid var(--honig); box-shadow: 0 24px 44px -32px rgba(110, 60, 10, 0.45); }
-.honig a:not(.btn) { color: #8A520A; }
+/* Фирменная цена B: тонкие крупные цифры, «ab» мелко */
+.preis { white-space: nowrap; }
+.preis .ab { font-weight: 400; color: var(--tinte-2); font-size: 0.8em; margin-right: 0.2em; letter-spacing: 0; }
+.dunkel .preis .ab { color: var(--hell-2); }
+.gross-preis { font-weight: 300; font-size: clamp(2rem, 1.5rem + 2vw, 3rem); letter-spacing: -0.03em; line-height: 1; }
+
+/* Строка прайса без отточия: название слева, цена справа, линия снизу */
+.karte-zeile { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-width: 0; }
+.karte-zeile > .name { min-width: 0; hyphens: auto; overflow-wrap: break-word; }
+.karte-zeile > .punkte { display: none; }
+.karte-zeile > .preis { font-weight: 400; font-size: 1.15em; }
+
+/* Медовая карточка из старых компонентов */
+.honig { color: var(--tinte); background: var(--papier); border: 1px solid var(--linie); border-radius: var(--radius); }
+.honig a:not(.btn) { color: var(--honig-text); }
 
 /* Чипы */
-.chips { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .chip { position: relative; display: inline-flex; }
 .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.chip span { display: inline-flex; align-items: center; min-height: 3rem; padding: 0.55rem 1.15rem; border-radius: 999px; border: 1.5px solid var(--linie); background: var(--weiss); font-weight: 500; line-height: 1.25; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
-.chip:hover span { border-color: var(--tinte-2); }
-.chip input:checked + span { background: var(--tinte); border-color: var(--tinte); color: var(--weiss); }
+.chip span { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 0.5rem 1.1rem; border-radius: 999px; border: 1px solid #CDC5BE; background: var(--papier); font-weight: 500; line-height: 1.25; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.chip:hover span { border-color: var(--tinte); }
+.chip input:checked + span { background: var(--espresso-2); border-color: var(--espresso-2); color: #fff; }
 .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
 .chip input:disabled + span { opacity: 0.4; cursor: not-allowed; }
 
-/* Заголовок подстраниц: тёмная полоса */
-.seitenkopf { padding-block: var(--space-xl) var(--space-2xl); }
+/* Тёмная полоса-шапка подстраниц: кадр пасты под затемнением */
+.seitenkopf { position: relative; isolation: isolate; overflow: hidden; background: var(--espresso); color: #fff; padding: calc(var(--kopf-h) + var(--space-xl)) 0 var(--space-xl); }
+.seitenkopf__bild { position: absolute; inset: 0; z-index: -1; }
+.seitenkopf__bild img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 70%; opacity: 0.55; }
+.seitenkopf::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(25, 17, 12, 0.92) 0%, rgba(25, 17, 12, 0.7) 55%, rgba(25, 17, 12, 0.35) 100%); }
 .seitenkopf .wrap { display: grid; gap: var(--space-md); }
-.seitenkopf .lede { color: var(--licht-2); }
+.seitenkopf h1 { font-size: clamp(2.6rem, 1.6rem + 4.2vw, 5rem); max-width: 14ch; }
+.seitenkopf .lede { max-width: 38rem; color: var(--hell-2); }
+.fakten-reihe { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin-top: 0.6rem; padding: 0; list-style: none; }
+.fakten-reihe li { color: var(--honig-hell); font-size: var(--text-sm); font-weight: 500; }
+@media (min-width: 64rem) { .seitenkopf { padding-block: calc(var(--kopf-h) + var(--space-2xl)) var(--space-2xl); } }
 
-.foto { width: 100%; height: auto; border-radius: 6px; background: var(--grau); object-fit: cover; }
+.foto { width: 100%; height: auto; border-radius: var(--radius); background: var(--nebel); object-fit: cover; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
-@media print { body { background: #fff; } }
+@media print { body { background: #fff; } .seitenkopf { background: #fff; color: #000; padding-top: 1rem; } .seitenkopf__bild, .seitenkopf::after { display: none; } }
 
 /* Формы (Termin) */
 .form { display: grid; gap: var(--space-xl); }
 .gruppe { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: var(--space-md); }
-.gruppe > legend { padding: 0; margin-bottom: 0.6rem; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.9rem; letter-spacing: var(--display-tracking); line-height: 1.1; }
+.gruppe > legend { padding: 0; margin-bottom: 0.6rem; font-weight: 300; font-size: 1.9rem; letter-spacing: var(--display-tracking); line-height: 1.1; }
 .feld { display: grid; gap: 0.35rem; min-width: 0; }
 .feld label, .feld .label, .label { font-weight: var(--strong-weight); font-size: var(--text-sm); }
 .opt { font-weight: 400; color: var(--tinte-2); }
-.feld input, .feld textarea, .feld select { width: 100%; min-height: 3.2rem; padding: 0.75rem 1rem; border: 1.5px solid #CDBFB3; border-radius: 14px; background: var(--weiss); color: var(--tinte); font: inherit; }
-.feld textarea { resize: vertical; min-height: 6rem; }
-.feld input::placeholder, .feld textarea::placeholder { color: #7D6A5E; opacity: 1; }
-.feld input:focus-visible, .feld textarea:focus-visible, .feld select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--tinte); }
-[aria-invalid='true'] { border-color: var(--alert) !important; box-shadow: inset 0 0 0 1px var(--alert); }
+.feld input, .feld textarea, .feld select { width: 100%; min-height: 3.25rem; padding: 0.75rem 0.1rem; border: 0; border-bottom: 1.5px solid #B9AFA7; border-radius: 0; background: transparent; color: var(--tinte); font: inherit; font-size: max(1.0625rem, 16px); }
+.feld textarea { resize: vertical; min-height: 6rem; border: 1.5px solid #B9AFA7; border-radius: var(--radius); padding: 0.75rem; }
+.feld input::placeholder, .feld textarea::placeholder { color: #857970; opacity: 1; }
+.feld input:focus-visible, .feld textarea:focus-visible, .feld select:focus-visible { outline: none; border-color: var(--tinte); box-shadow: 0 2px 0 0 var(--honig); }
+[aria-invalid='true'] { border-color: var(--alert) !important; box-shadow: 0 2px 0 0 var(--alert) !important; }
 .err { margin: 0; font-size: var(--text-sm); font-weight: var(--strong-weight); color: var(--alert); }
 .err[hidden] { display: none; }
 .check { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: start; font-size: var(--text-sm); line-height: 1.5; cursor: pointer; }
-.check input { width: 1.45rem; height: 1.45rem; margin: 0.1rem 0 0; accent-color: var(--tinte); }
+.check input { width: 1.45rem; height: 1.45rem; margin: 0.1rem 0 0; accent-color: var(--espresso-2); }
 .check.is-invalid span { color: var(--alert); }
 .senden { justify-self: start; min-width: 14rem; }
 @media (max-width: 30rem) { .senden { width: 100%; } }
-.terminkarte { background: var(--weiss); color: var(--tinte); border-radius: 24px; padding: clamp(1.3rem, 4vw, 2.4rem); box-shadow: 0 1px 0 var(--linie), 0 30px 60px -34px rgba(27, 17, 11, 0.45); animation: karte 0.22s ease-out; outline: none; border-top: 6px solid var(--honig); }
+.terminkarte { background: var(--papier); color: var(--tinte); border-top: 3px solid var(--honig); padding: clamp(1.3rem, 4vw, 2.4rem) 0; animation: karte 0.22s ease-out; outline: none; }
 .terminkarte[hidden] { display: none; }
-@keyframes karte { from { transform: scale(0.96); opacity: 0; } }
-.terminkarte h2 { font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.7rem); }
+@keyframes karte { from { transform: translateY(8px); opacity: 0; } }
+.terminkarte h2 { font-size: clamp(2rem, 1.5rem + 1.8vw, 2.8rem); }
 .terminkarte dl { margin: 1.2rem 0 0; display: grid; }
-.terminkarte dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--linie); font-variant-numeric: tabular-nums; }
+.terminkarte dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--linie); font-variant-numeric: tabular-nums; }
 .terminkarte dt { color: var(--tinte-2); }
 .terminkarte dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .terminkarte .summe dt, .terminkarte .summe dd { color: var(--tinte); font-weight: var(--strong-weight); font-size: var(--text-lg); }
 .demo-hinweis { margin-top: 1rem; font-size: var(--text-sm); color: var(--tinte-2); }
 
-/* Отдельно стоящие текстовые ссылки: зона нажатия ≥ 44 px по высоте на телефоне */
-p > a:only-child, .fakten a, .vorher > a, .zr__links a, .fi__alle { display: inline-block; padding-block: 0.7rem; }
+/* Отдельно стоящие текстовые ссылки: зона нажатия ≥ 44 px */
+p > a:only-child, .fi__alle { display: inline-block; padding-block: 0.7rem; }

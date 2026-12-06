@@ -294,7 +294,7 @@ box('gehweg2', (60, 4.0, 0.12), (0, SY + 2.0 + 0.1, -0.14), 'pflaster')
 random.seed(11)
 x = -34.0; k = 0
 while x < 34:
-    bw = random.uniform(9, 14); bh = random.choice([10.5, 12.0, 13.4, 11.2])
+    bw = random.uniform(9, 14); bh = random.choice([8.6, 9.8, 11.2, 10.2])
     bx = box(f'geg{k}', (bw - 0.2, 10, bh), (x + bw/2, SY - 5, bh/2 - 0.3), random.choice(['nachbarA', 'nachbarB', 'putz']))
     # Fensterreihen als Flächen vor der Fassade
     for fz in [1.6, 5.0, 8.3, 11.6][: int(bh // 3.35)]:
@@ -304,8 +304,8 @@ while x < 34:
             rm = random.choice(['raum_warm', 'raum_dunkel', 'raum_dunkel', 'raum_kalt', 'raum_warm'])
             box(f'gw{k}_{fz}_{i}', (1.05, 0.04, 1.8), (wx + 0.5, SY - 0.0, fz + 0.9), rm)
     # Dach
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(x + bw/2, SY - 4.0, bh + 0.9), rotation=(math.radians(35), 0, 0))
-    o_ = bpy.context.object; o_.scale = (bw - 0.1, 6.5, 0.15); o_.data.materials.append(M['schiefer'])
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(x + bw/2, SY - 3.0, bh + 0.7), rotation=(math.radians(22), 0, 0))
+    o_ = bpy.context.object; o_.scale = (bw - 0.1, 6.4, 0.15); o_.data.materials.append(M['schiefer'])
     x += bw; k += 1
 # Straßenlaternen
 for lx in (-15, 0, 15):
@@ -316,20 +316,4 @@ for lx in (-15, 0, 15):
         bpy.context.object.data.materials.append(M['lampe'])
         bpy.ops.object.light_add(type='POINT', location=(px, ly, 4.4)); l_ = bpy.context.object
         l_.data.energy = 350; l_.data.color = (1.0, 0.72, 0.45); l_.data.shadow_soft_size = 0.2
-# Stadt dahinter: Blöcke mit Fensterraster
-for i in range(260):
-    ang = random.uniform(-1.1, 1.1); dist = random.uniform(40, 420)
-    cx_ = math.sin(ang) * dist; cy_ = SY - 12 - math.cos(ang) * dist * 0.9
-    bw = random.uniform(8, 22); bd = random.uniform(8, 18); bh = random.uniform(10, 26) * (1.0 if dist > 80 else 0.75)
-    box(f'stadt{i}', (bw, bd, bh), (cx_, cy_, bh/2 - 0.3), random.choice(['stadtA', 'stadtB']))
-# Landmarken: Kuppel (Rathaus-artig) und Kirchturm
-box('lm_trommel', (14, 14, 30), (-70, -240, 15), 'stadtA')
-bpy.ops.mesh.primitive_uv_sphere_add(radius=9, location=(-70, -240, 33)); dome = bpy.context.object
-dome.scale = (1, 1, 1.25); dome.data.materials.append(M['schiefer'])
-cyl('lm_laterne', 1.4, 8, (-70, -240, 47), 'lampe', rot=(0, 0, 0), verts=16)
-box('lm_turm', (7, 7, 48), (95, -310, 24), 'stadtB')
-bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=5.2, radius2=0.2, depth=28, location=(95, -310, 62)); bpy.context.object.data.materials.append(M['schiefer'])
-for lmx, lmy, lmz in [(-70, -232, 24), (95, -306, 40)]:
-    bpy.ops.object.light_add(type='SPOT', location=(lmx, lmy + 25, 2)); sl = bpy.context.object
-    sl.data.energy = 60000; sl.data.spot_size = math.radians(40); sl.data.color = (1.0, 0.8, 0.55)
-    sl.rotation_euler = (Vector((lmx, lmy, lmz)) - Vector((lmx, lmy + 25, 2))).to_track_quat('-Z', 'Y').to_euler()
+# Stadt dahinter + Wahrzeichen: siehe stadt.py

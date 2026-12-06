@@ -380,20 +380,28 @@ for i, n in enumerate(NAMES):
 for nm in set(bpy.data.objects.keys()) - _before:
     bpy.data.objects[nm].location.y -= 0.062
 import os
-exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P') + 1])), 'inside.py')).read())
+_d = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P') + 1]))
+import time
+_t0 = time.time(); print('T build-start', len(bpy.data.objects), flush=True)
+for _f in ('inside.py', 'deko.py', 'stadt.py'):
+    exec(open(os.path.join(_d, _f)).read()); print('T', _f, round(time.time() - _t0), 's', len(bpy.data.objects), 'obj', flush=True)
 world = bpy.data.worlds.new('w'); S.world = world; world.use_nodes = True
 wn = world.node_tree; bg = wn.nodes['Background']
 tcw = wn.nodes.new('ShaderNodeTexCoord'); sep = wn.nodes.new('ShaderNodeSeparateXYZ')
 wn.links.new(tcw.outputs['Generated'], sep.inputs[0])
-rw = wn.nodes.new('ShaderNodeValToRGB'); el = rw.color_ramp.elements
-el[0].position = 0.5; el[0].color = (0.10, 0.065, 0.07, 1)      # Horizont: Restlicht, leicht violett
-el[1].position = 0.85; el[1].color = (0.008, 0.02, 0.07, 1)   # Zenit: tiefes Blau
-e2 = rw.color_ramp.elements.new(0.515); e2.color = (0.05, 0.06, 0.15, 1)
-e3 = rw.color_ramp.elements.new(0.58); e3.color = (0.022, 0.038, 0.115, 1)
-wn.links.new(sep.outputs['Z'], rw.inputs['Fac']); wn.links.new(rw.outputs['Color'], bg.inputs['Color'])
+def himmel(pos_cols):
+    r_ = wn.nodes.new('ShaderNodeValToRGB'); e_ = r_.color_ramp.elements
+    e_[0].position, e_[0].color = pos_cols[0][0], pos_cols[0][1]; e_[1].position, e_[1].color = pos_cols[-1][0], pos_cols[-1][1]
+    for p_, c_ in pos_cols[1:-1]: r_.color_ramp.elements.new(p_).color = c_
+    wn.links.new(sep.outputs['Z'], r_.inputs['Fac']); return r_
+# Beleuchtung (wie bisher abgestimmt): Z der Weltkoordinate ist -1..1 (0 = Horizont)
+rw2 = himmel([(0.5, (0.10, 0.065, 0.07, 1)), (0.515, (0.05, 0.06, 0.15, 1)), (0.58, (0.022, 0.038, 0.115, 1)), (0.85, (0.008, 0.02, 0.07, 1))])
+# Sichtbarer Nachthimmel: warmer Stadtschein am Horizont, nach oben tiefes Blau
+rw = himmel([(0.0, (0.20, 0.085, 0.06, 1)), (0.035, (0.10, 0.06, 0.12, 1)), (0.12, (0.03, 0.045, 0.13, 1)), (0.35, (0.012, 0.022, 0.075, 1)), (0.8, (0.004, 0.01, 0.04, 1))])
+wn.links.new(rw.outputs['Color'], bg.inputs['Color'])
 bg.inputs['Strength'].default_value = 1.0
 lp = wn.nodes.new('ShaderNodeLightPath'); mx = wn.nodes.new('ShaderNodeMixShader'); bg2 = wn.nodes.new('ShaderNodeBackground')
-wn.links.new(rw.outputs['Color'], bg2.inputs['Color']); bg2.inputs['Strength'].default_value = 0.35
+wn.links.new(rw2.outputs['Color'], bg2.inputs['Color']); bg2.inputs['Strength'].default_value = 0.35
 wo = wn.nodes['World Output']
 wn.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); wn.links.new(bg2.outputs[0], mx.inputs[1]); wn.links.new(bg.outputs[0], mx.inputs[2])
 wn.links.new(mx.outputs[0], wo.inputs['Surface'])
@@ -416,7 +424,7 @@ sp.rotation_euler = (math.radians(40), 0, math.radians(-72))
 bpy.ops.object.light_add(type='AREA', location=(0, -14, 9)); ar = bpy.context.object
 ar.data.energy = 140; ar.data.size = 20; ar.data.color = (0.42, 0.55, 1.0); ar.rotation_euler = (math.radians(60), 0, 0)
 
-bpy.ops.object.camera_add(); cam = bpy.context.object; S.camera = cam; cam.data.dof.use_dof = True
+bpy.ops.object.camera_add(); cam = bpy.context.object; S.camera = cam; cam.data.dof.use_dof = True; cam.data.clip_start = 0.03; cam.data.clip_end = 6000
 def aim(loc, tgt, lens, focus, f=4.0):
     cam.location = loc; cam.data.lens = lens; cam.data.dof.focus_distance = focus; cam.data.dof.aperture_fstop = f
     cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
@@ -426,6 +434,7 @@ _conv = [o for o in S.objects if o.type in ('MESH', 'CURVE', 'FONT') and not o.h
 for o in _conv: o.select_set(True)
 if _conv:
     bpy.context.view_layer.objects.active = _conv[0]; bpy.ops.object.convert(target='MESH')
+print('T convert', round(time.time() - _t0), 's', len(_conv), flush=True)
 for o in [o for o in S.objects if o.type == 'MESH' and o.hide_viewport]: bpy.data.objects.remove(o)
 # ================= Kamerafahrt (ganzer Weg) =================
 # Keyframes: (Frame, Ort, Ziel, Brennweite, Fokus, Blende[, {fmt: (Ort, Ziel, Brennweite)}])
@@ -447,7 +456,7 @@ KEYS = [
     (282, (0.4, 7.6, LA + 1.55), (0.0, 2.6, LA + 1.6), 18, 4.5, 6),
     (300, (0.0, 2.75, LA + 1.75), (0.0, -2.0, SKY_Z + 0.9), 20, 2.5, 6),
     (316, (0.0, 1.0, SKY_Z + 0.25), (0.0, -20.0, SKY_Z - 2.0), 22, 8.0, 8),
-    (336, (0.0, -1.3, SKY_Z + 1.3), (0.0, -60.0, 4.0), 22, 30.0, 8),
+    (336, (0.0, -1.3, SKY_Z + 3.2), (0.0, -60.0, 14.4), 22, 300.0, 8),
 ]
 STOPS = {'klingel': 72, 'aushang': 134, 'treppe': 194, 'dachboden': 282, 'dach': 336}
 vert = A.fmt.startswith('tel'); fmt_key = 'tel' if vert else 'pc'
@@ -506,6 +515,8 @@ out['hot']['aushang'] = {z[0]: rect(bpy.data.objects[f'zettel_{z[0]}']) for z in
 out['hot']['aushang']['briefkasten'] = rect(bpy.data.objects['bk_rahmen'])
 S.frame_set(STOPS['treppe']); bpy.context.view_layer.update()
 out['hot']['treppe'] = {n: proj(bpy.data.objects[f'hs_{n}'].matrix_world.translation) for n in ('lampe', 'gelaender', 'tuer', 'treppe')}
+S.frame_set(STOPS['dach']); bpy.context.view_layer.update()
+out['hot']['dach'] = {'rathaus': proj((-62, -235, 98)), 'kirche': proj((36, -290, 104)), 'leine': proj((20, -100, 0.5))}
 json.dump(out, open(f'{A.out}_{fmt_key}_stops.json', 'w'), indent=1)
 S.frame_set(1)
 

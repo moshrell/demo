@@ -24,6 +24,11 @@ const zettel = [
   { id: 'muell', sheet: 'muell', label: 'Müllabfuhr' },
   { id: 'briefkasten', sheet: 'post', label: 'Post von uns' },
 ];
+const orte = [
+  { id: 'rathaus', label: 'Neues Rathaus' },
+  { id: 'kirche', label: 'Marktkirche' },
+  { id: 'leine', label: 'Leine' },
+];
 const punkte = [
   { id: 'treppe', titel: 'Treppe und Stufen', wem: 'Gemeinschaftseigentum', text: 'Lose Stufe, Riss, Schmutz: Das ist Sache der Eigentümergemeinschaft. Wir beauftragen den Handwerker. Melden Sie es einfach.' },
   { id: 'gelaender', titel: 'Geländer', wem: 'Gemeinschaftseigentum', text: 'Wackelt das Geländer, ist das ein Sicherheitsthema. Bitte sofort melden, wir kommen innerhalb eines Werktags.' },
@@ -70,6 +75,9 @@ const etagen = [
             {zettel.map((z) => (
               <button type="button" class="zettel hot" data-sheet={z.sheet} data-z={z.id} tabindex="-1"><span class="txt">{z.label}</span></button>
             ))}
+          </div>
+          <div class="stopp" data-stopp="dach">
+            {orte.map((o) => <span class="ort" data-o={o.id}>{o.label}</span>)}
           </div>
           <div class="stopp" data-stopp="treppe">
             {punkte.map((pt) => (
@@ -255,6 +263,9 @@ const etagen = [
   .zettel { border-radius: 3px; outline: 2px solid rgba(246, 231, 200, 0); transition: outline-color .2s; animation: zettel 3s infinite; }
   .zettel:hover, .zettel:focus-visible { outline-color: rgba(246, 231, 200, .9); }
   @keyframes zettel { 0%, 100% { box-shadow: 0 0 0 0 rgba(246, 231, 200, 0); } 50% { box-shadow: 0 0 0 3px rgba(246, 231, 200, .55); } }
+  .ort { position: absolute; transform: translate(-50%, -100%); padding-bottom: 14px; font: 600 .8rem/1.1 'Archivo Variable', system-ui, sans-serif; letter-spacing: .04em; color: #f6e3bd; text-shadow: 0 1px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); white-space: nowrap; pointer-events: none; }
+  .ort::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1px; height: 10px; background: rgba(246, 227, 189, .8); }
+  .ort::before { content: ''; position: absolute; left: calc(50% - 2px); bottom: -2px; width: 5px; height: 5px; border-radius: 50%; background: #f6e3bd; box-shadow: 0 0 8px rgba(246, 227, 189, .9); }
   .punkt { width: 44px; height: 44px; transform: translate(-50%, -50%); }
   .punkt::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: #e8c48a; box-shadow: 0 0 0 6px rgba(232, 196, 138, .3), 0 0 18px rgba(232, 196, 138, .8); animation: punkt 2s infinite; }
   @keyframes punkt { 50% { box-shadow: 0 0 0 11px rgba(232, 196, 138, .12), 0 0 18px rgba(232, 196, 138, .8); } }
@@ -438,6 +449,8 @@ const etagen = [
     });
     requestAnimationFrame(fitLabels);
     ov.querySelectorAll<HTMLElement>('.zettel').forEach((el) => box(el, H.aushang[el.dataset.z!]));
+    ov.querySelectorAll<HTMLElement>('.ort').forEach((el) => { const p = H.dach && H.dach[el.dataset.o!]; if (!p) { el.hidden = true; return; }
+      el.style.left = p[0] * 100 + '%'; el.style.top = p[1] * 100 + '%'; el.hidden = p[0] < 0.08 || p[0] > 0.92 || p[1] < 0.05 || p[1] > 0.9; });
     ov.querySelectorAll<HTMLElement>('.punkt').forEach((el) => { const p = H.treppe[el.dataset.p!]; el.style.left = p[0] * 100 + '%'; el.style.top = p[1] * 100 + '%';
       el.hidden = p[0] < 0.03 || p[0] > 0.97 || p[1] < 0.03 || p[1] > 0.97; });
   }

@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Leistung from '../components/Leistung.astro';
+import Preisliste from '../components/Preisliste.astro';
+import zonen from '../data/zonen.json';
+const vorteile = [
+  'Wir entfernen die Haare in Wuchsrichtung. Das vermindert den Schmerz und vermeidet Haarbruch.',
+  'Wir entfernen die Haare vollständig. Dadurch verändert sich der Charakter des Haarwuchses: Die Haare werden feiner und wachsen langsamer nach.',
+  'Wir zerstören langfristig die Haarbildungsstrukturen, was zu einem permanenten Resultat führt.',
+  'Wir arbeiten absolut sauber und hygienisch.',
+  'Wir verbessern das Hautbild durch sanftes Abtragen von Überverhornungen, ohne die lebenden Hautzellen zu verletzen.',
+  'Wir arbeiten natürlich: Sowohl bei der Haarentfernung als auch in der Vor- und Nachbehandlung verwenden wir ausschließlich natürliche Inhaltsstoffe.',
+  'Wir arbeiten physiologisch: Die Haut wird nicht durch hohe Temperaturen oder mechanische und chemische Reize belastet.',
+];
+const g = (id) => zonen.zonen.filter((z) => z.g === id);
+---
+<Base title="Sugaring | Hautnahtur Kosmetikstudio Gehrden" description="Sugaring in Gehrden: Haarentfernung mit reiner Zuckerpaste von Pandy’s Comfort Sugaring, für Damen und Herren. Preise pro Zone." aktiv="leistungen" unter="sugaring">
+  <Leistung bild="leistung-lippe" alt="Sugaring an der Oberlippe mit Zuckerpaste" titel="Sugaring" unter="Die zuckersüße Methode zur Haarentfernung" />
+
+  <section class="abschnitt spalte text" aria-label="Über Sugaring">
+    <p class="lede">Ist Ihre Haut gut durchfeuchtet und entspannt, wird professionelles Sugaring mehr und mehr wie eine Massage. Deshalb wird Ihre Haut individuell vor- und nachbehandelt. Alle Zuckerprodukte sind ohne jegliche Beimengungen.</p>
+    <p>Ich verzichte bewusst auf alle Substanzen, die die Haut belasten können oder über die bisher keine Langzeitstudien vorliegen. Nach der Haarentfernung wird Ihre Haut entsprechend Ihres Hauttyps gepflegt und geschützt. Sie können sofort wieder unter die Leute gehen.</p>
+  </section>
+
+  <section class="abschnitt creme" aria-labelledby="vort-h">
+    <div class="spalte">
+      <h2 id="vort-h" class="titel">Alle Vorteile des Zuckerns auf einen Blick</h2>
+      <ul class="vorteile">{vorteile.map((v) => <li>{v}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="preise-h">
+    <div class="spalte">
+      <h2 id="preise-h" class="titel">Preise</h2>
+      <div class="zwei">
+        <div><h3 class="liste__titel">Damen</h3><Preisliste items={g('damen')} /></div>
+        <div id="herren"><h3 class="liste__titel">Herren</h3><Preisliste items={g('herren')} /></div>
+      </div>
+      <p class="hinweis">{zonen.hinweis}</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .text { max-width: 44rem; text-align: left; }
+  .vorteile { margin: 0 auto; padding: 0; list-style: none; display: grid; gap: 0.7rem; max-width: 44rem; }
+  .vorteile li { position: relative; padding-left: 1.6rem; }
+  .vorteile li::before { content: ''; position: absolute; left: 0.2rem; top: 0.62em; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--honig); box-shadow: 0 0 0 3px rgba(233, 166, 46, 0.25); }
+  .zwei { display: grid; gap: 1.8rem; }
+  .liste__titel { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.6rem; margin-bottom: 0.4rem; }
+  @media (min-width: 48rem) { .zwei { grid-template-columns: 1fr 1fr; gap: 2.4rem; } }
+</style>

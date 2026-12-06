@@ -1,0 +1,196 @@
+---
+// Вариант «Original»: структура и вид её старого сайта, свежо и под телефон. Vorschau: noindex.
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/cormorant-garamond/600-italic.css';
+import '@fontsource-variable/source-sans-3/wght.css';
+import schriftUrl from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import site from '../data/site.json';
+import zeiten from '../data/oeffnungszeiten.json';
+const { title = site.name, description = '', index = false, aktiv = '', unter = '' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(base + 'img/og.jpg', Astro.site).href;
+const ld = index ? { '@context': 'https://schema.org', '@type': 'BeautySalon', name: site.name, url: new URL(base, Astro.site).href, description, telephone: site.phone, email: site.email,
+  address: { '@type': 'PostalAddress', streetAddress: site.address.street, postalCode: site.address.zip, addressLocality: site.address.city, addressCountry: 'DE' }, openingHours: site.openingHours } : null;
+// Menü wie auf der alten Seite: Home, Über mich, Galerie, Leistungen, Kontakt; Leistungen mit zweiter Zeile
+const nav = [
+  { id: 'home', href: '', label: 'Home' },
+  { id: 'ueber', href: 'ueber-mich/', label: 'Über mich' },
+  { id: 'galerie', href: 'galerie/', label: 'Galerie' },
+  { id: 'leistungen', href: 'leistungen/', label: 'Leistungen' },
+  { id: 'kontakt', href: 'kontakt/', label: 'Kontakt' },
+];
+const leistungen = [
+  { id: 'sugaring', href: 'sugaring/', label: 'Sugaring' },
+  { id: 'kosmetik', href: 'kosmetik/', label: 'Kosmetik' },
+  { id: 'zucker', href: 'zucker-dich-schoen/', label: 'Zucker dich schön!' },
+  { id: 'atame', href: 'atame/', label: 'atamé' },
+  { id: 'zusatz', href: 'zusatz-angebote/', label: 'Zusatz-Angebote' },
+];
+const tel = `tel:${site.phoneHref}`;
+const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
+const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">${a}–${b} Uhr</span>`).join(' ');
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="robots" content={index ? 'index, follow' : 'noindex, nofollow'} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#FFFDF9" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:image" content={ogImage} />
+    <link rel="icon" href={`${base}favicon.png`} type="image/png" />
+    <link rel="preload" href={schriftUrl} as="font" type="font/woff2" crossorigin />
+    {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+  </head>
+  <body>
+    <a class="skip" href="#inhalt">Zum Inhalt</a>
+    <header class="kopf">
+      <div class="kopf__oben">
+        <a class="kopf__logo" href={base} aria-label={`${site.name}, Startseite`}><img src={`${base}img/logo.png`} alt={site.name} width="308" height="155" /></a>
+        <button type="button" class="kopf__menue" aria-expanded="false" aria-controls="menue" data-menue>Menü</button>
+      </div>
+      <div class="kopf__band" aria-hidden="true"></div>
+      <nav class="menue" id="menue" aria-label="Hauptmenü">
+        <ul class="menue__haupt">
+          {nav.map((n) => (
+            <li class={n.id === 'leistungen' ? 'mit-unter' : undefined}>
+              <a href={base + n.href} aria-current={aktiv === n.id && !unter ? 'page' : aktiv === n.id ? 'true' : undefined}>{n.label}</a>
+              {n.id === 'leistungen' && (
+                <ul class="menue__unter menue__unter--mobil">
+                  {leistungen.map((l) => <li><a href={base + l.href} aria-current={unter === l.id ? 'page' : undefined}>{l.label}</a></li>)}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {aktiv === 'leistungen' && (
+        <nav class="unter" aria-label="Leistungen">
+          <ul>{leistungen.map((l) => <li><a href={base + l.href} aria-current={unter === l.id ? 'page' : undefined}>{l.label}</a></li>)}</ul>
+        </nav>
+      )}
+    </header>
+
+    <main id="inhalt"><slot /></main>
+
+    <footer class="fuss">
+      <div class="fuss__band" aria-hidden="true"></div>
+      {aktiv !== 'kontakt' && (
+      <div class="spalte fuss__in">
+        <div class="fuss__block">
+          <h2 class="fuss__titel">Kontakt</h2>
+          <p><strong>{site.owner}</strong><br />{site.name}<br />{site.address.street}<br />{site.address.zip} {site.address.city}</p>
+          <p class="fuss__wege">
+            <span>Telefon <a href={tel}>{site.phone}</a></span>
+            <span>Mobil <a href={mob}>{site.mobile}</a></span>
+            <span>E-Mail <a href={`mailto:${site.email}`}>{site.email}</a></span>
+          </p>
+          <p><a href={site.mapUrl} target="_blank" rel="noopener">Weg auf der Karte</a></p>
+        </div>
+        <div class="fuss__block">
+          <h2 class="fuss__titel">Öffnungszeiten</h2>
+          <dl class="woche">
+            {zeiten.tage.map((t, i) => <div data-tag={i}><dt>{t.name}</dt><dd>{t.zeiten.length ? <Fragment set:html={fmtZeit(t.zeiten)} /> : (t.hinweis ?? 'geschlossen')}</dd></div>)}
+          </dl>
+          <p class="small muted">Termine vereinbaren Sie am besten telefonisch.</p>
+        </div>
+      </div>
+      )}
+      <div class="spalte fuss__unten">
+        <p class="small"><a href={`${base}impressum/`}>Impressum</a> <a href={`${base}datenschutz/`}>Datenschutz</a></p>
+        <p class="small muted">Vorschau der neuen Website, erstellt von Kravets Webdesign. Noch nicht veröffentlicht.</p>
+      </div>
+    </footer>
+
+    <div class="leiste">
+      <a class="btn" href={tel}>Anrufen</a>
+      <a class="btn btn--rand" href={mob}>Mobil</a>
+    </div>
+
+    <script>
+      // Menü auf dem Handy; ohne JavaScript bleibt es einfach offen
+      document.documentElement.classList.add('js');
+      const knopf = document.querySelector<HTMLButtonElement>('[data-menue]')!;
+      const menue = document.getElementById('menue')!;
+      const zu = () => { knopf.setAttribute('aria-expanded', 'false'); menue.classList.remove('offen'); };
+      knopf.addEventListener('click', () => { const auf = knopf.getAttribute('aria-expanded') !== 'true'; knopf.setAttribute('aria-expanded', String(auf)); menue.classList.toggle('offen', auf); });
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') zu(); });
+      // Heute in der Woche markieren
+      const tag = (new Date().getDay() + 6) % 7;
+      document.querySelector(`.woche [data-tag="${tag}"]`)?.classList.add('heute');
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .skip { position: absolute; left: -999px; top: 0.5rem; z-index: 100; padding: 0.6rem 1rem; border-radius: 999px; background: var(--braun); color: #fff; }
+  .skip:focus { left: 0.5rem; }
+  /* Kopf: Handy kompakt und klebend (Logo links, Menü rechts); ab Tablet wie früher: Logo mittig, Band, Menü in einer Zeile */
+  .kopf { position: sticky; top: 0; z-index: 30; background: rgba(255, 253, 249, 0.97); }
+  .kopf__oben { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.35rem var(--gutter); min-height: 4rem; }
+  .kopf__logo img { height: 3.1rem; width: auto; }
+  .kopf__menue { min-height: 2.75rem; padding: 0 1.15rem; border-radius: 999px; border: 1.5px solid var(--linie); background: var(--grund); color: var(--braun); font: inherit; font-weight: 650; cursor: pointer; }
+  .kopf__menue[aria-expanded='true'] { background: var(--creme); border-color: var(--honig); }
+  .kopf__band { height: 6px; background: linear-gradient(90deg, var(--honig) 0%, var(--orange) 50%, var(--honig) 100%); }
+  .menue ul { list-style: none; margin: 0; padding: 0; }
+  .menue a, .unter a { display: flex; align-items: center; min-height: 2.9rem; text-decoration: none; color: var(--braun); font-weight: 600; }
+  .menue a[aria-current='page'], .unter a[aria-current='page'] { color: var(--orange-text); }
+  /* Handy: Menü klappt unter dem Kopf auf */
+  .js .menue { display: none; position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100dvh - 4.5rem); overflow: auto; padding: 0.4rem var(--gutter) 1.2rem; background: var(--grund); border-bottom: 1px solid var(--linie); box-shadow: 0 18px 30px -24px rgba(74, 47, 26, 0.5); }
+  .js .menue.offen { display: block; }
+  .menue { padding: 0 var(--gutter) 0.6rem; }
+  .menue__haupt > li { border-bottom: 1px solid var(--linie); }
+  .menue__haupt > li > a { font-family: var(--serif); font-style: italic; font-size: 1.5rem; font-weight: 600; }
+  .menue__unter--mobil { padding: 0 0 0.5rem 1rem !important; }
+  .menue__unter--mobil a { min-height: 2.75rem; font-weight: 500; }
+  .unter { display: none; }
+  @media (min-width: 48rem) {
+    .kopf { position: static; background: var(--grund); }
+    .kopf__oben { justify-content: center; padding-top: 1rem; }
+    .kopf__logo img { height: 6rem; }
+    .kopf__menue { display: none; }
+    .kopf__band { height: 10px; }
+    .js .menue, .menue { display: block; position: static; max-height: none; overflow: visible; padding: 0; background: none; border: 0; box-shadow: none; }
+    .menue__haupt { display: flex; justify-content: center; gap: 0.4rem; border-bottom: 1px solid var(--linie); }
+    .menue__haupt > li { border: 0; }
+    .menue__haupt > li > a { padding: 0 1rem; font-size: 1.45rem; }
+    .menue__haupt > li > a[aria-current] { color: var(--orange-text); box-shadow: inset 0 -3px 0 var(--honig); }
+    .menue__unter--mobil { display: none; }
+    .unter { display: block; background: var(--creme); border-bottom: 1px solid var(--linie); }
+    .unter ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.2rem 0.4rem; }
+    .unter a { padding: 0 0.9rem; font-family: var(--serif); font-style: italic; font-size: 1.2rem; }
+    .unter a[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--orange); }
+  }
+
+  /* Fuß: warme Fläche mit Band oben, wie das alte Fußbild */
+  .fuss { margin-top: 2rem; background: linear-gradient(180deg, var(--sand), var(--creme)); padding-bottom: calc(var(--bar-h) + 1.2rem + env(safe-area-inset-bottom)); }
+  .fuss__band { height: 6px; background: linear-gradient(90deg, var(--honig), var(--orange), var(--honig)); }
+  .fuss__in { display: grid; gap: 1.6rem; padding-top: 2rem; }
+  .fuss__titel { font-size: 1.7rem; margin-bottom: 0.5rem; }
+  .fuss__wege { display: grid; gap: 0.1rem; margin-top: 0.7rem; }
+  .fuss__wege a { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; }
+  .woche { margin: 0 0 0.6rem; }
+  .woche > div { display: flex; flex-wrap: wrap; gap: 0 0.8rem; padding: 0.35rem 0; border-bottom: 1px solid var(--linie); font-variant-numeric: tabular-nums; }
+  .woche dt { flex: 0 0 6.4rem; font-weight: 600; color: var(--braun); }
+  .woche dd { margin: 0; flex: 1 1 10rem; }
+  .woche .zt { white-space: nowrap; }
+  .woche > div.heute { color: var(--orange-text); }
+  .woche > div.heute dt { color: var(--orange-text); }
+  .fuss__unten { margin-top: 1.4rem; padding-top: 0.8rem; border-top: 1px solid var(--linie); display: grid; gap: 0.3rem; }
+  .fuss__unten a { display: inline-flex; min-height: 2.75rem; align-items: center; margin-right: 1.2rem; }
+  @media (min-width: 48rem) { .fuss__in { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+
+  /* Handy: Anrufleiste unten (Termine am besten telefonisch) */
+  .leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.5rem; padding: 0.5rem var(--gutter) calc(0.5rem + env(safe-area-inset-bottom)); background: rgba(255, 253, 249, 0.97); border-top: 1px solid var(--linie); }
+  .leiste .btn { min-height: 3rem; }
+  @media (min-width: 48rem) { .leiste { display: none; } }
+  @media (orientation: landscape) and (max-height: 500px) { .leiste { left: auto; width: 20rem; border-left: 1px solid var(--linie); border-radius: 14px 0 0 0; } .kopf { position: static; } }
+</style>

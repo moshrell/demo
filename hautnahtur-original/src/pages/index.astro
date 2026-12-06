@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import site from '../data/site.json';
+const base = import.meta.env.BASE_URL;
+const jahre = new Date().getFullYear() - site.since;
+const saeulen = [
+  { t: 'Natürliche, ganzheitlich wirkende Produkte', d: 'Gesundheitskosmetik von atamé, reine Zuckerpaste und Pflege von Pandy’s Comfort Sugaring, reine Farb-Öle von Maria Pieper.' },
+  { t: 'Behandlung ohne Apparate', d: 'Alle Behandlungen werden mit den Händen und ohne Geräte durchgeführt.' },
+  { t: 'Ganz individuell', d: 'Ihr Wohlbefinden und Ihr Hautgefühl liegen mir am Herzen. Gemeinsam suchen wir die Behandlung heraus, die zu Ihnen passt, auch ganz klassisch mit Mary Kay.' },
+];
+const rubriken = [
+  { href: 'sugaring/', bild: 'leistung-lippe', alt: 'Sugaring an der Oberlippe mit Zuckerpaste', name: 'Sugaring', unter: 'Die zuckersüße Methode zur Haarentfernung' },
+  { href: 'kosmetik/', bild: 'leistung-massage', alt: 'Gesichtsmassage bei einer Kosmetikbehandlung', name: 'Kosmetik', unter: 'Ganzheitliche Behandlung individuell auf Sie abgestimmt' },
+  { href: 'zucker-dich-schoen/', bild: 'leistung-brauen', alt: 'Behandlung der Augenbrauen mit Zuckerpaste', name: 'Zucker dich schön!', unter: 'Die individuelle Kosmetikbehandlung mit Zucker' },
+  { href: 'atame/', bild: 'leistung-atame', alt: 'Orchideen und Schriftzug atamé Gesundheitskosmetik', name: 'atamé', unter: 'Gesundheitskosmetik mit Wirkstoffen aus der Natur' },
+];
+---
+<Base title="Hautnahtur Kosmetikstudio Gehrden" description="Kosmetikstudio Hautnahtur in Gehrden: Studio für natürliche Schönheit, schonende Haarentfernung und ganzheitliche Kosmetik." aktiv="home">
+  <section class="start spalte" aria-labelledby="start-h">
+    <Foto name="honig" alt="Goldene Zuckerpaste mit Luftbläschen" sizes="(min-width: 48rem) 20rem, 94vw" class="start__bild" eager />
+    <div class="start__text">
+      <h1 id="start-h">Willkommen bei Hautnahtur</h1>
+      <p class="lede">Ihr Studio für natürliche Schönheit, schonende Haarentfernung und ganzheitliche Kosmetik in {site.address.city}.</p>
+      <p>Ich bin {site.owner}, Kosmetikerin und Fußpflegerin, und seit {site.since} selbstständig. Alle Behandlungen führe ich ohne Apparate durch, mit natürlichen und ganzheitlich wirkenden Produkten.</p>
+      <div class="knoepfe start__knoepfe">
+        <a class="btn" href={`tel:${site.phoneHref}`}>Termin: {site.phone}</a>
+        <a class="btn btn--rand" href={`${base}leistungen/`}>Meine Leistungen</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt creme saeulen-sek" aria-labelledby="saeulen-h">
+    <div class="spalte">
+      <h2 id="saeulen-h" class="titel">Die Säulen meiner Kosmetikbehandlung</h2>
+      <ul class="saeulen">
+        {saeulen.map((s) => <li><h3>{s.t}</h3><p class="muted">{s.d}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="rubriken-h">
+    <div class="spalte">
+      <h2 id="rubriken-h" class="titel">Meine Leistungen</h2>
+      <ul class="rubriken">
+        {rubriken.map((r) => <li><a class="banner" href={base + r.href}><Foto name={r.bild} alt={r.alt} sizes="(min-width: 40rem) 37rem, 94vw" /><span class="banner__name">{r.name}</span><span class="banner__unter">{r.unter}</span></a></li>)}
+      </ul>
+      <p class="mehr"><a href={`${base}zusatz-angebote/`}>Außerdem: Maniküre, Fußpflege, Wimpern und Brauen, Make-up</a></p>
+    </div>
+  </section>
+
+  <section class="abschnitt creme ich-sek" aria-labelledby="ich-h">
+    <div class="spalte ich">
+      <Foto name="michaela" alt={`${site.owner}, Inhaberin von Hautnahtur`} sizes="8rem" class="ich__foto" />
+      <div>
+        <h2 id="ich-h">Seit {jahre} Jahren für Sie da</h2>
+        <blockquote class="ich__satz">„Behandele andere so, wie auch du behandelt werden möchtest.“</blockquote>
+        <p class="muted">Diese goldene Regel von Mary Kay Ash versuche ich für mein Leben und mein kleines Unternehmen jeden Tag anzuwenden.</p>
+        <p><a href={`${base}ueber-mich/`}>Mehr über mich</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .start { display: grid; gap: 1.4rem; padding-block: 1.8rem 2.6rem; }
+  .start :global(.start__bild) { width: 100%; aspect-ratio: 470 / 330; object-fit: cover; border-radius: 6px; }
+  .start__text { display: grid; gap: 0.9rem; text-align: center; }
+  .start__text p + p { margin-top: 0; }
+  .start__knoepfe { margin-top: 0.4rem; }
+  @media (min-width: 40rem) { .start :global(.start__bild) { max-width: 23.5rem; margin-inline: auto; } }
+  @media (min-width: 48rem) {
+    .start { grid-template-columns: 20rem minmax(0, 1fr); gap: 2.4rem; align-items: center; padding-top: 2.6rem; }
+    .start :global(.start__bild) { aspect-ratio: 470 / 390; }
+    .start__text { text-align: left; }
+    .start__knoepfe { justify-content: flex-start; }
+  }
+  .saeulen { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.3rem; text-align: center; }
+  .saeulen h3 { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.45rem; margin-bottom: 0.3rem; }
+  @media (min-width: 48rem) { .saeulen { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
+  .rubriken { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.2rem; }
+  .mehr { text-align: center; margin-top: 1.6rem; }
+  .ich { display: grid; gap: 1.2rem; justify-items: center; text-align: center; }
+  .ich :global(.ich__foto) { width: 7.5rem; aspect-ratio: 249 / 322; object-fit: cover; border-radius: 999px 999px 8px 8px; }
+  .ich__satz { margin: 0.6rem 0; font-family: var(--serif); font-style: italic; font-size: 1.5rem; line-height: 1.25; color: var(--braun); }
+  @media (min-width: 48rem) { .ich { grid-template-columns: auto minmax(0, 1fr); text-align: left; justify-items: start; gap: 2.4rem; align-items: center; } }
+</style>

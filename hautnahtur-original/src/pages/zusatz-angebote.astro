@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Leistung from '../components/Leistung.astro';
+import Preisliste from '../components/Preisliste.astro';
+import zusatz from '../data/zusatz.json';
+---
+<Base title="Zusatz-Angebote | Hautnahtur Kosmetikstudio Gehrden" description="Von Kopf bis Fuß: Maniküre, Naturnagelpflege, Wellness-Fußpflege, Wimpern und Augenbrauen färben und zupfen, Make-up." aktiv="leistungen" unter="zusatz">
+  <Leistung bild="leistung-wimpern" alt="Zupfen der Wimpern mit der Pinzette" titel="Zusatz-Angebote" unter="Von Kopf bis Fuß" />
+  {zusatz.gruppen.map((g) => (
+    <section class="abschnitt" id={g.id} aria-labelledby={`h-${g.id}`}>
+      <div class="spalte">
+        <h2 id={`h-${g.id}`} class="titel">{g.name}</h2>
+        <Preisliste items={g.items} />
+      </div>
+    </section>
+  ))}
+</Base>

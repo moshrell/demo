@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Leistung from '../components/Leistung.astro';
+import Preisliste from '../components/Preisliste.astro';
+import beh from '../data/behandlungen.json';
+const linie = beh.linien.find((l) => l.id === 'zucker');
+const items = beh.behandlungen.filter((b) => b.linie === 'zucker');
+---
+<Base title="Zucker dich schön! | Hautnahtur Kosmetikstudio Gehrden" description="Zucker dich schön!: individuelle Kosmetikbehandlungen mit Zuckerpaste und Produkten von Pandy’s Comfort Sugaring. Alle Behandlungen mit Preisen." aktiv="leistungen" unter="zucker">
+  <Leistung bild="leistung-brauen" alt="Behandlung der Augenbrauen mit Zuckerpaste" titel="Zucker dich schön!" unter="Die individuelle Kosmetikbehandlung mit Zucker" />
+  <section class="abschnitt" aria-labelledby="z-h">
+    <div class="spalte">
+      <p class="lede einleitung">{linie.text}</p>
+      <h2 id="z-h" class="titel">Behandlungen und Preise</h2>
+      <Preisliste items={items} />
+      <p class="hinweis">Bei jeder Kosmetikbehandlung ist die Haarentfernung im Gesicht schon im Preis enthalten.</p>
+    </div>
+  </section>
+</Base>
+<style>.einleitung { text-align: center; max-width: 40rem; margin: 0 auto 2.2rem; }</style>

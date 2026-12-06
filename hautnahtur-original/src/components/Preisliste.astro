@@ -1,0 +1,14 @@
+---
+/** Liste von Behandlungen: Name und Preis in einer Zeile, darunter Dauer und Beschreibung. */
+import { euro, dauer } from '../lib/fmt.mjs';
+interface Item { name: string; preis: number; min?: number; text?: string; ab?: boolean }
+const { items } = Astro.props as { items: Item[] };
+---
+<ul class="liste">
+  {items.map((i) => (
+    <li>
+      <p class="zeile"><span class="name">{i.name}</span><span class="preis">{i.ab && <span class="ab">ab</span>}{euro(i.preis)}</span></p>
+      {(i.min || i.text) && <p class="info">{i.min ? <span class="dauer num">{dauer(i.min)}</span> : ''}{i.text}</p>}
+    </li>
+  ))}
+</ul>

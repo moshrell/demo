@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+const base = import.meta.env.BASE_URL;
+const alle = [
+  { href: 'sugaring/', bild: 'leistung-lippe', alt: 'Sugaring an der Oberlippe mit Zuckerpaste', name: 'Sugaring', unter: 'Die zuckersüße Methode zur Haarentfernung' },
+  { href: 'kosmetik/', bild: 'leistung-massage', alt: 'Gesichtsmassage bei einer Kosmetikbehandlung', name: 'Kosmetik', unter: 'Ganzheitliche Behandlung individuell auf Sie abgestimmt' },
+  { href: 'zucker-dich-schoen/', bild: 'leistung-brauen', alt: 'Behandlung der Augenbrauen mit Zuckerpaste', name: 'Zucker dich schön!', unter: 'Die individuelle Kosmetikbehandlung mit Zucker' },
+  { href: 'atame/', bild: 'leistung-atame', alt: 'Orchideen und Schriftzug atamé Gesundheitskosmetik', name: 'atamé', unter: 'Gesundheitskosmetik mit Wirkstoffen aus der Natur' },
+  { href: 'zusatz-angebote/', bild: 'leistung-wimpern', alt: 'Zupfen der Wimpern mit der Pinzette', name: 'Zusatz-Angebote', unter: 'Von Kopf bis Fuß' },
+];
+---
+<Base title="Leistungen | Hautnahtur Kosmetikstudio Gehrden" description="Sugaring, ganzheitliche Kosmetik, Zucker dich schön!, atamé Gesundheitskosmetik und Zusatz-Angebote von Kopf bis Fuß." aktiv="leistungen">
+  <div class="seitentitel spalte"><h1>Meine Leistungen</h1></div>
+  <section class="spalte" aria-label="Alle Leistungen">
+    <ul class="alle">
+      {alle.map((r) => <li><a class="banner" href={base + r.href}><Foto name={r.bild} alt={r.alt} sizes="(min-width: 40rem) 37rem, 94vw" /><span class="banner__name">{r.name}</span><span class="banner__unter">{r.unter}</span></a></li>)}
+    </ul>
+    <p class="marken muted">Ich arbeite mit Produkten von Pandy’s Comfort Sugaring, atamé, Mary Kay und den Farb-Ölen von Maria Pieper.</p>
+  </section>
+</Base>
+<style>
+  .alle { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.2rem; }
+  .marken { text-align: center; margin: 2.2rem auto 1rem; max-width: 34rem; }
+</style>

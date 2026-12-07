@@ -11,7 +11,7 @@ import Karte from '../components/Karte.astro';
 const { title = site.name, description = '', index = false, aktiv = '', unter = '' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(base + 'img/og.jpg', Astro.site).href;
+const ogImage = new URL(base + 'img/og.jpg?v=2', Astro.site).href;
 const ld = index ? { '@context': 'https://schema.org', '@type': 'BeautySalon', name: site.name, url: new URL(base, Astro.site).href, description, telephone: site.phone, email: site.email,
   address: { '@type': 'PostalAddress', streetAddress: site.address.street, postalCode: site.address.zip, addressLocality: site.address.city, addressCountry: 'DE' }, openingHours: site.openingHours } : null;
 // Menü wie auf der alten Seite: Home, Über mich, Galerie, Leistungen, Kontakt; Leistungen mit zweiter Zeile

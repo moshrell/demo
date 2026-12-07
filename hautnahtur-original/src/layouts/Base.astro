@@ -6,14 +6,13 @@ import '@fontsource-variable/source-sans-3/wght.css';
 import schriftUrl from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import site from '../data/site.json';
-import zeiten from '../data/oeffnungszeiten.json';
 import Karte from '../components/Karte.astro';
 const { title = site.name, description = '', index = false, aktiv = '', unter = '' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(base + 'img/og.jpg?v=2', Astro.site).href;
-const ld = index ? { '@context': 'https://schema.org', '@type': 'BeautySalon', name: site.name, url: new URL(base, Astro.site).href, description, telephone: site.phone, email: site.email,
-  address: { '@type': 'PostalAddress', streetAddress: site.address.street, postalCode: site.address.zip, addressLocality: site.address.city, addressCountry: 'DE' }, openingHours: site.openingHours } : null;
+const ld = index ? { '@context': 'https://schema.org', '@type': 'BeautySalon', name: site.name, url: new URL(base, Astro.site).href, description, telephone: site.mobile, email: site.email,
+  address: { '@type': 'PostalAddress', streetAddress: site.address.street, postalCode: site.address.zip, addressLocality: site.address.city, addressCountry: 'DE' } } : null;
 // Menü wie auf der alten Seite: Home, Über mich, Galerie, Leistungen, Kontakt; Leistungen mit zweiter Zeile
 const nav = [
   { id: 'home', href: '', label: 'Home' },
@@ -31,7 +30,6 @@ const leistungen = [
 ];
 const tel = `tel:${site.phoneHref}`;
 const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
-const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">${a}–${b} Uhr</span>`).join(' ');
 ---
 <!doctype html>
 <html lang="de">
@@ -97,11 +95,9 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
           <div class="fuss__karte"><Karte /></div>
         </div>
         <div class="fuss__block">
-          <h2 class="fuss__titel">Öffnungszeiten</h2>
-          <dl class="woche">
-            {zeiten.tage.map((t, i) => <div data-tag={i}><dt>{t.name}</dt><dd>{t.zeiten.length ? <Fragment set:html={fmtZeit(t.zeiten)} /> : (t.hinweis ?? 'geschlossen')}</dd></div>)}
-          </dl>
-          <p class="small muted">Termine vereinbaren Sie am besten telefonisch.</p>
+          <h2 class="fuss__titel">Termine</h2>
+          <p>Termine nach Vereinbarung.</p>
+          <p><a class="btn" href={mob}>Jetzt anrufen: {site.mobile}</a></p>
         </div>
       </div>
       )}
@@ -110,8 +106,8 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
       </div>
     </footer>
 
-    <!-- Handy: kleiner runder Anrufknopf in der Ecke. TODO Kundin: über welche Nummer nimmt sie Termine an (Festnetz oder Mobil)? -->
-    <a class="anruf" href={tel} aria-label={`Anrufen: ${site.phone}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5l3 3.2-1.8 2.4a11 11 0 0 0 6.7 6.7l2.4-1.8 3.2 3-1.6 2.5C13 19.8 4.2 11 4.5 5.1z" /></svg></a>
+    <!-- Handy: kleiner runder Anrufknopf in der Ecke. Kundin 07.12.: Mobil -->
+    <a class="anruf" href={mob} aria-label={`Anrufen: ${site.mobile}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5l3 3.2-1.8 2.4a11 11 0 0 0 6.7 6.7l2.4-1.8 3.2 3-1.6 2.5C13 19.8 4.2 11 4.5 5.1z" /></svg></a>
 
     <script>
       // Menü auf dem Handy; ohne JavaScript bleibt es einfach offen
@@ -133,9 +129,6 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
         }, { passive: true });
         if (scrollY < 200) anruf.classList.add('weg');
       }
-      // Heute in der Woche markieren
-      const tag = (new Date().getDay() + 6) % 7;
-      document.querySelector(`.woche [data-tag="${tag}"]`)?.classList.add('heute');
     </script>
   </body>
 </html>
@@ -190,14 +183,6 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
   .fuss__wege { display: grid; gap: 0; }
   .fuss__wege a { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; }
   .fuss__karte { margin-top: var(--s3); }
-  .woche { margin: 0 0 var(--s2); }
-  .woche > div { display: flex; flex-wrap: wrap; gap: 0 0.8rem; padding: 0.4rem 0; font-variant-numeric: tabular-nums; }
-  .woche > div + div { border-top: 1px solid var(--linie); }
-  .woche dt { flex: 0 0 6.4rem; font-weight: 600; color: var(--braun); }
-  .woche dd { margin: 0; flex: 1 1 10rem; }
-  .woche .zt { white-space: nowrap; }
-  .woche > div.heute { color: var(--orange-text); }
-  .woche > div.heute dt { color: var(--orange-text); }
   .fuss__unten { margin-top: var(--s4); padding-top: var(--s1); border-top: 1px solid var(--linie); }
   .fuss__unten a { display: inline-flex; min-height: 2.75rem; align-items: center; margin-right: 1.2rem; }
   @media (min-width: 48rem) { .fuss__in { grid-template-columns: 1fr 1fr; gap: var(--s5); } }

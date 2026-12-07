@@ -27,7 +27,7 @@ const rubriken = [
       <p class="lede">Ihr Studio für natürliche Schönheit, schonende Haarentfernung und ganzheitliche Kosmetik in {site.address.city}.</p>
       <p>Ich bin {site.owner}, Kosmetikerin und Fußpflegerin, und seit {site.since} selbstständig. Alle Behandlungen führe ich ohne Apparate durch, mit natürlichen und ganzheitlich wirkenden Produkten.</p>
       <div class="knoepfe start__knoepfe">
-        <a class="btn" href={`tel:${site.phoneHref}`}>Termin: {site.phone}</a>
+        <a class="btn" href={`tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`}>Termin: {site.mobile}</a>
         <a class="btn btn--rand" href={`${base}leistungen/`}>Meine Leistungen</a>
       </div>
     </div>

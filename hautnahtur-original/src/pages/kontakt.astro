@@ -2,12 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Karte from '../components/Karte.astro';
 import site from '../data/site.json';
-import zeiten from '../data/oeffnungszeiten.json';
 const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
-const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">${a}–${b} Uhr</span>`).join(' ');
 ---
-<Base title="Kontakt | Hautnahtur Kosmetikstudio Gehrden" description={`Kontakt und Öffnungszeiten: ${site.name}, ${site.address.street}, ${site.address.zip} ${site.address.city}. Telefon ${site.phone}.`} aktiv="kontakt">
-  <div class="seitentitel spalte"><h1>Kontakt</h1><p class="lede">Termine vereinbaren Sie am besten telefonisch.</p></div>
+<Base title="Kontakt | Hautnahtur Kosmetikstudio Gehrden" description={`Kontakt: ${site.name}, ${site.address.street}, ${site.address.zip} ${site.address.city}. Telefon ${site.phone}.`} aktiv="kontakt">
+  <div class="seitentitel spalte"><h1>Kontakt</h1><p class="lede">Termine nach Vereinbarung.</p></div>
   <section class="spalte abschnitt kontakt" aria-label="Kontaktdaten">
     <div>
       <h2>Adresse</h2>
@@ -19,10 +17,9 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
       </dl>
     </div>
     <div>
-      <h2>Öffnungszeiten</h2>
-      <dl class="woche">
-        {zeiten.tage.map((t, i) => <div data-tag={i}><dt>{t.name}</dt><dd>{t.zeiten.length ? <Fragment set:html={fmtZeit(t.zeiten)} /> : (t.hinweis ?? 'geschlossen')}</dd></div>)}
-      </dl>
+      <h2>Termine</h2>
+      <p>Rufen Sie mich gern an.</p>
+      <p><a class="btn" href={mob}>Jetzt anrufen: {site.mobile}</a></p>
     </div>
     <div class="kontakt__karte"><h2>Anfahrt</h2><Karte /></div>
   </section>

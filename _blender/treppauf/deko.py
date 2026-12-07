@@ -197,7 +197,7 @@ for sx in (-1, 1):
     for ys in (1.2, 4.7, 6.5):
         l_ = plight((sx * (HX - 0.15), ys, L0 + 2.4), 14, (1.0, 0.72, 0.45), 0.1)
 for ly in (2.3, 5.2): fcyl(f'hf_ros{ly}', 0.42, 0.03, (0, ly, 3.88), 'stuck', rot=(0, 0, 0), verts=24)
-plant('hf_gummi', -1.18, 6.2, L0, h=1.5, ls=0.2, n=22, pot_r=0.22)
+plant('hf_gummi', -1.22, 0.9, L0, h=1.15, ls=0.17, n=18, pot_r=0.19)  # Ecke am Eingang, nicht vor der Treppe
 # Bild + Leuchten über der Briefkasten-/Aushang-Wand (Stopp 2 sieht diese Wand frontal)
 bild('hfb_r', (HX - 0.02, 3.1, L0 + 2.62), 0.95, 0.62, ('bild_c', 'bild_b', 'bild_e'), -1)
 for ys in (2.2, 4.0):

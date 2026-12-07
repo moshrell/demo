@@ -2,15 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Foto from '../components/Foto.astro';
 const bilder = [
-  ['studio-empfang', 'Empfangstresen im orangefarbenen Eingangsbereich'],
-  ['studio-kabine', 'Behandlungsliege mit orangefarbenen Handtüchern und einer weißen Lilie'],
-  ['studio-liege', 'Behandlungsraum mit Liege und orangefarbenem Regal'],
-  ['studio-arbeit', 'Michaela Jurisch bei der Arbeit'],
-  ['studio-wand', 'Wandbild, Steine und Orchidee im Studio'],
-  ['studio-regale', 'Orangefarbene Regale mit Pflegeprodukten'],
-  ['studio-atame-set', 'atamé Start-up-Set auf bunten Handtüchern'],
+  ['studio-empfang', 'Mein Empfang im orangefarbenen Eingangsbereich'],
+  ['studio-kabine', 'Meine Behandlungsliege mit orangefarbenen Handtüchern und weißer Lilie'],
+  ['studio-liege', 'Mein Behandlungsraum mit Liege und orangefarbenem Regal'],
+  ['studio-arbeit', 'Ich bei der Arbeit'],
+  ['studio-wand', 'Wandbild, Steine und Orchidee in meinem Studio'],
+  ['studio-regale', 'Pflegeprodukte in meinen orangefarbenen Regalen'],
+  ['studio-atame-set', 'Das atamé Start-up-Set auf bunten Handtüchern'],
   ['studio-pandys', 'Pflegeprodukte von Pandy’s im Regal'],
-  ['studio-lampe', 'Lampe in Form einer Pusteblume'],
+  ['studio-lampe', 'Meine Lampe in Form einer Pusteblume'],
   ['studio-lilie', 'Weiße Lilie auf orangefarbenen Handtüchern'],
 ];
 const base = import.meta.env.BASE_URL;
@@ -65,12 +65,13 @@ const base = import.meta.env.BASE_URL;
   }
 </script>
 <style>
-  .galerie { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .galerie { --gap: 0.6rem; --spalten: 2; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
+  .galerie li { width: calc((100% - (var(--spalten) - 1) * var(--gap)) / var(--spalten)); }
   .kachel { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 6px; }
   .kachel:focus-visible { outline: 3px solid var(--orange-text); outline-offset: 2px; }
   .galerie :global(img) { width: 100%; aspect-ratio: 356 / 276; object-fit: cover; border-radius: 6px; }
-  @media (min-width: 40rem) { .galerie { gap: 0.9rem; max-width: 30rem; margin-inline: auto; } }
-  @media (min-width: 64rem) { .galerie { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: none; } }
+  @media (min-width: 40rem) { .galerie { --gap: 0.9rem; max-width: 30rem; margin-inline: auto; } }
+  @media (min-width: 64rem) { .galerie { --spalten: 5; max-width: none; } }
 </style>
 <style is:global>
   .schau { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; width: 100%; height: 100%; background: rgba(36, 22, 12, 0.94); color: #fff; }

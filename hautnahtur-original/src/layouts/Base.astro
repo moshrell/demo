@@ -118,9 +118,21 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
       document.documentElement.classList.add('js');
       const knopf = document.querySelector<HTMLButtonElement>('[data-menue]')!;
       const menue = document.getElementById('menue')!;
-      const zu = () => { knopf.setAttribute('aria-expanded', 'false'); menue.classList.remove('offen'); };
-      knopf.addEventListener('click', () => { const auf = knopf.getAttribute('aria-expanded') !== 'true'; knopf.setAttribute('aria-expanded', String(auf)); menue.classList.toggle('offen', auf); });
+      const zu = () => setze(false);
+      const setze = (auf: boolean) => { knopf.setAttribute('aria-expanded', String(auf)); menue.classList.toggle('offen', auf); knopf.textContent = auf ? '✕ Schließen' : 'Menü'; };
+      knopf.addEventListener('click', () => setze(knopf.getAttribute('aria-expanded') !== 'true'));
       addEventListener('keydown', (e) => { if (e.key === 'Escape') zu(); });
+      // Anruf-Knopf: oben (da ist der Termin-Knopf) und beim Runterlesen ausgeblendet (verdeckt sonst Text), beim Hochscrollen und am Seitenende da
+      const anruf = document.querySelector<HTMLElement>('.anruf');
+      if (anruf) {
+        let alt = scrollY;
+        addEventListener('scroll', () => {
+          const y = scrollY, ende = y + innerHeight >= document.documentElement.scrollHeight - 80;
+          if (Math.abs(y - alt) > 4 || y < 200) anruf.classList.toggle('weg', y < 200 || (y > alt && !ende));
+          if (Math.abs(y - alt) > 4) alt = y;
+        }, { passive: true });
+        if (scrollY < 200) anruf.classList.add('weg');
+      }
       // Heute in der Woche markieren
       const tag = (new Date().getDay() + 6) % 7;
       document.querySelector(`.woche [data-tag="${tag}"]`)?.classList.add('heute');
@@ -192,6 +204,8 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
 
   /* Handy: kleiner Anrufknopf in der Ecke statt fester Leiste */
   .anruf { position: fixed; right: var(--gutter); bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 40; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--orange-text); color: #fff; box-shadow: 0 10px 24px -10px rgba(74, 47, 26, 0.7); }
+  .anruf { transition: transform 0.25s, opacity 0.25s, visibility 0.25s; }
+  .anruf.weg { transform: translateY(160%); opacity: 0; visibility: hidden; }
   .anruf svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .anruf:hover { background: #8A3608; color: #fff; }
   @media (min-width: 48rem) { .anruf { display: none; } }

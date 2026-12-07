@@ -17,11 +17,12 @@ const bilder = [
 <Base title="Galerie | Hautnahtur Kosmetikstudio Gehrden" description="Bilder aus dem Kosmetikstudio Hautnahtur in der Parkstraße 6 in Gehrden." aktiv="galerie">
   <div class="seitentitel spalte"><h1>Galerie</h1><p class="lede">Ein Blick in mein Studio.</p></div>
   <section class="spalte abschnitt" aria-label="Bilder aus dem Studio">
-    <ul class="galerie">{bilder.map(([n, alt]) => <li><Foto name={n} alt={alt} sizes="(min-width: 40rem) 30vw, 46vw" /></li>)}</ul>
+    <ul class="galerie">{bilder.map(([n, alt]) => <li><Foto name={n} alt={alt} sizes="(min-width: 64rem) 20vw, (min-width: 40rem) 15rem, 46vw" /></li>)}</ul>
   </section>
 </Base>
 <style>
   .galerie { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
   .galerie :global(img) { width: 100%; aspect-ratio: 356 / 276; object-fit: cover; border-radius: 6px; }
-  @media (min-width: 40rem) { .galerie { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; } }
+  @media (min-width: 40rem) { .galerie { gap: 0.9rem; max-width: 30rem; margin-inline: auto; } }
+  @media (min-width: 64rem) { .galerie { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: none; } }
 </style>

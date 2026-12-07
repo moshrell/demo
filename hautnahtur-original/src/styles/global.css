@@ -57,6 +57,7 @@ p + p { margin-top: var(--s2); }
 .seitentitel .lede { margin: var(--s1) auto 0; max-width: 36rem; }
 .seitentitel + .abschnitt { padding-top: 0; }
 .text { max-width: 42rem; }
+.text.mitte { max-width: 40rem; text-align: center; }
 
 /* Knöpfe */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 3rem; padding: 0.6rem 1.5rem; border-radius: 999px; border: 2px solid var(--orange-text); background: var(--orange-text); color: #fff; font: inherit; font-weight: 650; text-decoration: none; line-height: 1.2; text-align: center; }
@@ -68,8 +69,8 @@ p > a:only-child { display: inline-block; padding-block: 0.6rem; }
 
 /* Banner einer Leistung: Foto, darunter kursiver Name und Untertitel (wie früher) */
 .banner { display: block; text-align: center; text-decoration: none; color: var(--braun); }
-/* Fotos sind 757 px breit: höchstens 37rem, sonst auf 2×-Bildschirmen unscharf */
-.banner img { width: 100%; max-width: 37rem; margin-inline: auto; aspect-ratio: 757 / 216; object-fit: cover; border-radius: 6px; transition: filter 0.2s; }
+/* Fotos sind 741 px breit: höchstens 35rem, sonst auf 2×-Bildschirmen unscharf */
+.banner img { width: 100%; max-width: 35rem; margin-inline: auto; aspect-ratio: 741 / 195; object-fit: cover; border-radius: 6px; transition: filter 0.2s; }
 .banner__name { display: block; margin-top: var(--s2); font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.75rem; line-height: 1.1; }
 .banner__unter { display: block; margin-top: 0.25rem; font-family: var(--serif); font-style: italic; font-size: 1.2rem; line-height: 1.3; color: var(--text-2); }
 .banner:hover img { filter: brightness(1.06); }
@@ -91,3 +92,7 @@ p > a:only-child { display: inline-block; padding-block: 0.6rem; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
 @media print { .kopf__menue, .anruf { display: none !important; } body { background: #fff; } }
+
+/* Porträt: überall gleich (Bogen oben, Schatten), darum ein gemeinsamer Stil */
+.portrait { width: 8.5rem; aspect-ratio: 249 / 322; object-fit: cover; border-radius: 999px 999px 8px 8px; box-shadow: 0 10px 24px -14px rgba(74, 47, 26, 0.55); }
+@media (min-width: 48rem) { .portrait { width: 9rem; align-self: start; } }

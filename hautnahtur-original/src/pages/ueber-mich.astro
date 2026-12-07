@@ -16,7 +16,7 @@ const weg = [
 ---
 <Base title={`Über mich: ${site.owner} | Hautnahtur Kosmetikstudio Gehrden`} description={`${site.owner}, Kosmetikerin und Fußpflegerin, selbstständig seit ${site.since} in Gehrden. Ausbildung und Grundsatz.`} aktiv="ueber">
   <section class="spalte um abschnitt" aria-labelledby="um-h">
-    <Foto name="michaela" alt={`${site.owner}, Inhaberin von Hautnahtur`} sizes="9rem" class="um__foto" eager />
+    <Foto name="michaela" alt={`${site.owner}, Inhaberin von Hautnahtur`} sizes="9rem" class="portrait" eager />
     <div class="um__text">
       <h1 id="um-h">Über mich</h1>
       <p class="lede">Ich bin {site.owner}, Kosmetikerin und Fußpflegerin. Seit {site.since}, also seit {jahre} Jahren, arbeite ich in meinem eigenen Studio in {site.address.city}.</p>
@@ -44,7 +44,6 @@ const weg = [
 </Base>
 <style>
   .um { display: grid; gap: var(--s4); justify-items: center; text-align: center; }
-  .um :global(.um__foto) { width: 9rem; aspect-ratio: 249 / 322; object-fit: cover; border-radius: 999px 999px 8px 8px; box-shadow: 0 10px 24px -18px rgba(74, 47, 26, 0.6); }
   .um__text { display: grid; gap: var(--s2); max-width: 40rem; }
   .um__text p + p { margin-top: 0; }
   @media (min-width: 48rem) { .um { grid-template-columns: auto minmax(0, 1fr); text-align: left; justify-items: start; gap: var(--s5); align-items: center; } }

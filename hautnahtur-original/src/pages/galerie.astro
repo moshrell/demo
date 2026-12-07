@@ -13,16 +13,86 @@ const bilder = [
   ['studio-lampe', 'Lampe in Form einer Pusteblume'],
   ['studio-lilie', 'Weiße Lilie auf orangefarbenen Handtüchern'],
 ];
+const base = import.meta.env.BASE_URL;
 ---
 <Base title="Galerie | Hautnahtur Kosmetikstudio Gehrden" description="Bilder aus dem Kosmetikstudio Hautnahtur in der Parkstraße 6 in Gehrden." aktiv="galerie">
   <div class="seitentitel spalte"><h1>Galerie</h1><p class="lede">Ein Blick in mein Studio.</p></div>
   <section class="spalte abschnitt" aria-label="Bilder aus dem Studio">
-    <ul class="galerie">{bilder.map(([n, alt]) => <li><Foto name={n} alt={alt} sizes="(min-width: 64rem) 20vw, (min-width: 40rem) 15rem, 46vw" /></li>)}</ul>
+    <ul class="galerie">{bilder.map(([n, alt]) => <li><button type="button" class="kachel" data-bild={`${base}img/${n}.jpg`} data-alt={alt} aria-label={`Bild vergrößern: ${alt}`}><Foto name={n} alt="" sizes="(min-width: 64rem) 20vw, (min-width: 40rem) 15rem, 46vw" /></button></li>)}</ul>
+    <dialog class="schau" id="schau" aria-label="Bildansicht">
+      <div class="schau__box">
+        <button type="button" class="schau__zu" data-zu aria-label="Schließen">✕</button>
+        <button type="button" class="schau__pfeil schau__pfeil--l" data-zurueck aria-label="Voriges Bild">‹</button>
+        <figure class="schau__fig"><img class="schau__bild" alt="" width="356" height="276" /><figcaption class="schau__text"></figcaption></figure>
+        <button type="button" class="schau__pfeil schau__pfeil--r" data-weiter aria-label="Nächstes Bild">›</button>
+        <p class="schau__zahl" aria-live="polite"></p>
+      </div>
+    </dialog>
   </section>
 </Base>
+<script>
+  const dlg = document.getElementById('schau') as HTMLDialogElement | null;
+  const kacheln = [...document.querySelectorAll<HTMLButtonElement>('.kachel')];
+  if (dlg && kacheln.length) {
+    const bild = dlg.querySelector<HTMLImageElement>('.schau__bild')!;
+    const text = dlg.querySelector<HTMLElement>('.schau__text')!;
+    const zahl = dlg.querySelector<HTMLElement>('.schau__zahl')!;
+    let i = 0, von: HTMLElement | null = null;
+    const zeige = (n: number) => {
+      i = (n + kacheln.length) % kacheln.length;
+      const k = kacheln[i];
+      bild.src = k.dataset.bild!; bild.alt = k.dataset.alt || '';
+      text.textContent = k.dataset.alt || '';
+      zahl.textContent = `${i + 1} / ${kacheln.length}`;
+      // Nachbarn vorladen, damit das Blättern sofort geht
+      [1, -1].forEach((d) => { const nb = kacheln[(i + d + kacheln.length) % kacheln.length]; new Image().src = nb.dataset.bild!; });
+    };
+    kacheln.forEach((k, n) => k.addEventListener('click', () => { von = k; zeige(n); dlg.showModal(); }));
+    dlg.querySelector('[data-zu]')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-zurueck]')!.addEventListener('click', () => zeige(i - 1));
+    dlg.querySelector('[data-weiter]')!.addEventListener('click', () => zeige(i + 1));
+    // Klick auf den dunklen Rand schließt
+    dlg.addEventListener('click', (e) => { const t = e.target as HTMLElement; if (t === dlg || t.classList.contains('schau__box')) dlg.close(); });
+    dlg.addEventListener('close', () => von?.focus());
+    dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') zeige(i - 1); else if (e.key === 'ArrowRight') zeige(i + 1); });
+    // Wischen
+    let x0 = 0, y0 = 0;
+    dlg.addEventListener('touchstart', (e) => { x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY; }, { passive: true });
+    dlg.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) zeige(i + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+</script>
 <style>
   .galerie { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .kachel { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 6px; }
+  .kachel:focus-visible { outline: 3px solid var(--orange-text); outline-offset: 2px; }
   .galerie :global(img) { width: 100%; aspect-ratio: 356 / 276; object-fit: cover; border-radius: 6px; }
   @media (min-width: 40rem) { .galerie { gap: 0.9rem; max-width: 30rem; margin-inline: auto; } }
   @media (min-width: 64rem) { .galerie { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: none; } }
+</style>
+<style is:global>
+  .schau { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; width: 100%; height: 100%; background: rgba(36, 22, 12, 0.94); color: #fff; }
+  .schau::backdrop { background: rgba(36, 22, 12, 0.94); }
+  .schau[open] { display: block; animation: schau-ein 0.2s ease-out; }
+  @keyframes schau-ein { from { opacity: 0; } to { opacity: 1; } }
+  .schau__box { position: relative; height: 100%; display: grid; place-items: center; padding: 4.5rem 0.75rem 5rem; }
+  .schau__fig { margin: 0; display: grid; justify-items: center; gap: 0.9rem; max-width: min(100%, 30rem); }
+  .schau__bild { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 14.5rem); border-radius: 8px; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7); background: #2a1a0e; }
+  .schau__text { max-width: 30rem; text-align: center; font-size: 1rem; line-height: 1.45; color: #f3e4cf; }
+  .schau__zahl { pointer-events: none; position: absolute; left: 0; right: 0; bottom: 1.25rem; margin: 0; text-align: center; font-size: 0.95rem; color: #f3e4cf; }
+  .schau button { font: inherit; color: #fff; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; cursor: pointer; display: grid; place-items: center; }
+  .schau button:hover { background: rgba(255, 255, 255, 0.22); }
+  .schau button:focus-visible { outline: 3px solid var(--honig); outline-offset: 2px; }
+  .schau__zu { position: absolute; top: 0.9rem; right: 0.9rem; width: 2.9rem; height: 2.9rem; font-size: 1.2rem; }
+  .schau__pfeil { position: absolute; top: 50%; translate: 0 -50%; width: 2.9rem; height: 2.9rem; font-size: 2.6rem; line-height: 1; padding-bottom: 0.35rem; }
+  .schau__pfeil { top: auto; bottom: 0.7rem; translate: none; }
+  .schau__pfeil--l { left: calc(50% - 6.25rem); } .schau__pfeil--r { right: calc(50% - 6.25rem); }
+  .schau__zahl { bottom: 1.35rem; }
+  @media (min-width: 48rem) {
+    .schau__pfeil { width: 3.4rem; height: 3.4rem; top: 50%; bottom: auto; translate: 0 -50%; }
+    .schau__pfeil--l { left: max(1.5rem, calc(50% - 22rem)); } .schau__pfeil--r { right: max(1.5rem, calc(50% - 22rem)); }
+    .schau__bild { max-height: calc(100dvh - 11rem); }
+  }
 </style>

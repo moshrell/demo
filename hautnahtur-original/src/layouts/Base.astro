@@ -158,6 +158,7 @@ const fmtZeit = (z) => z.map(([a, b], i) => `${i ? 'und ' : ''}<span class="zt">
   .js .menue.offen { display: block; }
   .menue { padding: 0 var(--gutter) 0.6rem; }
   .menue__haupt > li { border-bottom: 1px solid var(--linie); }
+  .menue__haupt > li:last-child { border-bottom: 0; }
   .menue__haupt > li > a { font-size: 1.2rem; font-weight: 650; }
   .menue__unter--mobil { padding: 0 0 0.5rem 1rem !important; }
   .menue__unter--mobil a { min-height: 2.75rem; font-weight: 500; }

@@ -16,3 +16,6 @@ Szene komplett aus Code (`build.py`), Blender 4.2. ТЗ: `_briefs/hausverwaltung
 Что улучшить к финалу (GPU Степана):
 - Шаг 1 (337 кадров), разрешение 720×1280 / 1920×1080, 32+ сэмплов.
 - Интерьеры квартир за окнами фасада пустые.
+
+- `nacht_foto.py`: из CC0-фото (hannover.de, Neues Rathaus) делает ночные `hannover-nacht-tel/pc.jpg` (маска неба, градиент, звёзды, луна, затемнение). Запуск: `python3 -I nacht_foto.py quelle.jpg ausgabe_dir`.
+- Пальма `hf_gummi` стоит в углу у входа (не загораживает лестницу).

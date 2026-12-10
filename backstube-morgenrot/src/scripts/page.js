@@ -175,6 +175,7 @@ function tick() {
   if (eased === null || reduceMotion) eased = m;
   else eased += (m - eased) * 0.16; // die Uhr läuft weich nach, auch wenn das Scrollen stoppt
   paint(m);
+  if (stage) stage.dispatchEvent(new CustomEvent('daymin', { detail: eased })); // für film.js (Testseite)
   heroFade();
   dock(y);
   const text = fmt(eased);

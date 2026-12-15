@@ -108,6 +108,8 @@ const formen = [
   .da__bild :global(.geb) { fill: rgba(255, 255, 255, .08); stroke: #fff; stroke-width: .25; stroke-opacity: .75; cursor: pointer; }
   .da__bild :global(.geb.sel) { fill: rgba(155, 58, 36, .16); stroke: #ffb199; stroke-width: .5; stroke-opacity: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: zieh 1.1s ease-out forwards; }
   .da__bild :global(.pin) { fill: var(--accent); stroke: #fff; stroke-width: .35; pointer-events: none; }
+  .da__bild.bsp :global(.geb) { stroke: var(--ink); stroke-opacity: .55; fill: rgba(255, 255, 255, .55); }
+  .da__bild.bsp :global(.geb.sel) { stroke: var(--accent); stroke-opacity: 1; fill: rgba(155, 58, 36, .18); }
   @keyframes zieh { to { stroke-dashoffset: 0; } }
   .da__lade { position: absolute; left: 10px; bottom: 10px; margin: 0; background: rgba(31, 26, 23, .78); color: #fff; font-size: 13px; padding: 6px 9px; border-radius: var(--radius); }
   .da__lade[hidden] { display: none; }
@@ -317,6 +319,7 @@ const formen = [
     async function lade_ort(p: Place, gespeichert?: number) {
       ctrl?.abort(); ctrl = new AbortController();
       place = p; rings = []; sel = -1;
+      img.closest('.da__bild')!.classList.remove('bsp');
       arbeit.hidden = false;
       lade.hidden = false; lade.textContent = 'Luftbild wird geladen …';
       img.classList.remove('ok'); img.hidden = false;
@@ -342,6 +345,7 @@ const formen = [
     function beispiel(gespeichert?: number) {
       ctrl?.abort();
       place = null; rings = BSP; arbeit.hidden = false;
+      img.closest('.da__bild')!.classList.add('bsp');
       img.removeAttribute('src'); img.hidden = true; lade.hidden = true;
       cap.textContent = 'Beispielhaus (gezeichnet, ohne Luftbild). Tippen Sie auch die Garage oder das Nachbarhaus an.';
       waehle(gespeichert ?? 0, false);

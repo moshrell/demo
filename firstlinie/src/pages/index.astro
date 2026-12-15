@@ -1,19 +1,180 @@
 ---
 import Base from '../layouts/Base.astro';
-import OrderForm from '../components/OrderForm.astro';
+import Kopf from '../components/Kopf.astro';
+import Schnitt from '../components/Schnitt.astro';
+import '@fontsource/schibsted-grotesk/400.css';
+import '@fontsource/schibsted-grotesk/500.css';
+import '@fontsource/schibsted-grotesk/700.css';
+import '@fontsource/schibsted-grotesk/800.css';
 import site from '../data/site.json';
+import preise from '../data/preise.json';
+const base = import.meta.env.BASE_URL;
+const fmt = (n: number) => n.toLocaleString('de-DE');
+const perM2 = preise.schichten.reduce((s, l) => s + l.ab, 0);
+const total = Math.round((perM2 * preise.beispielFlaeche + preise.geruestAb) / 100) * 100;
+const top = preise.leistungen.filter((l) => ['sanierung', 'neueindeckung', 'reparatur', 'fenster', 'abo', 'check'].includes(l.id));
+const ablauf = [
+  { t: 'Anfrage', d: 'Per Formular oder Anruf. Wir melden uns am selben Werktag.' },
+  { t: 'Dach-Check vor Ort', d: 'Kostenlos, ca. 45 Minuten. Wir sehen uns Ihr Dach von oben und vom Dachboden an.' },
+  { t: 'Angebot in 5 Werktagen', d: 'Mit Fotos, Positionen und festem Termin. Kein Warten über Wochen.' },
+  { t: 'Ihr Projekt live', d: 'Während der Arbeit sehen Sie jeden Abend Fotos und den nächsten Schritt online.' },
+];
 ---
-<Base>
+<Base title="Hollweg Bedachungen · Dachdecker in Ronnenberg (Demo)" description="Dachdecker in Ronnenberg und Umgebung: Dachsanierung mit Dämmung, Neueindeckung, Reparatur und Sturmschaden. Richtpreise ab, kostenloser Dach-Check, Angebot in 5 Werktagen.">
+  <Kopf />
   <main id="inhalt">
-    <h1>{site.name}</h1>
-    <!-- Formular-Standard: Beispiel mit Preisen. Ohne Preise: items weglassen und options={['Leistung A', 'Leistung B']} nutzen. TODO: echte Positionen vom Kunden -->
-    <OrderForm
-      title="Vorbestellung"
-      submitLabel="Vorbestellen"
-      purpose="meiner Vorbestellung"
-      items={[{ id: 'a', name: 'TODO Artikel A', cents: 350 }, { id: 'b', name: 'TODO Artikel B', cents: 1290 }]}
-      options={['TODO Zeit 1', 'TODO Zeit 2']}
-      optionsLabel="Wann?"
-    />
+    <section class="hero">
+      <div class="hero__txt">
+        <h1>Ihr Dach in Ronnenberg und Umgebung: dicht für die nächsten 50 Jahre.</h1>
+        <p>Wir zeigen Ihnen, was in einem guten Dach steckt und was es ungefähr kostet. Verbindlich wird es nach dem kostenlosen Dach-Check vor Ort.</p>
+        <div class="ctas" data-hero-ctas>
+          <a class="btn" href={`${base}#adresse`}>Dachkosten per Adresse</a>
+          <a class="btn btn--ghost" href={`${base}sturmschaden/`}>Sturmschaden melden</a>
+        </div>
+        <ul class="vertrauen">
+          <li>Meisterbetrieb seit {site.seit}</li>
+          <li>Mitglied der Dachdecker-Innung</li>
+          <li>5 Jahre Gewährleistung</li>
+        </ul>
+      </div>
+      <figure class="cut" aria-label="Dach im Schnitt: Sparren, Dämmung, Unterdeckbahn, Lattung, Ziegel">
+        <svg viewBox="0 0 400 300" role="img" aria-hidden="true">
+          <g class="l l1"><path d="M20 270 L380 60 L380 92 L20 302 Z" fill="var(--wood)" /></g>
+          <g class="l l2"><path d="M20 250 L380 40 L380 60 L20 270 Z" fill="var(--ins)" /></g>
+          <g class="l l3"><path d="M20 246 L380 36 L380 40 L20 250 Z" fill="var(--foil)" /></g>
+          <g class="l l4">
+            {Array.from({ length: 10 }, (_, j) => <rect x={30 + j * 36} y={232 - j * 21} width="16" height="9" fill="var(--batten)" transform={`rotate(-30 ${38 + j * 36} ${236 - j * 21})`} />)}
+          </g>
+          <g class="l l5">
+            {Array.from({ length: 10 }, (_, j) => <path d={`M${22 + j * 36} ${226 - j * 21} q18 -14 36 -21 l0 12 q-18 7 -36 21 Z`} fill="var(--tile)" />)}
+          </g>
+          <path class="draw" d="M20 302 L20 226 L380 16 L380 92 Z" />
+        </svg>
+        <figcaption><span>Beispiel: {preise.beispielFlaeche} m² Dach, saniert mit Dämmung</span><strong>ab <b data-count={total}>{fmt(total)}</b> €</strong></figcaption>
+      </figure>
+    </section>
+
+    <Schnitt />
+
+    <section class="adresse" id="adresse" aria-labelledby="adresse-h">
+      <h2 id="adresse-h">Ihr Dach per Adresse</h2>
+      <p>Adresse eingeben, Ihr Haus im Luftbild antippen, Dachform wählen: Sie sehen die ungefähre Dachfläche und den Richtpreis ab für Ihr eigenes Dach.</p>
+      <p class="bald">In Arbeit: das Werkzeug kommt im nächsten Schritt.</p>
+    </section>
+
+    <section class="leist" aria-labelledby="leist-h">
+      <h2 id="leist-h">Leistungen mit Richtpreis</h2>
+      <ul>
+        {top.map((l) => (
+          <li>
+            <a href={`${base}leistungen/#${l.id}`}>
+              <span class="ln">{l.name}</span>
+              <span class="la">{l.ab}</span>
+              <span class="ld">{l.dauer}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="mehr" href={`${base}leistungen/`}>Alle Leistungen und was den Preis verändert</a>
+    </section>
+
+    <section class="sturm" aria-labelledby="sturm-h">
+      <h2 id="sturm-h">Sturm, Hagel, Wasser im Haus?</h2>
+      <p>Rufen Sie den Notdienst an. Wir decken offene Stellen noch am selben Tag ab und machen die Fotos für Ihre Versicherung.</p>
+      <div class="ctas">
+        <a class="btn btn--hell" href={`tel:${site.notdienstHref}`}>Notdienst {site.notdienst}</a>
+        <a class="btn btn--ghost-hell" href={`${base}sturmschaden/`}>Was jetzt zu tun ist</a>
+      </div>
+    </section>
+
+    <section class="ablauf" aria-labelledby="ablauf-h">
+      <h2 id="ablauf-h">So läuft es ab</h2>
+      <ol>{ablauf.map((s, i) => <li><span class="nr">{i + 1}</span><strong>{s.t}</strong><span>{s.d}</span></li>)}</ol>
+    </section>
+
+    <section class="wir" aria-labelledby="wir-h">
+      <h2 id="wir-h">{site.meister.split(',')[0]} und Team</h2>
+      <p>{site.team} Leute, eigene Kolonnen, kein Subunternehmer auf Ihrem Dach. Dachdeckermeister seit {site.seit}, Ausbildungsbetrieb, unterwegs zwischen {site.areaServed.slice(0, 5).join(', ')}.</p>
+      <a class="mehr" href={`${base}karriere/`}>Wir stellen ein: Dachdecker, Helfer, Azubis</a>
+    </section>
+
+    <section class="schluss">
+      <h2>Kostenloser Dach-Check</h2>
+      <p>Wir kommen vorbei, sehen uns Ihr Dach an und schicken Ihnen das Angebot innerhalb von 5 Werktagen.</p>
+      <a class="btn" href={`${base}kontakt/`}>Termin anfragen</a>
+    </section>
   </main>
 </Base>
+
+<style>
+  .hero { padding: 18px var(--gutter) 28px; }
+  h1 { font: 800 clamp(31px, 8.6vw, 64px)/1.03 var(--head); margin: 6px 0 12px; letter-spacing: -.018em; }
+  .hero__txt p { font-size: 17px; margin: 0 0 18px; max-width: 46ch; color: #3d352f; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-block; font: 600 16px/1 var(--head); padding: 15px 18px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+  .btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px currentColor; }
+  .btn:active { transform: scale(.97); }
+  .vertrauen { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); }
+  .vertrauen li::before { content: '✓ '; color: var(--accent); font-weight: 700; }
+  .cut { margin: 22px 0 0; }
+  .cut svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .cut path, .cut rect { stroke: var(--ink); stroke-width: 1; }
+  .draw { fill: none; stroke-width: 1.4; stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 1.1s ease-out forwards; }
+  .l { opacity: 0; transform: translateY(-14px); animation: drop .5s cubic-bezier(.2,.8,.2,1) forwards; }
+  .l1 { animation-delay: .9s; } .l2 { animation-delay: 1.2s; } .l3 { animation-delay: 1.5s; } .l4 { animation-delay: 1.75s; } .l5 { animation-delay: 2s; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes drop { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .draw { animation: none; stroke-dashoffset: 0; } .l { animation: none; opacity: 1; transform: none; } }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+  figcaption strong { font: 800 24px/1 var(--head); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  section:not(.hero) h2 { font: 800 clamp(26px, 6.6vw, 44px)/1.08 var(--head); margin: 0 0 10px; letter-spacing: -.01em; }
+  .adresse, .leist, .ablauf, .wir, .schluss { padding: 48px var(--gutter); }
+  .adresse { background: var(--paper-2); }
+  .bald { font-weight: 600; color: var(--accent); }
+  .leist ul { list-style: none; padding: 0; margin: 8px 0 14px; border-top: 1px solid var(--rule); }
+  .leist a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+  .ln { font-weight: 700; }
+  .la { font-weight: 700; color: var(--accent); white-space: nowrap; text-align: right; }
+  .ld { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
+  .mehr { color: var(--accent); font-weight: 600; }
+  .sturm { padding: 48px var(--gutter); background: var(--ink); color: var(--paper); }
+  .sturm p { max-width: 52ch; color: #d9d0c4; }
+  .btn--hell { background: #fff; color: var(--ink); }
+  .btn--ghost-hell { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+  .ablauf ol { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 18px; }
+  .ablauf li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; }
+  .nr { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 800; }
+  .ablauf li span:last-child { color: var(--muted); font-size: 15px; }
+  .wir { background: var(--paper-2); }
+  .wir p, .schluss p { max-width: 56ch; }
+  .schluss { padding-bottom: 72px; }
+
+  @media (hover: hover) and (pointer: fine) { .leist a:hover .ln { color: var(--accent); } .btn:hover { filter: brightness(1.08); } }
+
+  @media (min-width: 860px) {
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 5vw; align-items: center; min-height: calc(100svh - 70px); padding-top: 0; padding-bottom: 0; }
+    .cut { margin: 0; }
+    .leist ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
+    .ablauf ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+    .ablauf li { grid-template-columns: 1fr; row-gap: 8px; }
+    .nr { grid-row: auto; }
+    .adresse, .leist, .ablauf, .wir, .schluss, .sturm { padding-top: 80px; padding-bottom: 80px; }
+  }
+</style>
+
+<script>
+  // Summe im ersten Bild zählt beim Öffnen hoch (ohne Antippen)
+  const el = document.querySelector<HTMLElement>('[data-count]');
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const T = +el.dataset.count!;
+    const t0 = performance.now() + 900;
+    const step = (now: number) => {
+      const k = Math.max(0, Math.min(1, (now - t0) / 1600));
+      el.textContent = (Math.round(T * (1 - (1 - k) ** 3) / 100) * 100).toLocaleString('de-DE');
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  }
+</script>

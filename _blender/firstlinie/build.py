@@ -21,7 +21,8 @@ BATTEN = 0.34          # Lattabstand
 ROWS = 9
 TILE_W = 0.26          # Deckbreite
 COLS = 8
-FRAMES = 60
+FRAMES = 150
+APPEAR = []  # (objekt, startframe)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -44,7 +45,7 @@ M = {
     'folie': mat('Unterdeckbahn', (0.18, 0.30, 0.40), 0.5),
     'latte': mat('Latte', (0.66, 0.46, 0.28), 0.8),
     'ziegel': mat('Ton', (0.42, 0.11, 0.05), 0.55),
-    'boden': mat('Boden', (0.93, 0.91, 0.88), 0.9),
+    'boden': mat('Boden', (0.90, 0.86, 0.80), 0.9),
 }
 
 roof = bpy.data.objects.new('Dach', None)
@@ -72,15 +73,24 @@ L = ROWS * BATTEN + 0.4
 XMAX = {'sparren': 1.45, 'daemm': 1.15, 'folie': 0.9, 'konter': 0.9, 'latte': 0.65, 'ziegel': 0.4}
 X0 = -1.15
 for i, x in enumerate([-0.95, -0.2, 0.55, 1.3]):
-    box(f'Sparren{i}', x - 0.04, x + 0.04, -0.1, L, 0, 0.18, M['sparren'])
-box('Daemmung', X0, XMAX['daemm'], -0.1, L, 0.18, 0.34, M['daemm'])
-box('Kaschierung', X0, XMAX['daemm'], -0.1, L, 0.34, 0.342, M['alu'])
-box('Unterdeckbahn', X0, XMAX['folie'], -0.1, L, 0.342, 0.346, M['folie'])
+    APPEAR.append((box(f'Sparren{i}', x - 0.04, x + 0.04, -0.1, L, 0, 0.18, M['sparren']), 2 + i * 4))
+# Dämmplatten (Aufsparren), Platte für Platte von unten
+PL = 1.2
+for j in range(int(math.ceil((L + 0.1) / PL))):
+    y0 = -0.1 + j * PL
+    y1 = min(L, y0 + PL)
+    for k, (xa, xb) in enumerate([(X0, -0.0), (0.0, XMAX['daemm'])]):
+        APPEAR.append((box(f'Daemm{j}{k}', xa + 0.003, xb - 0.003, y0 + 0.003, y1 - 0.003, 0.18, 0.34, M['daemm']), 24 + j * 6 + k * 3))
+        APPEAR.append((box(f'Kasch{j}{k}', xa + 0.003, xb - 0.003, y0 + 0.003, y1 - 0.003, 0.34, 0.342, M['alu']), 24 + j * 6 + k * 3))
+# Unterdeckbahn in Bahnen von der Traufe nach oben
+for j in range(5):
+    y0 = -0.1 + j * (L + 0.1) / 5
+    APPEAR.append((box(f'Bahn{j}', X0, XMAX['folie'], y0, y0 + (L + 0.1) / 5 + 0.08, 0.342 + j * 0.0004, 0.346 + j * 0.0004, M['folie']), 46 + j * 3))
 for i, x in enumerate([-0.95, -0.2, 0.55]):
-    box(f'Konter{i}', x - 0.025, x + 0.025, -0.1, L, 0.346, 0.376, M['latte'])
+    APPEAR.append((box(f'Konter{i}', x - 0.025, x + 0.025, -0.1, L, 0.348, 0.378, M['latte']), 64 + i * 2))
 for r in range(ROWS + 1):
     y = 0.05 + r * BATTEN
-    box(f'Latte{r}', X0, XMAX['latte'], y, y + 0.05, 0.376, 0.406, M['latte'])
+    APPEAR.append((box(f'Latte{r}', X0, XMAX['latte'], y, y + 0.05, 0.378, 0.408, M['latte']), 72 + r * 1.8))
 
 # Ziegel aus Sculta
 bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'ziegel.glb'))
@@ -102,22 +112,28 @@ for r in range(ROWS):
         # Ziegel liegt auf der Latte, Unterkante (Nase) zeigt hangabwärts, leichte Neigung durch Überdeckung
         y_top = 0.05 + (r + 1) * BATTEN + 0.03
         t.rotation_euler = Euler((math.radians(-90 + 4), 0, 0))
-        t.location = Vector((x, y_top, 0.41))
+        t.location = Vector((x, y_top, 0.412))
         tiles.append((r, c, t))
+        APPEAR.append((t, 92 + r * 5 + c * 0.6))
 
-# Animation: Reihe für Reihe von der Traufe nach oben, jeder Ziegel fällt kurz auf seine Latte
-for r, c, t in tiles:
-    f0 = 4 + r * 5 + c * 0.6
-    home = t.location.copy()
-    t.location = home + Vector((0, 0.05, 0.35))
-    t.hide_render = True
-    t.keyframe_insert('location', frame=f0)
-    t.keyframe_insert('hide_render', frame=f0 - 1)
-    t.hide_render = False
-    t.keyframe_insert('hide_render', frame=f0)
-    t.location = home
-    t.keyframe_insert('location', frame=f0 + 6)
-    for fc in t.animation_data.action.layers[0].strips[0].channelbags[0].fcurves if hasattr(t.animation_data.action, 'layers') else t.animation_data.action.fcurves:
+# Animation: jedes Teil fällt kurz auf seinen Platz (entlang der Dachnormale), vorher unsichtbar
+def fcurves(o):
+    a = o.animation_data.action
+    if hasattr(a, 'layers') and a.layers:
+        return [fc for st in a.layers[0].strips for cb in st.channelbags for fc in cb.fcurves]
+    return a.fcurves
+
+for o, f0 in APPEAR:
+    home = o.location.copy()
+    o.location = home + Vector((0, 0.04, 0.32))
+    o.hide_render = True
+    o.keyframe_insert('hide_render', frame=f0 - 1)
+    o.keyframe_insert('location', frame=f0)
+    o.hide_render = False
+    o.keyframe_insert('hide_render', frame=f0)
+    o.location = home
+    o.keyframe_insert('location', frame=f0 + 6)
+    for fc in fcurves(o):
         for k in fc.keyframe_points:
             k.interpolation = 'CONSTANT' if fc.data_path == 'hide_render' else 'BEZIER'
             k.easing = 'EASE_OUT'
@@ -133,7 +149,7 @@ so.rotation_euler = Euler((math.radians(62), math.radians(0), math.radians(-35))
 sc.collection.objects.link(so)
 w = bpy.data.worlds.new('Welt')
 w.use_nodes = True
-w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.92, 0.9, 0.87, 1)
+w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.95, 0.92, 0.87, 1)
 w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.35
 sc.world = w
 
@@ -141,7 +157,7 @@ cam = bpy.data.cameras.new('Kamera')
 cam.lens = 32
 co = bpy.data.objects.new('Kamera', cam)
 sc.collection.objects.link(co)
-co.location = (3.3, -3.1, 0.55)
+co.location = (3.3, -3.1, 0.55) if H > W else (4.2, -3.3, 1.0)
 target = bpy.data.objects.new('Ziel', None)
 sc.collection.objects.link(target)
 target.location = (0.2, 1.1, 1.15)
@@ -169,5 +185,5 @@ if mode == 'still':
         sc.render.filepath = os.path.join(OUT, f'still_{f:03d}.jpg')
         bpy.ops.render.render(write_still=True)
 else:
-    sc.render.filepath = os.path.join(OUT, 'f_')
+    sc.render.filepath = os.path.join(OUT, ('m_' if H > W else 'd_'))
     bpy.ops.render.render(animation=True)

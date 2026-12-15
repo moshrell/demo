@@ -1,0 +1,126 @@
+---
+// Dach im Schnitt: vorgerenderte Bilder (Blender, _blender/firstlinie/build.py), die Scroll-Position bestimmt das Bild.
+// Eigene Bilder für Hochformat (m_, 540×960) und Querformat (d_, 960×540). Jede Schicht mit ab-Preis, Summe ab läuft mit.
+import preise from '../data/preise.json';
+const base = import.meta.env.BASE_URL;
+const N = 150;
+// Bildbereiche der Schichten in der Animation (siehe build.py, APPEAR)
+const ranges: Record<string, number> = { abriss: 0, sparren: 2, daemm: 24, folie: 46, latt: 64, ziegel: 92, anschluss: 146 };
+const layers = preise.schichten.map((s) => ({ ...s, f: ranges[s.k] }));
+const fmt = (n: number) => n.toLocaleString('de-DE');
+---
+<section class="schnitt" id="schnitt" style={`--n:${N}`} aria-labelledby="schnitt-h">
+  <div class="stick">
+    <div class="bild">
+      <canvas width="540" height="960" data-n={N} data-base={`${base}schnitt/`} role="img"
+        aria-label="Ein Dach entsteht Schicht für Schicht: Sparren, Dämmung, Unterdeckbahn, Lattung, Ziegel"></canvas>
+    </div>
+    <div class="text">
+      <h2 id="schnitt-h">Was in einem guten Dach steckt</h2>
+      <p class="sub">Scrollen Sie: Schicht für Schicht, mit Richtpreis ab.</p>
+      <ol class="sch">
+        {layers.map((l) => (
+          <li data-f={l.f} data-ab={l.ab}>
+            <span class="n">{l.name}</span>
+            <span class="p">ab {l.ab} € / m²</span>
+            <span class="w">{l.was}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="summe" aria-live="polite">
+        <span>Beispiel: {preise.beispielFlaeche} m² Dach, mit Gerüst</span>
+        <strong>ab <b data-sum>{fmt(preise.geruestAb)}</b> €</strong>
+      </div>
+    </div>
+  </div>
+</section>
+<p class="fuss">Richtwerte ab, inkl. 19 % MwSt. Teurer wird es zum Beispiel bei {preise.teurer.join(', ')}. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.</p>
+
+<style>
+  .schnitt { height: calc(var(--n) * 11px + 100svh); position: relative; }
+  .stick { position: sticky; top: 0; height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .bild { min-height: 0; display: grid; place-items: center; overflow: hidden; }
+  canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .text { padding: 14px var(--gutter) calc(84px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--paper) 22px); margin-top: -22px; }
+  h2 { font: 800 clamp(24px, 6.4vw, 44px)/1.08 var(--head); margin: 0; letter-spacing: -.01em; }
+  .sub { margin: 4px 0 10px; color: var(--muted); font-size: 15px; }
+  /* Telefon: nur die aktuelle Schicht zeigen, die Liste ist ein Fenster */
+  .sch { list-style: none; margin: 0; padding: 0; display: grid; }
+  .sch li { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; }
+  .sch li.jetzt { opacity: 1; transform: none; }
+  .n { font-weight: 700; font-size: 17px; }
+  .p { font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .w { grid-column: 1 / -1; font-size: 15px; color: var(--muted); line-height: 1.45; margin-top: 2px; min-height: 4.35em; }
+  .summe { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 2px solid var(--ink); margin-top: 10px; padding-top: 8px; font-size: 14px; }
+  .summe strong { font: 800 24px/1 var(--head); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .fuss { margin: 0 auto; padding: 18px var(--gutter) 40px; max-width: 900px; font-size: 14px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .sch li { transition: none; } }
+
+  /* Tablet/PC: Bild links groß, Liste rechts komplett sichtbar, aktuelle Schicht hervorgehoben */
+  @media (min-width: 860px) {
+    .stick { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); grid-template-rows: 1fr; }
+    .text { margin: 0; background: none; padding: 80px var(--gutter) 40px 24px; align-self: center; }
+    .sch { gap: 4px; }
+    .sch li { grid-area: auto; opacity: .38; transform: none; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+    .sch li.da { opacity: .75; }
+    .sch li.jetzt { opacity: 1; }
+    .sch li .w { display: none; min-height: 0; }
+    .sch li.jetzt .w { display: block; }
+  }
+</style>
+
+<script>
+  const cv = document.querySelector<HTMLCanvasElement>('.schnitt canvas');
+  if (cv) {
+    const ctx = cv.getContext('2d')!;
+    const N = +cv.dataset.n!;
+    const sec = cv.closest<HTMLElement>('.schnitt')!;
+    const items = [...sec.querySelectorAll<HTMLLIElement>('.sch li')];
+    const sumEl = sec.querySelector<HTMLElement>('[data-sum]')!;
+    const FL = 140, GER = 2500;
+    const wide = matchMedia('(min-width: 860px) and (orientation: landscape)');
+    let set = '', imgs: (HTMLImageElement | null)[] = [], want = 0, shown = -1, k = 0;
+    const url = (i: number) => `${cv.dataset.base}${set}${String(i + 1).padStart(4, '0')}.webp`;
+    const load = (i: number) => {
+      if (i < 0 || i >= N || imgs[i]) return;
+      const im = new Image(); im.decoding = 'async'; im.src = url(i);
+      im.onload = () => { if (Math.abs(i - want) < 4) requestAnimationFrame(draw); };
+      im.onerror = () => console.error('[schnitt] Bild fehlt', im.src);
+      imgs[i] = im;
+    };
+    const nearest = (i: number) => { for (let d = 0; d < N; d++) for (const j of [i - d, i + d]) { const im = imgs[j]; if (im && im.complete && im.naturalWidth) return im; } return null; };
+    function draw() {
+      const im = nearest(want);
+      if (!im) return;
+      if (shown === want && im === imgs[want]) return;
+      ctx.drawImage(im, 0, 0, cv!.width, cv!.height);
+      shown = im === imgs[want] ? want : -1;
+    }
+    const pick = () => {
+      const s = wide.matches ? 'd_' : 'm_';
+      if (s === set) return;
+      set = s; imgs = Array(N).fill(null); shown = -1; k = 0;
+      if (s === 'd_') { cv.width = 960; cv.height = 540; } else { cv.width = 540; cv.height = 960; }
+      load(0); load(N - 1); idle();
+    };
+    const order = [...Array(N).keys()].sort((a, b) => (a % 5) - (b % 5) || a - b);
+    function idle() { const my = set; for (let n = 0; n < 6 && k < order.length; n++) load(order[k++]); if (k < order.length && my === set) setTimeout(idle, 150); }
+    const update = () => {
+      const r = sec.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
+      want = Math.round(p * (N - 1));
+      for (let d = -3; d <= 3; d++) load(want + d);
+      // aktuelle Schicht und Summe ab
+      let cur = 0, perM2 = 0;
+      items.forEach((li, i) => { if (want >= +li.dataset.f!) { cur = i; perM2 += +li.dataset.ab!; } });
+      items.forEach((li, i) => { li.classList.toggle('jetzt', i === cur); li.classList.toggle('da', i < cur); });
+      sumEl.textContent = (Math.round((perM2 * FL + GER) / 100) * 100).toLocaleString('de-DE');
+      requestAnimationFrame(draw);
+    };
+    pick();
+    wide.addEventListener('change', () => { pick(); update(); });
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>

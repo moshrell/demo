@@ -1,0 +1,27 @@
+---
+// Gemeinsamer Rahmen der Unterseiten: Kopf, Titel, Inhalt.
+import Base from '../layouts/Base.astro';
+import Kopf from './Kopf.astro';
+import '@fontsource/schibsted-grotesk/400.css';
+import '@fontsource/schibsted-grotesk/500.css';
+import '@fontsource/schibsted-grotesk/700.css';
+import '@fontsource/schibsted-grotesk/800.css';
+const { title, h1, lead = '', description = '' } = Astro.props;
+---
+<Base title={`${title} · Hollweg Bedachungen (Demo)`} description={description || lead}>
+  <Kopf />
+  <main id="inhalt" class="seite">
+    <h1>{h1}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </main>
+</Base>
+<style>
+  .seite { padding: 28px var(--gutter) 96px; max-width: 980px; margin: 0 auto; }
+  h1 { font: 800 clamp(30px, 8vw, 56px)/1.05 var(--head); margin: 0 0 12px; letter-spacing: -.015em; }
+  .lead { font-size: 18px; color: #3d352f; max-width: 56ch; margin: 0 0 28px; }
+  .seite :global(h2) { font: 800 clamp(22px, 5.4vw, 32px)/1.12 var(--head); margin: 40px 0 10px; }
+  .seite :global(.btn) { display: inline-block; font: 600 16px/1 var(--head); padding: 15px 18px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+  .seite :global(.btn:active) { transform: scale(.97); }
+  .seite :global(.hinweis) { font-size: 14px; color: var(--muted); max-width: 64ch; }
+</style>

@@ -1,0 +1,23 @@
+---
+import Seite from '../../components/Seite.astro';
+import OrderForm from '../../components/OrderForm.astro';
+import site from '../../data/site.json';
+const stellen = [
+  { t: 'Dachdecker (m/w/d)', d: 'Geselle, Vollzeit. Steildach, Sanierung, Dämmung. Eigene Kolonne, Firmenwagen für die Kolonne.' },
+  { t: 'Helfer am Dach (m/w/d)', d: 'Auch ohne Ausbildung, wenn Sie schwindelfrei sind und anpacken. Wir lernen Sie an.' },
+  { t: 'Klempner für Dach und Rinne (m/w/d)', d: 'Zink, Kupfer, Anschlüsse. Werkstatt in Ronnenberg.' },
+  { t: 'Ausbildung zum Dachdecker (m/w/d)', d: '3 Jahre, Start jeweils am 1. August. Praktikum vorher möglich.' },
+];
+const gut = ['Feierabend um 16:30 Uhr, freitags früher', 'Einsätze im Umkreis von ca. 25 km, kaum Montage auswärts', 'Arbeitskleidung und Werkzeug von uns', 'Bezahlung nach Tarif, Weihnachtsgeld'];
+---
+<Seite title="Karriere" h1="Arbeiten bei Hollweg" lead={`${site.team} Leute, Meisterbetrieb seit ${site.seit}. Wir suchen Verstärkung für unsere Kolonnen.`}>
+  <div class="st">{stellen.map((s) => <article><h2>{s.t}</h2><p>{s.d}</p></article>)}</div>
+  <h2>Was Sie bei uns haben</h2>
+  <ul>{gut.map((g) => <li>{g}</li>)}</ul>
+  <OrderForm id="bewerbung" title="Kurz bewerben, ohne Lebenslauf" options={stellen.map((s) => s.t)} optionsLabel="Welche Stelle?" submitLabel="Bewerbung senden" purpose="meiner Bewerbung" />
+</Seite>
+<style>
+  .st article { border-top: 1px solid var(--rule); }
+  .st h2 { margin-top: 16px !important; }
+  @media (min-width: 860px) { .st { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
+</style>

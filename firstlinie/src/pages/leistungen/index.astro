@@ -1,0 +1,30 @@
+---
+import Seite from '../../components/Seite.astro';
+import preise from '../../data/preise.json';
+const base = import.meta.env.BASE_URL;
+---
+<Seite title="Leistungen" h1="Leistungen mit Richtpreis ab" lead="Alle Preise sind Richtwerte ab, inkl. 19 % MwSt. Was Ihr Dach wirklich braucht, zeigt der kostenlose Dach-Check vor Ort.">
+  <div class="liste">
+    {preise.leistungen.map((l) => (
+      <article id={l.id}>
+        <h2>{l.name}</h2>
+        <p class="ab">{l.ab}<span>{l.dauer}</span></p>
+        <p>{l.text}</p>
+        <a class="btn" href={`${base}kontakt/`}>Dach-Check anfragen</a>
+      </article>
+    ))}
+  </div>
+  <h2>Was den Preis verändert</h2>
+  <ul class="teurer">{preise.teurer.map((t) => <li>{t}</li>)}</ul>
+  <p class="hinweis">Gerüst kommt bei Arbeiten am ganzen Dach dazu, beim Einfamilienhaus ab {preise.geruestAb.toLocaleString('de-DE')} €. Förderung (BAFA, Steuerbonus für energetische Sanierung) ist oft möglich: wir prüfen sie beim Dach-Check mit Ihnen.</p>
+</Seite>
+<style>
+  .liste { display: grid; gap: 4px; }
+  article { border-top: 1px solid var(--rule); padding: 4px 0 22px; scroll-margin-top: 80px; }
+  article h2 { margin-top: 18px !important; }
+  .ab { font: 800 22px/1.2 var(--head); color: var(--accent); margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+  .ab span { font: 500 15px/1.2 var(--head); color: var(--muted); }
+  article p:not(.ab) { max-width: 60ch; }
+  .teurer { padding-left: 1.1em; }
+  @media (min-width: 860px) { .liste { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; } }
+</style>

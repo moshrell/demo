@@ -1,14 +1,20 @@
 :root {
-  --ink: #111;
-  --paper: #fff;
-  --accent: #c8782a;
+  /* Palette A «Ziegel» (Entscheidung Stepan 15.12.2026): gebrannter Ton auf Kalkstein */
+  --ink: #1f1a17;
+  --paper: #f3eee6;
+  --paper-2: #ebe3d7;
+  --accent: #9b3a24;
+  --accent-ink: #fff;
+  --zinc: #8f9aa3;
+  --wood: #c8955c; --ins: #e8d27a; --foil: #3f6f8f; --batten: #8a5a33; --tile: #b5482d;
+  --head: 'Schibsted Grotesk', system-ui, sans-serif;
   --gutter: clamp(20px, 5vw, 72px);
   /* Formular-Standard (OrderForm.astro): beim Projektstart an das Design anpassen */
-  --muted: #55555a;
-  --rule: #d8d8dc;
+  --muted: #5e554d;
+  --rule: #d9cfc2;
   --alert: #9b2c1d;
   --focus: #1b5fd1;
-  --radius: 6px;
+  --radius: 4px;
   --text-sm: 0.875rem;
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
@@ -19,7 +25,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 system-ui, sans-serif; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--head); }
 img { max-width: 100%; display: block; }
 /* Telefon-Grundlagen (Skill site-polish): kein grauer Blitz beim Tippen, kein Doppeltipp-Zoom auf Bedienelementen,
    Eingabefelder ab 16px (sonst zoomt iOS hinein). Hover-Effekte immer in @media (hover: hover) and (pointer: fine). */

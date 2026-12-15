@@ -1,0 +1,21 @@
+---
+import Seite from '../../components/Seite.astro';
+import OrderForm from '../../components/OrderForm.astro';
+import preise from '../../data/preise.json';
+import site from '../../data/site.json';
+const options = preise.leistungen.map((l) => l.name);
+---
+<Seite title="Dach-Check anfragen" h1="Kostenloser Dach-Check" lead="Wir kommen vorbei, sehen uns Ihr Dach an und schicken Ihnen das Angebot innerhalb von 5 Werktagen. Im Umkreis von 25 km um Ronnenberg.">
+  <p class="vorher" data-adresse-info hidden></p>
+  <OrderForm title="Ihre Anfrage" options={options} optionsLabel="Worum geht es?" submitLabel="Dach-Check anfragen" purpose="meiner Anfrage zum Dach-Check" />
+  <p class="hinweis">Lieber telefonieren? <a href={`tel:${site.phoneHref}`}>{site.phone}</a>, {site.openingHours.replace('Mo-Fr', 'Mo bis Fr')} Uhr.</p>
+</Seite>
+<style>.vorher { background: var(--paper-2); padding: 12px 14px; border-left: 3px solid var(--accent); }</style>
+<script>
+  // Übernahme aus «Dach per Adresse» (sessionStorage, ohne Adresse in der URL)
+  try {
+    const d = JSON.parse(sessionStorage.getItem('firstlinie-dach') || 'null');
+    const el = document.querySelector<HTMLElement>('[data-adresse-info]');
+    if (d && el) { el.textContent = `Aus «Dach per Adresse»: ${d.form}, ca. ${d.flaeche} m² Dach, Richtwert ab ${d.ab} €.`; el.hidden = false; }
+  } catch (e) { console.error('[kontakt] Übernahme', e); }
+</script>

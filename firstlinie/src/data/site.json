@@ -1,15 +1,27 @@
 {
   "name": "Hollweg Bedachungen",
-  "legalName": "TODO vom Kunden",
+  "legalName": "Hollweg Bedachungen GmbH (fiktiv, Demo)",
   "address": {
-    "street": "TODO",
-    "zip": "TODO",
-    "city": "TODO"
+    "street": "Am Zimmerplatz 7",
+    "zip": "30952",
+    "city": "Ronnenberg"
   },
-  "email": "TODO",
+  "email": "kontakt@hollweg-bedachungen.example",
   "phone": "030 23125 123",
-  "openingHours": "TODO z. B. Mo-Fr 09:00-17:00",
+  "phoneHref": "+493023125123",
+  "notdienst": "030 23125 124",
+  "notdienstHref": "+493023125124",
+  "openingHours": "Mo-Fr 07:00-16:30",
   "areaServed": [
-    "TODO Ort"
-  ]
+    "Ronnenberg",
+    "Gehrden",
+    "Hannover",
+    "Wennigsen",
+    "Barsinghausen",
+    "Hemmingen",
+    "Seelze"
+  ],
+  "meister": "Jens Hollweg, Dachdeckermeister",
+  "seit": 1987,
+  "team": 14
 }

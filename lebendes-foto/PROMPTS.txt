@@ -1,0 +1,24 @@
+ЖИВОЕ ФОТО — тестовая сцена (пекарня утром), только телефон 9:16
+Все 4 картинки делаются в ОДНОМ чате Gemini, по порядку. Кнопка формата: 9:16.
+Файлы положить в demo/lebendes-foto/public/img/ с этими именами.
+Если Gemini меняет кадр (сдвигает, приближает, перерисовывает) — напиши ему ещё раз: «Same framing as before, do not move or redraw anything».
+
+==================================================
+1) szene.jpg — формат 9:16
+==================================================
+Photorealistic vertical photo, 9:16, of a small artisan bakery in Germany at 7 a.m. Camera at counter height, looking across a wooden counter toward the back wall. Back wall: warm whitewashed brick with open wooden shelves full of rustic bread loaves and a large round sourdough. Middle: a long oak counter with a glass-free display of croissants, cinnamon rolls and pretzels on linen cloth, clearly separated from the back wall by about two metres of empty floor space. Foreground: the edge of a woven basket with three pretzels in the lower left corner, very close to the camera and softly out of focus. Low golden morning sunlight from a window on the right, long soft shadows, fine flour dust visible in the light. No people, no text, no signs, no logos, no prices, no labels. Natural colours, shallow depth of field, high detail, real photograph look.
+
+==================================================
+2) hinten.jpg — формат 9:16
+==================================================
+Take the previous image and remove the oak counter with all the pastries and the pretzel basket in the foreground. Fill the freed area naturally with what would be behind them: the same wooden floor boards continuing toward the camera, the lower part of the brick wall and the shelves with bread, in the same golden morning light and shadows. Keep the exact same framing, perspective, camera position, lighting and every pixel of the back wall and shelves unchanged. Do not crop, zoom, shift or add anything. No people, no text, no logos.
+
+==================================================
+3) theke.png — формат 9:16
+==================================================
+Take the first image (szene.jpg). Keep ONLY the oak counter with the croissants, cinnamon rolls, pretzels and linen cloth, exactly as they are, at the exact same position, size and perspective. Replace absolutely everything else (back wall, shelves, floor, window light outside the counter, the pretzel basket in the foreground) with one flat solid pure magenta colour #FF00FF, no gradient, no shadow, no texture, no glow, no edge halo. The counter edges must be clean and sharp against the magenta. Do not crop, zoom or shift anything. No text, no logos.
+
+==================================================
+4) vorne.png — формат 9:16
+==================================================
+Take the first image (szene.jpg). Keep ONLY the woven basket with the three pretzels in the lower left corner, exactly as it is, at the exact same position, size, blur and perspective. Replace absolutely everything else with one flat solid pure magenta colour #FF00FF, no gradient, no shadow, no texture, no glow. Do not crop, zoom or shift anything. No text, no logos.

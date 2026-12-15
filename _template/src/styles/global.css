@@ -21,3 +21,8 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 system-ui, sans-serif; }
 img { max-width: 100%; display: block; }
+/* Telefon-Grundlagen (Skill site-polish): kein grauer Blitz beim Tippen, kein Doppeltipp-Zoom auf Bedienelementen,
+   Eingabefelder ab 16px (sonst zoomt iOS hinein). Hover-Effekte immer in @media (hover: hover) and (pointer: fine). */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, label, summary, [role="button"] { touch-action: manipulation; }
+input, select, textarea { font-size: max(16px, 1em); }

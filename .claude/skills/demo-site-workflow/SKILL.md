@@ -27,6 +27,7 @@ Every project lives in its own folder directly in `D:\Webdesign`. Never inside a
 
 ## 4. Checks (you own the result)
 - `npx astro build` must pass. Headless numeric checks are fine: Playwright with `--use-gl=swiftshader --use-angle=swiftshader --enable-unsafe-swiftshader`, read console errors, horizontal overflow, computed contrast, pixel means. Screenshots are off by default (token cost), but if how it looks decides quality and numbers cannot show it (3D, animation, complex layout), stop, say exactly why, and ask Степан for one specific screenshot. Never write "checked" for something you did not see or measure; list unverified parts in the README. Find the obvious defects yourself (transparent or unreadable backgrounds on expanding blocks, clipped forms, overlaps, low contrast, broken animation, rotation, any screen size); the lists here are examples, not the full set.
+- Quality rules and phone details live in the `site-polish` skill; run `node tools/polish.mjs` with pagecheck and regress.
 - Before saying "done": grep for leftover `TODO`/placeholder, check all links under base path, check reduced-motion and no-WebGL fallbacks.
 
 ## 5. Working on Степан's PC (remote-devices tools)

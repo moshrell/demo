@@ -25,9 +25,9 @@ import LebendesFoto from '../components/LebendesFoto.astro';
   .hero { position: relative; height: 100vh; height: 100svh; min-height: 520px; }
   .hero :global(.lf) { position: absolute; inset: 0; }
   .hero__text {
-    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none;
-    padding: 96px 22px calc(76px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, rgb(24 15 8 / .82), rgb(24 15 8 / .55) 55%, transparent);
+    position: absolute; left: 0; right: 0; top: 0; z-index: 2; pointer-events: none;
+    padding: calc(40px + env(safe-area-inset-top)) 22px 110px;
+    background: linear-gradient(to bottom, rgb(24 15 8 / .78), rgb(24 15 8 / .5) 55%, transparent);
     color: #fff8ee;
   }
   h1 { margin: 0 0 .3em; font: 700 clamp(40px, 12vw, 64px)/1.02 Georgia, 'Times New Roman', serif; letter-spacing: -.01em; }

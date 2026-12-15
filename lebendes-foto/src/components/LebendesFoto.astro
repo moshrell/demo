@@ -5,8 +5,8 @@
 const base = import.meta.env.BASE_URL;
 const { alt = '' } = Astro.props;
 const layers = [
-  { src: 'l0-hinten.webp', d: 0.25 },
-  { src: 'l1-theke.webp', d: 0.6 },
+  { src: 'l0-hinten.webp', d: -0.2 },
+  { src: 'l1-theke.webp', d: 0.45 },
   { src: 'l2-vorne.webp', d: 1 },
 ];
 ---
@@ -19,21 +19,14 @@ const layers = [
     ))}
     <canvas class="lf__dust" aria-hidden="true"></canvas>
   </div>
-  <button class="lf__tilt" type="button" hidden data-lf-tilt>Neigen zum Bewegen</button>
 </div>
 
 <style>
   .lf { position: relative; overflow: hidden; background: #2a1d12; }
   .lf__stage { position: absolute; inset: 0; }
   /* Запас по краям: слои двигаются, края не должны открываться */
-  .lf__l, .lf__dust { position: absolute; inset: -4%; width: 108%; height: 108%; max-width: none; object-fit: cover; object-position: 30% 50%; will-change: transform; }
+  .lf__l, .lf__dust { position: absolute; inset: -9%; width: 118%; height: 118%; max-width: none; object-fit: cover; object-position: 30% 50%; will-change: transform; }
   .lf__dust { pointer-events: none; mix-blend-mode: screen; }
-  .lf__tilt {
-    position: absolute; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3;
-    font: 500 14px/1 system-ui, sans-serif; color: #fff; background: rgb(0 0 0 / .45); border: 1px solid rgb(255 255 255 / .35);
-    border-radius: 99px; padding: 10px 14px; backdrop-filter: blur(6px); user-select: none;
-  }
-  .lf__tilt:active { transform: scale(.96); }
 </style>
 
 <script>
@@ -41,7 +34,6 @@ const layers = [
     const imgs = [...root.querySelectorAll<HTMLImageElement>('.lf__l')];
     const canvas = root.querySelector<HTMLCanvasElement>('.lf__dust')!;
     const ctx = canvas.getContext('2d');
-    const tiltBtn = root.querySelector<HTMLButtonElement>('[data-lf-tilt]')!;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -65,17 +57,19 @@ const layers = [
       target.y = Math.max(-1, Math.min(1, (e.beta - 50) / 25));
       hasInput = true;
     };
+    // Android: события наклона идут сразу. iPhone (и часть Android): нужно разрешение, а его можно спросить
+    // только в ответ на касание. Отдельной кнопки нет: спрашиваем при первом касании страницы,
+    // а до этого кадр живёт сам (вступление, «дыхание», прокрутка).
     const DOE = (window as any).DeviceOrientationEvent;
     if (!calm && !fine && DOE) {
+      addEventListener('deviceorientation', onTilt);
       if (typeof DOE.requestPermission === 'function') {
-        tiltBtn.hidden = false;
-        tiltBtn.addEventListener('click', async () => {
-          try {
-            if ((await DOE.requestPermission()) === 'granted') addEventListener('deviceorientation', onTilt);
-          } catch (err) { console.error('[lebendes-foto] tilt', err); }
-          tiltBtn.hidden = true;
-        });
-      } else addEventListener('deviceorientation', onTilt);
+        const ask = async () => {
+          removeEventListener('pointerup', ask);
+          try { await DOE.requestPermission(); } catch (err) { console.error('[lebendes-foto] tilt', err); }
+        };
+        addEventListener('pointerup', ask);
+      }
     }
 
     // Мучная пыль в луче из окна справа
@@ -97,16 +91,18 @@ const layers = [
       raf = visible ? requestAnimationFrame(frame) : 0;
       const t = (now - t0) / 1000;
       // без ввода «дышит» сам: медленная восьмёрка, чтобы кадр был живым и без наклона
-      const ix = hasInput ? target.x : Math.sin(t * 0.35) * 0.45;
-      const iy = hasInput ? target.y : Math.sin(t * 0.7) * 0.25;
+      const ix = hasInput ? target.x : Math.sin(t * 0.35) * 0.7;
+      const iy = hasInput ? target.y : Math.sin(t * 0.7) * 0.4;
+      // вступление: камера въезжает и садится за 2,4 с — глубина видна сразу, без касания
+      const k = Math.min(1, t / 2.4), intro = 1 - (1 - k) * (1 - k) * (1 - k);
       cur.x += (ix - cur.x) * 0.06; cur.y += (iy - cur.y) * 0.06;
       // прокрутка: насколько блок ушёл вверх (0..1)
       const r = root.getBoundingClientRect();
       const p = Math.max(0, Math.min(1, -r.top / r.height));
       for (const img of imgs) {
         const d = +img.dataset.d!;
-        const x = -cur.x * 16 * d, y = -cur.y * 10 * d + p * 160 * d;
-        const s = 1 + p * 0.12 * d;
+        const x = -cur.x * 30 * d + (1 - intro) * 70 * d, y = -cur.y * 18 * d + p * 220 * d + (1 - intro) * 40 * d;
+        const s = 1 + p * 0.22 * Math.max(0, d) + (1 - intro) * 0.18 * Math.max(0, d);
         img.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(4)})`;
       }
       if (ctx && parts.length) {

@@ -53,7 +53,24 @@ counter_soft = cv2.GaussianBlur(cv2.erode(counter_all, np.ones((3, 3), np.uint8)
 # 3. Пиксели прилавка: из szene, под корзиной дорисовать (inpaint) по соседям прилавка.
 theke_rgb = sz.copy()
 hole = cv2.dilate(basket, np.ones((9, 9), np.uint8))
-theke_rgb = cv2.inpaint(theke_rgb, hole, 9, cv2.INPAINT_TELEA)
+# Дыру заполняем деревом прилавка справа от корзины: в каждой строке копируем полосу правее дыры
+# (со сдвигом, без зеркала: волокна дерева идут в ту же сторону), потом сглаживаем шов inpaint'ом. Так под корзиной видна та же столешница, а не размазня.
+Hh, Ww = hole.shape
+for y in range(Hh):
+    xs = np.where(hole[y] > 0)[0]
+    if not len(xs):
+        continue
+    x0, x1 = xs.min(), xs.max()
+    w = x1 - x0 + 1
+    m = 18  # отступ от края корзины: там остатки её обода
+    src = theke_rgb[y, x1 + 1 + m:min(Ww, x1 + 1 + m + w)]
+    if len(src) < 8:
+        continue
+    fill = np.resize(src, (w, 3)) if len(src) < w else src[:w]
+    theke_rgb[y, x0:x1 + 1] = fill
+seam = cv2.subtract(cv2.dilate(hole, np.ones((7, 7), np.uint8)), cv2.erode(hole, np.ones((7, 7), np.uint8)))
+theke_rgb = cv2.inpaint(theke_rgb, seam, 5, cv2.INPAINT_TELEA)
+theke_rgb[hole > 0] = cv2.GaussianBlur(theke_rgb, (3, 3), 0)[hole > 0]
 
 # 4. Корзина: пиксели из szene (они точнее совпадают с кадром), где Gemini-слой показывает корзину.
 vorne_rgb = sz.copy()

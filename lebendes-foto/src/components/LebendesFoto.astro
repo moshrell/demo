@@ -1,0 +1,130 @@
+---
+// «Живое фото»: слои одной картинки двигаются с разной скоростью (прокрутка, наклон телефона, мышь),
+// в луче света летает мучная пыль. Без 3D-движка и без видео: три картинки и один цикл анимации.
+// Слои готовит scripts/layers.py из картинок Gemini. Цикл работает только пока блок на экране.
+const base = import.meta.env.BASE_URL;
+const { alt = '' } = Astro.props;
+const layers = [
+  { src: 'l0-hinten.webp', d: 0.25 },
+  { src: 'l1-theke.webp', d: 0.6 },
+  { src: 'l2-vorne.webp', d: 1 },
+];
+---
+<div class="lf" data-lf>
+  <div class="lf__stage">
+    {layers.map((l, i) => (
+      <img class="lf__l" src={`${base}img/${l.src}`} data-d={l.d} width="756" height="1344"
+        alt={i === 0 ? alt : ''} aria-hidden={i === 0 ? undefined : 'true'}
+        loading="eager" decoding="async" fetchpriority={i === 0 ? 'high' : 'auto'} />
+    ))}
+    <canvas class="lf__dust" aria-hidden="true"></canvas>
+  </div>
+  <button class="lf__tilt" type="button" hidden data-lf-tilt>Neigen zum Bewegen</button>
+</div>
+
+<style>
+  .lf { position: relative; overflow: hidden; background: #2a1d12; }
+  .lf__stage { position: absolute; inset: 0; }
+  /* Запас по краям: слои двигаются, края не должны открываться */
+  .lf__l, .lf__dust { position: absolute; inset: -4%; width: 108%; height: 108%; max-width: none; object-fit: cover; object-position: 30% 50%; will-change: transform; }
+  .lf__dust { pointer-events: none; mix-blend-mode: screen; }
+  .lf__tilt {
+    position: absolute; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3;
+    font: 500 14px/1 system-ui, sans-serif; color: #fff; background: rgb(0 0 0 / .45); border: 1px solid rgb(255 255 255 / .35);
+    border-radius: 99px; padding: 10px 14px; backdrop-filter: blur(6px); user-select: none;
+  }
+  .lf__tilt:active { transform: scale(.96); }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-lf]')) {
+    const imgs = [...root.querySelectorAll<HTMLImageElement>('.lf__l')];
+    const canvas = root.querySelector<HTMLCanvasElement>('.lf__dust')!;
+    const ctx = canvas.getContext('2d');
+    const tiltBtn = root.querySelector<HTMLButtonElement>('[data-lf-tilt]')!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // цель (куда смотрит «камера») и сглаженное значение
+    const target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+    let hasInput = false, visible = false, raf = 0, t0 = performance.now();
+
+    // Мышь (ПК)
+    if (fine) root.addEventListener('pointermove', (e) => {
+      const r = root.getBoundingClientRect();
+      target.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      target.y = ((e.clientY - r.top) / r.height) * 2 - 1;
+      hasInput = true;
+    });
+    if (fine) root.addEventListener('pointerleave', () => { hasInput = false; });
+
+    // Наклон телефона. На iPhone нужен разрешающий тап, на Android работает сразу.
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      target.x = Math.max(-1, Math.min(1, e.gamma / 25));
+      target.y = Math.max(-1, Math.min(1, (e.beta - 50) / 25));
+      hasInput = true;
+    };
+    const DOE = (window as any).DeviceOrientationEvent;
+    if (!calm && !fine && DOE) {
+      if (typeof DOE.requestPermission === 'function') {
+        tiltBtn.hidden = false;
+        tiltBtn.addEventListener('click', async () => {
+          try {
+            if ((await DOE.requestPermission()) === 'granted') addEventListener('deviceorientation', onTilt);
+          } catch (err) { console.error('[lebendes-foto] tilt', err); }
+          tiltBtn.hidden = true;
+        });
+      } else addEventListener('deviceorientation', onTilt);
+    }
+
+    // Мучная пыль в луче из окна справа
+    type P = { x: number; y: number; r: number; vx: number; vy: number; a: number; ph: number };
+    let parts: P[] = [], W = 0, H = 0, dpr = 1;
+    const size = () => {
+      dpr = Math.min(2, devicePixelRatio || 1);
+      const r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
+      if (!ctx || !W) return;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      const n = calm ? 0 : Math.round(Math.min(70, W * H / 9000));
+      parts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.6 + Math.random() * 1.6,
+        vx: -0.05 - Math.random() * 0.12, vy: 0.04 + Math.random() * 0.1, a: 0.15 + Math.random() * 0.45, ph: Math.random() * 6.28 }));
+    };
+    // луч: полоса от окна (справа сверху) вниз-влево
+    const inBeam = (x: number, y: number) => { const u = x / W, v = y / H; const c = 1.05 - v * 0.9; return Math.max(0, 1 - Math.abs(u - c) / 0.32); };
+
+    const frame = (now: number) => {
+      raf = visible ? requestAnimationFrame(frame) : 0;
+      const t = (now - t0) / 1000;
+      // без ввода «дышит» сам: медленная восьмёрка, чтобы кадр был живым и без наклона
+      const ix = hasInput ? target.x : Math.sin(t * 0.35) * 0.45;
+      const iy = hasInput ? target.y : Math.sin(t * 0.7) * 0.25;
+      cur.x += (ix - cur.x) * 0.06; cur.y += (iy - cur.y) * 0.06;
+      // прокрутка: насколько блок ушёл вверх (0..1)
+      const r = root.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, -r.top / r.height));
+      for (const img of imgs) {
+        const d = +img.dataset.d!;
+        const x = -cur.x * 16 * d, y = -cur.y * 10 * d + p * 160 * d;
+        const s = 1 + p * 0.12 * d;
+        img.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(4)})`;
+      }
+      if (ctx && parts.length) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+        for (const q of parts) {
+          q.x += q.vx + Math.sin(t * 0.6 + q.ph) * 0.08 - cur.x * 0.05; q.y += q.vy + Math.cos(t * 0.4 + q.ph) * 0.05;
+          if (q.x < -5) q.x = W + 5; if (q.y > H + 5) { q.y = -5; q.x = Math.random() * W; }
+          const b = inBeam(q.x, q.y); if (b < 0.02) continue;
+          ctx.globalAlpha = q.a * b * (0.7 + 0.3 * Math.sin(t * 1.3 + q.ph));
+          ctx.fillStyle = '#fff3dc';
+          ctx.beginPath(); ctx.arc(q.x - cur.x * 6, q.y - cur.y * 4, q.r, 0, 6.283); ctx.fill();
+        }
+      }
+    };
+    const start = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting && !calm; if (visible) start(); }, { rootMargin: '100px' }).observe(root);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else start(); });
+    new ResizeObserver(size).observe(root);
+    size();
+  }
+</script>

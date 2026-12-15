@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import LebendesFoto from '../components/LebendesFoto.astro';
+---
+<Base title="Lebendes Foto (Test)" description="Test: ein Foto in Ebenen, das sich beim Scrollen, Neigen und mit der Maus bewegt.">
+  <main id="inhalt">
+    <section class="hero">
+      <LebendesFoto alt="Kleine Bäckerei am Morgen: Regale mit Brot, Theke mit Croissants und Brezeln, Morgensonne vom Fenster" />
+      <div class="hero__text">
+        <h1>Seit fünf Uhr<br />am Ofen.</h1>
+        <p>Brot, Brezeln und Croissants, jeden Morgen frisch.</p>
+      </div>
+    </section>
+
+    <section class="info">
+      <h2>Was hier passiert</h2>
+      <p>Das Bild oben ist ein einziges Foto, zerlegt in drei Ebenen: Wand mit Regalen, Theke, Brezelkorb. Beim Scrollen, beim Neigen des Telefons und mit der Maus bewegen sie sich unterschiedlich schnell. So entsteht Tiefe ohne Video und ohne 3D.</p>
+      <p>Mehl tanzt im Sonnenstrahl, sobald die Seite sichtbar ist. Ist der Block nicht zu sehen, ruht alles und kostet keinen Akku.</p>
+    </section>
+  </main>
+</Base>
+
+<style>
+  :global(body) { background: #f6efe4; color: #2a1d12; font: 400 17px/1.6 system-ui, sans-serif; }
+  .hero { position: relative; height: 100vh; height: 100svh; min-height: 520px; }
+  .hero :global(.lf) { position: absolute; inset: 0; }
+  .hero__text {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none;
+    padding: 96px 22px calc(76px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgb(24 15 8 / .82), rgb(24 15 8 / .55) 55%, transparent);
+    color: #fff8ee;
+  }
+  h1 { margin: 0 0 .3em; font: 700 clamp(40px, 12vw, 64px)/1.02 Georgia, 'Times New Roman', serif; letter-spacing: -.01em; }
+  .hero__text p { margin: 0; font-size: 18px; max-width: 26ch; }
+  .info { padding: 56px 22px 72px; max-width: 640px; margin: 0 auto; }
+  .info h2 { font: 700 28px/1.15 Georgia, serif; margin: 0 0 .6em; }
+
+  /* Планшет и ПК: своя раскладка — текст слева, кадр 9:16 справа во всю высоту */
+  @media (min-width: 820px) {
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6vw; height: auto; min-height: 100svh; padding: 4vh 6vw; }
+    .hero :global(.lf) { position: relative; inset: auto; grid-column: 2; grid-row: 1; height: 88svh; aspect-ratio: 9 / 16; border-radius: 18px; box-shadow: 0 30px 80px rgb(42 29 18 / .25); }
+    .hero__text { position: static; grid-column: 1; grid-row: 1; background: none; color: #2a1d12; padding: 0; pointer-events: auto; }
+    h1 { font-size: clamp(48px, 6vw, 88px); }
+    .info { padding-top: 24px; }
+  }
+</style>

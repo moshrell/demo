@@ -1,0 +1,174 @@
+---
+// Varianten-Seite (nur zur Auswahl mit Stepan, noindex): drei Paletten/Schriften auf demselben ersten Bildschirm.
+// Nach der Wahl wird die Seite gelöscht und die gewählte Variante in den Stil übernommen.
+import Base from '../layouts/Base.astro';
+import '@fontsource/schibsted-grotesk/500.css';
+import '@fontsource/schibsted-grotesk/800.css';
+import '@fontsource/bitter/500.css';
+import '@fontsource/bitter/800.css';
+import '@fontsource/work-sans/400.css';
+import '@fontsource/work-sans/600.css';
+import '@fontsource/red-hat-display/500.css';
+import '@fontsource/red-hat-display/900.css';
+import '@fontsource/red-hat-text/400.css';
+import '@fontsource/red-hat-text/600.css';
+
+const variants = [
+  { id: 'a', name: 'Ziegel', axis: 'warm, handfest: gebrannter Ton auf Kalkstein' },
+  { id: 'b', name: 'Schiefer', axis: 'ruhig, edel: Schiefer mit Kupfer' },
+  { id: 'c', name: 'Gerüst', axis: 'klar, technisch: Zink mit Signalorange' },
+];
+const layers = [
+  { k: 'sparren', name: 'Sparren prüfen', ab: '8' },
+  { k: 'daemm', name: 'Dämmung 20 cm', ab: '45' },
+  { k: 'folie', name: 'Unterspannbahn', ab: '6' },
+  { k: 'latt', name: 'Konter- und Dachlattung', ab: '12' },
+  { k: 'ziegel', name: 'Tonziegel', ab: '55' },
+];
+---
+<Base title="Varianten · Hollweg Bedachungen (Demo)">
+  <main class="vwrap">
+    {variants.map((v, i) => (
+      <section class={`v v--${v.id}`} id={`v-${v.id}`} data-v={v.id} hidden={i !== 0}>
+        <header class="bar">
+          <span class="logo">Hollweg<small>Bedachungen</small></span>
+          <a class="call" href="tel:+495109000000">Anrufen</a>
+        </header>
+        <div class="hero">
+          <div class="txt">
+            <h1>Ihr Dach in Ronnenberg: dicht für die nächsten 50 Jahre.</h1>
+            <p>Wir zeigen Ihnen, was in einem guten Dach steckt und was es ungefähr kostet. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.</p>
+            <div class="ctas">
+              <a class="btn" href="#">Dachkosten per Adresse</a>
+              <a class="btn btn--ghost" href="#">Sturmschaden melden</a>
+            </div>
+          </div>
+          <figure class="cut" aria-label="Dach im Schnitt: Sparren, Dämmung, Unterspannbahn, Lattung, Ziegel">
+            <svg viewBox="0 0 400 300" role="img">
+              <g class="l l-sparren"><path d="M20 270 L380 60 L380 92 L20 302 Z" /></g>
+              <g class="l l-daemm"><path d="M20 250 L380 40 L380 60 L20 270 Z" /></g>
+              <g class="l l-folie"><path d="M20 246 L380 36 L380 40 L20 250 Z" /></g>
+              <g class="l l-latt">
+                {Array.from({ length: 10 }, (_, j) => <rect x={30 + j * 36} y={232 - j * 21} width="16" height="9" transform={`rotate(-30 ${38 + j * 36} ${236 - j * 21})`} />)}
+              </g>
+              <g class="l l-ziegel">
+                {Array.from({ length: 10 }, (_, j) => <path d={`M${22 + j * 36} ${226 - j * 21} q18 -14 36 -21 l0 12 q-18 7 -36 21 Z`} />)}
+              </g>
+              <path class="draw" d="M20 302 L20 226 L380 16 L380 92 Z" />
+            </svg>
+            <figcaption>
+              <span>Beispiel Einfamilienhaus, 140 m² Dach</span>
+              <strong>ab <b data-sum>0</b> €</strong>
+            </figcaption>
+          </figure>
+        </div>
+        <ul class="layers">
+          {layers.map((l) => <li><i class={`sw sw-${l.k}`}></i><span>{l.name}</span><em>ab {l.ab} €/m²</em></li>)}
+        </ul>
+        <p class="note">Richtwerte ab, inkl. 19 % MwSt. Teurer wird es z. B. bei morschen Sparren, Asbest, Gauben oder Dachfenstern. Gerüst kommt dazu.</p>
+        <p class="vname">Variante {v.id.toUpperCase()}: {v.name} · {v.axis}</p>
+      </section>
+    ))}
+  </main>
+  <nav class="switch" aria-label="Variante wählen">
+    {variants.map((v, i) => <button type="button" data-pick={v.id} aria-pressed={i === 0 ? 'true' : 'false'}>{v.id.toUpperCase()}</button>)}
+  </nav>
+</Base>
+
+<style>
+  :global(body) { margin: 0; }
+  .vwrap { min-height: 100svh; }
+  .v { --pad: 18px; min-height: 100svh; padding: 0 var(--pad) 96px; background: var(--bg); color: var(--ink); font-family: var(--body); }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
+  .logo { font: 800 22px/1 var(--head); letter-spacing: -.01em; display: grid; }
+  .logo small { font: 500 12px/1.4 var(--body); opacity: .7; }
+  .call { font: 600 15px/1 var(--body); color: var(--btn-ink); background: var(--accent); padding: 12px 16px; border-radius: var(--r); text-decoration: none; }
+  h1 { font: 800 clamp(30px, 8.4vw, 58px)/1.04 var(--head); margin: 10px 0 12px; letter-spacing: -.015em; }
+  .txt p { font-size: 17px; line-height: 1.55; margin: 0 0 18px; max-width: 46ch; opacity: .85; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { font: 600 16px/1 var(--body); padding: 15px 18px; border-radius: var(--r); background: var(--accent); color: var(--btn-ink); text-decoration: none; }
+  .btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px currentColor; }
+  .btn:active, .call:active { transform: scale(.97); }
+  .cut { margin: 22px 0 0; }
+  .cut svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .l path, .l rect { stroke: var(--line); stroke-width: 1; }
+  .l-sparren path { fill: var(--wood); }
+  .l-daemm path { fill: var(--ins); }
+  .l-folie path { fill: var(--foil); }
+  .l-latt rect { fill: var(--batten); }
+  .l-ziegel path { fill: var(--tile); }
+  .draw { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 1.2s ease-out forwards; }
+  .l { opacity: 0; transform: translateY(-14px); animation: drop .5s cubic-bezier(.2,.8,.2,1) forwards; }
+  .l-sparren { animation-delay: 1s; } .l-daemm { animation-delay: 1.35s; } .l-folie { animation-delay: 1.7s; } .l-latt { animation-delay: 2s; } .l-ziegel { animation-delay: 2.35s; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes drop { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .draw { animation: none; stroke-dashoffset: 0; } .l { animation: none; opacity: 1; transform: none; } }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 10px; font-size: 14px; }
+  figcaption strong { font: 800 24px/1 var(--head); color: var(--sum); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .layers { list-style: none; padding: 0; margin: 26px 0 0; border-top: 1px solid var(--rule); }
+  .layers li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--rule); font-size: 16px; }
+  .layers em { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sw { width: 18px; height: 18px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); }
+  .sw-sparren { background: var(--wood); } .sw-daemm { background: var(--ins); } .sw-folie { background: var(--foil); } .sw-latt { background: var(--batten); } .sw-ziegel { background: var(--tile); }
+  .note { font-size: 14px; line-height: 1.5; opacity: .75; margin: 14px 0 0; max-width: 60ch; }
+  .vname { margin: 28px 0 0; font-size: 14px; font-weight: 600; opacity: .7; }
+
+  /* A: Ziegel */
+  .v--a { --bg: #f3eee6; --ink: #1f1a17; --accent: #9b3a24; --btn-ink: #fff; --sum: #9b3a24; --rule: #d9cfc2; --line: #1f1a17;
+    --wood: #c8955c; --ins: #e8d27a; --foil: #3f6f8f; --batten: #8a5a33; --tile: #b5482d; --r: 4px;
+    --head: 'Schibsted Grotesk', system-ui, sans-serif; --body: 'Schibsted Grotesk', system-ui, sans-serif; }
+  /* B: Schiefer */
+  .v--b { --bg: #22282d; --ink: #eef0ee; --accent: #c27a45; --btn-ink: #1a1a1a; --sum: #e2a06c; --rule: #3a434a; --line: #0f1214;
+    --wood: #b98b5e; --ins: #c9c08a; --foil: #6d8ca0; --batten: #7a5838; --tile: #4f5a63; --r: 2px;
+    --head: 'Bitter', Georgia, serif; --body: 'Work Sans', system-ui, sans-serif; }
+  /* C: Gerüst */
+  .v--c { --bg: #e9ebec; --ink: #111416; --accent: #ff5a1f; --btn-ink: #111416; --sum: #111416; --rule: #c9cdd0; --line: #111416;
+    --wood: #d9b07a; --ins: #f2e04a; --foil: #2c3e50; --batten: #9b7a52; --tile: #7b858c; --r: 999px;
+    --head: 'Red Hat Display', system-ui, sans-serif; --body: 'Red Hat Text', system-ui, sans-serif; }
+  .v--c h1 { font-weight: 900; }
+
+  /* Tablet/PC: eigenes Layout, Text links, Schnitt rechts */
+  @media (min-width: 860px) {
+    .v { --pad: 6vw; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 5vw; align-items: center; min-height: 72svh; }
+    .cut { margin: 0; }
+    .layers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 0; gap: 18px; }
+    .layers li { grid-template-columns: 18px minmax(0, 1fr); border: 0; border-top: 2px solid var(--rule); align-content: start; }
+    .layers em { grid-column: 2; }
+  }
+
+  .switch { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; background: rgb(20 20 20 / .82); border-radius: 999px; z-index: 10; backdrop-filter: blur(8px); }
+  .switch button { font: 700 16px/1 system-ui, sans-serif; color: #fff; background: transparent; border: 0; width: 48px; height: 44px; border-radius: 999px; touch-action: manipulation; }
+  .switch button[aria-pressed='true'] { background: #fff; color: #111; }
+</style>
+
+<script>
+  const secs = [...document.querySelectorAll<HTMLElement>('.v')];
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+  const TOTAL = 21000; // Beispiel ab-Summe, 140 m² × ab 126 €/m² + Gerüst, gerundet (nur Varianten-Seite)
+  const count = (sec: HTMLElement) => {
+    const el = sec.querySelector<HTMLElement>('[data-sum]');
+    if (!el) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = TOTAL.toLocaleString('de-DE'); return; }
+    const t0 = performance.now() + 1000;
+    const step = (now: number) => {
+      const k = Math.max(0, Math.min(1, (now - t0) / 1800));
+      el.textContent = Math.round(TOTAL * (1 - (1 - k) ** 3) / 100) * 100 === 0 ? '0' : (Math.round(TOTAL * (1 - (1 - k) ** 3) / 100) * 100).toLocaleString('de-DE');
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const show = (id: string) => {
+    for (const s of secs) {
+      const on = s.dataset.v === id;
+      s.hidden = !on;
+      if (on) { for (const a of s.querySelectorAll<SVGElement>('.l, .draw')) { a.style.animation = 'none'; void a.getBoundingClientRect(); a.style.animation = ''; } count(s); }
+    }
+    for (const b of btns) b.setAttribute('aria-pressed', String(b.dataset.pick === id));
+    try { sessionStorage.setItem('firstlinie-variante', id); } catch (e) { console.error('[varianten]', e); }
+  };
+  for (const b of btns) b.addEventListener('click', () => show(b.dataset.pick!));
+  let start = 'a';
+  try { start = sessionStorage.getItem('firstlinie-variante') || 'a'; } catch (e) { console.error('[varianten]', e); }
+  show(start);
+</script>

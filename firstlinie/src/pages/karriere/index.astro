@@ -1,5 +1,6 @@
 ---
 import Seite from '../../components/Seite.astro';
+import Foto from '../../components/Foto.astro';
 import OrderForm from '../../components/OrderForm.astro';
 import site from '../../data/site.json';
 const stellen = [
@@ -11,6 +12,7 @@ const stellen = [
 const gut = ['Feierabend um 16:30 Uhr, freitags früher', 'Einsätze im Umkreis von ca. 25 km, kaum Montage auswärts', 'Arbeitskleidung und Werkzeug von uns', 'Bezahlung nach Tarif, Weihnachtsgeld'];
 ---
 <Seite title="Karriere" h1="Arbeiten bei Hollweg" lead={`${site.team} Leute, Meisterbetrieb seit ${site.seit}. Wir suchen Verstärkung für unsere Kolonnen.`}>
+  <Foto datei="karriere.jpg" ratio="3/4" class="seitenfoto hoch" alt="Geselle zeigt einem Azubi, wie man einen Ziegel mit Sturmklammer befestigt" />
   <div class="st">{stellen.map((s) => <article><h2>{s.t}</h2><p>{s.d}</p></article>)}</div>
   <h2>Was Sie bei uns haben</h2>
   <ul>{gut.map((g) => <li>{g}</li>)}</ul>

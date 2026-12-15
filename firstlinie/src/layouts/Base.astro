@@ -52,6 +52,7 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
     {graph.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
   </head>
   <body>
+    <script is:inline>try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'&&!location.hash){history.scrollRestoration='manual';scrollTo(0,0);}}catch(e){console.error('[base] scroll',e)}</script>
     <slot />
     <footer>
       <a href={`${base}impressum/`}>Impressum</a> · <a href={`${base}datenschutz/`}>Datenschutz</a>

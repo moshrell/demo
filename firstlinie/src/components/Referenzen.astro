@@ -1,0 +1,81 @@
+---
+// Vorher/Nachher-Referenzen. Ein Paar erscheint nur, wenn beide Fotos in public/img liegen (PROMPTS.txt 3 bis 6).
+// Telefon: Finger zieht den Schieber (touch-action: pan-y, Seite scrollt weiter senkrecht). Tastatur: Pfeiltasten.
+import { hatBild } from '../scripts/bild';
+const base = import.meta.env.BASE_URL;
+const alle = [
+  { k: 'ref1', ort: 'Ronnenberg-Empelde', was: 'Neueindeckung mit Tonziegeln, neue Rinnen, größeres Dachfenster', dauer: '8 Arbeitstage' },
+  { k: 'ref2', ort: 'Gehrden', was: 'Dachsanierung mit Dämmung, Gaube in Zink, Schornsteinanschluss', dauer: '13 Arbeitstage' },
+].filter((r) => hatBild(`${r.k}-vorher.jpg`) && hatBild(`${r.k}-nachher.jpg`));
+const src = (n: string) => `${base}img/_opt/${n}-800.webp`;
+const set = (n: string) => `${base}img/_opt/${n}-800.webp 800w, ${base}img/_opt/${n}-1600.webp 1600w`;
+---
+{alle.length > 0 && (
+  <section class="ref" aria-labelledby="ref-h">
+    <h2 id="ref-h">Vorher, nachher</h2>
+    <p class="ref__lead">Ziehen Sie den Schieber über das Bild.</p>
+    <div class="ref__liste">
+      {alle.map((r) => (
+        <figure class="vn" data-vn style="--p:50%">
+          <div class="vn__bild">
+            <img src={src(`${r.k}-nachher`)} srcset={set(`${r.k}-nachher`)} sizes="(min-width: 860px) 50vw, 100vw" width="1600" height="1200" alt={`Nachher: ${r.was}`} loading="lazy" decoding="async" />
+            <img class="vn__vor" src={src(`${r.k}-vorher`)} srcset={set(`${r.k}-vorher`)} sizes="(min-width: 860px) 50vw, 100vw" width="1600" height="1200" alt="Vorher: das alte Dach" loading="lazy" decoding="async" />
+            <span class="vn__m vn__m--l">Vorher</span><span class="vn__m vn__m--r">Nachher</span>
+            <span class="vn__griff" role="slider" tabindex="0" aria-label="Vorher und nachher vergleichen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span>
+          </div>
+          <figcaption><strong>{r.ort}</strong> · {r.was} · {r.dauer}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+)}
+<style>
+  .ref { padding: 48px var(--gutter); }
+  .ref h2 { font: 800 clamp(24px, 6vw, 40px)/1.1 var(--head); margin: 0 0 4px; }
+  .ref__lead { color: var(--muted); margin: 0 0 16px; }
+  .ref__liste { display: grid; gap: 28px; }
+  .vn { margin: 0; }
+  .vn__bild { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; background: var(--paper-2); }
+  .vn__bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; pointer-events: none; }
+  .vn__vor { clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+  .vn__griff { position: absolute; top: 0; bottom: 0; left: var(--p); width: 44px; margin-left: -22px; display: grid; place-items: center; }
+  .vn__griff::before { content: ''; position: absolute; top: 0; bottom: 0; left: 21px; width: 2px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.35); }
+  .vn__griff::after { content: '‹ ›'; position: relative; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; font: 800 18px/1 var(--head); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  .vn__griff:focus-visible { outline: none; }
+  .vn__griff:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .vn__m { position: absolute; top: 10px; background: rgba(31,26,23,.75); color: #fff; font: 600 13px/1 var(--head); padding: 6px 8px; border-radius: 3px; pointer-events: none; }
+  .vn__m--l { left: 10px; } .vn__m--r { right: 10px; }
+  .vn figcaption { font-size: 15px; margin-top: 8px; color: #3d352f; }
+  @media (min-width: 860px) { .ref { padding: 80px var(--gutter); } .ref__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; } .ref__liste:has(> :only-child) { grid-template-columns: minmax(0, 820px); } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-vn]').forEach((fig) => {
+    const box = fig.querySelector<HTMLElement>('.vn__bild')!;
+    const griff = fig.querySelector<HTMLElement>('.vn__griff')!;
+    let p = 50, zieht = false, x0 = 0, y0 = 0, entschieden = false;
+    const setze = (v: number) => { p = Math.max(0, Math.min(100, v)); fig.style.setProperty('--p', p + '%'); griff.setAttribute('aria-valuenow', String(Math.round(p))); };
+    const ausX = (cx: number) => { const r = box.getBoundingClientRect(); setze(((cx - r.left) / r.width) * 100); };
+    box.addEventListener('pointerdown', (e) => { zieht = true; entschieden = e.pointerType === 'mouse'; x0 = e.clientX; y0 = e.clientY; if (entschieden) { box.setPointerCapture(e.pointerId); ausX(e.clientX); } });
+    box.addEventListener('pointermove', (e) => {
+      if (!zieht) return;
+      if (!entschieden) {
+        const dx = Math.abs(e.clientX - x0), dy = Math.abs(e.clientY - y0);
+        if (dx < 6 && dy < 6) return;
+        if (dy > dx) { zieht = false; return; } // senkrecht: Seite scrollt
+        entschieden = true; box.setPointerCapture(e.pointerId);
+      }
+      ausX(e.clientX);
+    });
+    const ende = (e: PointerEvent) => { if (zieht && !entschieden && e.type === 'pointerup') ausX(e.clientX); zieht = false; };
+    box.addEventListener('pointerup', ende); box.addEventListener('pointercancel', ende);
+    griff.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { setze(p - 5); e.preventDefault(); } if (e.key === 'ArrowRight') { setze(p + 5); e.preventDefault(); } });
+    // Wow beim ersten Sichtkontakt: Schieber gleitet einmal kurz hin und her
+    const io = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return; io.disconnect();
+      const t0 = performance.now();
+      const step = (t: number) => { if (zieht) return; const k = Math.min(1, (t - t0) / 1600); setze(50 + Math.sin(k * Math.PI * 2) * 22 * (1 - k)); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }, { threshold: 0.6 });
+    io.observe(box);
+  });
+</script>

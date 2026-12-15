@@ -2,6 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Kopf from '../components/Kopf.astro';
 import Schnitt from '../components/Schnitt.astro';
+import DachAdresse from '../components/DachAdresse.astro';
+import Referenzen from '../components/Referenzen.astro';
+import Foto from '../components/Foto.astro';
+import { hatBild } from '../scripts/bild';
 import '@fontsource/schibsted-grotesk/400.css';
 import '@fontsource/schibsted-grotesk/500.css';
 import '@fontsource/schibsted-grotesk/700.css';
@@ -17,7 +21,7 @@ const ablauf = [
   { t: 'Anfrage', d: 'Per Formular oder Anruf. Wir melden uns am selben Werktag.' },
   { t: 'Dach-Check vor Ort', d: 'Kostenlos, ca. 45 Minuten. Wir sehen uns Ihr Dach von oben und vom Dachboden an.' },
   { t: 'Angebot in 5 Werktagen', d: 'Mit Fotos, Positionen und festem Termin. Kein Warten über Wochen.' },
-  { t: 'Ihr Projekt live', d: 'Während der Arbeit sehen Sie jeden Abend Fotos und den nächsten Schritt online.' },
+  { t: 'Ihr Projekt live', d: 'Während der Arbeit sehen Sie jeden Abend Fotos und den nächsten Schritt online.', href: 'projekt-live/', l: 'Beispiel ansehen' },
 ];
 ---
 <Base title="Hollweg Bedachungen · Dachdecker in Ronnenberg (Demo)" description="Dachdecker in Ronnenberg und Umgebung: Dachsanierung mit Dämmung, Neueindeckung, Reparatur und Sturmschaden. Richtpreise ab, kostenloser Dach-Check, Angebot in 5 Werktagen.">
@@ -59,7 +63,7 @@ const ablauf = [
     <section class="adresse" id="adresse" aria-labelledby="adresse-h">
       <h2 id="adresse-h">Ihr Dach per Adresse</h2>
       <p>Adresse eingeben, Ihr Haus im Luftbild antippen, Dachform wählen: Sie sehen die ungefähre Dachfläche und den Richtpreis ab für Ihr eigenes Dach.</p>
-      <p class="bald">In Arbeit: das Werkzeug kommt im nächsten Schritt.</p>
+      <DachAdresse />
     </section>
 
     <section class="leist" aria-labelledby="leist-h">
@@ -78,6 +82,8 @@ const ablauf = [
       <a class="mehr" href={`${base}leistungen/`}>Alle Leistungen und was den Preis verändert</a>
     </section>
 
+    <Referenzen />
+
     <section class="sturm" aria-labelledby="sturm-h">
       <h2 id="sturm-h">Sturm, Hagel, Wasser im Haus?</h2>
       <p>Rufen Sie den Notdienst an. Wir decken offene Stellen noch am selben Tag ab und machen die Fotos für Ihre Versicherung.</p>
@@ -89,13 +95,22 @@ const ablauf = [
 
     <section class="ablauf" aria-labelledby="ablauf-h">
       <h2 id="ablauf-h">So läuft es ab</h2>
-      <ol>{ablauf.map((s, i) => <li><span class="nr">{i + 1}</span><strong>{s.t}</strong><span>{s.d}</span></li>)}</ol>
+      <ol>{ablauf.map((s, i) => <li><span class="nr">{i + 1}</span><strong>{s.t}</strong><span>{s.d}</span>{s.href && <a class="mehr" href={`${base}${s.href}`}>{s.l}</a>}</li>)}</ol>
     </section>
 
     <section class="wir" aria-labelledby="wir-h">
+      <div class="wir__txt">
       <h2 id="wir-h">{site.meister.split(',')[0]} und Team</h2>
       <p>{site.team} Leute, eigene Kolonnen, kein Subunternehmer auf Ihrem Dach. Dachdeckermeister seit {site.seit}, Ausbildungsbetrieb, unterwegs zwischen {site.areaServed.slice(0, 5).join(', ')}.</p>
+      {hatBild('meister.jpg') && (
+        <div class="wir__karte">
+          <Foto datei="meister.jpg" ratio="3/4" class="wir__meister" alt={site.meister} sizes="120px" />
+          <p><strong>{site.meister.split(',')[0]}</strong><span>{site.meister.split(',')[1]?.trim()}, kommt selbst zum Dach-Check</span></p>
+        </div>
+      )}
       <a class="mehr" href={`${base}karriere/`}>Wir stellen ein: Dachdecker, Helfer, Azubis</a>
+      </div>
+      <Foto datei="team.jpg" ratio="16/9" class="wir__team" alt="Unsere Kolonne beim Eindecken eines Einfamilienhauses" />
     </section>
 
     <section class="schluss">
@@ -144,9 +159,13 @@ const ablauf = [
   .btn--ghost-hell { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
   .ablauf ol { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 18px; }
   .ablauf li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; }
-  .nr { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 800; }
-  .ablauf li span:last-child { color: var(--muted); font-size: 15px; }
-  .wir { background: var(--paper-2); }
+  .nr { grid-row: span 3; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 800; }
+  .ablauf li > span:not(.nr) { color: var(--muted); font-size: 15px; }
+  .ablauf .mehr { grid-column: 2; padding: 8px 0; justify-self: start; }
+  .wir { background: var(--paper-2); display: grid; gap: 22px; }
+  .wir__karte { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; margin: 16px 0; }
+  .wir__karte p { margin: 0; display: grid; gap: 2px; }
+  .wir__karte span { color: var(--muted); font-size: 15px; }
   .wir p, .schluss p { max-width: 56ch; }
   .schluss { padding-bottom: 72px; }
 
@@ -159,7 +178,9 @@ const ablauf = [
     .ablauf ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
     .ablauf li { grid-template-columns: 1fr; row-gap: 8px; }
     .nr { grid-row: auto; }
+    .ablauf .mehr { grid-column: 1; }
     .adresse, .leist, .ablauf, .wir, .schluss, .sturm { padding-top: 80px; padding-bottom: 80px; }
+    .wir { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: center; }
   }
 </style>
 

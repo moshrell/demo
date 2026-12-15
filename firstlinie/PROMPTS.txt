@@ -1,0 +1,34 @@
+ФОТО ДЛЯ ДЕМО «HOLLWEG BEDACHUNGEN» (кровельщик, Ronnenberg)
+Готовые файлы класть в папку проекта: firstlinie/public/img/ (имена ровно как в заголовках).
+Сайт сам показывает блок, когда файл на месте. Пока файла нет, блока нет (без заглушек).
+Всё в одном чате Gemini, по порядку. Формат выбирать кнопкой, указан в заголовке.
+
+Единый стиль всех кадров: документальная фотография, не реклама; северная Германия (регион Ганновер), дома из красного и коричневого клинкера, черепица из обожжённой глины; мягкий пасмурный дневной свет, лёгкое солнце сквозь облака; естественные цвета, тёплый оттенок; без текста, надписей, логотипов и номеров машин; люди в нейтральной рабочей одежде без логотипов (тёмно-серая и тёмно-синяя рабочая одежда, защитные каски там, где работают на высоте, страховочная обвязка).
+
+
+=== 1. team.jpg · 16:9 ===
+Documentary photograph of a small German roofing crew of four at work on the roof of a red-brick single-family house in a village near Hannover, Lower Saxony. Scaffolding with safety netting along the eaves, half of the roof already covered with new red clay tiles, the other half shows fresh battens over a blue-grey underlay membrane. Two roofers lay tiles row by row, one carries a stack of tiles on his shoulder, one stands on the scaffold handing up material. Plain dark grey and navy workwear without any logos, helmets, safety harnesses. Soft overcast daylight with a little sun breaking through, natural colours, slightly warm tone. Shot from the garden at a low angle with a 35 mm lens, the whole crew visible but small enough that faces are not the focus. No text, no logos, no brand names, no licence plates anywhere in the image.
+
+=== 2. meister.jpg · 3:4 ===
+Same project and same light as the previous image. Environmental portrait of the roofing master, a man around 55 with short grey hair and a short grey beard, standing on the ground in front of the scaffold of the same red-brick house, holding a red clay roof tile in one hand and looking calmly towards the camera with a friendly, honest expression. Dark grey workwear jacket without logos, no helmet on the ground. Background slightly out of focus: scaffold, roof with new tiles. 85 mm lens, natural colours, warm tone, documentary style, not a posed advertising look. No text, no logos anywhere.
+
+=== 3. ref1-vorher.jpg · 4:3 ===
+Documentary photograph of an old 1970s single-family house in a village near Hannover, Lower Saxony, yellow-brown clinker brick facade, gable roof covered with old weathered dark concrete tiles: moss in the joints, several tiles cracked or shifted, a sagging rusty gutter, an old small roof window. Overcast grey day. Shot from the street side across a small front garden, the whole house and roof in frame, camera at eye level, 28 mm lens. Realistic, unglamorous. No people, no text, no house number, no licence plates.
+
+=== 4. ref1-nachher.jpg · 4:3 ===
+Exactly the same house, same camera position, same framing and same garden as the previous image, a few weeks later: the roof is now newly covered with matt red-brown clay tiles in clean straight rows, new zinc gutter and downpipe, new larger roof window in the same place, neat ridge line. Facade, windows, garden and surroundings unchanged. Light overcast with a little soft sun. No people, no text, no house number, no licence plates.
+
+=== 5. ref2-vorher.jpg · 4:3 ===
+Documentary photograph of a red-brick semi-detached house from the 1950s in a small town near Hannover, steep gable roof with old faded red clay tiles, patches of lichen, one area at the chimney with missing tiles covered by an old blue tarp held by battens, a dormer with peeling paint. Overcast day. Shot from the pavement at eye level, 28 mm lens, the whole roof in frame. No people, no text, no house number, no licence plates.
+
+=== 6. ref2-nachher.jpg · 4:3 ===
+Exactly the same house, same camera position and framing as the previous image, after renovation: roof newly covered with anthracite glazed clay tiles, the dormer clad in fresh grey zinc, a new zinc flashing around the chimney, new gutters. Everything else (brick facade, windows, neighbouring half of the house, street) unchanged. Soft daylight. No people, no text, no house number, no licence plates.
+
+=== 7. sturm.jpg · 4:3 ===
+Documentary photograph after a storm in Lower Saxony: the roof of a red-brick single-family house with a section of missing and broken red clay tiles near the ridge, a roofer on the roof secured with a harness spreading and fixing a heavy grey protective tarp over the open area with battens. Broken tile pieces in the gutter. Dramatic but realistic sky: dark clouds moving away, first light. Shot from the garden at a slight low angle, 35 mm lens. Plain dark workwear without logos, helmet. No text, no logos anywhere.
+
+=== 8. karriere.jpg · 3:4 ===
+Documentary photograph on a scaffold at roof height of a red-brick house: an experienced roofer (around 45, beard) shows a young apprentice (around 18) how to fix a red clay tile with a storm clip; both concentrated on the work, hands and tile in the centre, faces in profile. Plain dark grey and navy workwear without logos, helmets, safety harnesses. Village rooftops in the soft background. Overcast daylight, natural colours, warm tone, 50 mm lens. No text, no logos anywhere.
+
+=== 9. ziegel-haende.jpg · 4:3 ===
+Close-up documentary photograph of a roofer's hands in worn work gloves laying a red clay roof tile onto wooden battens, the next tiles already in clean rows, a blue-grey underlay membrane visible between the battens. Shallow depth of field, soft overcast daylight, natural colours, warm tone, 50 mm lens. No text, no logos.

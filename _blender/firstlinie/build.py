@@ -73,7 +73,7 @@ L = ROWS * BATTEN + 0.4
 XMAX = {'sparren': 1.45, 'daemm': 1.15, 'folie': 0.9, 'konter': 0.9, 'latte': 0.65, 'ziegel': 0.4}
 X0 = -1.15
 for i, x in enumerate([-0.95, -0.2, 0.55, 1.3]):
-    APPEAR.append((box(f'Sparren{i}', x - 0.04, x + 0.04, -0.1, L, 0, 0.18, M['sparren']), 2 + i * 4))
+    box(f'Sparren{i}', x - 0.04, x + 0.04, -0.1, L, 0, 0.18, M['sparren'])  # Dachstuhl steht ab Bild 1 (nach dem Abriss)
 # Dämmplatten (Aufsparren), Platte für Platte von unten
 PL = 1.2
 for j in range(int(math.ceil((L + 0.1) / PL))):
@@ -141,6 +141,7 @@ for o, f0 in APPEAR:
 # Boden, Licht, Kamera
 bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -0.6))
 bpy.context.active_object.data.materials.append(M['boden'])
+bpy.context.active_object.is_shadow_catcher = True  # transparenter Hintergrund, nur der Schatten bleibt
 sun = bpy.data.lights.new('Sonne', 'SUN')
 sun.energy = 4.5
 sun.angle = math.radians(4)
@@ -154,13 +155,13 @@ w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.35
 sc.world = w
 
 cam = bpy.data.cameras.new('Kamera')
-cam.lens = 32
+cam.lens = float(os.environ.get('LENS', 30))
 co = bpy.data.objects.new('Kamera', cam)
 sc.collection.objects.link(co)
-co.location = (3.3, -3.1, 0.55) if H > W else (4.2, -3.3, 1.0)
+co.location = tuple(map(float, os.environ['CAM'].split(','))) if os.environ.get('CAM') else ((3.2, -2.4, 1.1) if H > W else (3.0, -2.2, 0.9))
 target = bpy.data.objects.new('Ziel', None)
 sc.collection.objects.link(target)
-target.location = (0.2, 1.1, 1.15)
+target.location = tuple(map(float, os.environ['TGT'].split(','))) if os.environ.get('TGT') else ((0.4, 1.15, 0.85) if H > W else (0.5, 1.1, 0.9))
 tr = co.constraints.new('TRACK_TO')
 tr.target = target
 tr.track_axis = 'TRACK_NEGATIVE_Z'
@@ -172,17 +173,18 @@ sc.cycles.device = 'CPU'
 sc.cycles.samples = SPP
 sc.cycles.use_denoising = True
 sc.render.resolution_x, sc.render.resolution_y = W, H
-sc.render.film_transparent = False
+sc.render.film_transparent = True
 sc.view_settings.view_transform = 'AgX'
 sc.view_settings.look = 'AgX - Medium High Contrast'
-sc.render.image_settings.file_format = 'JPEG'
-sc.render.image_settings.quality = 88
+sc.render.image_settings.file_format = 'PNG'
+sc.render.image_settings.color_mode = 'RGBA'
+sc.render.image_settings.compression = 15
 sc.frame_start, sc.frame_end = 1, FRAMES
 os.makedirs(OUT, exist_ok=True)
 if mode == 'still':
     for f in (int(sys.argv[5]) if len(sys.argv) > 5 else FRAMES,):
         sc.frame_set(f)
-        sc.render.filepath = os.path.join(OUT, f'still_{f:03d}.jpg')
+        sc.render.filepath = os.path.join(OUT, f'still_{f:03d}.png')
         bpy.ops.render.render(write_still=True)
 else:
     sc.render.filepath = os.path.join(OUT, ('m_' if H > W else 'd_'))

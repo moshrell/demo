@@ -1,0 +1,14 @@
+---
+// Foto aus public/img (Datei laut PROMPTS.txt). Fehlt die Datei, wird nichts ausgegeben (keine Platzhalter).
+import { hatBild } from '../scripts/bild';
+const { datei, alt, ratio = '4/3', class: cls = '', sizes = '(min-width: 860px) 50vw, 100vw', eager = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const da = hatBild(datei);
+const name = datei.replace(/\.[^.]+$/, '');
+const [rw, rh] = ratio.split('/').map(Number);
+---
+{da && (
+  <img class={`foto ${cls}`} src={`${base}img/_opt/${name}-800.webp`} srcset={`${base}img/_opt/${name}-800.webp 800w, ${base}img/_opt/${name}-1600.webp 1600w`} sizes={sizes}
+    width={1600} height={Math.round((1600 * rh) / rw)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" style={`aspect-ratio:${rw}/${rh}`} />
+)}
+<style>.foto { width: 100%; height: auto; display: block; object-fit: cover; border-radius: var(--radius); background: var(--paper-2); }</style>

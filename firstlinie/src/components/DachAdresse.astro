@@ -1,0 +1,401 @@
+---
+// «Ihr Dach per Adresse»: Adresse → Luftbild (LGLN DOP20) + Gebäudeumrisse (LGLN ALKIS) → Haus antippen →
+// Dachform und Neigung → Dachfläche ca. und Richtpreis ab. Anfragen gehen nur auf Knopfdruck raus, nichts wird gespeichert
+// außer im sessionStorage dieses Tabs (damit nichts verloren geht und das Formular die Werte übernimmt).
+import preise from '../data/preise.json';
+const base = import.meta.env.BASE_URL;
+const L = Object.fromEntries(preise.leistungen.map((l) => [l.id, l]));
+const num = (s: string) => Number(s.replace(/[^\d]/g, ''));
+const cfg = {
+  geruest: preise.geruestAb,
+  arbeiten: {
+    sanierung: { name: L.sanierung.name, m2: num(L.sanierung.ab), steil: true },
+    neueindeckung: { name: L.neueindeckung.name, m2: num(L.neueindeckung.ab), steil: true },
+    flachdach: { name: L.flachdach.name, m2: num(L.flachdach.ab), steil: false },
+  },
+};
+const formen = [
+  { k: 'sattel', n: 'Satteldach', d: 'M4 30 L24 10 L44 30 Z M8 30 V40 H40 V30' },
+  { k: 'walm', n: 'Walmdach', d: 'M4 30 L16 12 H32 L44 30 Z M8 30 V40 H40 V30' },
+  { k: 'pult', n: 'Pultdach', d: 'M4 26 L44 12 V30 H4 Z M8 30 V40 H40 V30' },
+  { k: 'flach', n: 'Flachdach', d: 'M4 22 H44 V27 H4 Z M8 27 V40 H40 V27' },
+];
+---
+<div class="da" data-da data-cfg={JSON.stringify(cfg)}>
+  <form class="da__suche" data-suche novalidate>
+    <label for="da-q">Ihre Adresse in Niedersachsen</label>
+    <div class="da__zeile">
+      <input id="da-q" name="q" type="text" inputmode="search" autocomplete="street-address" placeholder="z. B. Hauptstraße 12, Ronnenberg" enterkeyhint="search" />
+      <button type="submit" class="da__go">Suchen</button>
+    </div>
+    <p class="da__fehler" data-fehler role="alert" hidden></p>
+    <ul class="da__treffer" data-treffer hidden></ul>
+    <p class="da__klein">Beim Suchen geht Ihre Eingabe an OpenStreetMap-Dienste (Photon, Nominatim), das Luftbild kommt vom Land Niedersachsen (LGLN). Wir speichern nichts. <a href={`${base}datenschutz/#adresse`} target="_blank" rel="noopener">Datenschutz</a></p>
+    <button type="button" class="da__bsp" data-bsp>Ohne Adresse: Beispielhaus ansehen</button>
+  </form>
+
+  <div class="da__arbeit" data-arbeit data-leiste-aus hidden>
+    <figure class="da__karte">
+      <div class="da__bild">
+        <div class="da__zoom" data-zoom>
+          <img data-luft alt="Luftbild rund um die gesuchte Adresse" width="800" height="800" decoding="async" />
+          <svg data-svg viewBox="-30 -30 60 60" aria-label="Gebäude im Luftbild, zum Auswählen antippen"></svg>
+        </div>
+        <p class="da__lade" data-lade>Luftbild wird geladen …</p>
+      </div>
+      <figcaption data-cap>Luftbild und Gebäude: LGLN, DOP20 und ALKIS, CC BY 4.0</figcaption>
+    </figure>
+
+    <div class="da__wahl">
+      <p class="da__haus" data-haus aria-live="polite"></p>
+      <fieldset>
+        <legend>Dachform</legend>
+        <div class="da__formen">
+          {formen.map((f, i) => (
+            <label class="da__form">
+              <input type="radio" name="form" value={f.k} checked={i === 0} />
+              <svg viewBox="0 0 48 44" aria-hidden="true"><path d={f.d} /></svg>
+              <span>{f.n}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="da__neig" data-neig-box>
+        <label for="da-neig">Dachneigung <output data-neig-out>40°</output></label>
+        <input id="da-neig" type="range" min="15" max="55" step="5" value="40" data-neig />
+        <p class="da__klein">Unsicher? 40° ist bei Einfamilienhäusern in der Region typisch.</p>
+      </div>
+      <fieldset data-arbeit-box>
+        <legend>Was soll gemacht werden?</legend>
+        <div class="da__arbeiten" data-arbeiten></div>
+      </fieldset>
+    </div>
+
+    <div class="da__erg" data-erg>
+      <p class="da__fl">Dachfläche ca. <strong data-fl>–</strong></p>
+      <p class="da__ab"><span class="da__rp">Richtpreis </span><strong data-ab>–</strong></p>
+      <p class="da__rech" data-rech></p>
+      <p class="da__klein">Grobe Schätzung aus Luftbild und Kataster, inkl. 19 % MwSt. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.</p>
+      <a class="da__cta" href={`${base}kontakt/`} data-cta><span class="da__lang">Kostenlosen Dach-Check anfragen</span><span class="da__kurz" aria-hidden="true">Dach-Check</span></a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .da { margin-top: 20px; }
+  .da label, .da legend { font: 600 15px/1.3 var(--head); }
+  .da__zeile { display: flex; gap: 8px; margin-top: 6px; }
+  .da__zeile input { flex: 1; min-width: 0; font: 16px/1.3 inherit; padding: 13px 12px; border: 1px solid #b9ad9e; border-radius: var(--radius); background: #fff; color: var(--ink); }
+  .da__go, .da__cta { font: 700 16px/1 var(--head); padding: 0 18px; min-height: 48px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  .da__cta { display: flex; align-items: center; justify-content: center; text-decoration: none; margin-top: 12px; }
+  .da__go:active, .da__cta:active { transform: scale(.97); }
+  .da__bsp { margin-top: 10px; background: none; border: 0; padding: 10px 0; font: 600 15px/1.2 var(--head); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .da__klein { font-size: 13px; color: var(--muted); margin: 8px 0 0; max-width: 60ch; }
+  .da__klein a { color: inherit; }
+  .da__fehler { color: var(--alert); margin: 8px 0 0; }
+  .da__treffer { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
+  .da__treffer button { display: block; width: 100%; text-align: left; padding: 13px 12px; background: none; border: 0; border-top: 1px solid var(--rule); font: 15px/1.3 inherit; color: var(--ink); cursor: pointer; }
+  .da__treffer li:first-child button { border-top: 0; }
+
+  .da__arbeit { margin-top: 18px; display: grid; gap: 18px; }
+  .da__karte { margin: 0; }
+  .da__bild { position: relative; aspect-ratio: 1; background: #d8d1c4 repeating-linear-gradient(0deg, transparent 0 23px, #cbc2b3 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, #cbc2b3 23px 24px); border-radius: var(--radius); overflow: hidden; }
+  .da__zoom { position: absolute; inset: 0; transform-origin: 50% 50%; transition: transform 1.1s cubic-bezier(.3,.7,.2,1); will-change: transform; }
+  .da__bild img, .da__bild svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .da__bild img { object-fit: cover; opacity: 0; transition: opacity .5s; }
+  .da__bild img.ok { opacity: 1; }
+  .da__bild svg { touch-action: manipulation; }
+  .da__bild :global(.geb) { fill: rgba(255, 255, 255, .08); stroke: #fff; stroke-width: .25; stroke-opacity: .75; cursor: pointer; }
+  .da__bild :global(.geb.sel) { fill: rgba(155, 58, 36, .16); stroke: #ffb199; stroke-width: .5; stroke-opacity: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: zieh 1.1s ease-out forwards; }
+  .da__bild :global(.pin) { fill: var(--accent); stroke: #fff; stroke-width: .35; pointer-events: none; }
+  @keyframes zieh { to { stroke-dashoffset: 0; } }
+  .da__lade { position: absolute; left: 10px; bottom: 10px; margin: 0; background: rgba(31, 26, 23, .78); color: #fff; font-size: 13px; padding: 6px 9px; border-radius: var(--radius); }
+  .da__lade[hidden] { display: none; }
+  .da__karte figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .da__haus { margin: 0 0 6px; font-size: 15px; }
+  .da fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+  .da legend { padding: 0; margin-bottom: 8px; }
+  .da__formen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .da__form { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 2px 9px; border: 1px solid #c9bdae; border-radius: var(--radius); background: #fff; cursor: pointer; font: 500 12.5px/1.1 var(--head) !important; text-align: center; }
+  .da__form input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .da__form svg { width: 40px; height: 36px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+  .da__form:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #fbf3ee; }
+  .da__form:has(input:checked) svg { stroke: var(--accent); }
+  .da__form:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .da__neig { margin-bottom: 14px; }
+  .da__neig[hidden] { display: none; }
+  .da__neig output { color: var(--accent); margin-left: 6px; }
+  .da__neig input { width: 100%; margin-top: 10px; accent-color: var(--accent); height: 28px; }
+  .da__arbeiten { display: grid; gap: 6px; }
+  .da__arbeiten :global(.da__arb) { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid #c9bdae; border-radius: var(--radius); background: #fff; cursor: pointer; font: 500 15px/1.25 var(--head) !important; position: relative; }
+  .da__arbeiten :global(.da__arb input) { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .da__arbeiten :global(.da__arb small) { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .da__arbeiten :global(.da__arb:has(input:checked)) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #fbf3ee; }
+  .da__arbeiten :global(.da__arb:has(input:focus-visible)) { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .da__erg { background: var(--ink); color: #f3eee6; padding: 16px; border-radius: var(--radius); }
+  .da__erg p { margin: 0; }
+  .da__fl { font-size: 15px; }
+  .da__ab { font: 800 26px/1.15 var(--head); margin-top: 2px !important; }
+  .da__ab strong { color: #ffb199; }
+  .da__rech { font-size: 13px; color: #cfc4b7; margin-top: 4px !important; }
+  .da__erg .da__klein { color: #bfb3a5; }
+  .da__kurz { display: none; }
+  @media (max-width: 859px) {
+    /* Telefon: Ergebnis klebt unten im Werkzeug und bleibt beim Wählen sichtbar; die Seitenleiste ist hier ausgeblendet */
+    .da__erg { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 -6px 24px rgba(31, 26, 23, .22);
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 10px 10px 10px 14px; }
+    .da__erg .da__klein, .da__erg .da__rech, .da__rp { display: none; }
+    .da__fl { font-size: 13px; color: #cfc4b7; }
+    .da__fl strong { color: #f3eee6; }
+    .da__ab { font-size: 22px; white-space: nowrap; }
+    .da__cta { grid-row: 1 / span 2; grid-column: 2; margin: 0; padding: 0 16px; }
+    .da__lang { display: none; }
+    .da__kurz { display: inline; }
+  }
+  @media (min-width: 860px) {
+    .da { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .da__arbeit { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: 'karte wahl' 'karte erg'; column-gap: 40px; align-items: start; }
+    .da__karte { grid-area: karte; position: sticky; top: 90px; }
+    .da__wahl { grid-area: wahl; }
+    .da__erg { grid-area: erg; }
+    .da__suche { max-width: 620px; }
+  }
+</style>
+
+<script>
+  import type { Place, Pt } from '../scripts/geo';
+  import { area, centroid, inside, distPtPoly } from '../scripts/geom';
+
+  type Arbeit = { name: string; m2: number; steil: boolean };
+  const root = document.querySelector<HTMLElement>('[data-da]');
+  if (root) {
+    const cfg = JSON.parse(root.dataset.cfg || '{}') as { geruest: number; arbeiten: Record<string, Arbeit> };
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const suche = $<HTMLFormElement>('[data-suche]');
+    const q = $<HTMLInputElement>('#da-q');
+    const fehler = $<HTMLElement>('[data-fehler]');
+    const treffer = $<HTMLUListElement>('[data-treffer]');
+    const arbeit = $<HTMLElement>('[data-arbeit]');
+    const img = $<HTMLImageElement>('[data-luft]');
+    const svg = $<SVGSVGElement>('[data-svg]');
+    const lade = $<HTMLElement>('[data-lade]');
+    const cap = $<HTMLElement>('[data-cap]');
+    const haus = $<HTMLElement>('[data-haus]');
+    const neig = $<HTMLInputElement>('[data-neig]');
+    const neigOut = $<HTMLOutputElement>('[data-neig-out]');
+    const neigBox = $<HTMLElement>('[data-neig-box]');
+    const arbBox = $<HTMLElement>('[data-arbeiten]');
+    const fl = $<HTMLElement>('[data-fl]');
+    const ab = $<HTMLElement>('[data-ab]');
+    const rech = $<HTMLElement>('[data-rech]');
+    const cta = $<HTMLAnchorElement>('[data-cta]');
+    const KEY = 'firstlinie-dach-werkzeug';
+    const fmt = (n: number) => n.toLocaleString('de-DE');
+    const NS = 'http://www.w3.org/2000/svg';
+
+    let place: Place | null = null;
+    let rings: Pt[][] = [];
+    let sel = -1;
+    let ctrl: AbortController | null = null;
+
+    // Beispielhaus: Einfamilienhaus mit Anbau, 11 × 9 m + 4 × 5 m (ohne Luftbild)
+    const BSP: Pt[][] = [[[-5.5, -6], [5.5, -6], [5.5, 3], [1.5, 3], [1.5, 8], [-2.5, 8], [-2.5, 3], [-5.5, 3]], [[9, -12], [15, -12], [15, -5], [9, -5]], [[-22, 10], [-12, 10], [-12, 19], [-22, 19]]];
+
+    const save = () => {
+      try {
+        const f = (root.querySelector('input[name=form]:checked') as HTMLInputElement)?.value;
+        const a = (root.querySelector('input[name=arbeit]:checked') as HTMLInputElement)?.value;
+        sessionStorage.setItem(KEY, JSON.stringify({ q: q.value, place, bsp: !place && rings === BSP, sel, form: f, neig: neig.value, arbeit: a }));
+      } catch (e) { console.error('[dach-adresse] speichern', e); }
+    };
+
+    const zeigeFehler = (t: string) => { fehler.textContent = t; fehler.hidden = !t; };
+
+    function arbeitenListe() {
+      const form = (root!.querySelector('input[name=form]:checked') as HTMLInputElement).value;
+      const steil = form !== 'flach';
+      const alt = (root!.querySelector('input[name=arbeit]:checked') as HTMLInputElement | null)?.value;
+      const passend = Object.entries(cfg.arbeiten).filter(([, a]) => a.steil === steil);
+      arbBox.replaceChildren(...passend.map(([k, a], i) => {
+        const l = document.createElement('label');
+        l.className = 'da__arb';
+        const inp = document.createElement('input');
+        inp.type = 'radio'; inp.name = 'arbeit'; inp.value = k;
+        inp.checked = alt ? alt === k : i === 0;
+        const s = document.createElement('span'); s.textContent = a.name;
+        const m = document.createElement('small'); m.textContent = `ab ${fmt(a.m2)} € / m²`;
+        l.append(inp, s, m);
+        return l;
+      }));
+      if (!arbBox.querySelector('input:checked')) (arbBox.querySelector('input') as HTMLInputElement).checked = true;
+      neigBox.hidden = !steil;
+    }
+
+    function rechne() {
+      const form = (root!.querySelector('input[name=form]:checked') as HTMLInputElement).value;
+      const ak = (root!.querySelector('input[name=arbeit]:checked') as HTMLInputElement)?.value;
+      const a = cfg.arbeiten[ak];
+      neigOut.textContent = `${neig.value}°`;
+      if (sel < 0 || !a) { fl.textContent = '–'; ab.textContent = 'Haus antippen'; rech.textContent = ''; return; }
+      const r = rings[sel];
+      const A = area(r);
+      const P = r.reduce((s, p, i) => { const n = r[(i + 1) % r.length]; return s + Math.hypot(n[0] - p[0], n[1] - p[1]); }, 0);
+      const steil = form !== 'flach';
+      const ue = steil ? 0.5 : 0.2; // Dachüberstand in m
+      const grund = A + P * ue + 4 * ue * ue;
+      const grad = steil ? Number(neig.value) : 3;
+      const flaeche = Math.round(grund / Math.cos((grad * Math.PI) / 180));
+      const geruest = steil ? cfg.geruest : 0;
+      const summe = Math.ceil((flaeche * a.m2 + geruest) / 100) * 100;
+      fl.textContent = `${fmt(flaeche)} m²`;
+      ab.textContent = `ab ${fmt(summe)} €`;
+      rech.textContent = `${fmt(flaeche)} m² × ab ${fmt(a.m2)} €${geruest ? ` + Gerüst ab ${fmt(geruest)} €` : ''}`;
+      const fn = (root!.querySelector('input[name=form]:checked') as HTMLInputElement).closest('label')!.textContent!.trim();
+      try { sessionStorage.setItem('firstlinie-dach', JSON.stringify({ form: fn, arbeit: a.name, flaeche, ab: fmt(summe), adresse: place ? q.value : 'Beispielhaus' })); } catch (e) { console.error('[dach-adresse] übergabe', e); }
+    }
+
+    function zeichne() {
+      svg.replaceChildren();
+      rings.forEach((r, i) => {
+        const p = document.createElementNS(NS, 'polygon');
+        p.setAttribute('points', r.map((q) => q.join(',')).join(' '));
+        p.setAttribute('class', 'geb' + (i === sel ? ' sel' : ''));
+        p.setAttribute('tabindex', '0');
+        p.setAttribute('role', 'button');
+        p.setAttribute('aria-label', `Gebäude ${i + 1}, ca. ${Math.round(area(r))} m² Grundfläche`);
+        p.addEventListener('click', () => waehle(i, true));
+        p.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); waehle(i, true); } });
+        svg.append(p);
+        if (i === sel) {
+          const len = r.reduce((s, q, j) => { const n = r[(j + 1) % r.length]; return s + Math.hypot(n[0] - q[0], n[1] - q[1]); }, 0);
+          p.style.setProperty('--len', String(len));
+        }
+      });
+      // ausgewähltes Haus oben
+      const s = svg.querySelector('.sel'); if (s) svg.append(s);
+      const pin = document.createElementNS(NS, 'circle');
+      pin.setAttribute('r', '0.9'); pin.setAttribute('class', 'pin');
+      pin.setAttribute('cx', '0'); pin.setAttribute('cy', '0'); // Punkt der gefundenen Adresse
+      if (place) svg.append(pin);
+    }
+
+    function waehle(i: number, user: boolean) {
+      sel = i;
+      zeichne();
+      haus.textContent = i >= 0 ? `${user ? 'Ausgewählt' : 'Ihr Haus'}: Grundfläche ca. ${fmt(Math.round(area(rings[i])))} m². ${user ? '' : 'Falsches Gebäude? Einfach ein anderes antippen.'}` : 'Kein Gebäude genau an der Adresse gefunden: tippen Sie Ihr Haus im Luftbild an.';
+      rechne(); save();
+      zoome();
+    }
+
+    // Luftbild auf das gewählte Haus fahren (Bild und Umrisse gemeinsam), ohne leere Ränder
+    const zoom = $<HTMLElement>('[data-zoom]');
+    function zoome() {
+      if (sel < 0 || !rings[sel]) { zoom.style.transform = ''; return; }
+      const r = rings[sel];
+      const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]);
+      const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+      const s = Math.max(1, Math.min(1.6, 36 / Math.max(w, h, 1)));
+      const c = centroid(r);
+      const lim = 30 - 30 / s; // so weit darf der Mittelpunkt wandern, ohne dass Rand sichtbar wird
+      const cx = Math.max(-lim, Math.min(lim, c[0])), cy = Math.max(-lim, Math.min(lim, c[1]));
+      zoom.style.transform = `scale(${s.toFixed(3)}) translate(${(-cx / 60 * 100).toFixed(2)}%, ${(-cy / 60 * 100).toFixed(2)}%)`;
+    }
+
+    function automatisch() {
+      const o: Pt = [0, 0];
+      let i = rings.findIndex((r) => inside(o, r));
+      if (i < 0 && rings.length) {
+        const d = rings.map((r) => distPtPoly(o, r));
+        const m = Math.min(...d);
+        if (m < 15) i = d.indexOf(m);
+      }
+      return i;
+    }
+
+    async function lade_ort(p: Place, gespeichert?: number) {
+      ctrl?.abort(); ctrl = new AbortController();
+      place = p; rings = []; sel = -1;
+      arbeit.hidden = false;
+      lade.hidden = false; lade.textContent = 'Luftbild wird geladen …';
+      img.classList.remove('ok'); img.hidden = false;
+      cap.textContent = 'Luftbild und Gebäude: LGLN, DOP20 und ALKIS, CC BY 4.0';
+      zeichne(); haus.textContent = ''; rechne(); zoome();
+      const G = await import('../scripts/geo');
+      const px = Math.min(1200, Math.round(svg.getBoundingClientRect().width * 1.5 * Math.min(2, devicePixelRatio || 1)) || 900);
+      img.onload = () => { img.classList.add('ok'); lade.hidden = true; };
+      img.onerror = () => { lade.textContent = 'Luftbild gerade nicht erreichbar. Die Umrisse funktionieren trotzdem.'; };
+      img.src = G.dopUrl(p, 30, px);
+      try {
+        rings = await G.loadBuildings(p, ctrl.signal);
+        const i = gespeichert !== undefined && gespeichert < rings.length ? gespeichert : automatisch();
+        waehle(i, gespeichert !== undefined && gespeichert >= 0);
+        if (!rings.length) haus.textContent = 'Hier sind keine Gebäude im Kataster. Probieren Sie die genaue Hausnummer.';
+      } catch (e) {
+        if (ctrl.signal.aborted) return;
+        console.error('[dach-adresse] gebäude', e);
+        haus.textContent = 'Die Gebäudedaten sind gerade nicht erreichbar. Versuchen Sie es gleich noch einmal oder sehen Sie sich das Beispielhaus an.';
+      }
+    }
+
+    function beispiel(gespeichert?: number) {
+      ctrl?.abort();
+      place = null; rings = BSP; arbeit.hidden = false;
+      img.removeAttribute('src'); img.hidden = true; lade.hidden = true;
+      cap.textContent = 'Beispielhaus (gezeichnet, ohne Luftbild). Tippen Sie auch die Garage oder das Nachbarhaus an.';
+      waehle(gespeichert ?? 0, false);
+      haus.textContent = `Beispielhaus: Grundfläche ca. ${fmt(Math.round(area(BSP[sel])))} m².`;
+    }
+
+    suche.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const t = q.value.trim();
+      zeigeFehler(''); treffer.hidden = true;
+      if (t.length < 4) { zeigeFehler('Bitte Straße, Hausnummer und Ort eingeben.'); q.focus(); return; }
+      save();
+      const btn = suche.querySelector('button[type=submit]') as HTMLButtonElement;
+      btn.disabled = true; btn.textContent = 'Suche …';
+      try {
+        const G = await import('../scripts/geo');
+        const liste = await G.geocode(t);
+        if (!liste.length) { zeigeFehler('Keine Adresse in Niedersachsen gefunden. Bitte mit Ort eingeben, z. B. „Hauptstraße 12, Ronnenberg“.'); return; }
+        if (liste.length === 1) { q.value = liste[0].label; lade_ort(liste[0]); return; }
+        treffer.replaceChildren(...liste.map((p) => {
+          const li = document.createElement('li');
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = p.label;
+          b.addEventListener('click', () => { q.value = p.label; treffer.hidden = true; lade_ort(p); });
+          li.append(b); return li;
+        }));
+        treffer.hidden = false;
+      } catch (err) {
+        console.error('[dach-adresse] suche', err);
+        zeigeFehler('Die Adresssuche antwortet gerade nicht. Versuchen Sie es gleich noch einmal oder sehen Sie sich das Beispielhaus an.');
+      } finally { btn.disabled = false; btn.textContent = 'Suchen'; }
+    });
+
+    root.querySelector('[data-bsp]')!.addEventListener('click', () => { beispiel(); arbeit.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); save(); });
+    root.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name === 'form') arbeitenListe();
+      rechne(); save();
+    });
+    neig.addEventListener('input', () => { rechne(); save(); });
+    q.addEventListener('input', save);
+    cta.addEventListener('click', rechne);
+
+    // Wiederherstellen (z. B. nach Rückkehr von Datenschutz oder Neuladen)
+    arbeitenListe();
+    try {
+      const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (s) {
+        q.value = s.q || '';
+        if (s.form) { const f = root.querySelector<HTMLInputElement>(`input[name=form][value=${s.form}]`); if (f) f.checked = true; arbeitenListe(); }
+        if (s.neig) neig.value = s.neig;
+        if (s.arbeit) { const a = root.querySelector<HTMLInputElement>(`input[name=arbeit][value=${s.arbeit}]`); if (a) a.checked = true; }
+        if (s.place) lade_ort(s.place, s.sel);
+        else if (s.bsp) beispiel(s.sel);
+      }
+    } catch (e) { console.error('[dach-adresse] wiederherstellen', e); }
+  }
+</script>

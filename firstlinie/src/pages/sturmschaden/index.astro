@@ -1,5 +1,6 @@
 ---
 import Seite from '../../components/Seite.astro';
+import Foto from '../../components/Foto.astro';
 import OrderForm from '../../components/OrderForm.astro';
 import preise from '../../data/preise.json';
 import site from '../../data/site.json';
@@ -12,6 +13,7 @@ const versicherung = ['Versicherungsschein und Schadennummer (falls schon gemeld
 ---
 <Seite title="Sturmschaden" h1="Sturmschaden am Dach: was jetzt zu tun ist" lead="Wasser kommt durch? Rufen Sie den Notdienst an. Bis wir da sind, helfen diese drei Schritte.">
   <a class="btn notruf" href={`tel:${site.notdienstHref}`}>Notdienst anrufen: {site.notdienst}</a>
+  <Foto datei="sturm.jpg" ratio="4/3" class="seitenfoto" alt="Notabdeckung mit Plane nach einem Sturm" />
   <ol class="drei">{schritte.map((s) => <li><strong>{s.t}</strong><span>{s.d}</span></li>)}</ol>
   <h2>Kosten im Notdienst</h2>
   <ul class="preise">{preise.notdienst.map((p) => <li><span>{p.name}</span><strong>{p.ab}</strong></li>)}</ul>

@@ -36,6 +36,7 @@ jobs:
             (
               cd "$slug"
               npm install --no-audit --no-fund
+              if [ -f scripts/bilder.mjs ]; then node scripts/bilder.mjs; fi
               DEMO_BASE="/demo/$slug/" npx astro build
               if [ -f scripts/ki-hinweis.mjs ]; then node scripts/ki-hinweis.mjs; fi
             )

@@ -40,10 +40,17 @@ const nav = [
 </style>
 
 <script>
-  // Leiste erst zeigen, wenn die Knöpfe des ersten Bildschirms weg sind
+  // Leiste erst zeigen, wenn die Knöpfe des ersten Bildschirms weg sind.
+  // Bereiche mit eigener Anfrage-Leiste ([data-leiste-aus], z. B. Dach per Adresse) blenden sie aus.
   const leiste = document.querySelector<HTMLElement>('[data-leiste]');
   const hero = document.querySelector<HTMLElement>('[data-hero-ctas]');
-  if (leiste && hero) {
-    new IntersectionObserver(([e]) => leiste.classList.toggle('an', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(hero);
-  } else if (leiste) leiste.classList.add('an');
+  if (leiste) {
+    let heroWeg = !hero;
+    const aus = new Set<Element>();
+    const setze = () => leiste.classList.toggle('an', heroWeg && aus.size === 0);
+    if (hero) new IntersectionObserver(([e]) => { heroWeg = !e.isIntersecting && e.boundingClientRect.top < 0; setze(); }).observe(hero);
+    const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? aus.add(e.target) : aus.delete(e.target))); setze(); });
+    document.querySelectorAll('[data-leiste-aus]').forEach((el) => io.observe(el));
+    setze();
+  }
 </script>

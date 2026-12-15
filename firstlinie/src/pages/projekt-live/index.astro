@@ -1,0 +1,97 @@
+---
+// «Ihr Projekt live»: so sieht ein Kunde den Stand seiner Baustelle. Beispielprojekt, Bilder aus der 3D-Szene (Schnitt-Bilder).
+import Seite from '../../components/Seite.astro';
+import site from '../../data/site.json';
+const base = import.meta.env.BASE_URL;
+const tage = [
+  { tag: 1, datum: 'Mo 2. März', t: 'Gerüst steht, alte Eindeckung ist runter', d: 'Container ist abgeholt. Die Sparren sind gut, nur zwei Stellen an der Traufe ergänzen wir morgen.', f: 1 },
+  { tag: 3, datum: 'Mi 4. März', t: 'Dämmung zur Hälfte drauf', d: '18 cm über den Sparren, Nordseite fertig. Abends mit Plane abgedeckt, für Donnerstag ist Regen angesagt.', f: 34 },
+  { tag: 5, datum: 'Fr 6. März', t: 'Dämmung fertig, Unterdeckbahn liegt', d: 'Ab jetzt ist das Dach auch ohne Ziegel regendicht. Nächste Woche kommen die Latten.', f: 60 },
+  { tag: 7, datum: 'Di 10. März', t: 'Konter- und Dachlattung', d: 'Die Ziegel werden am Mittwochmorgen geliefert. Bitte die Einfahrt bis 8 Uhr freihalten.', f: 88 },
+  { tag: 9, datum: 'Do 12. März', t: 'Ziegel zu zwei Dritteln verlegt', d: 'Südseite fertig, Nordseite morgen. Sturmklammern nach Windzone 2.', f: 124 },
+  { tag: 11, datum: 'Mo 16. März', t: 'First, Ortgang und Anschlüsse', d: 'Schornsteinanschluss in Zink. Morgen Abnahme mit Ihnen auf dem Gerüst, danach Abbau.', f: 150 },
+];
+const heute = 3; // Index in tage: «Stand heute» im Beispiel
+const pad = (n: number) => String(n).padStart(4, '0');
+---
+<Seite title="Ihr Projekt live" h1="Ihr Projekt live" lead="Während wir an Ihrem Dach arbeiten, sehen Sie jeden Abend hier, was geschafft ist und was als Nächstes kommt. Mit Fotos, ohne Anruf und ohne Warten.">
+  <p class="bsp">Beispielprojekt: Dachsanierung mit Dämmung, Einfamilienhaus, 140 m² Dach. Ihr eigener Link kommt mit der Auftragsbestätigung.</p>
+
+  <div class="live" data-live-p>
+    <figure class="foto">
+      <img data-foto src={`${base}schnitt/d_${pad(tage[heute].f)}.webp`} width="900" height="900" alt={`Stand Tag ${tage[heute].tag}: ${tage[heute].t}`} decoding="async" />
+      <figcaption><span data-ftag>Tag {tage[heute].tag} von 12 · {tage[heute].datum}</span></figcaption>
+    </figure>
+    <div class="stand">
+      <p class="fort"><span>Fortschritt</span><strong data-proz>{Math.round((tage[heute].tag / 12) * 100)} %</strong></p>
+      <div class="balken" aria-hidden="true"><i data-balken style={`width:${(tage[heute].tag / 12) * 100}%`}></i></div>
+      <ol class="tage">
+        {tage.map((x, i) => (
+          <li class={i === heute ? 'an' : i > heute ? 'spaeter' : ''}>
+            <button type="button" data-i={i} data-src={`${base}schnitt/d_${pad(x.f)}.webp`} data-tag={x.tag} data-datum={x.datum} data-t={x.t} aria-pressed={i === heute ? 'true' : 'false'} disabled={i > heute}>
+              <span class="dat">Tag {x.tag} · {x.datum}{i === heute && <em>heute</em>}</span>
+              <strong>{x.t}</strong>
+              <span class="txt">{i > heute ? 'geplant' : x.d}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div class="naechst">
+        <p><strong>Nächster Schritt:</strong> Ziegel verlegen ab Mittwoch. Lieferung Mittwoch 7:30 Uhr.</p>
+        <p><strong>Ihr Ansprechpartner:</strong> {site.meister}. Fragen gern per Telefon: <a href={`tel:${site.phoneHref}`}>{site.phone}</a></p>
+      </div>
+    </div>
+  </div>
+  <p class="hinweis">Bilder im Beispiel: 3D-Darstellung. In Ihrem Projekt sind es echte Fotos von der Baustelle. Die Seite ist nur über Ihren persönlichen Link erreichbar und wird nach der Abnahme gelöscht.</p>
+  <a class="btn" href={`${base}kontakt/`}>Kostenlosen Dach-Check anfragen</a>
+</Seite>
+
+<style>
+  .bsp { background: var(--paper-2); border-left: 3px solid var(--accent); padding: 10px 14px; font-size: 15px; margin: 0 0 20px; }
+  .live { display: grid; gap: 20px; }
+  .foto { margin: 0; position: relative; background: radial-gradient(ellipse at 50% 60%, #fbf8f3, var(--paper-2)); border-radius: var(--radius); overflow: hidden; }
+  .foto img { width: 100%; height: auto; display: block; aspect-ratio: 1; transition: opacity .25s; }
+  .foto img.weg { opacity: .2; }
+  .foto figcaption { position: absolute; left: 10px; top: 10px; background: var(--ink); color: #fff; font: 600 13px/1 var(--head); padding: 7px 9px; border-radius: var(--radius); }
+  .fort { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 6px; }
+  .fort strong { font: 800 22px/1 var(--head); color: var(--accent); }
+  .balken { height: 8px; background: var(--rule); border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+  .balken i { display: block; height: 100%; background: var(--accent); }
+  .tage { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--rule); }
+  .tage li { position: relative; padding-left: 18px; }
+  .tage li::before { content: ''; position: absolute; left: -7px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  .tage li.spaeter::before { background: var(--paper); border: 2px solid var(--rule); box-sizing: border-box; }
+  .tage button { display: grid; gap: 2px; width: 100%; text-align: left; background: none; border: 0; padding: 10px 10px 12px; margin: 0; font: inherit; color: inherit; border-radius: var(--radius); cursor: pointer; }
+  .tage button[aria-pressed='true'] { background: #fff; box-shadow: inset 0 0 0 1px var(--rule); }
+  .tage button:disabled { cursor: default; color: var(--muted); }
+  .dat { font-size: 13px; color: var(--muted); }
+  .dat em { font-style: normal; font-weight: 700; color: #fff; background: var(--accent); padding: 2px 6px; border-radius: 3px; margin-left: 8px; font-size: 12px; }
+  .txt { font-size: 15px; color: #3d352f; }
+  .spaeter .txt { color: var(--muted); }
+  .naechst { margin-top: 16px; padding: 14px; background: var(--ink); color: #f3eee6; border-radius: var(--radius); }
+  .naechst p { margin: 0 0 6px; font-size: 15px; }
+  .naechst p:last-child { margin: 0; }
+  .naechst a { color: #ffb199; }
+  @media (min-width: 860px) {
+    .live { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+    .foto { position: sticky; top: 90px; }
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-live-p]');
+  if (box) {
+    const img = box.querySelector<HTMLImageElement>('[data-foto]')!;
+    const cap = box.querySelector<HTMLElement>('[data-ftag]')!;
+    box.querySelectorAll<HTMLButtonElement>('.tage button:not(:disabled)').forEach((b) => b.addEventListener('click', () => {
+      box.querySelectorAll('.tage button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      img.classList.add('weg');
+      const neu = new Image();
+      neu.onload = () => { img.src = neu.src; img.alt = `Stand Tag ${b.dataset.tag}: ${b.dataset.t}`; img.classList.remove('weg'); };
+      neu.onerror = () => { img.classList.remove('weg'); console.error('[projekt-live] Bild fehlt', neu.src); };
+      neu.src = b.dataset.src!;
+      cap.textContent = `Tag ${b.dataset.tag} von 12 · ${b.dataset.datum}`;
+      if (matchMedia('(max-width: 859px)').matches) img.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }));
+  }
+</script>

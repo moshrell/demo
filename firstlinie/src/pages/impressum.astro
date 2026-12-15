@@ -1,11 +1,17 @@
 ---
-import Base from '../layouts/Base.astro';
-const base = import.meta.env.BASE_URL;
+import Seite from '../components/Seite.astro';
+import site from '../data/site.json';
 ---
-<Base title="Impressum">
-  <main style="padding:120px var(--gutter);max-width:760px;margin:auto">
-    <h1>Impressum</h1>
-    <!-- TODO: Pflichtangaben vom Kunden (Name, Anschrift, E-Mail, USt-IdNr., Register) bzw. Datenschutzerklärung -->
-    <p><a href={base}>← Zurück</a></p>
-  </main>
-</Base>
+<Seite title="Impressum" h1="Impressum" lead="Demo-Seite: Die Firma ist erfunden. Ein echter Betrieb trägt hier seine Pflichtangaben ein.">
+  <h2>Angaben nach § 5 DDG</h2>
+  <p>{site.name} (fiktiv, Demo)<br />{site.address.street}<br />{site.address.zip} {site.address.city}</p>
+  <p>Geschäftsführer: TODO (Kunde)<br />Handelsregister: TODO (Kunde)<br />USt-IdNr.: TODO (Kunde)</p>
+  <h2>Kontakt</h2>
+  <p>Telefon: {site.phone} (Demo-Nummer)<br />E-Mail: {site.email}</p>
+  <h2>Handwerksrolle und Kammer</h2>
+  <p>Eingetragen in die Handwerksrolle der Handwerkskammer Hannover (TODO: Nummer vom Kunden). Berufsbezeichnung: Dachdeckermeister, verliehen in Deutschland.</p>
+  <h2>Berufshaftpflicht</h2>
+  <p>TODO (Kunde): Versicherer und Geltungsbereich.</p>
+  <h2>Bildquellen</h2>
+  <p>Dach-Darstellungen: eigene 3D-Grafik. Luftbilder im Adresswerkzeug: LGLN, DOP20, CC BY 4.0.</p>
+</Seite>

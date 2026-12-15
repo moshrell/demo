@@ -1,18 +1,18 @@
 ---
 // Dach im Schnitt: vorgerenderte Bilder (Blender, _blender/firstlinie/build.py), die Scroll-Position bestimmt das Bild.
-// Eigene Bilder für Hochformat (m_, 540×960) und Querformat (d_, 960×540). Jede Schicht mit ab-Preis, Summe ab läuft mit.
+// Bilder mit transparentem Hintergrund: Hochformat 4:5 (m_, 600×750) für schmale Bildfelder, quadratisch (d_, 900×900) für breite. Wahl nach dem Seitenverhältnis des Bildfeldes. Jede Schicht mit ab-Preis, Summe ab läuft mit.
 import preise from '../data/preise.json';
 const base = import.meta.env.BASE_URL;
 const N = 150;
 // Bildbereiche der Schichten in der Animation (siehe build.py, APPEAR)
-const ranges: Record<string, number> = { abriss: 0, sparren: 2, daemm: 24, folie: 46, latt: 64, ziegel: 92, anschluss: 146 };
+const ranges: Record<string, number> = { abriss: 0, sparren: 12, daemm: 24, folie: 46, latt: 64, ziegel: 92, anschluss: 146 };
 const layers = preise.schichten.map((s) => ({ ...s, f: ranges[s.k] }));
 const fmt = (n: number) => n.toLocaleString('de-DE');
 ---
 <section class="schnitt" id="schnitt" style={`--n:${N}`} aria-labelledby="schnitt-h">
   <div class="stick">
     <div class="bild">
-      <canvas width="540" height="960" data-n={N} data-base={`${base}schnitt/`} role="img"
+      <canvas width="600" height="750" data-n={N} data-fl={preise.beispielFlaeche} data-ger={preise.geruestAb} data-base={`${base}schnitt/`} role="img"
         aria-label="Ein Dach entsteht Schicht für Schicht: Sparren, Dämmung, Unterdeckbahn, Lattung, Ziegel"></canvas>
     </div>
     <div class="text">
@@ -77,8 +77,8 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     const sec = cv.closest<HTMLElement>('.schnitt')!;
     const items = [...sec.querySelectorAll<HTMLLIElement>('.sch li')];
     const sumEl = sec.querySelector<HTMLElement>('[data-sum]')!;
-    const FL = 140, GER = 2500;
-    const wide = matchMedia('(min-width: 860px) and (orientation: landscape)');
+    const FL = +cv.dataset.fl!, GER = +cv.dataset.ger!;
+    const box = cv.parentElement!;
     let set = '', imgs: (HTMLImageElement | null)[] = [], want = 0, shown = -1, k = 0;
     const url = (i: number) => `${cv.dataset.base}${set}${String(i + 1).padStart(4, '0')}.webp`;
     const load = (i: number) => {
@@ -93,14 +93,16 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       const im = nearest(want);
       if (!im) return;
       if (shown === want && im === imgs[want]) return;
+      ctx.clearRect(0, 0, cv!.width, cv!.height);
       ctx.drawImage(im, 0, 0, cv!.width, cv!.height);
       shown = im === imgs[want] ? want : -1;
     }
     const pick = () => {
-      const s = wide.matches ? 'd_' : 'm_';
+      const r = box.getBoundingClientRect();
+      const s = r.height && r.width / r.height < 0.92 ? 'm_' : 'd_';
       if (s === set) return;
       set = s; imgs = Array(N).fill(null); shown = -1; k = 0;
-      if (s === 'd_') { cv.width = 960; cv.height = 540; } else { cv.width = 540; cv.height = 960; }
+      if (s === 'd_') { cv.width = 900; cv.height = 900; } else { cv.width = 600; cv.height = 750; }
       load(0); load(N - 1); idle();
     };
     const order = [...Array(N).keys()].sort((a, b) => (a % 5) - (b % 5) || a - b);
@@ -118,7 +120,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       requestAnimationFrame(draw);
     };
     pick();
-    wide.addEventListener('change', () => { pick(); update(); });
+    new ResizeObserver(() => { pick(); update(); }).observe(box);
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', update);
     update();

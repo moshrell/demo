@@ -1,14 +1,25 @@
 ---
-import Base from '../layouts/Base.astro';
+import Seite from '../components/Seite.astro';
 import DatenschutzForm from '../components/DatenschutzForm.astro';
-const base = import.meta.env.BASE_URL;
+import site from '../data/site.json';
 ---
-<Base title="Datenschutz">
-  <main style="padding:120px var(--gutter);max-width:760px;margin:auto">
-    <h1>Datenschutz</h1>
-    <!-- Formular-Standard: Abschnitt zum Formular (Pflicht, sobald es ein Formular gibt) -->
-    <DatenschutzForm formName="Vorbestell-Formular" />
-    <!-- TODO: Pflichtangaben vom Kunden (Name, Anschrift, E-Mail, USt-IdNr., Register) bzw. Datenschutzerklärung -->
-    <p><a href={base}>← Zurück</a></p>
-  </main>
-</Base>
+<Seite title="Datenschutz" h1="Datenschutz" lead="Demo-Seite einer fiktiven Firma. So sähe die Datenschutzerklärung eines echten Betriebs aus.">
+  <h2>Verantwortlicher</h2>
+  <p>{site.name} (fiktiv, Demo), {site.address.street}, {site.address.zip} {site.address.city}. E-Mail: {site.email}</p>
+
+  <h2>Beim Besuch dieser Seite</h2>
+  <p>Der Webserver speichert technisch notwendige Zugriffsdaten (Datum, Uhrzeit, aufgerufene Seite, Browser, gekürzte IP-Adresse) für höchstens 7 Tage, um die Seite sicher zu betreiben (Art. 6 Abs. 1 lit. f DSGVO). Es gibt keine Cookies, kein Tracking und keine Analyse. Schriften und Bilder liegen auf unserem Server.</p>
+
+  <section id="adresse">
+    <h2>Werkzeug «Ihr Dach per Adresse»</h2>
+    <p>Das Werkzeug arbeitet nur, wenn Sie auf «Suchen» tippen. Dann gehen Daten direkt von Ihrem Browser an diese Stellen (nicht an uns):</p>
+    <ul>
+      <li><strong>Adresssuche:</strong> Ihre Eingabe geht an Photon (komoot GmbH, Potsdam, photon.komoot.io). Antwortet Photon nicht, an Nominatim (OpenStreetMap Foundation, Großbritannien, nominatim.openstreetmap.org). Beide sehen dabei Ihre IP-Adresse.</li>
+      <li><strong>Luftbild und Gebäudeumrisse:</strong> Die Koordinaten des gefundenen Ortes gehen an das Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN, opendata.lgln.niedersachsen.de). Das LGLN sieht Ihre IP-Adresse und den Kartenausschnitt.</li>
+    </ul>
+    <p>Rechtsgrundlage ist Ihre Anfrage (Art. 6 Abs. 1 lit. b DSGVO). Wir selbst speichern weder Adresse noch Ergebnis. Ihre Eingaben bleiben nur im Zwischenspeicher dieses Browser-Tabs (sessionStorage), damit nichts verloren geht, und werden mit dem Schließen des Tabs gelöscht. Wenn Sie danach den Dach-Check anfragen, übernimmt das Formular Dachform, Fläche und Richtpreis.</p>
+    <p>Quellen: Luftbild DOP20 und ALKIS-Gebäude © LGLN, Lizenz CC BY 4.0. Adressdaten © OpenStreetMap-Mitwirkende, ODbL.</p>
+  </section>
+
+  <DatenschutzForm formName="Formulare: Dach-Check, Schadenmeldung, Bewerbung" data="Name, Telefonnummer, E-Mail-Adresse (freiwillig), Nachricht (freiwillig), Ihre Auswahl und gegebenenfalls Dachform, Fläche und Richtpreis aus dem Adresswerkzeug" />
+</Seite>

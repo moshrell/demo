@@ -23,11 +23,11 @@ const nav = [
 
 <style>
   .kopf { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px var(--gutter); padding-top: max(10px, env(safe-area-inset-top)); background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
-  .logo { font: 800 21px/1 var(--head); color: var(--ink); text-decoration: none; display: grid; gap: 3px; letter-spacing: -.01em; }
+  .logo { font: 800 21px/1 var(--head); color: var(--ink); text-decoration: none; display: grid; gap: 3px; letter-spacing: -.01em; min-height: 44px; align-content: center; }
   .logo small { font: 500 12px/1.2 var(--head); color: var(--muted); letter-spacing: 0; }
   .menu { display: none; gap: 26px; }
   .menu a { color: var(--ink); text-decoration: none; font-weight: 500; font-size: 16px; }
-  .call { font: 600 15px/1 var(--head); color: var(--accent-ink); background: var(--accent); padding: 12px 16px; border-radius: var(--radius); text-decoration: none; }
+  .call { font: 600 15px/1 var(--head); color: var(--accent-ink); background: var(--accent); padding: 0 16px; min-height: 44px; display: inline-flex; align-items: center; border-radius: var(--radius); text-decoration: none; }
   .call:active, .leiste a:active { transform: scale(.97); }
   .leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--ink); transform: translateY(110%); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
   .leiste.an { transform: none; }

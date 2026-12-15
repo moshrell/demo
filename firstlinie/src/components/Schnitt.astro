@@ -61,9 +61,11 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     .stick { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); grid-template-rows: 1fr; }
     .text { margin: 0; background: none; padding: 80px var(--gutter) 40px 24px; align-self: center; }
     .sch { gap: 4px; }
-    .sch li { grid-area: auto; opacity: .38; transform: none; padding: 8px 0; border-bottom: 1px solid var(--rule); }
-    .sch li.da { opacity: .75; }
-    .sch li.jetzt { opacity: 1; }
+    .sch li { grid-area: auto; opacity: 1; transform: none; padding: 8px 0; border-bottom: 1px solid var(--rule); color: var(--muted); }
+    .sch li .p { color: var(--muted); font-weight: 500; }
+    .sch li.da { color: var(--ink); }
+    .sch li.da .p, .sch li.jetzt .p { color: var(--accent); font-weight: 700; }
+    .sch li.jetzt { color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); padding-left: 12px; }
     .sch li .w { display: none; min-height: 0; }
     .sch li.jetzt .w { display: block; }
   }

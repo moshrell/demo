@@ -32,3 +32,9 @@ img { max-width: 100%; display: block; }
 html { -webkit-tap-highlight-color: transparent; }
 a, button, label, summary, [role="button"] { touch-action: manipulation; }
 input, select, textarea { font-size: max(16px, 1em); }
+
+/* Fußzeile: Platz für die Leiste unten auf dem Telefon, Links groß genug zum Tippen */
+body > footer { padding: 28px var(--gutter) calc(96px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); }
+body > footer a { color: var(--ink); display: inline-block; padding: 12px 4px; min-height: 44px; }
+body > footer p { margin: 6px 0 0; }
+@media (min-width: 860px) { body > footer { padding-bottom: 32px; } }

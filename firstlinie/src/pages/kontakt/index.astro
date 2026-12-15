@@ -12,10 +12,21 @@ const options = preise.leistungen.map((l) => l.name);
 </Seite>
 <style>.vorher { background: var(--paper-2); padding: 12px 14px; border-left: 3px solid var(--accent); }</style>
 <script>
-  // Übernahme aus «Dach per Adresse» (sessionStorage, ohne Adresse in der URL)
+  // Übernahme aus «Dach per Adresse» (sessionStorage dieses Tabs, keine Adresse in der URL):
+  // Hinweis oben, passende Leistung vorauswählen, Nachricht vorbefüllen (nur wenn noch leer).
   try {
     const d = JSON.parse(sessionStorage.getItem('firstlinie-dach') || 'null');
     const el = document.querySelector<HTMLElement>('[data-adresse-info]');
-    if (d && el) { el.textContent = `Aus «Dach per Adresse»: ${d.form}, ca. ${d.flaeche} m² Dach, Richtwert ab ${d.ab} €.`; el.hidden = false; }
+    if (d && el) {
+      const satz = `${d.arbeit}, ${d.form}, ca. ${d.flaeche} m² Dach, Richtwert ab ${d.ab} €`;
+      el.textContent = `Aus «Dach per Adresse»: ${satz}.`;
+      el.hidden = false;
+      requestAnimationFrame(() => {
+        const opt = [...document.querySelectorAll<HTMLInputElement>('input[name=option]')].find((i) => i.value === d.arbeit);
+        if (opt && !opt.checked) { opt.checked = true; opt.dispatchEvent(new Event('change', { bubbles: true })); }
+        const msg = document.querySelector<HTMLTextAreaElement>('textarea');
+        if (msg && !msg.value.trim()) { msg.value = `Dach per Adresse (${d.adresse}): ${satz}.`; msg.dispatchEvent(new Event('input', { bubbles: true })); }
+      });
+    }
   } catch (e) { console.error('[kontakt] Übernahme', e); }
 </script>

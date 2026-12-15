@@ -33,7 +33,7 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
 const hasPrices = items.length > 0;
 const live = endpoint !== '';
 ---
-<section class="of" aria-labelledby={`${id}-h`}>
+<section class="of" aria-labelledby={`${id}-h`} data-leiste-aus>
   <h2 class="of__title" id={`${id}-h`}>{title}</h2>
   <form class="of__form" id={id} novalidate data-of data-has-prices={hasPrices ? '1' : '0'} data-options-label={optionsLabel} action={live ? `${base}${endpoint}` : undefined} method={live ? 'post' : undefined}>
     {hasPrices && (

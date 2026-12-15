@@ -1,0 +1,74 @@
+---
+// Test: Ziegel Reihe für Reihe, vorgerenderte Bilder, Scroll bestimmt das Bild (vorwärts und rückwärts).
+// Nur Test (noindex), wird gelöscht, sobald der echte Schnitt im Hero sitzt.
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+const N = 60;
+---
+<Base title="Test: Ziegel Reihe für Reihe · Hollweg Bedachungen (Demo)">
+  <main>
+    <section class="seq" style={`--n:${N}`}>
+      <div class="stick">
+        <canvas width="405" height="720" data-n={N} data-src={`${base}test-ziegel/f_`} aria-label="Ziegel werden Reihe für Reihe von der Traufe bis zum First verlegt"></canvas>
+        <p class="hint">Scrollen: die Ziegel werden Reihe für Reihe verlegt. Zurückscrollen nimmt sie wieder ab.</p>
+        <p class="prog"><span data-row>0</span> von 9 Reihen</p>
+      </div>
+    </section>
+    <section class="after"><p>Ende des Tests. Im Demo kommt davor Sparren, Dämmung, Folie und Lattung, jede Schicht mit „ab“-Preis.</p></section>
+  </main>
+</Base>
+
+<style>
+  :global(body) { margin: 0; background: #e9e6e1; color: #1f1a17; font: 16px/1.5 system-ui, sans-serif; }
+  .seq { height: calc(var(--n) * 14px + 100svh); position: relative; }
+  .stick { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; align-content: center; gap: 10px; padding: 0 16px; }
+  canvas { height: min(78svh, calc((100vw - 32px) * 16 / 9)); aspect-ratio: 9 / 16; width: auto; max-width: 100%; display: block; background: #ddd; border-radius: 8px; }
+  .hint, .prog { margin: 0; text-align: center; font-size: 15px; max-width: 34ch; }
+  .prog { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .after { min-height: 60svh; display: grid; place-items: center; padding: 24px; text-align: center; }
+</style>
+
+<script>
+  const cv = document.querySelector<HTMLCanvasElement>('canvas')!;
+  const ctx = cv.getContext('2d')!;
+  const N = +cv.dataset.n!;
+  const src = cv.dataset.src!;
+  const sec = document.querySelector<HTMLElement>('.seq')!;
+  const rowEl = document.querySelector<HTMLElement>('[data-row]')!;
+  const imgs: (HTMLImageElement | null)[] = Array(N).fill(null);
+  let want = 0, shown = -1;
+
+  const load = (i: number) => {
+    if (i < 0 || i >= N || imgs[i]) return;
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = `${src}${String(i + 1).padStart(4, '0')}.webp`;
+    im.onload = () => { if (i === want) draw(); };
+    im.onerror = () => console.error('[test-ziegel] frame', i);
+    imgs[i] = im;
+  };
+  // nächstes geladenes Bild in der Nähe, damit nie ein leerer Canvas erscheint
+  const nearest = (i: number) => { for (let d = 0; d < N; d++) { for (const j of [i - d, i + d]) { const im = imgs[j]; if (im && im.complete && im.naturalWidth) return im; } } return null; };
+  const draw = () => {
+    const im = nearest(want);
+    if (!im || shown === want) return;
+    ctx.drawImage(im, 0, 0, cv.width, cv.height);
+    shown = want;
+  };
+  const onScroll = () => {
+    const r = sec.getBoundingClientRect();
+    const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
+    want = Math.round(p * (N - 1));
+    for (let d = -3; d <= 3; d++) load(want + d);
+    rowEl.textContent = String(Math.min(9, Math.max(0, Math.floor((want - 3) / 5) + 1)));
+    requestAnimationFrame(draw);
+  };
+  load(0); load(N - 1);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  // im Leerlauf den Rest laden (zuerst jedes 4. Bild, dann alle)
+  const rest = [...Array(N).keys()].sort((a, b) => (a % 4) - (b % 4));
+  let k = 0;
+  const idle = () => { for (let n = 0; n < 6 && k < rest.length; n++) load(rest[k++]); if (k < rest.length) setTimeout(idle, 120); };
+  setTimeout(idle, 400);
+</script>

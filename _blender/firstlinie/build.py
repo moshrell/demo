@@ -1,0 +1,173 @@
+"""Dach im Schnitt (Hollweg Bedachungen, Demo firstlinie): Testszene «Ziegel Reihe für Reihe».
+
+Lauf (Cloud, bpy aus pip):  /home/claude/bpyenv/bin/python build.py [still|frames] [breite höhe samples]
+Ziegel-Geometrie kommt aus Sculta (ziegel.sc → ziegel.glb), alles andere wird hier gebaut.
+Schichten treppenförmig abgeschnitten, damit man jede sieht (klassischer Schichtaufbau).
+"""
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Euler, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, 'out')
+mode = sys.argv[1] if len(sys.argv) > 1 else 'still'
+W, H, SPP = (int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (540, 960, 32)
+
+PITCH = math.radians(40)
+BATTEN = 0.34          # Lattabstand
+ROWS = 9
+TILE_W = 0.26          # Deckbreite
+COLS = 8
+FRAMES = 60
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+
+
+def mat(name, rgb, rough=0.6, metal=0.0, sss=0.0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*rgb, 1)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    return m
+
+
+M = {
+    'sparren': mat('Sparren', (0.55, 0.36, 0.20), 0.75),
+    'daemm': mat('Daemmung', (0.86, 0.78, 0.45), 0.9),
+    'alu': mat('Kaschierung', (0.75, 0.76, 0.78), 0.35, 0.8),
+    'folie': mat('Unterdeckbahn', (0.18, 0.30, 0.40), 0.5),
+    'latte': mat('Latte', (0.66, 0.46, 0.28), 0.8),
+    'ziegel': mat('Ton', (0.42, 0.11, 0.05), 0.55),
+    'boden': mat('Boden', (0.93, 0.91, 0.88), 0.9),
+}
+
+roof = bpy.data.objects.new('Dach', None)
+sc.collection.objects.link(roof)
+roof.rotation_euler = Euler((PITCH, 0, 0))  # lokale y = hangaufwärts, z = Normale
+
+
+def box(name, x0, x1, y0, y1, z0, z1, m):
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    o = bpy.context.active_object
+    o.name = name
+    o.scale = ((x1 - x0), (y1 - y0), (z1 - z0))
+    o.location = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+    bpy.ops.object.transform_apply(scale=True)
+    o.data.materials.append(m)
+    bpy.ops.object.modifier_add(type='BEVEL')
+    o.modifiers[-1].width = min(0.004, (z1 - z0) / 4)
+    o.modifiers[-1].segments = 2
+    o.parent = roof
+    return o
+
+
+L = ROWS * BATTEN + 0.4
+# Treppe: jede Schicht endet weiter links (x_max), damit alle sichtbar sind
+XMAX = {'sparren': 1.45, 'daemm': 1.15, 'folie': 0.9, 'konter': 0.9, 'latte': 0.65, 'ziegel': 0.4}
+X0 = -1.15
+for i, x in enumerate([-0.95, -0.2, 0.55, 1.3]):
+    box(f'Sparren{i}', x - 0.04, x + 0.04, -0.1, L, 0, 0.18, M['sparren'])
+box('Daemmung', X0, XMAX['daemm'], -0.1, L, 0.18, 0.34, M['daemm'])
+box('Kaschierung', X0, XMAX['daemm'], -0.1, L, 0.34, 0.342, M['alu'])
+box('Unterdeckbahn', X0, XMAX['folie'], -0.1, L, 0.342, 0.346, M['folie'])
+for i, x in enumerate([-0.95, -0.2, 0.55]):
+    box(f'Konter{i}', x - 0.025, x + 0.025, -0.1, L, 0.346, 0.376, M['latte'])
+for r in range(ROWS + 1):
+    y = 0.05 + r * BATTEN
+    box(f'Latte{r}', X0, XMAX['latte'], y, y + 0.05, 0.376, 0.406, M['latte'])
+
+# Ziegel aus Sculta
+bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'ziegel.glb'))
+src = bpy.context.selected_objects[0]
+src.data.materials.clear()
+src.data.materials.append(M['ziegel'])
+src.hide_render = True
+src.hide_viewport = True
+# glb: Länge entlang +z (nach Import Y-up→Z-up wird z→ -y), Höhe entlang y→z
+tiles = []
+for r in range(ROWS):
+    for c in range(COLS):
+        x = X0 + 0.15 + c * TILE_W
+        if x - TILE_W / 2 > XMAX['ziegel']:
+            continue
+        t = bpy.data.objects.new(f'Z{r}_{c}', src.data)
+        sc.collection.objects.link(t)
+        t.parent = roof
+        # Ziegel liegt auf der Latte, Unterkante (Nase) zeigt hangabwärts, leichte Neigung durch Überdeckung
+        y_top = 0.05 + (r + 1) * BATTEN + 0.03
+        t.rotation_euler = Euler((math.radians(-90 + 4), 0, 0))
+        t.location = Vector((x, y_top, 0.41))
+        tiles.append((r, c, t))
+
+# Animation: Reihe für Reihe von der Traufe nach oben, jeder Ziegel fällt kurz auf seine Latte
+for r, c, t in tiles:
+    f0 = 4 + r * 5 + c * 0.6
+    home = t.location.copy()
+    t.location = home + Vector((0, 0.05, 0.35))
+    t.hide_render = True
+    t.keyframe_insert('location', frame=f0)
+    t.keyframe_insert('hide_render', frame=f0 - 1)
+    t.hide_render = False
+    t.keyframe_insert('hide_render', frame=f0)
+    t.location = home
+    t.keyframe_insert('location', frame=f0 + 6)
+    for fc in t.animation_data.action.layers[0].strips[0].channelbags[0].fcurves if hasattr(t.animation_data.action, 'layers') else t.animation_data.action.fcurves:
+        for k in fc.keyframe_points:
+            k.interpolation = 'CONSTANT' if fc.data_path == 'hide_render' else 'BEZIER'
+            k.easing = 'EASE_OUT'
+
+# Boden, Licht, Kamera
+bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -0.6))
+bpy.context.active_object.data.materials.append(M['boden'])
+sun = bpy.data.lights.new('Sonne', 'SUN')
+sun.energy = 4.5
+sun.angle = math.radians(4)
+so = bpy.data.objects.new('Sonne', sun)
+so.rotation_euler = Euler((math.radians(62), math.radians(0), math.radians(-35)))
+sc.collection.objects.link(so)
+w = bpy.data.worlds.new('Welt')
+w.use_nodes = True
+w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.92, 0.9, 0.87, 1)
+w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.35
+sc.world = w
+
+cam = bpy.data.cameras.new('Kamera')
+cam.lens = 32
+co = bpy.data.objects.new('Kamera', cam)
+sc.collection.objects.link(co)
+co.location = (3.3, -3.1, 0.55)
+target = bpy.data.objects.new('Ziel', None)
+sc.collection.objects.link(target)
+target.location = (0.2, 1.1, 1.15)
+tr = co.constraints.new('TRACK_TO')
+tr.target = target
+tr.track_axis = 'TRACK_NEGATIVE_Z'
+tr.up_axis = 'UP_Y'
+sc.camera = co
+
+sc.render.engine = 'CYCLES'
+sc.cycles.device = 'CPU'
+sc.cycles.samples = SPP
+sc.cycles.use_denoising = True
+sc.render.resolution_x, sc.render.resolution_y = W, H
+sc.render.film_transparent = False
+sc.view_settings.view_transform = 'AgX'
+sc.view_settings.look = 'AgX - Medium High Contrast'
+sc.render.image_settings.file_format = 'JPEG'
+sc.render.image_settings.quality = 88
+sc.frame_start, sc.frame_end = 1, FRAMES
+os.makedirs(OUT, exist_ok=True)
+if mode == 'still':
+    for f in (int(sys.argv[5]) if len(sys.argv) > 5 else FRAMES,):
+        sc.frame_set(f)
+        sc.render.filepath = os.path.join(OUT, f'still_{f:03d}.jpg')
+        bpy.ops.render.render(write_still=True)
+else:
+    sc.render.filepath = os.path.join(OUT, 'f_')
+    bpy.ops.render.render(animation=True)

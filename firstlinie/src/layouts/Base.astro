@@ -32,11 +32,13 @@ const graph = [
   ...(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
 ];
 const ld = { '@context': 'https://schema.org', '@graph': graph };
+import Fuss from '../components/Fuss.astro';
 ---
 <!doctype html>
 <html lang="de">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -55,9 +57,6 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
   <body>
     <script is:inline>try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'&&!location.hash){history.scrollRestoration='manual';scrollTo(0,0);}}catch(e){console.error('[base] scroll',e)}</script>
     <slot />
-    <footer>
-      <a href={`${base}impressum/`}>Impressum</a> · <a href={`${base}datenschutz/`}>Datenschutz</a>
-      {!index && <p>Demo-Seite, alle Angaben fiktiv. <a href="https://kravets-webdesign.de/kontakt/">Eine solche Website für Ihr Unternehmen? Jetzt anfragen</a></p>}
-    </footer>
+    <Fuss />
   </body>
 </html>

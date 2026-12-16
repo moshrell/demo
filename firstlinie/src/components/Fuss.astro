@@ -1,0 +1,50 @@
+---
+// Fußzeile: was man unten sucht (Adresse, Zeiten, Telefon, Notdienst, Seiten), dann Pflichtlinks und Demo-Hinweis.
+import site from '../data/site.json';
+const base = import.meta.env.BASE_URL;
+const seiten = [
+  ['leistungen/', 'Leistungen und Preise'], ['#adresse', 'Dach per Adresse'], ['sturmschaden/', 'Sturmschaden'],
+  ['projekt-live/', 'Ihr Projekt live'], ['karriere/', 'Karriere'], ['kontakt/', 'Dach-Check anfragen'],
+];
+---
+<footer class="fuss">
+  <div class="fuss__raster">
+    <div>
+      <p class="fuss__name">{site.name}</p>
+      <p>{site.address.street}<br />{site.address.zip} {site.address.city}</p>
+      <p>Dachdeckermeister seit {site.seit}, Mitglied der Dachdecker-Innung</p>
+    </div>
+    <div>
+      <p class="fuss__t">Büro</p>
+      <p>Mo bis Fr, 7:00 bis 16:30 Uhr<br /><a href={`tel:${site.phoneHref}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p class="fuss__t">Notdienst, rund um die Uhr</p>
+      <p><a class="fuss__not" href={`tel:${site.notdienstHref}`}>{site.notdienst}</a></p>
+    </div>
+    <nav aria-label="Seiten">
+      <p class="fuss__t">Seiten</p>
+      <ul>{seiten.map(([h, t]) => <li><a href={h.startsWith('#') ? `${base}${h}` : `${base}${h}`}>{t}</a></li>)}</ul>
+    </nav>
+  </div>
+  <div class="fuss__unten">
+    <a href={`${base}impressum/`}>Impressum</a>
+    <a href={`${base}datenschutz/`}>Datenschutz</a>
+    <span>Demo-Seite, Firma und Angaben erfunden. <a href="https://kravets-webdesign.de/kontakt/">Eine solche Website für Ihren Betrieb?</a></span>
+  </div>
+</footer>
+<style>
+  .fuss { background: var(--ink); color: #d9cfc2; padding: 44px var(--gutter) calc(100px + env(safe-area-inset-bottom)); font-size: 15px; line-height: 1.55; }
+  .fuss p { margin: 0 0 12px; }
+  .fuss a { color: #f3eee6; text-underline-offset: 3px; }
+  .fuss__raster { display: grid; gap: 22px; max-width: 1240px; margin: 0 auto; }
+  .fuss__name { font: 800 22px/1.1 var(--head); color: #fff; }
+  .fuss__t { font: 700 13px/1.2 var(--head); letter-spacing: .06em; text-transform: uppercase; color: #bfb3a5; margin: 0 0 6px !important; }
+  .fuss__not { font: 800 20px/1.2 var(--head); color: #ffb199 !important; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+  .fuss ul { list-style: none; margin: 0; padding: 0; display: grid; }
+  .fuss li a { display: inline-block; padding: 9px 0; min-height: 44px; box-sizing: border-box; }
+  .fuss__unten { max-width: 1240px; margin: 26px auto 0; padding-top: 16px; border-top: 1px solid #4a403a; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; font-size: 14px; color: #bfb3a5; }
+  .fuss__unten a { display: inline-block; padding: 10px 0; }
+  @media (min-width: 720px) and (min-height: 560px), (min-width: 1000px) {
+    .fuss { padding-bottom: 40px; }
+    .fuss__raster { grid-template-columns: 1.2fr 1fr 1fr; gap: 40px; }
+  }
+</style>

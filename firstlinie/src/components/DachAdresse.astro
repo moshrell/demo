@@ -62,8 +62,8 @@ const formen = [
       </fieldset>
       <div class="da__neig" data-neig-box>
         <label for="da-neig">Dachneigung <output data-neig-out>40°</output></label>
-        <input id="da-neig" type="range" min="15" max="55" step="5" value="40" data-neig />
-        <p class="da__klein">Unsicher? 40° ist bei Einfamilienhäusern in der Region typisch.</p>
+        <input id="da-neig" type="range" min="10" max="55" step="5" value="40" data-neig />
+        <p class="da__klein" data-form-hint>Unsicher? Beim Satteldach sind hier 40° typisch.</p>
       </div>
       <fieldset data-arbeit-box>
         <legend>Was soll gemacht werden?</legend>
@@ -203,6 +203,15 @@ const formen = [
     const fmt = (n: number) => n.toLocaleString('de-DE');
     const NS = 'http://www.w3.org/2000/svg';
 
+    // Dachform: typische Neigung in der Region und Aufschlag für Arbeit, die die Form mit sich bringt
+    const FORM: Record<string, { neig: number; auf: number; hint: string }> = {
+      sattel: { neig: 40, auf: 0, hint: 'Satteldach: zwei Flächen, am einfachsten zu decken. Unsicher? 40° sind hier typisch.' },
+      walm: { neig: 35, auf: 0.08, hint: 'Walmdach: vier Flächen mit Graten, mehr Zuschnitt und Gratziegel, daher etwa 8 % mehr. Typisch 30 bis 35°.' },
+      pult: { neig: 15, auf: 0, hint: 'Pultdach: eine flache Fläche, kleiner als ein Satteldach. Ziegel brauchen meist mindestens 15 bis 22°, darunter decken wir mit Blech oder Bahn.' },
+      flach: { neig: 3, auf: 0, hint: '' },
+    };
+    let neigBewegt = false;
+    const formHint = $<HTMLElement>('[data-form-hint]');
     let place: Place | null = null;
     let rings: Pt[][] = [];
     let sel = -1;
@@ -251,15 +260,16 @@ const formen = [
       const A = area(r);
       const P = r.reduce((s, p, i) => { const n = r[(i + 1) % r.length]; return s + Math.hypot(n[0] - p[0], n[1] - p[1]); }, 0);
       const steil = form !== 'flach';
+      const auf = FORM[form]?.auf || 0;
       const ue = steil ? 0.5 : 0.2; // Dachüberstand in m
       const grund = A + P * ue + 4 * ue * ue;
       const grad = steil ? Number(neig.value) : 3;
       const flaeche = Math.round(grund / Math.cos((grad * Math.PI) / 180));
       const geruest = steil ? cfg.geruest : 0;
-      const summe = Math.ceil((flaeche * a.m2 + geruest) / 100) * 100;
+      const summe = Math.ceil((flaeche * a.m2 * (1 + auf) + geruest) / 100) * 100;
       fl.textContent = `${fmt(flaeche)} m²`;
       ab.textContent = `ab ${fmt(summe)} €`;
-      rech.textContent = `${fmt(flaeche)} m² × ab ${fmt(a.m2)} €${geruest ? ` + Gerüst ab ${fmt(geruest)} €` : ''}`;
+      rech.textContent = `${fmt(flaeche)} m² × ab ${fmt(a.m2)} €${auf ? ` + ${Math.round(auf * 100)} % für Grate` : ''}${geruest ? ` + Gerüst ab ${fmt(geruest)} €` : ''}`;
       const fn = (root!.querySelector('input[name=form]:checked') as HTMLInputElement).closest('label')!.textContent!.trim();
       try { sessionStorage.setItem('firstlinie-dach', JSON.stringify({ form: fn, arbeit: a.name, flaeche, ab: fmt(summe), adresse: place ? q.value : 'Beispielhaus' })); } catch (e) { console.error('[dach-adresse] übergabe', e); }
     }
@@ -389,10 +399,15 @@ const formen = [
     root.querySelector('[data-bsp]')!.addEventListener('click', () => { beispiel(); arbeit.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); save(); });
     root.addEventListener('change', (e) => {
       const t = e.target as HTMLInputElement;
-      if (t.name === 'form') arbeitenListe();
+      if (t.name === 'form') {
+        arbeitenListe();
+        const fm = FORM[t.value];
+        if (fm && !neigBewegt && t.value !== 'flach') neig.value = String(fm.neig);
+        if (fm) formHint.textContent = fm.hint;
+      }
       rechne(); save();
     });
-    neig.addEventListener('input', () => { rechne(); save(); });
+    neig.addEventListener('input', () => { neigBewegt = true; rechne(); save(); });
     q.addEventListener('input', save);
     cta.addEventListener('click', rechne);
 
@@ -403,7 +418,8 @@ const formen = [
       if (s) {
         q.value = s.q || '';
         if (s.form) { const f = root.querySelector<HTMLInputElement>(`input[name=form][value=${s.form}]`); if (f) f.checked = true; arbeitenListe(); }
-        if (s.neig) neig.value = s.neig;
+        if (s.neig) { neig.value = s.neig; neigBewegt = true; }
+        if (s.form && FORM[s.form]?.hint) formHint.textContent = FORM[s.form].hint;
         if (s.arbeit) { const a = root.querySelector<HTMLInputElement>(`input[name=arbeit][value=${s.arbeit}]`); if (a) a.checked = true; }
         if (s.place) lade_ort(s.place, s.sel);
         else if (s.bsp) beispiel(s.sel);

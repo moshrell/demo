@@ -46,7 +46,7 @@ const set = (n: string) => `${base}img/_opt/${n}-800.webp 800w, ${base}img/_opt/
   .vn__m { position: absolute; top: 10px; background: rgba(31,26,23,.75); color: #fff; font: 600 13px/1 var(--head); padding: 6px 8px; border-radius: 3px; pointer-events: none; }
   .vn__m--l { left: 10px; } .vn__m--r { right: 10px; }
   .vn figcaption { font-size: 15px; margin-top: 8px; color: #3d352f; }
-  @media (min-width: 860px) { .ref { padding: 80px var(--gutter); } .ref__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; } .ref__liste:has(> :only-child) { grid-template-columns: minmax(0, 820px); } }
+  @media (min-width: 720px) and (min-height: 560px), (min-width: 1000px) { .ref { padding: 80px var(--gutter); } .ref__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; } .ref__liste:has(> :only-child) { grid-template-columns: minmax(0, 820px); } }
 </style>
 <script>
   document.querySelectorAll<HTMLElement>('[data-vn]').forEach((fig) => {

@@ -114,7 +114,26 @@ for r in range(ROWS):
         t.rotation_euler = Euler((math.radians(-90 + 4), 0, 0))
         t.location = Vector((x, y_top, 0.412))
         tiles.append((r, c, t))
-        APPEAR.append((t, 92 + r * 5 + c * 0.6))
+        APPEAR.append((t, 92 + r * 4 + c * 0.45))
+
+# Anschlüsse (Bild 132 bis 144): Rinne an der Traufe, Traufblech, Firstziegel oben
+zink = mat('Zink', (0.62, 0.64, 0.66), 0.35, 0.7)
+XZ = XMAX['ziegel']
+# halbrunde Rinne: Zylinder entlang x, oben offen (Boolean mit Quader), hängt unter der Traufe
+bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.085, depth=XZ + 0.05 - X0, location=((X0 + XZ + 0.05) / 2, -0.27, 0.33), rotation=(0, math.pi / 2, 0))
+rinne = bpy.context.active_object; rinne.name = 'Rinne'
+bpy.ops.object.modifier_add(type='SOLIDIFY'); rinne.modifiers[-1].thickness = 0.008
+schnitt = bpy.data.objects.new('RinneSchnitt', bpy.data.meshes.new('rs'))
+bpy.ops.mesh.primitive_cube_add(size=1, location=((X0 + XZ + 0.05) / 2, -0.27, 0.33 + 0.1))
+cut = bpy.context.active_object; cut.scale = (XZ + 0.2 - X0, 0.4, 0.2); cut.hide_render = True; cut.hide_viewport = True
+bpy.context.view_layer.objects.active = rinne
+bpy.ops.object.modifier_add(type='BOOLEAN'); rinne.modifiers[-1].object = cut; rinne.modifiers[-1].operation = 'DIFFERENCE'
+rinne.data.materials.append(zink); rinne.parent = roof
+cut.parent = roof
+APPEAR.append((rinne, 132))
+APPEAR.append((box('Traufblech', X0, XZ + 0.05, -0.19, 0.02, 0.408, 0.413, zink), 136))
+for i, xf in enumerate([X0 + 0.15 + k * 0.33 for k in range(int((XZ - X0) / 0.33) + 1)]):
+    APPEAR.append((box(f'First{i}', xf - 0.16, xf + 0.16, L - 0.12, L + 0.08, 0.44, 0.52, M['ziegel']), 140 + i * 1.2))
 
 # Animation: jedes Teil fällt kurz auf seinen Platz (entlang der Dachnormale), vorher unsichtbar
 def fcurves(o):

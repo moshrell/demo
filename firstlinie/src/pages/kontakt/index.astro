@@ -7,12 +7,18 @@ const base = import.meta.env.BASE_URL;
 const options = preise.leistungen.filter((l) => l.id !== 'check').map((l) => l.name);
 const ids = Object.fromEntries(preise.leistungen.map((l) => [l.id, l.name]));
 ---
-<Seite title="Dach-Check anfragen" h1="Kostenloser Dach-Check" lead="Wir kommen vorbei, sehen uns Ihr Dach an und schicken Ihnen das Angebot innerhalb von 5 Werktagen. Im Umkreis von 25 km um Ronnenberg.">
+<Seite breit title="Anfrage und Dach-Check" h1="Anfrage und kostenloser Dach-Check" lead="Schreiben Sie uns, worum es geht. Für Sanierung, Reparatur oder Dachfenster kommen wir kostenlos vorbei, sehen uns Ihr Dach an und schicken das Angebot innerhalb von 5 Werktagen. Im Umkreis von 25 km um Ronnenberg.">
+  <div class="zwei"><div class="links">
   <p class="vorher" data-adresse-info data-ids={JSON.stringify(ids)} hidden></p>
+  <ol class="ablauf"><li><strong>Anfrage</strong> mit Adresse, Rückruf innerhalb eines Werktags</li><li><strong>Dach-Check vor Ort</strong>, etwa 45 Minuten, kostenlos</li><li><strong>Angebot</strong> schriftlich in 5 Werktagen</li></ol>
+  </div><div class="rechts">
   <OrderForm adresse notePlaceholder="z. B. passende Tage für den Termin, was Ihnen am Dach aufgefallen ist" title="Ihre Anfrage" options={options} optionsLabel="Worum geht es?" submitLabel="Dach-Check anfragen" purpose="meiner Anfrage zum Dach-Check" />
   <p class="hinweis">Lieber telefonieren? <a href={`tel:${site.phoneHref}`}>{site.phone}</a>, {site.openingHours.replace('Mo-Fr', 'Mo bis Fr').replace('-', ' bis ')} Uhr. Bei Sturmschaden: <a href={`${base}sturmschaden/`}>Notdienst rund um die Uhr</a>.</p>
+  </div></div>
 </Seite>
-<style>.vorher { background: var(--paper-2); padding: 12px 14px; border-left: 3px solid var(--accent); }</style>
+<style>.zwei { display: grid; gap: 8px; } .ablauf { padding-left: 1.2em; margin: 0 0 8px; } .ablauf li { margin: 6px 0; }
+@media (min-width: 1000px) { .zwei { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 56px; align-items: start; } .rechts { margin-top: -40px; } }
+.vorher { background: var(--paper-2); padding: 12px 14px; border-left: 3px solid var(--accent); }</style>
 <script>
   // 1) ?leistung=<id> aus «Leistungen»: passende Leistung vorauswählen.
   // 2) Übernahme aus «Dach per Adresse» (sessionStorage dieses Tabs, keine Adresse in der URL):
@@ -40,6 +46,8 @@ const ids = Object.fromEntries(preise.leistungen.map((l) => [l.id, l.name]));
       if (d.adresse && d.adresse !== 'Beispielhaus') fuelle('input[name=adresse]', d.adresse);
       fuelle('textarea', `${d.adresse === 'Beispielhaus' ? 'Beispielhaus' : 'Dach per Adresse'}: ${satz}.`);
       const form = document.querySelector<HTMLFormElement>('form[data-of]');
+      // nach dem Absenden nicht wieder vorbefüllen
+      form?.addEventListener('submit', () => setTimeout(() => { if (form.hidden) { try { sessionStorage.removeItem('firstlinie-dach'); } catch (e) { console.error('[kontakt] aufräumen', e); } } }, 0));
       if (form) form.dataset.extra = JSON.stringify([['Dach', `${d.form}, ca. ${d.flaeche} m²`], ['Richtwert', `ab ${d.ab} €`]]);
     } catch (e) { console.error('[kontakt] Übernahme', e); }
   });

@@ -132,7 +132,7 @@ const formen = [
   .da__neig { margin-bottom: 14px; }
   .da__neig[hidden] { display: none; }
   .da__neig output { color: var(--accent); margin-left: 6px; }
-  .da__neig input { width: 100%; margin-top: 10px; accent-color: var(--accent); height: 28px; }
+  .da__neig input { width: 100%; margin-top: 10px; accent-color: var(--accent); height: 44px; }
   .da__arbeiten { display: grid; gap: 6px; }
   .da__arbeiten :global(.da__arb) { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid #c9bdae; border-radius: var(--radius); background: #fff; cursor: pointer; font: 500 15px/1.25 var(--head) !important; position: relative; }
   .da__arbeiten :global(.da__arb input) { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -148,7 +148,7 @@ const formen = [
   .da__rech { font-size: 13px; color: #cfc4b7; margin-top: 4px !important; }
   .da__erg .da__klein { color: #bfb3a5; }
   .da__kurz, .da__mini { display: none; }
-  @media (max-width: 859px) {
+  @media (max-width: 719px), (max-width: 999px) and (max-height: 559px) {
     /* Telefon: Ergebnis klebt unten im Werkzeug und bleibt beim Wählen sichtbar; die Seitenleiste ist hier ausgeblendet */
     .da__erg { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 -6px 24px rgba(31, 26, 23, .22);
       display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 10px 10px 10px 14px; }
@@ -161,7 +161,7 @@ const formen = [
     .da__kurz { display: inline; }
     .da__mini { display: block; grid-column: 1; font-size: 12px; color: #cfc4b7; margin-top: 2px !important; }
   }
-  @media (min-width: 860px) {
+  @media (min-width: 720px) and (min-height: 560px), (min-width: 1000px) {
     .da { display: grid; grid-template-columns: minmax(0, 1fr); }
   .da__arbeit { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: 'karte wahl' 'karte erg'; column-gap: 40px; align-items: start; }
     .da__karte { grid-area: karte; position: sticky; top: 90px; }

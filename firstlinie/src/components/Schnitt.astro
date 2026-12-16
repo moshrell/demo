@@ -5,7 +5,7 @@ import preise from '../data/preise.json';
 const base = import.meta.env.BASE_URL;
 const N = 150;
 // Bildbereiche der Schichten in der Animation (siehe build.py, APPEAR)
-const ranges: Record<string, number> = { abriss: 0, sparren: 12, daemm: 24, folie: 46, latt: 64, ziegel: 92, anschluss: 146 };
+const ranges: Record<string, number> = { abriss: 0, sparren: 12, daemm: 24, folie: 46, latt: 64, ziegel: 92, anschluss: 132 };
 const layers = preise.schichten.map((s) => ({ ...s, f: ranges[s.k] }));
 const fmt = (n: number) => n.toLocaleString('de-DE');
 ---
@@ -27,8 +27,9 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
           </li>
         ))}
       </ol>
+      <p class="detail" data-detail aria-hidden="true">{layers[0].was}</p>
       <div class="summe" aria-live="polite">
-        <span>Beispiel: {preise.beispielFlaeche} m² Dach, mit Gerüst</span>
+        <span>{preise.beispielFlaeche} m² mit Gerüst</span>
         <strong>ab <b data-sum>{fmt(preise.geruestAb)}</b> €</strong>
       </div>
     </div>
@@ -52,14 +53,16 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   .p { font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .w { grid-column: 1 / -1; font-size: 15px; color: var(--muted); line-height: 1.45; margin-top: 2px; min-height: 4.35em; }
   .summe { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 2px solid var(--ink); margin-top: 10px; padding-top: 8px; font-size: 14px; }
-  .summe strong { font: 800 24px/1 var(--head); color: var(--accent); white-space: nowrap; }
+  .summe span { white-space: nowrap; }
+  .summe strong { font: 800 24px/1 var(--head); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .detail { display: none; }
   .fuss { margin: 0 auto; padding: 18px var(--gutter) 40px; max-width: 900px; font-size: 14px; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .sch li { transition: none; } }
 
   /* Tablet/PC: Bild links groß, Liste rechts komplett sichtbar, aktuelle Schicht hervorgehoben */
-  @media (min-width: 860px) {
+  @media (min-width: 720px) and (min-height: 560px), (min-width: 1000px) {
     .stick { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); grid-template-rows: 1fr; }
-    .text { margin: 0; background: none; padding: 80px var(--gutter) 40px 24px; align-self: center; }
+    .text { margin: 0; background: none; padding: max(96px, 14svh) var(--gutter) 40px 24px; align-self: start; }
     .sch { gap: 4px; }
     .sch li { grid-area: auto; opacity: 1; transform: none; padding: 8px 0; border-bottom: 1px solid var(--rule); color: var(--muted); }
     .sch li .p { color: var(--muted); font-weight: 500; }
@@ -67,7 +70,8 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     .sch li.da .p, .sch li.jetzt .p { color: var(--accent); font-weight: 700; }
     .sch li.jetzt { color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); padding-left: 12px; }
     .sch li .w { display: none; min-height: 0; }
-    .sch li.jetzt .w { display: block; }
+    .sch li.jetzt .w { display: none; }
+    .detail { display: block; min-height: 4.8em; margin: 12px 0 0; font-size: 15px; color: #3d352f; }
   }
 </style>
 
@@ -81,6 +85,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     const sumEl = sec.querySelector<HTMLElement>('[data-sum]')!;
     const FL = +cv.dataset.fl!, GER = +cv.dataset.ger!;
     const box = cv.parentElement!;
+    const detail = document.querySelector<HTMLElement>('[data-detail]');
     let set = '', imgs: (HTMLImageElement | null)[] = [], want = 0, shown = -1, k = 0;
     const url = (i: number) => `${cv.dataset.base}${set}${String(i + 1).padStart(4, '0')}.webp`;
     const load = (i: number) => {
@@ -118,6 +123,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       let cur = 0, perM2 = 0;
       items.forEach((li, i) => { if (want >= +li.dataset.f!) { cur = i; perM2 += +li.dataset.ab!; } });
       items.forEach((li, i) => { li.classList.toggle('jetzt', i === cur); li.classList.toggle('da', i < cur); });
+      if (detail && items[cur]) detail.textContent = items[cur].querySelector('.w')?.textContent || '';
       sumEl.textContent = (Math.round((perM2 * FL + GER) / 100) * 100).toLocaleString('de-DE');
       requestAnimationFrame(draw);
     };

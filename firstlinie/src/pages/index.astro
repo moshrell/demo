@@ -38,7 +38,7 @@ const ablauf = [
         <ul class="vertrauen">
           <li>Meisterbetrieb seit {site.seit}</li>
           <li>Mitglied der Dachdecker-Innung</li>
-          <li>5 Jahre Gewährleistung</li>
+          <li>Notdienst rund um die Uhr</li>
         </ul>
       </div>
       <figure class="cut" aria-label="Dach im Schnitt: Sparren, Dämmung, Unterdeckbahn, Lattung, Ziegel">
@@ -123,7 +123,7 @@ const ablauf = [
 
 <style>
   .hero { padding: 10px var(--gutter) 28px; display: flex; flex-direction: column; }
-  h1 { font: 800 clamp(28px, 7.6vw, 64px)/1.04 var(--head); margin: 6px 0 12px; letter-spacing: -.018em; }
+  h1 { font: 800 min(clamp(28px, 7.6vw, 64px), 6svh + 8px)/1.04 var(--head); margin: 6px 0 12px; letter-spacing: -.018em; }
   .hero__txt p { font-size: 17px; margin: 0 0 18px; max-width: 46ch; color: #3d352f; }
   .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
   .btn { display: inline-block; font: 600 16px/1 var(--head); padding: 15px 18px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); text-decoration: none; }
@@ -143,7 +143,7 @@ const ablauf = [
   @keyframes drop { to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .draw { animation: none; stroke-dashoffset: 0; } .l { animation: none; opacity: 1; transform: none; } }
   figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 10px; font-size: 14px; color: var(--muted); }
-  figcaption strong { font: 800 24px/1 var(--head); color: var(--accent); white-space: nowrap; }
+  figcaption strong { font: 800 24px/1 var(--head); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
   section:not(.hero) h2 { font: 800 clamp(26px, 6.6vw, 44px)/1.08 var(--head); margin: 0 0 10px; letter-spacing: -.01em; }
   .adresse, .leist, .ablauf, .wir, .schluss { padding: 48px var(--gutter); }
@@ -173,7 +173,7 @@ const ablauf = [
 
   @media (hover: hover) and (pointer: fine) { .leist a:hover .ln { color: var(--accent); } .btn:hover { filter: brightness(1.08); } }
 
-  @media (min-width: 860px) {
+  @media (min-width: 720px) and (min-height: 560px), (min-width: 1000px) {
     .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 5vw; align-items: center; min-height: calc(100svh - 70px); padding-top: 0; padding-bottom: 0; }
     .cut { margin: 0; order: 2; }
     .cut svg { max-height: none; }
@@ -185,6 +185,14 @@ const ablauf = [
     .adresse, .leist, .ablauf, .wir, .schluss, .sturm { padding-top: 80px; padding-bottom: 80px; }
     .wir { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: center; }
   }
+  /* Tablet hochkant: erster Bildschirm einspaltig, Zeichnung oben breit, Überschrift lesbar */
+  @media (min-width: 720px) and (max-width: 999px) and (orientation: portrait) {
+    .hero { display: flex; flex-direction: column; min-height: 0; }
+    .cut { order: -1; margin: 0 0 8px; }
+    .cut svg { max-height: 34svh; }
+    h1 { font-size: clamp(40px, 6.4vw, 56px); max-width: 18ch; }
+  }
+  @media (min-width: 720px) and (max-width: 1099px) { .leist ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 
 <script>
@@ -195,10 +203,10 @@ const ablauf = [
     const t0 = performance.now() + 900;
     const step = (now: number) => {
       const k = Math.max(0, Math.min(1, (now - t0) / 1600));
-      el.textContent = (Math.round(T * (1 - (1 - k) ** 3) / 100) * 100).toLocaleString('de-DE');
+      el.textContent = (Math.round(T * (0.6 + 0.4 * (1 - (1 - k) ** 3)) / 100) * 100).toLocaleString('de-DE');
       if (k < 1) requestAnimationFrame(step);
     };
-    el.textContent = '0';
+    el.textContent = (Math.round(T * 0.6 / 100) * 100).toLocaleString('de-DE');
     requestAnimationFrame(step);
   }
 </script>

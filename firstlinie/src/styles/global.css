@@ -45,3 +45,6 @@ body > footer p { margin: 6px 0 0; }
 /* Autofill nie farbig hervorheben */
 input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px #fff inset; box-shadow: 0 0 0 1000px #fff inset; -webkit-text-fill-color: var(--ink); transition: background-color 9999s; }
 a { color: var(--accent); }
+
+/* Anker nicht unter der klebenden Kopfzeile */
+[id] { scroll-margin-top: 76px; }

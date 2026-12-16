@@ -11,7 +11,7 @@ const stellen = [
 ];
 const gut = ['Feierabend um 16:30 Uhr, freitags früher', 'Einsätze im Umkreis von ca. 25 km, kaum Montage auswärts', 'Arbeitskleidung und Werkzeug von uns', 'Geselle ab 19,50 € pro Stunde, Helfer ab 15,50 € (über Mindestlohn), dazu Weihnachtsgeld'];
 ---
-<Seite title="Karriere" h1="Arbeiten bei Hollweg" lead={`${site.team} Leute, Meisterbetrieb seit ${site.seit}. Wir suchen Verstärkung für unsere Kolonnen.`}>
+<Seite breit title="Karriere" h1="Arbeiten bei Hollweg" lead={`${site.team} Leute, Meisterbetrieb seit ${site.seit}. Wir suchen Verstärkung für unsere Kolonnen.`}>
   <Foto datei="karriere.jpg" ratio="3/4" class="seitenfoto hoch" alt="Geselle zeigt einem Azubi, wie man einen Ziegel mit Sturmklammer befestigt" />
   <div class="st">{stellen.map((s) => <article><h2>{s.t}</h2><p>{s.d}</p></article>)}</div>
   <h2>Was Sie bei uns haben</h2>
@@ -21,5 +21,5 @@ const gut = ['Feierabend um 16:30 Uhr, freitags früher', 'Einsätze im Umkreis 
 <style>
   .st article { border-top: 1px solid var(--rule); }
   .st h2 { margin-top: 16px !important; }
-  @media (min-width: 860px) { .st { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
+  @media (min-width: 720px) and (min-height: 560px), (min-width: 1000px) { .st { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
 </style>

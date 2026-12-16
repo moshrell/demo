@@ -35,6 +35,7 @@ const {
   fotos = false,
   notePlaceholder = 'z. B. Wunschtermin, Hinweise, Fragen',
   art = 'Anfrage',
+  vorwahl = false, // erste Option vorauswählen? Nein: sonst schickt man unbemerkt eine falsche Auswahl
 } = Astro.props;
 const artArtikel = art === 'Anfrage' || art === 'Meldung' || art === 'Bewerbung' ? 'Ihre' : 'Ihr';
 const base = import.meta.env.BASE_URL;
@@ -68,9 +69,10 @@ const live = endpoint !== '';
         <legend>{optionsLabel}</legend>
         <div class="of__chips">
           {options.map((o, i) => (
-            <label class="of__chip"><input type="radio" name="option" value={o} checked={i === 0} /><span>{o}</span></label>
+            <label class="of__chip"><input type="radio" name="option" value={o} checked={vorwahl && i === 0} aria-describedby={i === 0 ? `${id}-err-opt` : undefined} /><span>{o}</span></label>
           ))}
         </div>
+        <p class="of__err" id={`${id}-err-opt`} hidden>Bitte wählen Sie aus, worum es geht.</p>
       </fieldset>
     )}
 
@@ -105,7 +107,7 @@ const live = endpoint !== '';
       {fotos && (
         <div class="of__field">
           <label for={`${id}-fotos`}>Fotos <span class="of__opt">(optional, bis zu 3)</span></label>
-          <input id={`${id}-fotos`} name="fotos" type="file" accept="image/*" multiple aria-describedby={`${id}-err-fotos ${id}-hint-fotos`} />
+          <input id={`${id}-fotos`} name="fotos" type="file" accept="image/*" multiple aria-describedby={`${id}-err-fotos`} />
           <p class="of__hint" id={`${id}-hint-fotos`}>{live ? 'Fotos vom Schaden helfen uns, das richtige Material mitzubringen.' : 'Demo: Fotos werden nicht hochgeladen.'}</p>
           <p class="of__err" id={`${id}-err-fotos`} hidden>Bitte höchstens 3 Fotos auswählen.</p>
         </div>
@@ -115,7 +117,7 @@ const live = endpoint !== '';
     <div class="of__consent">
       <label class="of__check">
         <input type="checkbox" name="privacy" required aria-describedby={`${id}-err-privacy`} />
-        <span>Ich bin einverstanden, dass {site.name} meine Angaben (Name, Telefon{adresse ? ', Adresse' : ''}, E-Mail, Nachricht{fotos ? ', Fotos' : ''}) zur Bearbeitung {purpose} verwendet. <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Hinweise zum Datenschutz</a></span>
+        <span>{site.name} darf meine Angaben (Name, Telefon{adresse ? ', Adresse' : ''}, E-Mail, Nachricht{fotos ? ', Fotos' : ''}) zur Bearbeitung {purpose} verwenden. Die <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Hinweise zum Datenschutz</a> habe ich gelesen.</span>
       </label>
       <p class="of__err" id={`${id}-err-privacy`} hidden>Bitte stimmen Sie zu, sonst können wir {artArtikel} {art} nicht bearbeiten.</p>
     </div>
@@ -128,7 +130,7 @@ const live = endpoint !== '';
       </>
     )}
     <p class="of__err" data-send-err role="alert" hidden></p>
-    <div class="of__bar">
+    <div class:list={['of__bar', { 'of__bar--fest': !hasPrices }]}>
       {hasPrices ? (
         <p class="of__total"><span data-count>Noch nichts gewählt</span><span>Summe <strong data-total>{euro(0)}</strong></span></p>
       ) : (
@@ -188,6 +190,7 @@ const live = endpoint !== '';
   .of__check input { width: 1.4rem; height: 1.4rem; margin: 0.1rem 0 0; accent-color: var(--accent); }
   .of__check input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .of__check.is-invalid span { color: var(--alert); }
+  .of__bar--fest { position: static !important; }
   .of__bar { position: sticky; bottom: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); padding: var(--space-smd) 0; padding-bottom: max(var(--space-smd), env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--ink); }
   .of__total { display: grid; gap: 0.125rem; margin: 0; min-width: 0; font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
   .of__total strong { font-size: 1.5rem; margin-left: var(--space-xs); }
@@ -199,7 +202,7 @@ const live = endpoint !== '';
   .of__done dl { margin: 0; display: grid; gap: 0; }
   .of__done dl > div { display: flex; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
   .of__done dt { color: var(--muted); }
-  .of__done dd { margin: 0; text-align: right; }
+  .of__done dd { margin: 0; text-align: right; overflow-wrap: anywhere; white-space: pre-line; }
   .of__sum { font-weight: 700; }
   .of__demo { margin: var(--space-md) 0 0; font-size: var(--text-sm); color: var(--muted); }
   @media (max-width: 30rem) { .of__bar { flex-wrap: wrap; } .of__btn { flex: 1 1 100%; } }
@@ -251,12 +254,15 @@ const live = endpoint !== '';
     qty.forEach((i) => i.addEventListener('input', update));
     ['name', 'tel', 'email'].forEach((n) => field(n).addEventListener('input', () => err(field(n), false)));
     field('privacy').addEventListener('change', () => err(field('privacy'), false));
+    form.querySelectorAll<HTMLInputElement>('input[name=option]').forEach((o) => o.addEventListener('change', () => { const f = form.querySelector<HTMLInputElement>('input[name=option]'); if (f) err(f, false); }));
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const name = field('name'), tel = field('tel'), mail = field('email'), priv = field('privacy');
       const bad: HTMLInputElement[] = [];
       const check = (i: HTMLInputElement, ok: boolean) => { err(i, !ok); if (!ok) bad.push(i); };
+      const opt0 = form.querySelector<HTMLInputElement>('input[name=option]');
+      if (opt0) check(opt0, !!form.querySelector('input[name=option]:checked'));
       check(name, name.value.trim().length > 1);
       check(tel, tel.value.replace(/\D/g, '').length >= 6);
       check(mail, mail.value.trim() === '' || mail.checkValidity());
@@ -283,7 +289,10 @@ const live = endpoint !== '';
       try { (JSON.parse(form.dataset.extra || '[]') as [string, string][]).forEach(([k, v]) => rows.push([k, v, k.startsWith('Richt')])); } catch (error) { console.error('[OrderForm] extra', error); }
       rows.push(['Name', name.value.trim()], ['Telefon', tel.value.trim()]);
       if (adr) rows.push(['Adresse', adr.value.trim()]);
+      if (mail.value.trim()) rows.push(['E-Mail', mail.value.trim()]);
       if (fot && fot.files?.length) rows.push(['Fotos', `${fot.files.length} ausgewählt`]);
+      const nachricht = form.querySelector<HTMLTextAreaElement>('textarea');
+      if (nachricht?.value.trim()) rows.push(['Nachricht', nachricht.value.trim()]);
       const show = () => {
         list.replaceChildren(...rows.map(([k, v, strong]) => {
           const d = document.createElement('div');

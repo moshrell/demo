@@ -2,6 +2,8 @@
 // Kopfzeile: Logo, Menü (ab Tablet sichtbar), Anrufen immer sichtbar. Unten auf dem Telefon: Leiste Dach-Check + Anrufen.
 import site from '../data/site.json';
 const base = import.meta.env.BASE_URL;
+// notruf: auf der Sturmschaden-Seite ruft die Leiste unten den Notdienst an (24 h), nicht das Büro
+const { notruf = false } = Astro.props;
 const nav = [
   { href: 'leistungen/', t: 'Leistungen' },
   { href: '#adresse', t: 'Dach per Adresse' },
@@ -27,8 +29,14 @@ const nav = [
   </div>
 </header>
 <div class="leiste" data-leiste>
-  <a class="l-check" href={`${base}kontakt/`}>Kostenloser Dach-Check</a>
-  <a class="l-call" href={`tel:${site.phoneHref}`} aria-label={`Anrufen: ${site.phone}`}>Anrufen</a>
+  {notruf ? (
+    <a class="l-check" href={`tel:${site.notdienstHref}`}>Notdienst anrufen, 24 h</a>
+  ) : (
+    <>
+      <a class="l-check" href={`${base}kontakt/`}>Kostenloser Dach-Check</a>
+      <a class="l-call" href={`tel:${site.phoneHref}`} aria-label={`Anrufen: ${site.phone}`}>Anrufen</a>
+    </>
+  )}
 </div>
 
 <style>
@@ -47,7 +55,7 @@ const nav = [
   .mob[open] .strich { background: transparent; }
   .mob[open] .strich::before { transform: translateY(6px) rotate(45deg); }
   .mob[open] .strich::after { transform: translateY(-6px) rotate(-45deg); }
-  .mob nav { position: absolute; left: 0; right: 0; top: 100%; background: var(--paper); border-bottom: 1px solid var(--rule); box-shadow: 0 12px 24px rgba(31, 26, 23, .12); padding: 6px var(--gutter) 14px; display: grid; }
+  .mob nav { position: absolute; left: 0; right: 0; top: 100%; background: var(--paper); border-bottom: 1px solid var(--rule); box-shadow: 0 12px 24px rgba(31, 26, 23, .12); padding: 6px var(--gutter) 14px; display: grid; max-height: calc(100dvh - 64px); overflow-y: auto; overscroll-behavior: contain; }
   .mob nav a { color: var(--ink); text-decoration: none; font: 600 18px/1.2 var(--head); padding: 13px 0; border-bottom: 1px solid var(--rule); }
   .mob nav a:last-child { border-bottom: 0; color: var(--accent); }
   .menu a { color: var(--ink); text-decoration: none; font-weight: 500; font-size: 16px; }
@@ -55,6 +63,7 @@ const nav = [
   .call:active, .leiste a:active { transform: scale(.97); }
   .leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--ink); transform: translateY(110%); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
   .leiste.an { transform: none; }
+  .leiste a:only-child { grid-column: 1 / -1; }
   .leiste a { font: 600 16px/1 var(--head); text-decoration: none; text-align: center; padding: 15px 14px; border-radius: var(--radius); }
   .l-check { background: var(--accent); color: var(--accent-ink); }
   .l-call { background: #fff; color: var(--ink); }

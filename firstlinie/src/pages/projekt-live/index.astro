@@ -14,8 +14,8 @@ const tage = [
 const heute = 3; // Index in tage: «Stand heute» im Beispiel
 const pad = (n: number) => String(n).padStart(4, '0');
 ---
-<Seite title="Ihr Projekt live" h1="Ihr Projekt live" lead="Während wir an Ihrem Dach arbeiten, sehen Sie jeden Abend hier, was geschafft ist und was als Nächstes kommt. Mit Fotos, ohne Anruf und ohne Warten.">
-  <p class="bsp">Beispielprojekt: Dachsanierung mit Dämmung, Einfamilienhaus, 140 m² Dach. Ihr eigener Link kommt mit der Auftragsbestätigung.</p>
+<Seite title="Ihr Projekt live" h1="Ihr Projekt live" lead="Während wir an Ihrem Dach arbeiten, sehen Sie hier nach jedem Arbeitstag, was geschafft ist und was als Nächstes kommt. Mit Fotos, ohne Anruf und ohne Warten.">
+  <p class="bsp">Beispielprojekt: Dachsanierung mit Dämmung, Einfamilienhaus, 140 m² Dach. Ihr eigener Link kommt mit der Auftragsbestätigung. Hier ein Auszug: jeder zweite Arbeitstag.</p>
 
   <div class="live" data-live-p>
     <figure class="foto">
@@ -72,7 +72,7 @@ const pad = (n: number) => String(n).padStart(4, '0');
   .naechst p { margin: 0 0 6px; font-size: 15px; }
   .naechst p:last-child { margin: 0; }
   .naechst a { color: #ffb199; }
-  @media (min-width: 860px) {
+  @media (min-width: 720px) and (min-height: 560px), (min-width: 1000px) {
     .live { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
     .foto { position: sticky; top: 90px; }
   }
@@ -91,7 +91,7 @@ const pad = (n: number) => String(n).padStart(4, '0');
       neu.onerror = () => { img.classList.remove('weg'); console.error('[projekt-live] Bild fehlt', neu.src); };
       neu.src = b.dataset.src!;
       cap.textContent = `Tag ${b.dataset.tag} von 12 · ${b.dataset.datum}`;
-      if (matchMedia('(max-width: 859px)').matches) img.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (matchMedia("(max-width: 719px), (max-width: 999px) and (max-height: 559px)").matches) img.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }));
   }
 </script>

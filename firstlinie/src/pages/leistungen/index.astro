@@ -12,7 +12,7 @@ const base = import.meta.env.BASE_URL;
         <h2>{l.name}</h2>
         <p class="ab">{l.ab}<span>{l.dauer}</span></p>
         <p>{l.text}</p>
-        <a class="btn" href={`${base}kontakt/`}>Dach-Check anfragen</a>
+        <a class="btn" href={l.id === 'check' ? `${base}kontakt/` : `${base}kontakt/?leistung=${l.id}`}>{l.id === 'abo' ? 'Dach-Abo anfragen' : 'Dach-Check anfragen'}</a>
       </article>
     ))}
   </div>

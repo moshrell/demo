@@ -14,7 +14,17 @@ const nav = [
   <nav class="menu" aria-label="Hauptmenü">
     {nav.map((n) => <a href={n.href.startsWith('#') ? `${base}${n.href}` : `${base}${n.href}`}>{n.t}</a>)}
   </nav>
-  <a class="call" href={`tel:${site.phoneHref}`}>Anrufen</a>
+  <div class="rechts">
+    <a class="check" href={`${base}kontakt/`}>Dach-Check</a>
+    <a class="call" href={`tel:${site.phoneHref}`}>Anrufen</a>
+    <details class="mob" data-mob>
+      <summary aria-label="Menü"><span class="strich" aria-hidden="true"></span></summary>
+      <nav aria-label="Menü">
+        {[...nav, { href: 'projekt-live/', t: 'Ihr Projekt live' }, { href: 'kontakt/', t: 'Kostenloser Dach-Check' }].map((n) => <a href={`${base}${n.href}`}>{n.t}</a>)}
+        <a href={`tel:${site.notdienstHref}`}>Notdienst 24 h: {site.notdienst}</a>
+      </nav>
+    </details>
+  </div>
 </header>
 <div class="leiste" data-leiste>
   <a class="l-check" href={`${base}kontakt/`}>Kostenloser Dach-Check</a>
@@ -26,6 +36,20 @@ const nav = [
   .logo { font: 800 21px/1 var(--head); color: var(--ink); text-decoration: none; display: grid; gap: 3px; letter-spacing: -.01em; min-height: 44px; align-content: center; }
   .logo small { font: 500 12px/1.2 var(--head); color: var(--muted); letter-spacing: 0; }
   .menu { display: none; gap: 26px; }
+  .rechts { display: flex; align-items: center; gap: 8px; }
+  .check { display: none; font: 600 15px/1 var(--head); color: var(--ink); text-decoration: none; padding: 0 14px; min-height: 44px; align-items: center; border-radius: var(--radius); box-shadow: inset 0 0 0 2px var(--ink); }
+  .mob summary { list-style: none; cursor: pointer; min-height: 44px; min-width: 44px; display: grid; place-items: center; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--rule); }
+  .mob summary::-webkit-details-marker { display: none; }
+  .mob .strich, .mob .strich::before, .mob .strich::after { display: block; width: 18px; height: 2px; background: var(--ink); position: relative; transition: transform .2s; }
+  .mob .strich::before, .mob .strich::after { content: ''; position: absolute; left: 0; }
+  .mob .strich::before { top: -6px; } .mob .strich::after { top: 6px; }
+  .mob:not([open]) nav { display: none; }
+  .mob[open] .strich { background: transparent; }
+  .mob[open] .strich::before { transform: translateY(6px) rotate(45deg); }
+  .mob[open] .strich::after { transform: translateY(-6px) rotate(-45deg); }
+  .mob nav { position: absolute; left: 0; right: 0; top: 100%; background: var(--paper); border-bottom: 1px solid var(--rule); box-shadow: 0 12px 24px rgba(31, 26, 23, .12); padding: 6px var(--gutter) 14px; display: grid; }
+  .mob nav a { color: var(--ink); text-decoration: none; font: 600 18px/1.2 var(--head); padding: 13px 0; border-bottom: 1px solid var(--rule); }
+  .mob nav a:last-child { border-bottom: 0; color: var(--accent); }
   .menu a { color: var(--ink); text-decoration: none; font-weight: 500; font-size: 16px; }
   .call { font: 600 15px/1 var(--head); color: var(--accent-ink); background: var(--accent); padding: 0 16px; min-height: 44px; display: inline-flex; align-items: center; border-radius: var(--radius); text-decoration: none; }
   .call:active, .leiste a:active { transform: scale(.97); }
@@ -35,11 +59,19 @@ const nav = [
   .l-check { background: var(--accent); color: var(--accent-ink); }
   .l-call { background: #fff; color: var(--ink); }
   @media (hover: hover) and (pointer: fine) { .menu a:hover { color: var(--accent); } }
-  @media (min-width: 860px) { .menu { display: flex; } .leiste { display: none; } }
+  @media (min-width: 860px) { .menu { display: flex; } .leiste, .mob { display: none; } .check { display: inline-flex; } }
   @media (prefers-reduced-motion: reduce) { .leiste { transition: none; } }
 </style>
 
 <script>
+  // Menü schließen: nach Tipp auf einen Link (auch Anker auf derselben Seite), außerhalb oder mit Esc
+  const mob = document.querySelector<HTMLDetailsElement>('[data-mob]');
+  if (mob) {
+    mob.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => { mob.open = false; }));
+    document.addEventListener('click', (e) => { if (mob.open && !mob.contains(e.target as Node)) mob.open = false; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mob.open) { mob.open = false; mob.querySelector('summary')?.focus(); } });
+  }
+
   // Leiste erst zeigen, wenn die Knöpfe des ersten Bildschirms weg sind.
   // Bereiche mit eigener Anfrage-Leiste ([data-leiste-aus], z. B. Dach per Adresse) blenden sie aus.
   const leiste = document.querySelector<HTMLElement>('[data-leiste]');

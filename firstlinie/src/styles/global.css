@@ -1,3 +1,6 @@
+/* Schibsted Grotesk hat sehr breite Punkte und Doppelpunkte («38 . 200 €»). Nur diese Zeichen kommen aus der Systemschrift. */
+@font-face { font-family: 'Punkt'; src: local('Roboto'), local('Helvetica Neue'), local('Helvetica'), local('Arial'), local('Liberation Sans'), local('DejaVu Sans'); unicode-range: U+002C, U+002E, U+003A; }
+@font-face { font-family: 'Punkt'; font-weight: 700 800; src: local('Roboto Bold'), local('HelveticaNeue-Bold'), local('Helvetica Bold'), local('Arial Bold'), local('Liberation Sans Bold'), local('DejaVu Sans Bold'); unicode-range: U+002C, U+002E, U+003A; }
 :root {
   /* Palette A «Ziegel» (Entscheidung Stepan 15.12.2026): gebrannter Ton auf Kalkstein */
   --ink: #1f1a17;
@@ -7,7 +10,7 @@
   --accent-ink: #fff;
   --zinc: #8f9aa3;
   --wood: #c8955c; --ins: #e8d27a; --foil: #3f6f8f; --batten: #8a5a33; --tile: #b5482d;
-  --head: 'Schibsted Grotesk', system-ui, sans-serif;
+  --head: 'Punkt', 'Schibsted Grotesk', system-ui, sans-serif;
   --gutter: clamp(20px, 5vw, 72px);
   /* Formular-Standard (OrderForm.astro): beim Projektstart an das Design anpassen */
   --muted: #5e554d;
@@ -38,3 +41,7 @@ body > footer { padding: 28px var(--gutter) calc(96px + env(safe-area-inset-bott
 body > footer a { color: var(--ink); display: inline-block; padding: 12px 4px; min-height: 44px; }
 body > footer p { margin: 6px 0 0; }
 @media (min-width: 860px) { body > footer { padding-bottom: 32px; } }
+
+/* Autofill nie farbig hervorheben */
+input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px #fff inset; box-shadow: 0 0 0 1000px #fff inset; -webkit-text-fill-color: var(--ink); transition: background-color 9999s; }
+a { color: var(--accent); }

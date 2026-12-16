@@ -50,6 +50,7 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     {graph.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+      <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
   </head>
   <body>
     <script is:inline>try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'&&!location.hash){history.scrollRestoration='manual';scrollTo(0,0);}}catch(e){console.error('[base] scroll',e)}</script>

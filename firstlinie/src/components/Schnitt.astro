@@ -34,7 +34,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     </div>
   </div>
 </section>
-<p class="fuss">Richtwerte ab, inkl. 19 % MwSt. Teurer wird es zum Beispiel bei {preise.teurer.join(', ')}. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.</p>
+<p class="fuss">Richtwerte ab, inkl. 19 % MwSt. Was es teurer machen kann: {preise.teurer.join(', ')}. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.</p>
 
 <style>
   .schnitt { height: calc(var(--n) * 11px + 100svh); position: relative; }
@@ -52,7 +52,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   .p { font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .w { grid-column: 1 / -1; font-size: 15px; color: var(--muted); line-height: 1.45; margin-top: 2px; min-height: 4.35em; }
   .summe { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 2px solid var(--ink); margin-top: 10px; padding-top: 8px; font-size: 14px; }
-  .summe strong { font: 800 24px/1 var(--head); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .summe strong { font: 800 24px/1 var(--head); color: var(--accent); white-space: nowrap; }
   .fuss { margin: 0 auto; padding: 18px var(--gutter) 40px; max-width: 900px; font-size: 14px; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .sch li { transition: none; } }
 

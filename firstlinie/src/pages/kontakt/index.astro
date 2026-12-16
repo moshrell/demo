@@ -3,30 +3,44 @@ import Seite from '../../components/Seite.astro';
 import OrderForm from '../../components/OrderForm.astro';
 import preise from '../../data/preise.json';
 import site from '../../data/site.json';
-const options = preise.leistungen.map((l) => l.name);
+const base = import.meta.env.BASE_URL;
+const options = preise.leistungen.filter((l) => l.id !== 'check').map((l) => l.name);
+const ids = Object.fromEntries(preise.leistungen.map((l) => [l.id, l.name]));
 ---
 <Seite title="Dach-Check anfragen" h1="Kostenloser Dach-Check" lead="Wir kommen vorbei, sehen uns Ihr Dach an und schicken Ihnen das Angebot innerhalb von 5 Werktagen. Im Umkreis von 25 km um Ronnenberg.">
-  <p class="vorher" data-adresse-info hidden></p>
-  <OrderForm title="Ihre Anfrage" options={options} optionsLabel="Worum geht es?" submitLabel="Dach-Check anfragen" purpose="meiner Anfrage zum Dach-Check" />
-  <p class="hinweis">Lieber telefonieren? <a href={`tel:${site.phoneHref}`}>{site.phone}</a>, {site.openingHours.replace('Mo-Fr', 'Mo bis Fr')} Uhr.</p>
+  <p class="vorher" data-adresse-info data-ids={JSON.stringify(ids)} hidden></p>
+  <OrderForm adresse notePlaceholder="z. B. passende Tage für den Termin, was Ihnen am Dach aufgefallen ist" title="Ihre Anfrage" options={options} optionsLabel="Worum geht es?" submitLabel="Dach-Check anfragen" purpose="meiner Anfrage zum Dach-Check" />
+  <p class="hinweis">Lieber telefonieren? <a href={`tel:${site.phoneHref}`}>{site.phone}</a>, {site.openingHours.replace('Mo-Fr', 'Mo bis Fr').replace('-', ' bis ')} Uhr. Bei Sturmschaden: <a href={`${base}sturmschaden/`}>Notdienst rund um die Uhr</a>.</p>
 </Seite>
 <style>.vorher { background: var(--paper-2); padding: 12px 14px; border-left: 3px solid var(--accent); }</style>
 <script>
-  // Übernahme aus «Dach per Adresse» (sessionStorage dieses Tabs, keine Adresse in der URL):
-  // Hinweis oben, passende Leistung vorauswählen, Nachricht vorbefüllen (nur wenn noch leer).
-  try {
-    const d = JSON.parse(sessionStorage.getItem('firstlinie-dach') || 'null');
-    const el = document.querySelector<HTMLElement>('[data-adresse-info]');
-    if (d && el) {
+  // 1) ?leistung=<id> aus «Leistungen»: passende Leistung vorauswählen.
+  // 2) Übernahme aus «Dach per Adresse» (sessionStorage dieses Tabs, keine Adresse in der URL):
+  //    Hinweis oben, Leistung, Adresse und Nachricht vorbefüllen (nur leere Felder), Richtwert in die Bestätigung.
+  const info = document.querySelector<HTMLElement>('[data-adresse-info]');
+  const waehle = (name: string) => {
+    const opt = [...document.querySelectorAll<HTMLInputElement>('input[name=option]')].find((i) => i.value === name);
+    if (opt && !opt.checked) { opt.checked = true; opt.dispatchEvent(new Event('change', { bubbles: true })); }
+  };
+  const fuelle = (sel: string, v: string) => {
+    const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(sel);
+    if (el && !el.value.trim()) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
+  };
+  requestAnimationFrame(() => {
+    try {
+      const ids = JSON.parse(info?.dataset.ids || '{}');
+      const l = new URLSearchParams(location.search).get('leistung');
+      if (l && ids[l]) { waehle(ids[l]); return; }
+      const d = JSON.parse(sessionStorage.getItem('firstlinie-dach') || 'null');
+      if (!d || !info) return;
       const satz = `${d.arbeit}, ${d.form}, ca. ${d.flaeche} m² Dach, Richtwert ab ${d.ab} €`;
-      el.textContent = `Aus «Dach per Adresse»: ${satz}.`;
-      el.hidden = false;
-      requestAnimationFrame(() => {
-        const opt = [...document.querySelectorAll<HTMLInputElement>('input[name=option]')].find((i) => i.value === d.arbeit);
-        if (opt && !opt.checked) { opt.checked = true; opt.dispatchEvent(new Event('change', { bubbles: true })); }
-        const msg = document.querySelector<HTMLTextAreaElement>('textarea');
-        if (msg && !msg.value.trim()) { msg.value = `Dach per Adresse (${d.adresse}): ${satz}.`; msg.dispatchEvent(new Event('input', { bubbles: true })); }
-      });
-    }
-  } catch (e) { console.error('[kontakt] Übernahme', e); }
+      info.textContent = `Aus „Dach per Adresse“: ${satz}.`;
+      info.hidden = false;
+      waehle(d.arbeit);
+      if (d.adresse && d.adresse !== 'Beispielhaus') fuelle('input[name=adresse]', d.adresse);
+      fuelle('textarea', `${d.adresse === 'Beispielhaus' ? 'Beispielhaus' : 'Dach per Adresse'}: ${satz}.`);
+      const form = document.querySelector<HTMLFormElement>('form[data-of]');
+      if (form) form.dataset.extra = JSON.stringify([['Dach', `${d.form}, ca. ${d.flaeche} m²`], ['Richtwert', `ab ${d.ab} €`]]);
+    } catch (e) { console.error('[kontakt] Übernahme', e); }
+  });
 </script>

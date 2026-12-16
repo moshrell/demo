@@ -16,6 +16,10 @@
  *   optionsLabel                   Überschrift der Auswahl, z. B. "Wann?"
  *   title, submitLabel, purpose    Texte; purpose = Zweck im Einwilligungssatz
  *   endpoint                       z. B. "form.php" (relativ zur base); leer = Demo, nichts wird gesendet
+ *   adresse                        Feld «Adresse des Hauses» (Pflicht), z. B. für Dach-Check und Schadenmeldung
+ *   fotos                          bis zu 3 Fotos anhängen (im Demo nicht gesendet)
+ *   notePlaceholder, art           Platzhalter der Nachricht; art = Wort für die Bestätigung (Anfrage, Meldung, Bewerbung)
+ *   data-extra am <form>           JSON [[Titel, Wert], …] von der Seite gesetzt, erscheint in der Bestätigung (z. B. Richtwert)
  */
 import site from '../data/site.json';
 const {
@@ -27,7 +31,12 @@ const {
   purpose = 'meiner Anfrage',
   id = 'form',
   endpoint = '',
+  adresse = false,
+  fotos = false,
+  notePlaceholder = 'z. B. Wunschtermin, Hinweise, Fragen',
+  art = 'Anfrage',
 } = Astro.props;
+const artArtikel = art === 'Anfrage' || art === 'Meldung' || art === 'Bewerbung' ? 'Ihre' : 'Ihr';
 const base = import.meta.env.BASE_URL;
 const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(c / 100);
 const hasPrices = items.length > 0;
@@ -77,6 +86,13 @@ const live = endpoint !== '';
         <input id={`${id}-tel`} name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 030 23125 123" maxlength="40" required aria-describedby={`${id}-err-tel`} />
         <p class="of__err" id={`${id}-err-tel`} hidden>Bitte geben Sie eine Telefonnummer an, unter der wir Sie erreichen.</p>
       </div>
+      {adresse && (
+        <div class="of__field">
+          <label for={`${id}-adr`}>Adresse des Hauses</label>
+          <input id={`${id}-adr`} name="adresse" type="text" autocomplete="street-address" placeholder="z. B. Hauptstraße 12, 30952 Ronnenberg" maxlength="200" required aria-describedby={`${id}-err-adr`} />
+          <p class="of__err" id={`${id}-err-adr`} hidden>Bitte geben Sie Straße, Hausnummer und Ort an, damit wir zum Dach finden.</p>
+        </div>
+      )}
       <div class="of__field">
         <label for={`${id}-mail`}>E-Mail <span class="of__opt">(optional)</span></label>
         <input id={`${id}-mail`} name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" maxlength="200" aria-describedby={`${id}-err-mail`} />
@@ -84,16 +100,24 @@ const live = endpoint !== '';
       </div>
       <div class="of__field">
         <label for={`${id}-note`}>Nachricht <span class="of__opt">(optional)</span></label>
-        <textarea id={`${id}-note`} name="note" rows="3" autocomplete="off" maxlength="3000" placeholder="z. B. Wunschtermin, Hinweise, Fragen"></textarea>
+        <textarea id={`${id}-note`} name="note" rows="3" autocomplete="off" maxlength="3000" placeholder={notePlaceholder}></textarea>
       </div>
+      {fotos && (
+        <div class="of__field">
+          <label for={`${id}-fotos`}>Fotos <span class="of__opt">(optional, bis zu 3)</span></label>
+          <input id={`${id}-fotos`} name="fotos" type="file" accept="image/*" multiple aria-describedby={`${id}-err-fotos ${id}-hint-fotos`} />
+          <p class="of__hint" id={`${id}-hint-fotos`}>{live ? 'Fotos vom Schaden helfen uns, das richtige Material mitzubringen.' : 'Demo: Fotos werden nicht hochgeladen.'}</p>
+          <p class="of__err" id={`${id}-err-fotos`} hidden>Bitte höchstens 3 Fotos auswählen.</p>
+        </div>
+      )}
     </fieldset>
 
     <div class="of__consent">
       <label class="of__check">
         <input type="checkbox" name="privacy" required aria-describedby={`${id}-err-privacy`} />
-        <span>Ich bin einverstanden, dass {site.name} meine Angaben (Name, Telefon, E-Mail, Nachricht) zur Bearbeitung {purpose} verwendet. <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Hinweise zum Datenschutz</a></span>
+        <span>Ich bin einverstanden, dass {site.name} meine Angaben (Name, Telefon{adresse ? ', Adresse' : ''}, E-Mail, Nachricht{fotos ? ', Fotos' : ''}) zur Bearbeitung {purpose} verwendet. <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Hinweise zum Datenschutz</a></span>
       </label>
-      <p class="of__err" id={`${id}-err-privacy`} hidden>Bitte stimmen Sie zu, sonst können wir Ihre Anfrage nicht bearbeiten.</p>
+      <p class="of__err" id={`${id}-err-privacy`} hidden>Bitte stimmen Sie zu, sonst können wir {artArtikel} {art} nicht bearbeiten.</p>
     </div>
 
     {live && (
@@ -108,14 +132,14 @@ const live = endpoint !== '';
       {hasPrices ? (
         <p class="of__total"><span data-count>Noch nichts gewählt</span><span>Summe <strong data-total>{euro(0)}</strong></span></p>
       ) : (
-        <p class="of__total of__total--plain"><span>{live ? 'Wir melden uns schnellstmöglich.' : 'Es wird nichts gesendet (Demo).'}</span></p>
+        <p class="of__total of__total--plain"><span>{live ? 'Wir melden uns schnellstmöglich.' : 'Demo: Es wird nichts gesendet.'}</span></p>
       )}
       <button class="of__btn" type="submit">{submitLabel}</button>
     </div>
   </form>
 
   <div class="of__done" data-done tabindex="-1" hidden>
-    <h3>Danke, Ihre Anfrage ist angekommen.</h3>
+    <h3>Danke, {artArtikel} {art} ist angekommen.</h3>
     <dl data-done-list></dl>
     {!live && <p class="of__demo">Demo: Dieses Formular ist eine Vorführung. Es wurde nichts gesendet oder gespeichert.</p>}
   </div>
@@ -149,6 +173,14 @@ const live = endpoint !== '';
   .of__field input[aria-invalid='true'] { border-color: var(--alert); box-shadow: inset 0 0 0 1px var(--alert); }
   .of__err { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--alert); }
   .of__err[hidden] { display: none; }
+  .of__hint { margin: 0; font-size: var(--text-sm); color: var(--muted); }
+  .of input[type=file] { font-size: 16px; padding: 10px 0; }
+  .of a { color: var(--accent); text-underline-offset: 3px; }
+  /* Autofill nie farbig hervorheben (Regel Stepan): Hintergrund und Schrift wie normale Felder */
+  .of input:-webkit-autofill, .of input:-webkit-autofill:focus, .of textarea:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #fff inset; box-shadow: 0 0 0 1000px #fff inset; -webkit-text-fill-color: var(--ink); caret-color: var(--ink); transition: background-color 9999s;
+  }
+  .of input:autofill { background: #fff; }
   .of__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   [data-send-err] { margin-bottom: var(--space-md); }
   .of__consent { display: grid; gap: var(--space-xs); margin-bottom: var(--space-lg); }
@@ -228,6 +260,10 @@ const live = endpoint !== '';
       check(name, name.value.trim().length > 1);
       check(tel, tel.value.replace(/\D/g, '').length >= 6);
       check(mail, mail.value.trim() === '' || mail.checkValidity());
+      const adr = form.querySelector<HTMLInputElement>('input[name=adresse]');
+      if (adr) check(adr, adr.value.trim().length > 5 && /\d/.test(adr.value));
+      const fot = form.querySelector<HTMLInputElement>('input[name=fotos]');
+      if (fot) check(fot, (fot.files?.length || 0) <= 3);
       check(priv, priv.checked);
       if (hasPrices && count() === 0) {
         // Keine leere Bestellung: Fokus auf die erste Position
@@ -244,7 +280,10 @@ const live = endpoint !== '';
       }
       const opt = form.querySelector<HTMLInputElement>('input[name=option]:checked');
       if (opt) rows.push([form.dataset.optionsLabel || 'Auswahl', opt.value]);
+      try { (JSON.parse(form.dataset.extra || '[]') as [string, string][]).forEach(([k, v]) => rows.push([k, v, k.startsWith('Richt')])); } catch (error) { console.error('[OrderForm] extra', error); }
       rows.push(['Name', name.value.trim()], ['Telefon', tel.value.trim()]);
+      if (adr) rows.push(['Adresse', adr.value.trim()]);
+      if (fot && fot.files?.length) rows.push(['Fotos', `${fot.files.length} ausgewählt`]);
       const show = () => {
         list.replaceChildren(...rows.map(([k, v, strong]) => {
           const d = document.createElement('div');
@@ -285,7 +324,7 @@ const live = endpoint !== '';
     // Eingaben nie verlieren: Zwischenspeicher in sessionStorage (nur dieser Tab, wird nicht gesendet).
     // Das Einwilligungs-Häkchen und die technischen Felder werden bewusst nicht gespeichert.
     const saved = () => [...form.elements].filter((el): el is HTMLInputElement => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
-      .filter((el) => el.name && !['privacy', 'website', 'ts', 'auswahl'].includes(el.name));
+      .filter((el) => el.name && !['privacy', 'website', 'ts', 'auswahl', 'fotos'].includes(el.name) && el.type !== 'file');
     const save = () => {
       try {
         const d: Record<string, string> = {};

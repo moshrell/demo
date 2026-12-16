@@ -72,7 +72,7 @@ for (const p of pages) {
           continue;
         }
         const sel = rule.selectorText || ''; const st = rule.style; if (!st) continue;
-        if (/autofill/.test(sel) && /background|box-shadow|color|border/.test(st.cssText) && !/transparent|inherit/.test(st.cssText)) out.push(['автозаполнение', `${sel.slice(0, 60)} красит поле (правило: не подсвечиваем)`]);
+        if (/autofill/.test(sel) && /background|box-shadow|color|border/.test(st.cssText) && !/transparent|inherit/.test(st.cssText) && !(/inset/.test(st.cssText) && /text-fill-color/.test(st.cssText))) /* Neutralisieren (inset-Schatten in Feldfarbe + text-fill-color) ist erlaubt */ out.push(['автозаполнение', `${sel.slice(0, 60)} красит поле (правило: не подсвечиваем)`]);
         if (/:hover/.test(sel) && !inHover && /transform|scale|translate|box-shadow|background/.test(st.cssText)) out.push(['hover', `${sel.slice(0, 60)} без @media (hover: hover): на телефоне залипает после тапа`]);
         if (/(^|\s)all(\s|,|$)/.test(st.transitionProperty || '') && (st.transition || st.transitionProperty)) out.push(['transition', `${sel.slice(0, 60)}: transition all`]);
         if (/100vh/.test(st.cssText) && !/svh|dvh/.test(st.cssText)) out.push(['100vh', `${sel.slice(0, 60)}: 100vh без svh/dvh (на телефоне режется под адресной строкой)`]);

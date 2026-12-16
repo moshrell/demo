@@ -11,8 +11,8 @@ const schritte = [
 ];
 const versicherung = ['Versicherungsschein und Schadennummer (falls schon gemeldet)', 'Ihre Fotos mit Datum', 'unseren Schadenbericht mit Fotos', 'Kostenvoranschlag bzw. Rechnung'];
 ---
-<Seite title="Sturmschaden" h1="Sturmschaden am Dach: was jetzt zu tun ist" lead="Wasser kommt durch? Rufen Sie den Notdienst an. Bis wir da sind, helfen diese drei Schritte.">
-  <a class="btn notruf" href={`tel:${site.notdienstHref}`}>Notdienst anrufen: {site.notdienst}</a>
+<Seite title="Sturmschaden" h1="Sturmschaden am Dach: was jetzt zu tun ist" lead="Wasser kommt durch? Unser Notdienst ist rund um die Uhr erreichbar, auch am Wochenende. Bis wir da sind, helfen diese drei Schritte.">
+  <a class="btn notruf" href={`tel:${site.notdienstHref}`}>Notdienst anrufen, 24 Stunden: {site.notdienst}</a>
   <Foto datei="sturm.jpg" ratio="4/3" class="seitenfoto" alt="Notabdeckung mit Plane nach einem Sturm" />
   <ol class="drei">{schritte.map((s) => <li><strong>{s.t}</strong><span>{s.d}</span></li>)}</ol>
   <h2>Kosten im Notdienst</h2>
@@ -20,7 +20,7 @@ const versicherung = ['Versicherungsschein und Schadennummer (falls schon gemeld
   <p class="hinweis">Richtwerte ab, inkl. 19 % MwSt. Ab Windstärke 8 zahlt meist die Wohngebäudeversicherung. Was sie übernimmt, steht in Ihrem Vertrag.</p>
   <h2>Für die Versicherung</h2>
   <ul class="vers">{versicherung.map((v) => <li>{v}</li>)}</ul>
-  <OrderForm id="sturm" title="Schaden melden" options={['Ziegel verrutscht oder fehlen', 'Wasser kommt durch', 'Dachrinne oder Blech lose', 'Baum oder Ast aufs Dach', 'Etwas anderes']} optionsLabel="Was ist passiert?" submitLabel="Schaden melden" purpose="meiner Schadenmeldung" />
+  <OrderForm id="sturm" adresse fotos art="Meldung" notePlaceholder="z. B. seit wann, wo es tropft, ob schon abgedeckt ist" title="Schaden melden" options={['Ziegel verrutscht oder fehlen', 'Wasser kommt durch', 'Dachrinne oder Blech lose', 'Baum oder Ast aufs Dach', 'Etwas anderes']} optionsLabel="Was ist passiert?" submitLabel="Schaden melden" purpose="meiner Schadenmeldung" />
 </Seite>
 <style>
   .notruf { font-size: 18px !important; padding: 18px 20px !important; }

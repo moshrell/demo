@@ -198,7 +198,7 @@ sc.view_settings.look = 'AgX - Medium High Contrast'
 sc.render.image_settings.file_format = 'PNG'
 sc.render.image_settings.color_mode = 'RGBA'
 sc.render.image_settings.compression = 15
-sc.frame_start, sc.frame_end = 1, FRAMES
+sc.frame_start, sc.frame_end = int(os.environ.get('START', 1)), FRAMES  # START=92: nur ab der Ziegel-Phase neu rendern
 os.makedirs(OUT, exist_ok=True)
 if mode == 'still':
     for f in (int(sys.argv[5]) if len(sys.argv) > 5 else FRAMES,):

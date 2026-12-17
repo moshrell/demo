@@ -33,6 +33,9 @@ const graph = [
 ];
 const ld = { '@context': 'https://schema.org', '@graph': graph };
 import Fuss from '../components/Fuss.astro';
+import f400 from '@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff2?url';
+import f800 from '@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-800-normal.woff2?url';
+import f700 from '@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff2?url';
 ---
 <!doctype html>
 <html lang="de">
@@ -52,7 +55,10 @@ import Fuss from '../components/Fuss.astro';
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     {graph.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
-      <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
+      <link rel="preload" href={f800} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={f400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={f700} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
   </head>
   <body>
     <script is:inline>try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'&&!location.hash){history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',function(){setTimeout(function(){scrollTo(0,0)},0)});}}catch(e){console.error('[base] scroll',e)}</script>

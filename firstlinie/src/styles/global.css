@@ -1,4 +1,8 @@
 /* Schibsted Grotesk hat sehr breite Punkte und Doppelpunkte («38 . 200 €»). Nur diese Zeichen kommen aus der Systemschrift. */
+/* Ersatzschrift während Schibsted lädt: Arial/Liberation auf die Maße von Schibsted gebracht, damit nichts springt (CLS) */
+@font-face { font-family: 'Schibsted Ersatz'; src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Roboto'); size-adjust: 103.5%; ascent-override: 94%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: 'Schibsted Ersatz'; font-weight: 600 700; src: local('Arial Bold'), local('Helvetica Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); size-adjust: 102.8%; ascent-override: 94%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: 'Schibsted Ersatz'; font-weight: 800 900; src: local('Arial Bold'), local('Helvetica Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); size-adjust: 104.7%; ascent-override: 94%; descent-override: 25%; line-gap-override: 0%; }
 @font-face { font-family: 'Punkt'; src: local('Roboto'), local('Helvetica Neue'), local('Helvetica'), local('Arial'), local('Liberation Sans'), local('DejaVu Sans'); unicode-range: U+002C, U+002E, U+003A; }
 @font-face { font-family: 'Punkt'; font-weight: 700 800; src: local('Roboto Bold'), local('HelveticaNeue-Bold'), local('Helvetica Bold'), local('Arial Bold'), local('Liberation Sans Bold'), local('DejaVu Sans Bold'); unicode-range: U+002C, U+002E, U+003A; }
 :root {
@@ -10,7 +14,7 @@
   --accent-ink: #fff;
   --zinc: #8f9aa3;
   --wood: #c8955c; --ins: #e8d27a; --foil: #3f6f8f; --batten: #8a5a33; --tile: #b5482d;
-  --head: 'Punkt', 'Schibsted Grotesk', system-ui, sans-serif;
+  --head: 'Punkt', 'Schibsted Grotesk', 'Schibsted Ersatz', system-ui, sans-serif;
   --gutter: clamp(20px, 5vw, 72px);
   /* Formular-Standard (OrderForm.astro): beim Projektstart an das Design anpassen */
   --muted: #5e554d;

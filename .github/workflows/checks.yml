@@ -1,0 +1,56 @@
+name: Checks
+
+# Проверяет только демо, изменённые в пуше: сборка, polish, аудит regress, pagecheck 390.
+# Публикацию (pages.yml) не блокирует: красный крестик на коммите = есть находки,
+# подробности в логе шага и в артефакте check-reports.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      projects:
+        description: "Папки через пробел (пусто = изменённые в последнем коммите)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Проверка изменённых демо
+        env:
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PROJECTS: ${{ github.event.inputs.projects }}
+        run: |
+          if [ -n "$PROJECTS" ]; then
+            bash _tools/check.sh $PROJECTS
+          else
+            base="${PR_BASE:-$BEFORE}"
+            if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then base=HEAD~1; fi
+            bash _tools/check.sh --changed "$base"
+          fi
+
+      - name: Отчёты
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-reports
+          path: /tmp/check-*/
+          if-no-files-found: ignore
+          retention-days: 14

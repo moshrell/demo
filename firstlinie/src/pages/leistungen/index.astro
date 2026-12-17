@@ -1,6 +1,7 @@
 ---
 import Seite from '../../components/Seite.astro';
 import Foto from '../../components/Foto.astro';
+import FoerderCheck from '../../components/FoerderCheck.astro';
 import preise from '../../data/preise.json';
 const base = import.meta.env.BASE_URL;
 ---
@@ -18,7 +19,8 @@ const base = import.meta.env.BASE_URL;
   </div>
   <h2>Was den Preis verändert</h2>
   <ul class="teurer">{preise.teurer.map((t) => <li>{t}</li>)}</ul>
-  <p class="hinweis">Gerüst kommt bei Arbeiten am ganzen Dach dazu, beim Einfamilienhaus ab {preise.geruestAb.toLocaleString('de-DE')} €. Für die Dämmung gibt es oft Geld vom Staat: als Zuschuss (BAFA) oder als Steuerbonus. Was für Ihr Haus gilt, prüfen wir beim Dach-Check. Wichtig: Ein Zuschuss muss beantragt werden, bevor Sie den Auftrag unterschreiben.</p>
+  <p class="hinweis">Gerüst kommt bei Arbeiten am ganzen Dach dazu, beim Einfamilienhaus ab {preise.geruestAb.toLocaleString('de-DE')} €.</p>
+  <FoerderCheck />
 </Seite>
 <style>
   .liste { display: grid; gap: 4px; }

@@ -6,6 +6,8 @@ const base = import.meta.env.BASE_URL;
 const alle = [
   { k: 'ref1', ort: 'Ronnenberg-Empelde', was: 'Neueindeckung mit Tonziegeln, neue Rinnen, größeres Dachfenster', dauer: '8 Arbeitstage' },
   { k: 'ref2', ort: 'Gehrden', was: 'Dachsanierung mit Dämmung, Gaube in Zink, Schornsteinanschluss', dauer: '13 Arbeitstage' },
+  { k: 'ref3', ort: 'Wennigsen', was: 'Flachdach der Garage neu abgedichtet und gedämmt, neue Attika in Zink', dauer: '3 Arbeitstage' },
+  { k: 'ref4', ort: 'Hannover-Wettbergen', was: 'Zwei Dachfenster eingebaut, Dachboden wird Kinderzimmer', dauer: '2 Arbeitstage' },
 ].filter((r) => hatBild(`${r.k}-vorher.jpg`) && hatBild(`${r.k}-nachher.jpg`));
 const src = (n: string) => `${base}img/_opt/${n}-800.webp`;
 const set = (n: string) => `${base}img/_opt/${n}-800.webp 800w, ${base}img/_opt/${n}-1600.webp 1600w`;

@@ -6,10 +6,11 @@ import site from '../../data/site.json';
 const stellen = [
   { t: 'Dachdecker (m/w/d)', d: 'Geselle, Vollzeit. Steildach, Sanierung, Dämmung. Eigene Kolonne, Firmenwagen für die Kolonne.' },
   { t: 'Helfer am Dach (m/w/d)', d: 'Auch ohne Ausbildung, wenn Sie schwindelfrei sind und anpacken. Wir lernen Sie an.' },
+  { t: 'Zimmerer (m/w/d)', d: 'Dachstühle, Gauben, Sparren verstärken. Gern mit Erfahrung im Holzbau.' },
   { t: 'Klempner für Dach und Rinne (m/w/d)', d: 'Zink, Kupfer, Anschlüsse. Werkstatt in Ronnenberg.' },
   { t: 'Ausbildung zum Dachdecker (m/w/d)', d: '3 Jahre, Start jeweils am 1. August. Praktikum vorher möglich.' },
 ];
-const gut = ['Feierabend um 16:30 Uhr, freitags früher', 'Einsätze im Umkreis von ca. 25 km, kaum Montage auswärts', 'Arbeitskleidung und Werkzeug von uns', 'Geselle ab 19,50 € pro Stunde, Helfer ab 15,50 € (über Mindestlohn), dazu Weihnachtsgeld'];
+const gut = ['Feierabend um 16:30 Uhr, freitags früher', `Baustellen im Umkreis von ca. 25 km: ${site.areaServed.join(', ')}. Abends sind Sie zu Hause.`, 'Arbeitskleidung und Werkzeug von uns', 'Geselle ab 19,50 € pro Stunde, Helfer ab 15,50 € (über Mindestlohn), dazu Weihnachtsgeld'];
 ---
 <Seite breit title="Karriere" h1="Arbeiten bei Hollweg" lead={`${site.team} Leute, Meisterbetrieb seit ${site.seit}. Wir suchen Verstärkung für unsere Kolonnen.`}>
   <Foto datei="karriere.jpg" ratio="3/4" class="seitenfoto hoch" alt="Geselle zeigt einem Azubi, wie man einen Ziegel mit Sturmklammer befestigt" />

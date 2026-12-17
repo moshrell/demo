@@ -32,3 +32,18 @@ Documentary photograph on a scaffold at roof height of a red-brick house: an exp
 
 === 9. ziegel-haende.jpg · 4:3 ===
 Close-up documentary photograph of a roofer's hands in worn work gloves laying a red clay roof tile onto wooden battens, the next tiles already in clean rows, a blue-grey underlay membrane visible between the battens. Shallow depth of field, soft overcast daylight, natural colours, warm tone, 50 mm lens. No text, no logos.
+
+
+ДОПОЛНЕНИЕ 17.12.2026: ещё две пары «до/после» для Referenzen (по ТЗ нужно 3–4 проекта). Тот же чат Gemini, тот же стиль.
+
+=== 10. ref3-vorher.jpg · 4:3 ===
+Documentary photograph of a detached single garage next to a red-brick single-family house in a village near Hannover, Lower Saxony. The flat roof of the garage is old and worn: cracked grey bitumen roofing felt with bubbles, moss and small puddles, a rusty bent metal edge trim, a stained gutter. Overcast grey day. Shot from the driveway at a slight high angle so the flat roof surface is visible, 28 mm lens. Realistic, unglamorous. No people, no text, no house number, no licence plates, no car brand logos.
+
+=== 11. ref3-nachher.jpg · 4:3 ===
+Exactly the same garage, same house, same camera position and framing as the previous image, a few days later: the flat roof is newly sealed with a smooth dark grey membrane, clean edges, a new grey zinc edge trim (attika) all around, a new zinc gutter and downpipe. Everything else unchanged. Soft daylight with a little sun. No people, no text, no house number, no licence plates.
+
+=== 12. ref4-vorher.jpg · 4:3 ===
+Documentary photograph of the roof of a red-brick single-family house from the 1960s in a suburb of Hannover, seen from the back garden: a steep gable roof covered with red clay tiles in decent condition, no roof windows at all, one small old skylight hatch. Overcast day. Eye level from the lawn, 28 mm lens, the whole roof surface in frame. No people, no text, no house number.
+
+=== 13. ref4-nachher.jpg · 4:3 ===
+Exactly the same house, same camera position and framing as the previous image, after the work: two new modern roof windows with grey frames are installed side by side in the same roof surface, with neat flashing, the tiles around them cleanly fitted. Everything else unchanged. Soft daylight. No people, no text, no house number, no brand logos on the windows.

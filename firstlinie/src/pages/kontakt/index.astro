@@ -12,7 +12,7 @@ const ids = Object.fromEntries(preise.leistungen.map((l) => [l.id, l.name]));
   <p class="vorher" data-adresse-info data-ids={JSON.stringify(ids)} hidden></p>
   <ol class="ablauf"><li><strong>Anfrage</strong> mit Adresse, Rückruf innerhalb eines Werktags</li><li><strong>Dach-Check vor Ort</strong>, etwa 45 Minuten, kostenlos</li><li><strong>Angebot</strong> schriftlich in 5 Werktagen</li></ol>
   </div><div class="rechts">
-  <OrderForm adresse notePlaceholder="z. B. passende Tage für den Termin, was Ihnen am Dach aufgefallen ist" title="Ihre Anfrage" options={options} optionsLabel="Worum geht es?" submitLabel="Dach-Check anfragen" purpose="meiner Anfrage zum Dach-Check" />
+  <OrderForm adresse tage fotos notePlaceholder="z. B. was Ihnen am Dach aufgefallen ist, Baujahr des Hauses" title="Ihre Anfrage" options={options} optionsLabel="Worum geht es?" submitLabel="Dach-Check anfragen" purpose="meiner Anfrage zum Dach-Check" />
   <p class="hinweis">Lieber telefonieren? <a href={`tel:${site.phoneHref}`}>{site.phone}</a>, {site.openingHours.replace('Mo-Fr', 'Mo bis Fr').replace('-', ' bis ')} Uhr. Bei Sturmschaden: <a href={`${base}sturmschaden/`}>Notdienst rund um die Uhr</a>.</p>
   </div></div>
 </Seite>

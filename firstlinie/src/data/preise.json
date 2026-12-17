@@ -3,28 +3,134 @@
   "beispielFlaeche": 140,
   "geruestAb": 2500,
   "schichten": [
-    { "k": "abriss", "name": "Alte Eindeckung abnehmen und entsorgen", "kurz": "Abriss", "ab": 20, "was": "Alte Ziegel, Latten und Folie runter, Container, Entsorgung nach Vorschrift." },
-    { "k": "sparren", "name": "Sparren prüfen und ausbessern", "kurz": "Sparren", "ab": 10, "was": "Wir prüfen jeden Sparren. Morsche Stellen werden ergänzt, das zeigt erst die offene Dachfläche." },
-    { "k": "daemm", "name": "Dämmung über den Sparren, 18 cm", "kurz": "Dämmung", "ab": 110, "was": "Dämmplatten mit Alu-Kaschierung über den Sparren. Pflicht nach GEG, wenn mehr als 10 % des Daches über beheizten Räumen erneuert werden." },
-    { "k": "folie", "name": "Unterdeckbahn", "kurz": "Folie", "ab": 12, "was": "Die zweite wasserführende Schicht: Wasser, das der Wind unter die Ziegel drückt, läuft hier sicher ab." },
-    { "k": "latt", "name": "Konter- und Dachlattung", "kurz": "Lattung", "ab": 18, "was": "Die Konterlatte schafft Luft unter den Ziegeln, die Dachlatte trägt jede Reihe." },
-    { "k": "ziegel", "name": "Tonziegel verlegen", "kurz": "Ziegel", "ab": 70, "was": "Reihe für Reihe von der Traufe bis zum First, mit Sturmklammern nach Windzone." },
-    { "k": "anschluss", "name": "First, Ortgang und Anschlüsse", "kurz": "Anschlüsse", "ab": 15, "was": "Firstabschluss, Ränder und Anschlüsse an Schornstein und Wand: hier entscheidet sich, ob ein Dach dicht bleibt." }
+    {
+      "k": "abriss",
+      "name": "Alte Eindeckung abnehmen und entsorgen",
+      "kurz": "Abriss",
+      "ab": 20,
+      "was": "Alte Ziegel, Latten und Folie runter, Container, Entsorgung nach Vorschrift."
+    },
+    {
+      "k": "sparren",
+      "name": "Sparren prüfen und ausbessern",
+      "kurz": "Sparren",
+      "ab": 10,
+      "was": "Wir prüfen jeden Sparren. Morsche Stellen werden ergänzt, das zeigt erst die offene Dachfläche."
+    },
+    {
+      "k": "daemm",
+      "name": "Dämmung über den Sparren, 18 cm",
+      "kurz": "Dämmung",
+      "ab": 110,
+      "was": "Dämmplatten mit Alu-Kaschierung über den Sparren. Pflicht nach GEG, wenn mehr als 10 % des Daches über beheizten Räumen erneuert werden."
+    },
+    {
+      "k": "folie",
+      "name": "Unterdeckbahn",
+      "kurz": "Folie",
+      "ab": 12,
+      "was": "Die zweite wasserführende Schicht: Wasser, das der Wind unter die Ziegel drückt, läuft hier sicher ab."
+    },
+    {
+      "k": "latt",
+      "name": "Konter- und Dachlattung",
+      "kurz": "Lattung",
+      "ab": 18,
+      "was": "Die Konterlatte schafft Luft unter den Ziegeln, die Dachlatte trägt jede Reihe."
+    },
+    {
+      "k": "ziegel",
+      "name": "Tonziegel verlegen",
+      "kurz": "Ziegel",
+      "ab": 70,
+      "was": "Reihe für Reihe von der Traufe bis zum First, mit Sturmklammern nach Windzone."
+    },
+    {
+      "k": "anschluss",
+      "name": "First, Ortgang und Anschlüsse",
+      "kurz": "Anschlüsse",
+      "ab": 15,
+      "was": "Firstabschluss, Ränder und Anschlüsse an Schornstein und Wand: hier entscheidet sich, ob ein Dach dicht bleibt."
+    }
   ],
-  "teurer": ["morsche Sparren", "Asbest in der alten Eindeckung", "Gauben und Dachfenster", "ein steiles oder verwinkeltes Dach", "schwieriger Zugang für das Gerüst"],
+  "teurer": [
+    "morsche Sparren",
+    "Asbest in der alten Eindeckung",
+    "Gauben und Dachfenster",
+    "ein steiles oder verwinkeltes Dach",
+    "schwieriger Zugang für das Gerüst"
+  ],
   "leistungen": [
-    { "id": "sanierung", "name": "Dachsanierung mit Dämmung", "ab": "ab 255 € / m²", "dauer": "ca. 2 bis 3 Wochen", "text": "Alles neu bis auf die Sparren: Dämmung, Folie, Lattung, Ziegel. Für Häuser, in denen es oben zieht oder die Ziegel am Ende sind." },
-    { "id": "neueindeckung", "name": "Neueindeckung", "ab": "ab 135 € / m²", "dauer": "ca. 1 bis 2 Wochen", "text": "Alte Eindeckung runter, neue Unterdeckbahn, Lattung, Ziegel und Anschlüsse, wenn die Dämmung schon in Ordnung ist." },
-    { "id": "reparatur", "name": "Reparatur und Sturmschaden", "ab": "ab 190 €", "dauer": "meist am selben oder nächsten Tag", "text": "Verrutschte Ziegel, undichte Stellen, lose Bleche. Mit Fotos für Ihre Versicherung." },
-    { "id": "fenster", "name": "Dachfenster einbauen", "ab": "ab 1.600 € je Fenster", "dauer": "ca. 1 Tag je Fenster", "text": "Mehr Licht unterm Dach, mit sauberem Anschluss an Dämmung und Ziegel." },
-    { "id": "rinne", "name": "Dachrinne und Fallrohr", "ab": "ab 45 € / m", "dauer": "ca. 1 bis 2 Tage", "text": "Zink oder Kupfer, neu oder ausgebessert." },
-    { "id": "flachdach", "name": "Flachdach, Garage, Carport", "ab": "ab 85 € / m²", "dauer": "ca. 2 bis 4 Tage", "text": "Abdichtung mit Bitumen oder Kunststoffbahn, auf Wunsch mit Dämmung." },
-    { "id": "abo", "name": "Dach-Abo: Wartung im Jahr", "ab": "ab 249 € / Jahr", "dauer": "1 Termin im Jahr", "text": "Jährliche Durchsicht, Rinnen reinigen, kleine Schäden sofort beheben, Protokoll mit Fotos." },
-    { "id": "check", "name": "Dach-Check vor Ort", "ab": "kostenlos", "dauer": "ca. 45 Minuten", "text": "Wir sehen uns Ihr Dach an und schicken Ihnen das Angebot innerhalb von 5 Werktagen. Im Umkreis von 25 km." }
+    {
+      "id": "sanierung",
+      "name": "Dachsanierung mit Dämmung",
+      "ab": "ab 255 € / m²",
+      "dauer": "ca. 2 bis 3 Wochen",
+      "text": "Alles neu bis auf die Sparren: Dämmung, Folie, Lattung, Ziegel. Für Häuser, in denen es oben zieht oder die Ziegel am Ende sind."
+    },
+    {
+      "id": "neueindeckung",
+      "name": "Neueindeckung",
+      "ab": "ab 135 € / m²",
+      "dauer": "ca. 1 bis 2 Wochen",
+      "text": "Alte Eindeckung runter, neue Unterdeckbahn, Lattung, Ziegel und Anschlüsse, wenn die Dämmung schon in Ordnung ist."
+    },
+    {
+      "id": "reparatur",
+      "name": "Reparatur und Sturmschaden",
+      "ab": "ab 190 €",
+      "dauer": "meist am selben oder nächsten Tag",
+      "text": "Verrutschte Ziegel, undichte Stellen, lose Bleche. Mit Fotos für Ihre Versicherung."
+    },
+    {
+      "id": "fenster",
+      "name": "Dachfenster einbauen",
+      "ab": "ab 1.600 € je Fenster",
+      "dauer": "ca. 1 Tag je Fenster",
+      "text": "Mehr Licht unterm Dach, mit sauberem Anschluss an Dämmung und Ziegel."
+    },
+    {
+      "id": "rinne",
+      "name": "Dachrinne und Fallrohr",
+      "ab": "ab 45 € / m",
+      "dauer": "ca. 1 bis 2 Tage",
+      "text": "Zink oder Kupfer, neu oder ausgebessert."
+    },
+    {
+      "id": "flachdach",
+      "name": "Flachdach, Garage, Carport",
+      "ab": "ab 85 € / m²",
+      "dauer": "ca. 2 bis 4 Tage",
+      "text": "Abdichtung mit Bitumen oder Kunststoffbahn, auf Wunsch mit Dämmung."
+    },
+    {
+      "id": "abo",
+      "name": "Dach-Abo: Wartung im Jahr",
+      "ab": "ab 249 € / Jahr",
+      "dauer": "1 Termin im Jahr",
+      "text": "Jährliche Durchsicht, Rinnen reinigen, kleine Schäden sofort beheben, Protokoll mit Fotos."
+    },
+    {
+      "id": "check",
+      "name": "Dach-Check vor Ort",
+      "ab": "kostenlos",
+      "dauer": "ca. 45 Minuten",
+      "text": "Wir sehen uns Ihr Dach an und schicken Ihnen das Angebot innerhalb von 5 Werktagen. Im Umkreis von 25 km."
+    }
   ],
   "notdienst": [
-    { "name": "Anfahrt Notdienst", "ab": "ab 89 €" },
-    { "name": "Arbeitsstunde", "ab": "ab 78 €" },
-    { "name": "Notabdeckung mit Plane", "ab": "ab 150 €" }
-  ]
+    {
+      "name": "Anfahrt Notdienst",
+      "ab": "ab 89 €"
+    },
+    {
+      "name": "Arbeitsstunde",
+      "ab": "ab 78 €"
+    },
+    {
+      "name": "Notabdeckung mit Plane",
+      "ab": "ab 150 €"
+    }
+  ],
+  "betonMinus": 10
 }

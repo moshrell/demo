@@ -54,7 +54,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
           <p class="rtext" data-rtext aria-live="polite">Was hält das Dach bei Regen und Sturm aus? Sehen Sie selbst.</p>
         </div>
         <div class="summe">
-          <span>Beispiel {preise.beispielFlaeche} m², mit Gerüst</span>
+          <span class="bsp"><span>{preise.beispielFlaeche} m², mit Gerüst</span><a class="eigen" href={`${base}#adresse`}>Ihr Dach berechnen ›</a></span>
           <strong>ab <b data-sum>{fmt(preise.geruestAb)}</b> €</strong>
         </div>
       </div>
@@ -113,9 +113,10 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   .rbtn { justify-self: start; min-height: 48px; padding: 0 18px; font: 700 16px/1 var(--head); color: #fff; background: #2d5f86; border: 0; border-radius: var(--radius); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
   .rbtn::before { content: ''; width: 10px; height: 14px; background: #cfe3f2; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; clip-path: polygon(50% 0, 100% 60%, 85% 100%, 15% 100%, 0 60%); }
   .rbtn:disabled { opacity: .55; cursor: default; }
-  .rtext { margin: 0; font-size: 15px; color: #3d352f; min-height: 2.9em; }
-  .summe { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 2px solid var(--ink); margin-top: 8px; padding-top: 8px; font-size: 14px; }
-  .summe span { white-space: nowrap; }
+  .rtext { margin: 0; font-size: 15px; color: #3d352f; }
+  .summe { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 2px solid var(--ink); margin-top: 8px; padding-top: 2px; font-size: 14px; }
+  .summe .bsp { display: grid; line-height: 1.25; padding-top: 4px; }
+  .summe .eigen { color: var(--accent); font-weight: 700; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 36px; }
   .summe strong { font: 800 24px/1 var(--head); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .fuss { margin: 0 auto; padding: 18px var(--gutter) 40px; max-width: 900px; font-size: 14px; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .sch li, .intro, .lagen { transition: none; } .hinweis span { animation: none; } }
@@ -155,6 +156,10 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   /* Telefon: am Ende ersetzt der Regentest die Beschreibung; kurze Bildschirme etwas dichter */
   @media (max-width: 719px), (orientation: portrait) and (max-width: 999px) {
     .schnitt.ende .detail { display: none; }
+  }
+  @media (max-width: 719px) and (max-height: 860px) {
+    .schnitt.ende .summe .bsp > span { display: none; }
+    .rbtn { min-height: 44px; }
   }
   @media (max-height: 800px) and (max-width: 719px) {
     .bild { height: max(150px, min(calc(100vw * 562 / 600), calc(100svh - 64px - 380px))); }

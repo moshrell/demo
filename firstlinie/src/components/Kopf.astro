@@ -4,6 +4,7 @@ import site from '../data/site.json';
 const base = import.meta.env.BASE_URL;
 // notruf: auf der Sturmschaden-Seite ruft die Leiste unten den Notdienst an (24 h), nicht das Büro
 const { notruf = false } = Astro.props;
+const home = Astro.url.pathname.replace(/\/$/, '') === base.replace(/\/$/, '');
 const nav = [
   { href: 'leistungen/', t: 'Leistungen' },
   { href: '#adresse', t: 'Dach per Adresse' },
@@ -28,12 +29,13 @@ const nav = [
     </details>
   </div>
 </header>
+<a class="seitentab" href={`${base}#adresse`} data-seitentab>Dachkosten schätzen</a>
 <div class="leiste" data-leiste>
   {notruf ? (
     <a class="l-check" href={`tel:${site.notdienstHref}`}>Notdienst anrufen, 24 h</a>
   ) : (
     <>
-      <a class="l-check" href={`${base}kontakt/`}>Kostenloser Dach-Check</a>
+      {home ? <a class="l-check" href={`${base}#adresse`}>Dachkosten schätzen</a> : <a class="l-check" href={`${base}kontakt/`}>Kostenloser Dach-Check</a>}
       <a class="l-call" href={`tel:${site.phoneHref}`} aria-label={`Anrufen: ${site.phone}`}>Anrufen</a>
     </>
   )}
@@ -66,6 +68,13 @@ const nav = [
   .leiste a:only-child { grid-column: 1 / -1; }
   .leiste a { font: 600 16px/1 var(--head); text-decoration: none; text-align: center; padding: 15px 14px; border-radius: var(--radius); }
   .l-check { background: var(--accent); color: var(--accent-ink); }
+  /* PC: Seitenreiter rechts, immer einen Klick zur Kostenschätzung (Brief, Punkt 7) */
+  .seitentab { display: none; }
+  @media (min-width: 860px) {
+    .seitentab { display: block; position: fixed; right: 0; top: 50%; z-index: 40; transform: translateY(-50%); writing-mode: vertical-rl; rotate: 180deg;
+      padding: 18px 11px; background: var(--accent); color: var(--accent-ink); font: 700 15px/1 var(--head); text-decoration: none; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: 0 4px 14px rgba(31, 26, 23, .2); transition: opacity .2s, translate .2s; }
+    .seitentab.weg { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility 0s .2s; }
+  }
   .l-call { background: #fff; color: var(--ink); }
   @media (hover: hover) and (pointer: fine) { .menu a:hover { color: var(--accent); } }
   @media (min-width: 860px) { .menu { display: flex; } .leiste, .mob { display: none; } .check { display: inline-flex; } }
@@ -92,6 +101,10 @@ const nav = [
     if (hero) new IntersectionObserver(([e]) => { heroWeg = !e.isIntersecting && e.boundingClientRect.top < 0; setze(); }).observe(hero);
     const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? aus.add(e.target) : aus.delete(e.target))); setze(); });
     document.querySelectorAll('[data-leiste-aus]').forEach((el) => io.observe(el));
+    // Seitenreiter ausblenden, solange der Rechner selbst sichtbar ist
+    const tab = document.querySelector<HTMLElement>('[data-seitentab]');
+    const ziel = document.querySelector('[data-da]'); // nur der Rechner selbst, nicht der gleichnamige Abschnitt in Datenschutz
+    if (tab && ziel) new IntersectionObserver(([e]) => tab.classList.toggle('weg', e.isIntersecting), { rootMargin: '-20% 0px' }).observe(ziel);
     setze();
   }
 </script>

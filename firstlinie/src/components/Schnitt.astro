@@ -222,6 +222,14 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     }
     const order = [...Array(N).keys()].sort((a, b) => (a % 5) - (b % 5) || a - b);
     function idle() { const my = key; for (let n = 0; n < 6 && k < order.length; n++) load(order[k++]); if (k < order.length && my === key) setTimeout(idle, 160); }
+    // Alle Bilder erst laden, wenn jemand scrollt (oder nach 4 s): spart mobile Daten beim bloßen Öffnen
+    let idleAn = false, warten = false;
+    const startIdle = () => {
+      if (idleAn) { setTimeout(idle, 200); return; }
+      if (warten) return; warten = true;
+      const los = () => { if (idleAn) return; idleAn = true; removeEventListener('scroll', los); setTimeout(idle, 100); };
+      addEventListener('scroll', los, { passive: true, once: true }); setTimeout(los, 4000);
+    };
     const pick = () => {
       const r = box.getBoundingClientRect();
       const s = satz(r.width, r.height);
@@ -232,7 +240,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       bp.onload = () => { if (key === s.p) { pctx.clearRect(0, 0, plan.width, plan.height); zeichne(pctx, bp, s); } };
       bp.onerror = () => console.error('[schnitt] Plan fehlt', bp.src);
       maske = null; ladeMaske();
-      load(0); load(N - 1); setTimeout(idle, 600);
+      load(0); load(N - 1); startIdle();
     };
 
     // Scroll → Bild: jede Schicht bekommt gleich viel Scrollweg, innerhalb der Schicht laufen ihre Bilder

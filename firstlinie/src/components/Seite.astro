@@ -26,6 +26,7 @@ const { title, h1, lead = '', description = '', notruf = false, breit = false } 
   .seite :global(.btn:active) { transform: scale(.97); }
   .seite :global(.seitenfoto) { margin: 0 0 24px; max-width: 760px; }
   .seite :global(.seitenfoto.hoch) { max-width: 420px; }
+  @media (min-width: 1000px) { .seite :global(.seitenfoto.hoch) { float: right; width: 36%; margin: 0 0 24px 48px; } }
   .seite :global(.of) { margin: 8px 0 0; padding: 12px 0 24px; max-width: 40rem; }
   .seite :global(.of__title) { margin-top: 0; }
   .seite :global(.hinweis) { font-size: 14px; color: var(--muted); max-width: 64ch; }

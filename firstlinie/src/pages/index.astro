@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import Kopf from '../components/Kopf.astro';
 import Schnitt from '../components/Schnitt.astro';
-import HeroDach from '../components/HeroDach.astro';
 import DachAdresse from '../components/DachAdresse.astro';
 import Referenzen from '../components/Referenzen.astro';
 import Foto from '../components/Foto.astro';
@@ -28,23 +27,6 @@ const ablauf = [
 <Base title="Hollweg Bedachungen · Dachdecker in Ronnenberg (Demo)" description="Dachdecker in Ronnenberg und Umgebung: Dachsanierung mit Dämmung, Neueindeckung, Reparatur und Sturmschaden. Richtpreise ab, kostenloser Dach-Check, Angebot in 5 Werktagen.">
   <Kopf />
   <main id="inhalt">
-    <section class="hero">
-      <div class="hero__txt">
-        <h1>Ihr Dach in Ronnenberg und Umgebung: dicht, gedämmt, gebaut für Jahrzehnte.</h1>
-        <p>Wir zeigen Ihnen, was in einem guten Dach steckt und was es ungefähr kostet. Verbindlich wird es nach dem kostenlosen Dach-Check vor Ort.</p>
-        <div class="ctas" data-hero-ctas>
-          <a class="btn" href={`${base}#adresse`}>Dachkosten per Adresse</a>
-          <a class="btn btn--ghost" href={`${base}sturmschaden/`}>Sturmschaden melden</a>
-        </div>
-        <ul class="vertrauen">
-          <li>Meisterbetrieb seit {site.seit}</li>
-          <li>Mitglied der Dachdecker-Innung</li>
-          <li>Notdienst rund um die Uhr</li>
-        </ul>
-      </div>
-      <HeroDach />
-    </section>
-
     <Schnitt />
 
     <section class="adresse" id="adresse" aria-labelledby="adresse-h">
@@ -109,18 +91,10 @@ const ablauf = [
 </Base>
 
 <style>
-  .hero { padding: 10px var(--gutter) 28px; display: flex; flex-direction: column; }
-  h1 { font: 800 min(clamp(28px, 7.6vw, 64px), 6svh + 8px)/1.04 var(--head); margin: 6px 0 12px; letter-spacing: -.018em; }
-  .hero__txt p { font-size: 17px; margin: 0 0 18px; max-width: 46ch; color: #3d352f; }
   .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
   .btn { display: inline-block; font: 600 16px/1 var(--head); padding: 15px 18px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); text-decoration: none; }
   .btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px currentColor; }
   .btn:active { transform: scale(.97); }
-  .vertrauen { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); }
-  .vertrauen li::before { content: '✓ '; color: var(--accent); font-weight: 700; }
-  /* Telefon: Zeichnung zuerst, damit das Bild sofort im ersten Bildschirm wirkt */
-  .hero :global(.hd) { order: -1; margin: 0 0 6px; }
-  @media (orientation: landscape) and (max-height: 500px) { .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 24px; align-items: center; } .hero :global(.hd) { order: 2; } h1 { font-size: 28px; } }
 
   section:not(.hero) h2 { font: 800 clamp(26px, 6.6vw, 44px)/1.08 var(--head); margin: 0 0 10px; letter-spacing: -.01em; }
   .adresse, .leist, .ablauf, .wir, .schluss { padding: 48px var(--gutter); }
@@ -151,8 +125,6 @@ const ablauf = [
   @media (hover: hover) and (pointer: fine) { .leist a:hover .ln { color: var(--accent); } .btn:hover { filter: brightness(1.08); } }
 
   @media (min-width: 720px) and (min-height: 560px), (min-width: 1000px) {
-    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 5vw; align-items: center; min-height: calc(100svh - 70px); padding-top: 0; padding-bottom: 0; }
-    .hero :global(.hd) { margin: 0; order: 2; }
     .leist ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
     .ablauf ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
     .ablauf li { grid-template-columns: 1fr; row-gap: 8px; }
@@ -160,12 +132,6 @@ const ablauf = [
     .ablauf .mehr { grid-column: 1; }
     .adresse, .leist, .ablauf, .wir, .schluss, .sturm { padding-top: 80px; padding-bottom: 80px; }
     .wir { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: center; }
-  }
-  /* Tablet hochkant: erster Bildschirm einspaltig, Zeichnung oben breit, Überschrift lesbar */
-  @media (min-width: 720px) and (max-width: 999px) and (orientation: portrait) {
-    .hero { display: flex; flex-direction: column; min-height: 0; }
-    .hero :global(.hd) { order: -1; margin: 0 0 8px; }
-    h1 { font-size: clamp(40px, 6.4vw, 56px); max-width: 18ch; }
   }
   @media (min-width: 720px) and (max-width: 1099px) { .leist ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

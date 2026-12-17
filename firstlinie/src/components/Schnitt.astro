@@ -1,36 +1,62 @@
 ---
-// Dach im Schnitt: vorgerenderte Bilder (Blender, _blender/firstlinie/build.py), die Scroll-Position bestimmt das Bild.
-// Bilder mit transparentem Hintergrund: Hochformat 4:5 (m_, 600×750) für schmale Bildfelder, quadratisch (d_, 900×900) für breite. Wahl nach dem Seitenverhältnis des Bildfeldes. Jede Schicht mit ab-Preis, Summe ab läuft mit.
+// Erster Bildschirm und Hauptmechanik «Dach im Schnitt» (Brief: _briefs/dach/01_dachdecker_firstlinie.txt).
+// Beim Öffnen zeichnet sich sofort der Plan des Daches als Strich (Wow ohne Antippen). Ab dann steuert NUR das Scrollen:
+// der Plan füllt sich Schicht für Schicht mit Material, jede Schicht hat etwa einen Bildschirm Scrollweg, mit ab-Preis
+// und laufender Summe. Am Ende: Knopf «Regentest» (Brief: zweiter Effekt, nur auf Knopfdruck).
+// Bilder: Blender (_blender/firstlinie), transparent, m_ 600×750 (schmales Bildfeld) und d_ 900×900 (breites), bp_ = Strichplan,
+// oz_ = fertiges Dach ohne Ziegel, regen_ = Maske der Ziegelfläche (extras.py).
 import preise from '../data/preise.json';
+import site from '../data/site.json';
+import regen from '../data/regen.json';
+import { N, ranges } from '../scripts/schnitt-daten';
 const base = import.meta.env.BASE_URL;
-const N = 150;
-// Bildbereiche der Schichten in der Animation (siehe build.py, APPEAR)
-import { ranges } from '../scripts/schnitt-daten';
 const layers = preise.schichten.map((s) => ({ ...s, f: ranges[s.k] }));
 const fmt = (n: number) => n.toLocaleString('de-DE');
 ---
-<section class="schnitt" id="schnitt" style={`--n:${N}`} aria-labelledby="schnitt-h">
+<section class="schnitt" id="schnitt" style={`--lagen:${layers.length}`} aria-labelledby="dach-h1" data-base={`${base}schnitt/`} data-fl={preise.beispielFlaeche} data-ger={preise.geruestAb} data-regen={JSON.stringify(regen)}>
   <div class="stick">
-    <div class="bild">
-      <canvas width="600" height="750" data-n={N} data-fl={preise.beispielFlaeche} data-ger={preise.geruestAb} data-base={`${base}schnitt/`} role="img"
-        aria-label="Ein Dach entsteht Schicht für Schicht: Sparren, Dämmung, Unterdeckbahn, Lattung, Ziegel"></canvas>
+    <div class="bild" data-bild>
+      <canvas class="mat" width="600" height="750" role="img" aria-label="Ein Steildach im Schnitt, das Schicht für Schicht entsteht: Sparren, Dämmung, Unterdeckbahn, Lattung, Ziegel, First und Rinne"></canvas>
+      <img class="plan" data-plan src={`${base}schnitt/bp_m.webp`} alt="" width="600" height="750" decoding="async" fetchpriority="high" />
+      <canvas class="regen" data-regen-cv width="600" height="750" aria-hidden="true"></canvas>
     </div>
+
     <div class="text">
-      <h2 id="schnitt-h">Was in einem guten Dach steckt</h2>
-      <p class="sub">Scrollen Sie: Schicht für Schicht, mit Richtpreis ab.</p>
-      <ol class="sch">
-        {layers.map((l) => (
-          <li data-f={l.f} data-ab={l.ab}>
-            <span class="n">{l.name}</span>
-            <span class="p">ab {l.ab} € / m²</span>
-            <span class="w">{l.was}</span>
-          </li>
-        ))}
-      </ol>
-      <p class="detail" data-detail aria-hidden="true">{layers[0].was}</p>
-      <div class="summe" aria-live="polite">
-        <span>{preise.beispielFlaeche} m² mit Gerüst</span>
-        <strong>ab <b data-sum>{fmt(preise.geruestAb)}</b> €</strong>
+      <div class="intro" data-intro>
+        <h1 id="dach-h1">Ihr Dach in Ronnenberg und Umgebung: dicht, gedämmt, gebaut für Jahrzehnte.</h1>
+        <p class="lead">Scrollen Sie: Wir bauen das Dach Schicht für Schicht und zeigen, was jede kostet. Verbindlich wird es nach dem kostenlosen Dach-Check vor Ort.</p>
+        <div class="ctas" data-hero-ctas>
+          <a class="btn" href={`${base}#adresse`}>Dachkosten per Adresse</a>
+          <a class="btn btn--ghost" href={`${base}sturmschaden/`}>Sturmschaden melden</a>
+        </div>
+        <ul class="vertrauen">
+          <li>Meisterbetrieb seit {site.seit}</li>
+          <li>Dachdecker-Innung</li>
+          <li>Notdienst rund um die Uhr</li>
+        </ul>
+        <p class="hinweis" aria-hidden="true"><span></span>Weiter scrollen</p>
+      </div>
+
+      <div class="lagen" data-lagen>
+        <h2>Was in einem guten Dach steckt</h2>
+        <ol class="sch">
+          {layers.map((l, i) => (
+            <li data-f={l.f} data-ab={l.ab}>
+              <span class="n"><span class="nr">{i + 1}/{layers.length}</span>{l.name}</span>
+              <span class="p">ab {l.ab} € / m²</span>
+              <span class="w">{l.was}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="detail" data-detail aria-live="polite">{layers[0].was}</p>
+        <div class="regenbox" data-regenbox>
+          <button type="button" class="rbtn" data-regen-btn>Regentest starten</button>
+          <p class="rtext" data-rtext aria-live="polite">Was hält das Dach bei Regen und Sturm aus? Sehen Sie selbst.</p>
+        </div>
+        <div class="summe">
+          <span>Beispiel {preise.beispielFlaeche} m², mit Gerüst</span>
+          <strong>ab <b data-sum>{fmt(preise.geruestAb)}</b> €</strong>
+        </div>
       </div>
     </div>
   </div>
@@ -38,56 +64,118 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
 <p class="fuss">Richtwerte ab, inkl. 19 % MwSt. Was es teurer machen kann: {preise.teurer.join(', ')}. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.</p>
 
 <style>
-  .schnitt { height: calc(var(--n) * 11px + 100svh); position: relative; }
+  /* Scrollweg: Einstieg (Plan füllt sich) + etwa ein Bildschirm pro Schicht + Halt am Ende (Regentest) */
+  .schnitt { height: calc(100svh + 60svh + var(--lagen) * 85svh + 70svh); position: relative; }
   .stick { position: sticky; top: 64px; height: calc(100svh - 64px); display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-  .bild { min-height: 0; display: grid; place-items: center; overflow: hidden; }
-  canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .text { padding: 14px var(--gutter) calc(84px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--paper) 22px); margin-top: -22px; }
-  h2 { font: 800 clamp(24px, 6.4vw, 44px)/1.08 var(--head); margin: 0; letter-spacing: -.01em; }
-  .sub { margin: 4px 0 10px; color: var(--muted); font-size: 15px; }
-  /* Telefon: nur die aktuelle Schicht zeigen, die Liste ist ein Fenster */
+  .bild { position: relative; min-height: 0; }
+  .bild canvas, .bild .plan { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; max-width: none; }
+  .mat { opacity: 0; }
+  .plan { clip-path: inset(0 100% 0 0); animation: zeichnen 1.6s cubic-bezier(.4, .1, .2, 1) .15s forwards; }
+  @keyframes zeichnen { to { clip-path: inset(0 0 0 0); } }
+  .regen { pointer-events: none; }
+
+  .text { display: grid; padding: 4px var(--gutter) calc(14px + env(safe-area-inset-bottom)); }
+  .intro, .lagen { grid-area: 1 / 1; transition: opacity .35s, transform .35s; }
+  .lagen { opacity: 0; transform: translateY(12px); pointer-events: none; visibility: hidden; }
+  .schnitt.zwei .intro { opacity: 0; transform: translateY(-12px); pointer-events: none; visibility: hidden; }
+  .schnitt.zwei .lagen { opacity: 1; transform: none; pointer-events: auto; visibility: visible; }
+  .intro, .lagen { transition: opacity .35s, transform .35s, visibility 0s linear .35s; }
+  .schnitt.zwei .lagen, .schnitt:not(.zwei) .intro { transition: opacity .35s, transform .35s, visibility 0s; }
+
+  h1 { font: 800 min(clamp(26px, 7vw, 60px), 5.4svh + 6px)/1.05 var(--head); margin: 0 0 8px; letter-spacing: -.015em; text-wrap: balance; }
+  .lead { margin: 0 0 12px; font-size: 16px; color: #3d352f; max-width: 52ch; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; min-height: 48px; font: 600 16px/1 var(--head); padding: 0 16px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+  .btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px currentColor; }
+  .btn:active, .rbtn:active { transform: scale(.97); }
+  .vertrauen { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; color: var(--muted); }
+  .vertrauen li::before { content: '✓ '; color: var(--accent); font-weight: 700; }
+  .hinweis { margin: 10px 0 0; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .hinweis span { width: 14px; height: 14px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg) translate(-3px, -3px); animation: wink 1.6s ease-in-out infinite; }
+  @keyframes wink { 50% { transform: rotate(45deg) translate(1px, 1px); } }
+
+  h2 { font: 800 clamp(22px, 5.6vw, 40px)/1.08 var(--head); margin: 0 0 8px; letter-spacing: -.01em; }
+  /* Telefon: nur die aktuelle Schicht, die Liste ist ein Fenster */
   .sch { list-style: none; margin: 0; padding: 0; display: grid; }
   .sch li { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; }
   .sch li.jetzt { opacity: 1; transform: none; }
   .n { font-weight: 700; font-size: 17px; }
-  .p { font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .w { grid-column: 1 / -1; font-size: 15px; color: var(--muted); line-height: 1.45; margin-top: 2px; min-height: 4.35em; }
-  .summe { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 2px solid var(--ink); margin-top: 10px; padding-top: 8px; font-size: 14px; }
+  .nr { display: block; font: 600 12px/1.2 var(--head); color: var(--muted); letter-spacing: .04em; margin-bottom: 2px; }
+  .p { font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; align-self: end; }
+  .detail { margin: 4px 0 0; font-size: 15px; color: #3d352f; line-height: 1.45; min-height: 4.4em; }
+  .regenbox { display: none; margin-top: 6px; }
+  .schnitt.ende .regenbox { display: grid; gap: 6px; }
+  .schnitt.ende .detail { display: none; }
+  .rbtn { justify-self: start; min-height: 48px; padding: 0 18px; font: 700 16px/1 var(--head); color: #fff; background: #2d5f86; border: 0; border-radius: var(--radius); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .rbtn::before { content: ''; width: 10px; height: 14px; background: #cfe3f2; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; clip-path: polygon(50% 0, 100% 60%, 85% 100%, 15% 100%, 0 60%); }
+  .rbtn:disabled { opacity: .55; cursor: default; }
+  .rtext { margin: 0; font-size: 15px; color: #3d352f; min-height: 2.9em; }
+  .summe { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 2px solid var(--ink); margin-top: 8px; padding-top: 8px; font-size: 14px; }
   .summe span { white-space: nowrap; }
   .summe strong { font: 800 24px/1 var(--head); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .detail { display: none; }
   .fuss { margin: 0 auto; padding: 18px var(--gutter) 40px; max-width: 900px; font-size: 14px; color: var(--muted); }
-  @media (prefers-reduced-motion: reduce) { .sch li { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .sch li, .intro, .lagen { transition: none; } .hinweis span { animation: none; } }
+  /* Telefon quer: Bild links, Text rechts */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .stick { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: 1fr; }
+    .text { align-self: center; padding: 8px var(--gutter) 8px 8px; }
+    h1 { font-size: 24px; } .lead, .vertrauen, .hinweis { display: none; }
+  }
 
-  /* Tablet/PC: Bild links groß, Liste rechts komplett sichtbar, aktuelle Schicht hervorgehoben */
-  @media (min-width: 720px) and (min-height: 560px), (min-width: 1000px) {
-    .stick { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); grid-template-rows: 1fr; }
-    .text { margin: 0; background: none; padding: max(32px, 7svh) var(--gutter) 32px 24px; align-self: start; }
-    .sch { gap: 4px; }
-    .sch li { grid-area: auto; opacity: 1; transform: none; padding: 8px 0; border-bottom: 1px solid var(--rule); color: var(--muted); }
+  /* Tablet hochkant: wie Telefon (Bild oben, Text unten), aber größer */
+  @media (min-width: 720px) and (orientation: portrait) {
+    h1 { font-size: clamp(34px, 5.4vw, 48px); max-width: 20ch; }
+    .lead { font-size: 18px; }
+    .text { padding-bottom: 24px; }
+  }
+  /* Tablet quer und PC: Bild links groß, Text rechts; Liste der Schichten ganz sichtbar, aktuelle hervorgehoben */
+  @media (min-width: 720px) and (min-height: 560px) and (orientation: landscape), (min-width: 1000px) and (orientation: landscape) {
+    .stick { grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr); grid-template-rows: 1fr; }
+    .text { align-self: center; padding: 24px var(--gutter) 24px 16px; }
+    .lead { font-size: 18px; }
+    .sch { gap: 2px; }
+    .sch li { grid-area: auto; opacity: 1; transform: none; padding: 7px 0; border-bottom: 1px solid var(--rule); color: var(--muted); }
+    .nr { display: none; }
+    .n { font-size: 16px; font-weight: 600; }
     .sch li .p { color: var(--muted); font-weight: 500; }
     .sch li.da { color: var(--ink); }
     .sch li.da .p, .sch li.jetzt .p { color: var(--accent); font-weight: 700; }
     .sch li.jetzt { color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); padding-left: 12px; }
-    .sch li .w { display: none; min-height: 0; }
-    .sch li.jetzt .w { display: none; }
-    .detail { display: block; min-height: 4.8em; margin: 12px 0 0; font-size: 15px; color: #3d352f; }
+    .sch li .w { display: none; }
+    .detail { margin-top: 10px; min-height: 4.6em; }
+    .schnitt.ende .detail { display: block; }
   }
+  .w { display: none; }
 </style>
 
 <script>
-  const cv = document.querySelector<HTMLCanvasElement>('.schnitt canvas');
-  if (cv) {
+  import { N, satz } from '../scripts/schnitt-daten';
+  const sec = document.querySelector<HTMLElement>('.schnitt');
+  if (sec) {
+    const cv = sec.querySelector<HTMLCanvasElement>('canvas.mat')!;
     const ctx = cv.getContext('2d')!;
-    const N = +cv.dataset.n!;
-    const sec = cv.closest<HTMLElement>('.schnitt')!;
+    const plan = sec.querySelector<HTMLImageElement>('[data-plan]')!;
+    const rc = sec.querySelector<HTMLCanvasElement>('[data-regen-cv]')!;
+    const rctx = rc.getContext('2d')!;
+    const box = sec.querySelector<HTMLElement>('[data-bild]')!;
     const items = [...sec.querySelectorAll<HTMLLIElement>('.sch li')];
     const sumEl = sec.querySelector<HTMLElement>('[data-sum]')!;
-    const FL = +cv.dataset.fl!, GER = +cv.dataset.ger!;
-    const box = cv.parentElement!;
-    const detail = document.querySelector<HTMLElement>('[data-detail]');
-    let set = '', imgs: (HTMLImageElement | null)[] = [], want = 0, shown = -1, k = 0;
-    const url = (i: number) => `${cv.dataset.base}${set}${String(i + 1).padStart(4, '0')}.webp`;
+    const detail = sec.querySelector<HTMLElement>('[data-detail]')!;
+    const rbtn = sec.querySelector<HTMLButtonElement>('[data-regen-btn]')!;
+    const rtext = sec.querySelector<HTMLElement>('[data-rtext]')!;
+    const FL = +sec.dataset.fl!, GER = +sec.dataset.ger!;
+    const BASE = sec.dataset.base!;
+    const RG = JSON.parse(sec.dataset.regen || '{}') as Record<string, { w: number; h: number; dir: [number, number] }>;
+    const starts = items.map((li) => +li.dataset.f!);
+    const L = items.length;
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const vh = () => innerHeight / 100;
+    // Scrollweg in svh-Einheiten, wie im CSS: Einstieg 60, je Schicht 85, Halt 70
+    const EIN = 60, JE = 85, HALT = 70;
+
+    let set = { p: 'm_', w: 600, h: 750 }, key = '', imgs: (HTMLImageElement | null)[] = [], want = 0, shown = -1, k = 0;
+    let fuell = 0; // 0 = nur Plan, 1 = Material sichtbar
+    const url = (i: number) => `${BASE}${set.p}${String(i + 1).padStart(4, '0')}.webp`;
     const load = (i: number) => {
       if (i < 0 || i >= N || imgs[i]) return;
       const im = new Image(); im.decoding = 'async'; im.src = url(i);
@@ -96,37 +184,152 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       imgs[i] = im;
     };
     const nearest = (i: number) => { for (let d = 0; d < N; d++) for (const j of [i - d, i + d]) { const im = imgs[j]; if (im && im.complete && im.naturalWidth) return im; } return null; };
+    let regenLaeuft = false;
     function draw() {
+      if (regenLaeuft) return;
       const im = nearest(want);
       if (!im) return;
       if (shown === want && im === imgs[want]) return;
-      ctx.clearRect(0, 0, cv!.width, cv!.height);
-      ctx.drawImage(im, 0, 0, cv!.width, cv!.height);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(im, 0, 0, cv.width, cv.height);
       shown = im === imgs[want] ? want : -1;
     }
+    const order = [...Array(N).keys()].sort((a, b) => (a % 5) - (b % 5) || a - b);
+    function idle() { const my = key; for (let n = 0; n < 6 && k < order.length; n++) load(order[k++]); if (k < order.length && my === key) setTimeout(idle, 160); }
     const pick = () => {
       const r = box.getBoundingClientRect();
-      const s = r.height && r.width / r.height < 0.92 ? 'm_' : 'd_';
-      if (s === set) return;
-      set = s; imgs = Array(N).fill(null); shown = -1; k = 0;
-      if (s === 'd_') { cv.width = 900; cv.height = 900; } else { cv.width = 600; cv.height = 750; }
-      load(0); load(N - 1); idle();
+      const s = satz(r.width, r.height);
+      if (s.p === key) return;
+      key = s.p; set = s; imgs = Array(N).fill(null); shown = -1; k = 0;
+      for (const c of [cv, rc]) { c.width = s.w; c.height = s.h; }
+      const b = s.p === 'd_' ? 'd' : 'm';
+      if (!plan.src.endsWith(`bp_${b}.webp`)) { plan.src = `${BASE}bp_${b}.webp`; plan.width = s.w; plan.height = s.h; }
+      maske = null; ladeMaske();
+      load(0); load(N - 1); setTimeout(idle, 600);
     };
-    const order = [...Array(N).keys()].sort((a, b) => (a % 5) - (b % 5) || a - b);
-    function idle() { const my = set; for (let n = 0; n < 6 && k < order.length; n++) load(order[k++]); if (k < order.length && my === set) setTimeout(idle, 150); }
+
+    // Scroll → Bild: jede Schicht bekommt gleich viel Scrollweg, innerhalb der Schicht laufen ihre Bilder
     const update = () => {
       const r = sec.getBoundingClientRect();
-      const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
-      want = Math.round(p * (N - 1));
+      const s = Math.max(0, -r.top) / vh(); // gescrollte svh im Abschnitt
+      let cur = 0, f = 0;
+      if (s < EIN) { fuell = s / EIN; f = 0; cur = 0; }
+      else {
+        fuell = 1;
+        const u = Math.min(L, (s - EIN) / JE); // 0..L
+        cur = Math.min(L - 1, Math.floor(u));
+        const a = starts[cur], e = cur + 1 < L ? starts[cur + 1] : N - 1;
+        f = Math.round(a + (u >= L ? 1 : u - cur) * (e - a));
+      }
+      want = Math.max(0, Math.min(N - 1, f));
+      cv.style.opacity = String(fuell);
+      // Plan bleibt als Strich über dem, was noch nicht gebaut ist, und tritt mit dem Bau zurück
+      plan.style.opacity = String(Math.max(0, 1 - Math.min(1, s / (EIN + JE * (L - 1)))));
+      sec.classList.toggle('zwei', s > EIN * 0.45);
+      const ende = s >= EIN + JE * L - 5;
+      sec.classList.toggle('ende', ende);
+      if (!ende && regenLaeuft) regenStopp();
       for (let d = -3; d <= 3; d++) load(want + d);
-      // aktuelle Schicht und Summe ab
-      let cur = 0, perM2 = 0;
-      items.forEach((li, i) => { if (want >= +li.dataset.f!) { cur = i; perM2 += +li.dataset.ab!; } });
-      items.forEach((li, i) => { li.classList.toggle('jetzt', i === cur); li.classList.toggle('da', i < cur); });
-      if (detail && items[cur]) detail.textContent = items[cur].querySelector('.w')?.textContent || '';
+      let perM2 = 0;
+      items.forEach((li, i) => { if (s >= EIN && i <= cur) perM2 += +li.dataset.ab!; li.classList.toggle('jetzt', i === cur); li.classList.toggle('da', i < cur || (ende && i === cur)); });
+      const t = items[cur].querySelector('.w')?.textContent || '';
+      if (detail.textContent !== t) detail.textContent = t;
       sumEl.textContent = (Math.round((perM2 * FL + GER) / 100) * 100).toLocaleString('de-DE');
       requestAnimationFrame(draw);
     };
+
+    // ---------- Regentest (nur auf Knopfdruck): Tropfen laufen über die Ziegel in die Rinne, dann werden die Ziegel kurz
+    // durchsichtig und man sieht, wie die Unterdeckbahn eingewehtes Wasser ableitet.
+    let maske: { w: number; h: number; d: Uint8Array } | null = null;
+    let ohne: HTMLImageElement | null = null;
+    function ladeMaske() {
+      const b = set.p === 'd_' ? 'd' : 'm';
+      const im = new Image(); im.src = `${BASE}regen_${b}.png`;
+      im.onload = () => {
+        const o = document.createElement('canvas'); o.width = im.naturalWidth; o.height = im.naturalHeight;
+        const c = o.getContext('2d')!; c.drawImage(im, 0, 0);
+        const px = c.getImageData(0, 0, o.width, o.height).data;
+        const d = new Uint8Array(o.width * o.height);
+        for (let i = 0; i < d.length; i++) d[i] = px[i * 4] > 127 ? 1 : 0;
+        maske = { w: o.width, h: o.height, d };
+      };
+      im.onerror = () => console.error('[regen] Maske fehlt', im.src);
+      ohne = new Image(); ohne.src = `${BASE}oz_${b}.webp`;
+    }
+    const aufDach = (x: number, y: number) => {
+      if (!maske) return false;
+      const mx = Math.floor((x / set.w) * maske.w), my = Math.floor((y / set.h) * maske.h);
+      return mx >= 0 && my >= 0 && mx < maske.w && my < maske.h && maske.d[my * maske.w + mx] === 1;
+    };
+    type T = { x: number; y: number; vx: number; vy: number; a: 0 | 1 | 2; t: number };
+    let tropfen: T[] = [], rraf = 0, t0 = 0;
+    const sk = () => set.w / 600; // Maßstab
+    function regenStopp() {
+      cancelAnimationFrame(rraf); regenLaeuft = false; tropfen = [];
+      rctx.clearRect(0, 0, rc.width, rc.height); shown = -1; rbtn.disabled = false; rbtn.textContent = 'Regentest noch einmal'; requestAnimationFrame(draw);
+    }
+    function zeichneDach(transparent: number) {
+      const fertig = imgs[N - 1];
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      if (transparent > 0 && ohne?.complete && ohne.naturalWidth) {
+        ctx.globalAlpha = 1; ctx.drawImage(ohne, 0, 0, cv.width, cv.height);
+        if (fertig?.complete) { ctx.globalAlpha = 1 - 0.8 * transparent; ctx.drawImage(fertig, 0, 0, cv.width, cv.height); }
+        ctx.globalAlpha = 1;
+      } else if (fertig?.complete) ctx.drawImage(fertig, 0, 0, cv.width, cv.height);
+    }
+    function regenStart() {
+      if (regenLaeuft) return;
+      const g = RG[set.p === 'd_' ? 'd' : 'm'];
+      if (!g) return;
+      regenLaeuft = true; rbtn.disabled = true; rbtn.textContent = 'Es regnet …';
+      tropfen = []; t0 = 0;
+      const [dx, dy] = g.dir;
+      const s = sk();
+      const step = (now: number) => {
+        if (!t0) t0 = now;
+        const t = (now - t0) / 1000;
+        // Phase: 0–3,6 s Regen auf Ziegel, 3,6–6,4 s Ziegel durchsichtig, Wind drückt Wasser darunter, Ende 7 s
+        const durch = t < 3.6 ? 0 : t < 4.1 ? (t - 3.6) / 0.5 : t < 6.0 ? 1 : Math.max(0, 1 - (t - 6.0) / 0.5);
+        zeichneDach(durch);
+        if (t < 0.1) rtext.textContent = 'Regen fällt auf die Ziegel und läuft über die Überdeckung in die Rinne.';
+        if (t > 3.6 && t < 3.7) rtext.textContent = 'Sturm drückt Wasser unter die Ziegel: Die Unterdeckbahn darunter leitet es ab. Dafür zahlen Sie bei den unsichtbaren Schichten.';
+        // neue Tropfen
+        const neu = ruhig ? 0 : t < 3.4 ? 7 : t < 5.8 ? 3 : 0;
+        for (let n = 0; n < neu; n++) {
+          if (t < 3.4) tropfen.push({ x: Math.random() * set.w * 1.15, y: -20 * s, vx: -1.6 * s, vy: 13 * s, a: 0, t: 0 });
+          else {
+            // eingewehtes Wasser direkt auf der Bahn unter den Ziegeln
+            for (let v = 0; v < 8; v++) { const x = Math.random() * set.w, y = Math.random() * set.h; if (aufDach(x, y)) { tropfen.push({ x, y, vx: dx * 3.2 * s, vy: dy * 3.2 * s, a: 1, t: 0 }); break; } }
+          }
+        }
+        rctx.clearRect(0, 0, rc.width, rc.height);
+        rctx.lineCap = 'round';
+        for (const p of tropfen) {
+          p.t++;
+          if (p.a === 0) {
+            p.x += p.vx; p.y += p.vy;
+            if (aufDach(p.x, p.y)) { p.a = 1; p.vx = dx * 4 * s; p.vy = dy * 4 * s; }
+            rctx.strokeStyle = 'rgba(55, 95, 130, .55)'; rctx.lineWidth = 1.6 * s;
+            rctx.beginPath(); rctx.moveTo(p.x, p.y); rctx.lineTo(p.x + p.vx * 0.9, p.y + p.vy * 0.9); rctx.stroke();
+          } else if (p.a === 1) {
+            p.x += p.vx; p.y += p.vy;
+            if (!aufDach(p.x, p.y)) { p.a = 2; p.vx *= 0.3; p.vy = 2 * s; p.t = 0; }
+            rctx.strokeStyle = durch > 0.5 ? 'rgba(40, 110, 190, .9)' : 'rgba(225, 240, 252, .85)'; rctx.lineWidth = 2.6 * s;
+            rctx.beginPath(); rctx.moveTo(p.x - p.vx * 3, p.y - p.vy * 3); rctx.lineTo(p.x, p.y); rctx.stroke();
+          } else {
+            p.vy += 0.9 * s; p.x += p.vx; p.y += p.vy;
+            rctx.fillStyle = `rgba(55, 110, 170, ${Math.max(0, 0.8 - p.t / 14)})`;
+            rctx.beginPath(); rctx.arc(p.x, p.y, 2.2 * s, 0, Math.PI * 2); rctx.fill();
+          }
+        }
+        tropfen = tropfen.filter((p) => p.y < set.h + 30 && p.x > -40 && !(p.a === 2 && p.t > 14));
+        if (t < 7 && regenLaeuft) rraf = requestAnimationFrame(step);
+        else { regenStopp(); rtext.textContent = 'Zwei wasserführende Schichten: Ziegel oben, Unterdeckbahn darunter. So bleibt das Dach auch bei Sturm dicht.'; }
+      };
+      rraf = requestAnimationFrame(step);
+    }
+    rbtn.addEventListener('click', () => { load(N - 1); regenStart(); });
+
     pick();
     new ResizeObserver(() => { pick(); update(); }).observe(box);
     addEventListener('scroll', update, { passive: true });

@@ -200,6 +200,12 @@ sc.render.image_settings.color_mode = 'RGBA'
 sc.render.image_settings.compression = 15
 sc.frame_start, sc.frame_end = int(os.environ.get('START', 1)), FRAMES  # START=92: nur ab der Ziegel-Phase neu rendern
 os.makedirs(OUT, exist_ok=True)
+# Für den Regentest: fertiges Dach ohne Ziegel und Firstziegel (Lattung und Unterdeckbahn sichtbar)
+if os.environ.get('OHNE_ZIEGEL'):
+    for o in sc.objects:
+        if o.name.startswith('Z') or o.name.startswith('First'):
+            o.animation_data_clear()  # sonst schaltet die Animation sie wieder ein
+            o.hide_render = True
 if mode == 'still':
     for f in (int(sys.argv[5]) if len(sys.argv) > 5 else FRAMES,):
         sc.frame_set(f)

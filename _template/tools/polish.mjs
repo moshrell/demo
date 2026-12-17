@@ -63,8 +63,9 @@ for (const p of pages) {
       if (/—|\s–\s/.test(t)) out.push(['тире', t.trim().slice(0, 70)]);
     }
     // 2. Подсветка нажатия (серая/синяя вспышка при тапе)
-    const th = getComputedStyle(document.documentElement).webkitTapHighlightColor || '';
-    if (checkCss && document.querySelector('a,button') && !/rgba\(0, 0, 0, 0\)|transparent/.test(th)) out.push(['тап', 'нет -webkit-tap-highlight-color: transparent на html']);
+    const tapEl = document.querySelector('a[href],button') || document.documentElement;
+    const th = getComputedStyle(tapEl).webkitTapHighlightColor || '';
+    if (checkCss && document.querySelector('a,button') && !/rgba\(0, 0, 0, 0\)|transparent/.test(th)) out.push(['тап', 'у ссылок и кнопок нет -webkit-tap-highlight-color: transparent (серая вспышка при тапе)']);
     if (!checkCss) return out;
     // 3. CSS: автозаполнение, залипающий hover, transition: all, 100vh, анимация свойств вёрстки
     const layoutProps = /(^|;|\s)(width|height|top|left|right|bottom|margin[a-z-]*|padding[a-z-]*)\s*:/;
@@ -77,8 +78,8 @@ for (const p of pages) {
           continue;
         }
         const sel = rule.selectorText || ''; const st = rule.style; if (!st) continue;
-        if (/autofill/.test(sel) && /background|box-shadow|color|border/.test(st.cssText) && !/transparent|inherit/.test(st.cssText) && !(/inset/.test(st.cssText) && /text-fill-color/.test(st.cssText))) /* Neutralisieren (inset-Schatten in Feldfarbe + text-fill-color) ist erlaubt */ out.push(['автозаполнение', `${sel.slice(0, 60)} красит поле (правило: не подсвечиваем)`]);
-        if (/:hover/.test(sel) && !inHover && /transform|scale|translate|box-shadow|background/.test(st.cssText)) out.push(['hover', `${sel.slice(0, 60)} без @media (hover: hover): на телефоне залипает после тапа`]);
+        if (/autofill/.test(sel) && /background|box-shadow|color|border/.test(st.cssText) && !/transparent|inherit|#0000\b|#00000000|rgba\(0, 0, 0, 0\)/.test(st.cssText) && !(/inset/.test(st.cssText) && /text-fill-color/.test(st.cssText))) /* Neutralisieren (inset-Schatten in Feldfarbe + text-fill-color) ist erlaubt */ out.push(['автозаполнение', `${sel.slice(0, 60)} красит поле (правило: не подсвечиваем)`]);
+        if (/:hover/.test(sel) && !/autofill/.test(sel) && !inHover && /transform|scale|translate|box-shadow|background/.test(st.cssText)) out.push(['hover', `${sel.slice(0, 60)} без @media (hover: hover): на телефоне залипает после тапа`]);
         if (/(^|\s)all(\s|,|$)/.test(st.transitionProperty || '') && (st.transition || st.transitionProperty)) out.push(['transition', `${sel.slice(0, 60)}: transition all`]);
         if (/100vh/.test(st.cssText) && !/svh|dvh/.test(st.cssText)) out.push(['100vh', `${sel.slice(0, 60)}: 100vh без svh/dvh (на телефоне режется под адресной строкой)`]);
       }
@@ -126,6 +127,7 @@ for (const p of pages) {
       const bad = []; const vw = innerWidth;
       for (const el of form.querySelectorAll('*')) {
         const r = el.getBoundingClientRect(); if (!r.width) continue;
+        if (el.closest('[aria-hidden="true"]') || /sr-only|visually-hidden/.test(el.className) || (getComputedStyle(el).clip || 'auto') !== 'auto' || /inset\(50%|inset\(100%/.test(getComputedStyle(el).clipPath) || (getComputedStyle(el).position === 'absolute' && (r.width <= 2 || r.height <= 2))) continue;
         if (r.right > vw + 1) bad.push('за краем: ' + (el.name || el.className || el.tagName).toString().slice(0, 30));
         if (el.scrollWidth > el.clientWidth + 2 && !['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) && getComputedStyle(el).overflowX !== 'visible') bad.push('обрезано: ' + (el.className || el.tagName).toString().slice(0, 30));
       }
@@ -144,7 +146,8 @@ for (const f of found) (by[f.kind] ||= []).push(f);
 console.log(`polish: ${pages.length} стр., находок: ${found.length}`);
 for (const [k, list] of Object.entries(by)) {
   console.log(`\n## ${k} (${list.length})`);
-  for (const f of list.slice(0, 12)) console.log(`- ${f.page}  ${f.what}`);
-  if (list.length > 12) console.log(`  … ещё ${list.length - 12}`);
+  const lim = process.env.POLISH_ALL ? Infinity : 12;
+  for (const f of list.slice(0, lim)) console.log(`- ${f.page}  ${f.what}`);
+  if (list.length > lim) console.log(`  … ещё ${list.length - 12}`);
 }
 process.exitCode = found.length ? 1 : 0;

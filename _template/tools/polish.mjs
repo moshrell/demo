@@ -8,8 +8,13 @@
 import {chromium} from 'playwright-core';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 
-const root = path.resolve('dist');
+// Настройки берутся из regress.config.json проекта (общий файл): "dist", "exclude" (страницы мимо),
+// "polishIgnore": [{ "re": "<страница> <вид>: <что>", "why": "почему так задумано" }] — осознанные исключения.
+const CFG = fs.existsSync('regress.config.json') ? JSON.parse(fs.readFileSync('regress.config.json', 'utf8')) : {};
+const root = path.resolve(CFG.dist || 'dist');
 const only = process.argv[2];
+const EXCL = CFG.exclude ? new RegExp(CFG.exclude) : null;
+const PIGN = (CFG.polishIgnore || []).map((i) => new RegExp(i.re));
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4'};
 const srv = http.createServer((q, r) => {
   let f = path.join(root, decodeURIComponent(q.url.split('?')[0]));
@@ -26,7 +31,7 @@ const pages = only ? [only] : (function walk(d, acc = []) {
     else if (e.name === 'index.html') acc.push('/' + path.relative(root, d).split(path.sep).join('/') + (d === root ? '' : '/'));
   }
   return acc;
-})(root).map((p) => p.replace('//', '/')).sort();
+})(root).map((p) => p.replace('//', '/')).filter((p) => !EXCL || !EXCL.test(p)).sort();
 
 // Правдоподобные «худшие» данные для немецкого малого бизнеса (не «aaaa»).
 const WORST = {
@@ -40,7 +45,7 @@ const WORST = {
 const browser = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const ctx = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 1, hasTouch: true, isMobile: true});
 const found = [];
-const add = (page, kind, what) => found.push({page, kind, what});
+const add = (page, kind, what) => { if (!PIGN.some((re) => re.test(`${page} ${kind}: ${what}`))) found.push({page, kind, what}); };
 let cssDone = false;
 
 for (const p of pages) {
@@ -84,6 +89,26 @@ for (const p of pages) {
   cssDone = true; // таблицы стилей общие: проверяем один раз, кроме того, что зависит от страницы
   const seen = new Set();
   for (const [k, w] of r) { const key = k + w; if (!seen.has(key)) { seen.add(key); add(p, k, w); } }
+
+  // 4a. Инвариант «Summe»: 40 случайных нажатий +/−, после каждого итог на экране = Σ количество × цена,
+  // итог не отрицательный, количество в пределах min/max. Работает для форм с [data-total] и полями data-cents.
+  const sumIssues = await page.evaluate(async () => {
+    const bad = []; const num = (t) => { const m = (t || '').replace(/\s/g, '').match(/-?[\d.]+(,\d+)?/); return m ? Math.round(parseFloat(m[0].replace(/\./g, '').replace(',', '.')) * 100) : NaN; };
+    for (const [fi, form] of [...document.querySelectorAll('form')].entries()) {
+      const tot = form.querySelector('[data-total]'); const qty = [...form.querySelectorAll('input[data-cents]')]; const steps = [...form.querySelectorAll('button[data-step]')];
+      if (!tot || !qty.length || !steps.length) continue;
+      let seed = 7 + fi; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let k = 0; k < 40; k++) {
+        steps[Math.floor(rnd() * steps.length)].click(); await new Promise((r) => setTimeout(r, 15));
+        const want = qty.reduce((s, i) => s + (Number(i.value) || 0) * Number(i.dataset.cents), 0); const shown = num(tot.textContent);
+        const out = qty.find((i) => Number(i.value) < Number(i.min || 0) || (i.max && Number(i.value) > Number(i.max)));
+        if (shown !== want || shown < 0 || out) { bad.push(`форма ${fi + 1}: после ${k + 1} нажатий на экране «${tot.textContent.trim()}», ожидалось ${(want / 100).toFixed(2)} €${out ? `, количество вне пределов: ${out.name}=${out.value}` : ''}`); break; }
+      }
+      qty.forEach((i) => { i.value = '0'; i.dispatchEvent(new Event('input', {bubbles: true})); });
+    }
+    return bad;
+  });
+  for (const b of sumIssues) add(p, 'summe', b);
 
   // 4. Худшие данные в формах: не вылезает ли форма за экран и видна ли кнопка отправки
   const forms = await page.$$('form');

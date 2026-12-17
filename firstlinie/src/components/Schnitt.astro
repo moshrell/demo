@@ -16,15 +16,15 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
 <section class="schnitt" id="schnitt" style={`--lagen:${layers.length}`} aria-labelledby="dach-h1" data-base={`${base}schnitt/`} data-fl={preise.beispielFlaeche} data-ger={preise.geruestAb} data-regen={JSON.stringify(regen)}>
   <div class="stick">
     <div class="bild" data-bild>
-      <canvas class="mat" width="600" height="750" role="img" aria-label="Ein Steildach im Schnitt, das Schicht für Schicht entsteht: Sparren, Dämmung, Unterdeckbahn, Lattung, Ziegel, First und Rinne"></canvas>
-      <img class="plan" data-plan src={`${base}schnitt/bp_m.webp`} alt="" width="600" height="750" decoding="async" fetchpriority="high" />
-      <canvas class="regen" data-regen-cv width="600" height="750" aria-hidden="true"></canvas>
+      <canvas class="mat" width="600" height="562" role="img" aria-label="Ein Steildach im Schnitt, das Schicht für Schicht entsteht: Sparren, Dämmung, Unterdeckbahn, Lattung, Ziegel, First und Rinne"></canvas>
+      <canvas class="plan" data-plan width="600" height="562" aria-hidden="true"></canvas>
+      <canvas class="regen" data-regen-cv width="600" height="562" aria-hidden="true"></canvas>
     </div>
 
     <div class="text">
       <div class="intro" data-intro>
         <h1 id="dach-h1">Ihr Dach in Ronnenberg und Umgebung: dicht, gedämmt, gebaut für Jahrzehnte.</h1>
-        <p class="lead">Scrollen Sie: Wir bauen das Dach Schicht für Schicht und zeigen, was jede kostet. Verbindlich wird es nach dem kostenlosen Dach-Check vor Ort.</p>
+        <p class="lead">Scrollen Sie: Wir bauen das Dach Schicht für Schicht und zeigen, was jede kostet.</p>
         <div class="ctas" data-hero-ctas>
           <a class="btn" href={`${base}#adresse`}>Dachkosten per Adresse</a>
           <a class="btn btn--ghost" href={`${base}sturmschaden/`}>Sturmschaden melden</a>
@@ -42,7 +42,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
         <ol class="sch">
           {layers.map((l, i) => (
             <li data-f={l.f} data-ab={l.ab}>
-              <span class="n"><span class="nr">{i + 1}/{layers.length}</span>{l.name}</span>
+              <span class="n"><span class="lang">{l.name}</span><span class="kurz">{l.kurz}</span></span>
               <span class="p">ab {l.ab} € / m²</span>
               <span class="w">{l.was}</span>
             </li>
@@ -66,15 +66,18 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
 <style>
   /* Scrollweg: Einstieg (Plan füllt sich) + etwa ein Bildschirm pro Schicht + Halt am Ende (Regentest) */
   .schnitt { height: calc(100svh + 60svh + var(--lagen) * 85svh + 70svh); position: relative; }
-  .stick { position: sticky; top: 64px; height: calc(100svh - 64px); display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-  .bild { position: relative; min-height: 0; }
-  .bild canvas, .bild .plan { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; max-width: none; }
+  /* Telefon: Bild so hoch wie das Dach bei voller Breite (Ausschnitt 600×562), der Rest gehört dem Text */
+  .stick { position: sticky; top: 64px; height: calc(100svh - 64px); display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .bild { position: relative; min-height: 0; height: max(160px, min(calc(100vw * 562 / 600), calc(100svh - 64px - 410px))); }
+  .bild canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
   .mat { opacity: 0; }
   .plan { clip-path: inset(0 100% 0 0); animation: zeichnen 1.6s cubic-bezier(.4, .1, .2, 1) .15s forwards; }
   @keyframes zeichnen { to { clip-path: inset(0 0 0 0); } }
   .regen { pointer-events: none; }
 
-  .text { display: grid; padding: 4px var(--gutter) calc(14px + env(safe-area-inset-bottom)); }
+  .text { display: grid; min-height: 0; padding: 2px var(--gutter) calc(12px + env(safe-area-inset-bottom)); }
+  .lagen { display: flex; flex-direction: column; min-height: 0; }
+  .lagen .summe { margin-top: auto; }
   .intro, .lagen { grid-area: 1 / 1; transition: opacity .35s, transform .35s; }
   .lagen { opacity: 0; transform: translateY(12px); pointer-events: none; visibility: hidden; }
   .schnitt.zwei .intro { opacity: 0; transform: translateY(-12px); pointer-events: none; visibility: hidden; }
@@ -94,18 +97,19 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   .hinweis span { width: 14px; height: 14px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg) translate(-3px, -3px); animation: wink 1.6s ease-in-out infinite; }
   @keyframes wink { 50% { transform: rotate(45deg) translate(1px, 1px); } }
 
-  h2 { font: 800 clamp(22px, 5.6vw, 40px)/1.08 var(--head); margin: 0 0 8px; letter-spacing: -.01em; }
-  /* Telefon: nur die aktuelle Schicht, die Liste ist ein Fenster */
+  h2 { font: 800 clamp(19px, 5.3vw, 40px)/1.1 var(--head); margin: 0 0 6px; letter-spacing: -.01em; }
+  /* Telefon: ganze Liste kompakt (kurze Namen), aktuelle Schicht hervorgehoben, Beschreibung darunter */
   .sch { list-style: none; margin: 0; padding: 0; display: grid; }
-  .sch li { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; }
-  .sch li.jetzt { opacity: 1; transform: none; }
-  .n { font-weight: 700; font-size: 17px; }
-  .nr { display: block; font: 600 12px/1.2 var(--head); color: var(--muted); letter-spacing: .04em; margin-bottom: 2px; }
-  .p { font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; align-self: end; }
-  .detail { margin: 4px 0 0; font-size: 15px; color: #3d352f; line-height: 1.45; min-height: 4.4em; }
+  .sch li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 4px 0 4px 10px; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 15px; transition: color .2s, box-shadow .2s; }
+  .sch li.da { color: var(--ink); }
+  .sch li.jetzt { color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); font-weight: 700; }
+  .n { font-weight: inherit; }
+  .lang { display: none; }
+  .p { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .sch li.da .p, .sch li.jetzt .p { color: var(--accent); font-weight: 700; }
+  .detail { margin: 8px 0 0; font-size: 15px; color: #3d352f; line-height: 1.45; }
   .regenbox { display: none; margin-top: 6px; }
   .schnitt.ende .regenbox { display: grid; gap: 6px; }
-  .schnitt.ende .detail { display: none; }
   .rbtn { justify-self: start; min-height: 48px; padding: 0 18px; font: 700 16px/1 var(--head); color: #fff; background: #2d5f86; border: 0; border-radius: var(--radius); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
   .rbtn::before { content: ''; width: 10px; height: 14px; background: #cfe3f2; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; clip-path: polygon(50% 0, 100% 60%, 85% 100%, 15% 100%, 0 60%); }
   .rbtn:disabled { opacity: .55; cursor: default; }
@@ -118,12 +122,16 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   /* Telefon quer: Bild links, Text rechts */
   @media (orientation: landscape) and (max-height: 500px) {
     .stick { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: 1fr; }
+    .bild { height: auto; }
     .text { align-self: center; padding: 8px var(--gutter) 8px 8px; }
+    .detail, .lagen h2 { display: none; }
     h1 { font-size: 24px; } .lead, .vertrauen, .hinweis { display: none; }
   }
 
   /* Tablet hochkant: wie Telefon (Bild oben, Text unten), aber größer */
   @media (min-width: 720px) and (orientation: portrait) {
+    .lang { display: inline; } .kurz { display: none; }
+    .bild { height: min(calc(100vw * 562 / 600), calc(100svh - 64px - 480px)); }
     h1 { font-size: clamp(34px, 5.4vw, 48px); max-width: 20ch; }
     .lead { font-size: 18px; }
     .text { padding-bottom: 24px; }
@@ -134,27 +142,40 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     .text { align-self: center; padding: 24px var(--gutter) 24px 16px; }
     .lead { font-size: 18px; }
     .sch { gap: 2px; }
-    .sch li { grid-area: auto; opacity: 1; transform: none; padding: 7px 0; border-bottom: 1px solid var(--rule); color: var(--muted); }
-    .nr { display: none; }
-    .n { font-size: 16px; font-weight: 600; }
-    .sch li .p { color: var(--muted); font-weight: 500; }
-    .sch li.da { color: var(--ink); }
-    .sch li.da .p, .sch li.jetzt .p { color: var(--accent); font-weight: 700; }
-    .sch li.jetzt { color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); padding-left: 12px; }
-    .sch li .w { display: none; }
+    .sch li { padding: 7px 0; font-size: 16px; }
+    .lang { display: inline; } .kurz { display: none; }
+    .bild { height: auto; }
+    .lagen .summe { margin-top: 12px; }
+    .sch li { font-weight: 600; }
+    .sch li.jetzt { padding-left: 12px; }
     .detail { margin-top: 10px; min-height: 4.6em; }
     .schnitt.ende .detail { display: block; }
   }
   .w { display: none; }
+  /* Telefon: am Ende ersetzt der Regentest die Beschreibung; kurze Bildschirme etwas dichter */
+  @media (max-width: 719px), (orientation: portrait) and (max-width: 999px) {
+    .schnitt.ende .detail { display: none; }
+  }
+  @media (max-height: 800px) and (max-width: 719px) {
+    .bild { height: max(150px, min(calc(100vw * 562 / 600), calc(100svh - 64px - 380px))); }
+    h1 { font-size: min(26px, 7vw); }
+    .vertrauen li:nth-child(2) { display: none; }
+    .hinweis { display: none; }
+    .sch li { padding: 2px 0 2px 10px; font-size: 14px; }
+    .detail { font-size: 14px; margin-top: 6px; }
+    .rtext { font-size: 14px; min-height: 0; }
+    .rbtn { min-height: 44px; }
+  }
 </style>
 
 <script>
-  import { N, satz } from '../scripts/schnitt-daten';
+  import { N, satz, zeichne, type Satz } from '../scripts/schnitt-daten';
   const sec = document.querySelector<HTMLElement>('.schnitt');
   if (sec) {
     const cv = sec.querySelector<HTMLCanvasElement>('canvas.mat')!;
     const ctx = cv.getContext('2d')!;
-    const plan = sec.querySelector<HTMLImageElement>('[data-plan]')!;
+    const plan = sec.querySelector<HTMLCanvasElement>('[data-plan]')!;
+    const pctx = plan.getContext('2d')!;
     const rc = sec.querySelector<HTMLCanvasElement>('[data-regen-cv]')!;
     const rctx = rc.getContext('2d')!;
     const box = sec.querySelector<HTMLElement>('[data-bild]')!;
@@ -173,7 +194,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     // Scrollweg in svh-Einheiten, wie im CSS: Einstieg 60, je Schicht 85, Halt 70
     const EIN = 60, JE = 85, HALT = 70;
 
-    let set = { p: 'm_', w: 600, h: 750 }, key = '', imgs: (HTMLImageElement | null)[] = [], want = 0, shown = -1, k = 0;
+    let set: Satz = satz(1, 1), key = '', imgs: (HTMLImageElement | null)[] = [], want = 0, shown = -1, k = 0;
     let fuell = 0; // 0 = nur Plan, 1 = Material sichtbar
     const url = (i: number) => `${BASE}${set.p}${String(i + 1).padStart(4, '0')}.webp`;
     const load = (i: number) => {
@@ -191,7 +212,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       if (!im) return;
       if (shown === want && im === imgs[want]) return;
       ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.drawImage(im, 0, 0, cv.width, cv.height);
+      zeichne(ctx, im, set);
       shown = im === imgs[want] ? want : -1;
     }
     const order = [...Array(N).keys()].sort((a, b) => (a % 5) - (b % 5) || a - b);
@@ -201,9 +222,10 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       const s = satz(r.width, r.height);
       if (s.p === key) return;
       key = s.p; set = s; imgs = Array(N).fill(null); shown = -1; k = 0;
-      for (const c of [cv, rc]) { c.width = s.w; c.height = s.h; }
-      const b = s.p === 'd_' ? 'd' : 'm';
-      if (!plan.src.endsWith(`bp_${b}.webp`)) { plan.src = `${BASE}bp_${b}.webp`; plan.width = s.w; plan.height = s.h; }
+      for (const c of [cv, rc, plan]) { c.width = s.w; c.height = s.h; }
+      const bp = new Image(); bp.decoding = 'async'; bp.src = `${BASE}bp_${s.b}.webp`;
+      bp.onload = () => { if (key === s.p) { pctx.clearRect(0, 0, plan.width, plan.height); zeichne(pctx, bp, s); } };
+      bp.onerror = () => console.error('[schnitt] Plan fehlt', bp.src);
       maske = null; ladeMaske();
       load(0); load(N - 1); setTimeout(idle, 600);
     };
@@ -243,7 +265,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     let maske: { w: number; h: number; d: Uint8Array } | null = null;
     let ohne: HTMLImageElement | null = null;
     function ladeMaske() {
-      const b = set.p === 'd_' ? 'd' : 'm';
+      const b = set.b;
       const im = new Image(); im.src = `${BASE}regen_${b}.png`;
       im.onload = () => {
         const o = document.createElement('canvas'); o.width = im.naturalWidth; o.height = im.naturalHeight;
@@ -258,12 +280,13 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     }
     const aufDach = (x: number, y: number) => {
       if (!maske) return false;
-      const mx = Math.floor((x / set.w) * maske.w), my = Math.floor((y / set.h) * maske.h);
+      // x, y in Leinwand-Koordinaten (Ausschnitt) → ganzes Bild → Maske
+      const mx = Math.floor(((x + set.x) / set.fw) * maske.w), my = Math.floor(((y + set.y) / set.fh) * maske.h);
       return mx >= 0 && my >= 0 && mx < maske.w && my < maske.h && maske.d[my * maske.w + mx] === 1;
     };
     type T = { x: number; y: number; vx: number; vy: number; a: 0 | 1 | 2; t: number };
     let tropfen: T[] = [], rraf = 0, t0 = 0;
-    const sk = () => set.w / 600; // Maßstab
+    const sk = () => set.fw / 600; // Maßstab
     function regenStopp() {
       cancelAnimationFrame(rraf); regenLaeuft = false; tropfen = [];
       rctx.clearRect(0, 0, rc.width, rc.height); shown = -1; rbtn.disabled = false; rbtn.textContent = 'Regentest noch einmal'; requestAnimationFrame(draw);
@@ -272,14 +295,14 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       const fertig = imgs[N - 1];
       ctx.clearRect(0, 0, cv.width, cv.height);
       if (transparent > 0 && ohne?.complete && ohne.naturalWidth) {
-        ctx.globalAlpha = 1; ctx.drawImage(ohne, 0, 0, cv.width, cv.height);
-        if (fertig?.complete) { ctx.globalAlpha = 1 - 0.8 * transparent; ctx.drawImage(fertig, 0, 0, cv.width, cv.height); }
+        ctx.globalAlpha = 1; zeichne(ctx, ohne, set);
+        if (fertig?.complete) { ctx.globalAlpha = 1 - 0.8 * transparent; zeichne(ctx, fertig, set); }
         ctx.globalAlpha = 1;
-      } else if (fertig?.complete) ctx.drawImage(fertig, 0, 0, cv.width, cv.height);
+      } else if (fertig?.complete) zeichne(ctx, fertig, set);
     }
     function regenStart() {
       if (regenLaeuft) return;
-      const g = RG[set.p === 'd_' ? 'd' : 'm'];
+      const g = RG[set.b];
       if (!g) return;
       regenLaeuft = true; rbtn.disabled = true; rbtn.textContent = 'Es regnet …';
       tropfen = []; t0 = 0;

@@ -28,6 +28,8 @@ const versicherung = ['Versicherungsschein und Schadennummer (falls schon gemeld
 <style>
   .notruf + :global(.seitenfoto) { margin-top: 18px; }
   .notruf { font-size: 18px !important; padding: 16px 18px !important; line-height: 1.3 !important; }
+  /* Номер отдельной крупной строкой: на телефоне надпись с номером в одну строку не помещается */
+  .notruf .nr { display: block; font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .nr { white-space: nowrap; }
   @media (min-width: 1000px) { .zwei { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; } .rechts { position: sticky; top: 80px; } }
   .drei { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 14px; counter-reset: s; }

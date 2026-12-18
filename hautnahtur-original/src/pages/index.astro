@@ -81,25 +81,24 @@ const rubriken = [
   .start__poster, .start__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
   .start__video { opacity: 0; transition: opacity 0.8s; }
   .start__video:global(.an) { opacity: 1; }
-  .start__text { display: grid; gap: var(--s2); text-align: center; }
+  .start__text { display: grid; gap: var(--s2); }
   .start__text p + p { margin-top: 0; }
   .start__text h1 { margin-bottom: var(--s1); }
-  .start__knoepfe { margin-top: var(--s1); }
+  .start__knoepfe { margin-top: var(--s1); justify-content: flex-start; }
   @media (min-width: 40rem) and (max-width: 47.99rem) { .start__film { max-width: 26rem; width: 100%; margin-inline: auto; } }
   @media (min-width: 48rem) {
     .start { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s4); align-items: center; }
-    .start__text { text-align: left; }
     .start__knoepfe { justify-content: flex-start; flex-wrap: nowrap; }
     .start__knoepfe :global(.btn) { padding-inline: 1.15rem; white-space: nowrap; }
   }
-  .saeulen { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); text-align: center; }
+  .saeulen { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
   .saeulen h3 { margin-bottom: var(--s1); }
-  @media (min-width: 48rem) { .saeulen { grid-template-columns: repeat(3, 1fr); gap: var(--s4); } }
+  @media (min-width: 48rem) { .saeulen { grid-template-columns: repeat(3, 1fr); gap: var(--s5); } }
   .rubriken { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s5); }
   @media (min-width: 48rem) { .rubriken { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s4); row-gap: var(--s4); } }
   .mehr { text-align: center; margin-top: var(--s4); }
-  .ich { display: grid; gap: var(--s3); justify-items: center; text-align: center; }
+  .ich { display: grid; gap: var(--s3); justify-items: start; }
   .ich h2 { margin-bottom: var(--s2); }
   .ich__satz { margin: 0 0 var(--s2); font-family: var(--serif); font-size: 1.5rem; line-height: 1.25; color: var(--braun); }
-  @media (min-width: 48rem) { .ich { grid-template-columns: auto minmax(0, 1fr); text-align: left; justify-items: start; gap: var(--s5); align-items: center; } }
+  @media (min-width: 48rem) { .ich { grid-template-columns: auto minmax(0, 1fr); gap: var(--s5); align-items: center; } }
 </style>

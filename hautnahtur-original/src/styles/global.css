@@ -57,7 +57,7 @@ p + p { margin-top: var(--s2); }
 .seitentitel .lede { margin: var(--s1) auto 0; max-width: 36rem; }
 .seitentitel + .abschnitt { padding-top: 0; }
 .text { max-width: 42rem; }
-.text.mitte { max-width: 40rem; text-align: center; }
+.text.mitte { max-width: 40rem; }
 
 /* Knöpfe */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 3rem; padding: 0.6rem 1.5rem; border-radius: 999px; border: 2px solid var(--orange-text); background: var(--orange-text); color: #fff; font: inherit; font-weight: 650; text-decoration: none; line-height: 1.2; text-align: center; }

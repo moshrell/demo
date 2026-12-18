@@ -24,7 +24,7 @@ const g = (id) => zonen.zonen.filter((z) => z.g === id);
 
   <section class="abschnitt creme" aria-labelledby="vort-h">
     <div class="spalte">
-      <h2 id="vort-h" class="titel">Alle Vorteile des Zuckerns auf einen Blick</h2>
+      <h2 id="vort-h" class="titel titel--links vorteile__titel">Alle Vorteile des Zuckerns auf einen Blick</h2>
       <ul class="vorteile">{vorteile.map((v) => <li>{v}</li>)}</ul>
     </div>
   </section>
@@ -41,6 +41,7 @@ const g = (id) => zonen.zonen.filter((z) => z.g === id);
   </section>
 </Base>
 <style>
+  .vorteile__titel { max-width: 42rem; margin-inline: auto; margin-bottom: var(--s3); }
   .vorteile { margin: 0 auto; padding: 0; list-style: none; display: grid; gap: var(--s2); max-width: 42rem; }
   .vorteile li { position: relative; padding-left: 1.6rem; }
   .vorteile li::before { content: ''; position: absolute; left: 0.2rem; top: 0.62em; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--honig); box-shadow: 0 0 0 3px rgba(233, 166, 46, 0.25); }

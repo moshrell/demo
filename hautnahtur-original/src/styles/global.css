@@ -53,6 +53,8 @@ p + p { margin-top: var(--s2); }
 .abschnitt:not(.creme) + .abschnitt:not(.creme) { padding-top: 0; }
 .creme { background: var(--creme); }
 .titel { text-align: center; margin-bottom: var(--s3); }
+/* Überschrift über reinem Text: linksbündig, auf einer Linie mit dem Text darunter */
+.titel--links { text-align: left; }
 .seitentitel { text-align: center; padding-top: var(--block); padding-bottom: var(--s4); }
 .seitentitel .lede { margin: var(--s1) auto 0; max-width: 36rem; }
 .seitentitel + .abschnitt { padding-top: 0; }

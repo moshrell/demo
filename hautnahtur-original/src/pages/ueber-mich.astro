@@ -26,7 +26,7 @@ const weg = [
 
   <section class="abschnitt creme" aria-labelledby="weg-h">
     <div class="spalte">
-      <h2 id="weg-h" class="titel">Ausbildung und Weg</h2>
+      <h2 id="weg-h" class="titel titel--links weg__titel">Ausbildung und Weg</h2>
       <ol class="weg">
         {weg.map((w) => <li><span class="weg__j num">{w.j}</span><span><strong>{w.t}</strong>{w.d && <span class="muted"> {w.d}</span>}</span></li>)}
       </ol>
@@ -36,7 +36,7 @@ const weg = [
 
   <section class="abschnitt" aria-labelledby="satz-h">
     <div class="spalte satz">
-      <h2 id="satz-h" class="titel">Mein Grundsatz</h2>
+      <h2 id="satz-h" class="titel titel--links">Mein Grundsatz</h2>
       <blockquote>„Behandele andere so, wie auch du behandelt werden möchtest.“</blockquote>
       <p>Diese goldene Regel von Mary Kay Ash versuche ich für mein Leben und mein kleines Unternehmen jeden Tag anzuwenden. Deshalb können Sie mir sagen, was Ihnen an der Behandlung, an den Produkten oder an mir gefällt und was ich für Sie verbessern kann.</p>
     </div>
@@ -47,6 +47,7 @@ const weg = [
   .um__text { display: grid; gap: var(--s2); max-width: 40rem; }
   .um__text p + p { margin-top: 0; }
   @media (min-width: 48rem) { .um { grid-template-columns: auto minmax(0, 1fr); gap: var(--s5); align-items: center; } }
+  .weg__titel { max-width: 40rem; margin-inline: auto; }
   .weg { list-style: none; margin: 0 auto; padding: 0; max-width: 40rem; }
   .weg li { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: var(--s2); padding: var(--s1) 0; }
   .weg li + li { border-top: 1px solid var(--linie); }

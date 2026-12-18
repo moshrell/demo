@@ -26,3 +26,5 @@ img { max-width: 100%; display: block; }
 html { -webkit-tap-highlight-color: transparent; }
 a, button, label, summary, [role="button"] { touch-action: manipulation; }
 input, select, textarea { font-size: max(16px, 1em); }
+/* Ссылки вне текста (подвал, «назад»): зона нажатия от 44 px за счёт полей, видимый размер тот же */
+footer a, a.back { display: inline-block; padding-block: 12px; }

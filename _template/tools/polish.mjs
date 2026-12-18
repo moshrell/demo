@@ -1,5 +1,6 @@
 // Проверка мелочей, которые отличают «сайт в браузере» от продуманного сайта на телефоне.
 // Дополняет pagecheck.mjs (экраны, переполнение) и regress.mjs (сдвиги, контраст, формы).
+// Правила, которые здесь проверяются, описаны в скилле site-polish (.claude/skills/site-polish/).
 // Сначала: DEMO_BASE=/ npx astro build
 //   node tools/polish.mjs            — все страницы из dist/
 //   node tools/polish.mjs /kontakt/  — одна страница
@@ -48,6 +49,84 @@ const found = [];
 const add = (page, kind, what) => { if (!PIGN.some((re) => re.test(`${page} ${kind}: ${what}`))) found.push({page, kind, what}); };
 let cssDone = false;
 
+// UI-проверки страницы (выполняются в браузере). dark = прогон в тёмной теме: там же контраст текста,
+// потому что regress меряет контраст только в светлой.
+const UI = (dark) => {
+  const out = [];
+  const cv = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  const rgba = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const lum = (c) => { const f = (v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const vis = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && +s.opacity > 0 && !/inset\(50%\)/.test(s.clipPath) && s.clip !== 'rect(0px, 0px, 0px, 0px)'; };
+  const name = (e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '') + ' «' + (e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 30) + '»';
+  // фон под элементом: смешивание полупрозрачных слоёв вверх по дереву; null = фото/градиент (не меряем)
+  const bgOf = (e) => { const st = []; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const s = getComputedStyle(n); if (s.backgroundImage !== 'none') return null; const c = rgba(s.backgroundColor); if (c[3] > 0) { st.push(c); if (c[3] > 0.99) break; } } let b = /dark/.test(getComputedStyle(document.documentElement).colorScheme) && dark ? [0, 0, 0] : [255, 255, 255]; for (const c of st.reverse()) b = b.map((v, i) => v * (1 - c[3]) + c[i] * c[3]); return b; };
+  const mix = (c, bg) => c.slice(0, 3).map((v, i) => v * c[3] + bg[i] * (1 - c[3]));
+  const skip = (e) => e.closest('svg,canvas,video,picture,[aria-hidden=true],.ki-hinweis');
+  const all = [...document.querySelectorAll('body *')].filter((e) => !skip(e) && vis(e));
+
+  // Линии и рамки. Рамки полей ввода: не меньше 3:1 (WCAG 1.4.11). Остальные линии: видимы (от 1,15:1;
+  // ровно цвета фона — задуманная невидимая рамка для одинакового размера, не считается),
+  // и сочетаний «толщина + цвет» не больше 4 (2–3 роли линий + рамка карточки/кнопки).
+  const combos = new Map();
+  for (const e of all) {
+    const s = getComputedStyle(e);
+    const ctl = e.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea');
+    // Обводка вокруг элемента со своим фоном или стеклом: границу задаёт фон, мягкая обводка задумана.
+    const filled = rgba(s.backgroundColor)[3] > 0.02 || (s.backdropFilter || 'none') !== 'none' || s.backgroundImage !== 'none';
+    let faint = null;
+    for (const side of ['Top', 'Bottom', 'Left', 'Right']) {
+      const w = parseFloat(s[`border${side}Width`]); if (!(w >= 0.5) || /none|hidden/.test(s[`border${side}Style`])) continue;
+      const raw = s[`border${side}Color`], c = rgba(raw); if (c[3] < 0.02) continue;
+      const own = rgba(s.backgroundColor), out_ = bgOf(e.parentElement || e); if (!out_) continue;
+      if (own[3] > 0.99 && ratio(mix(c, own), own.slice(0, 3)) < 1.05) continue; // рамка цвета своей заливки — задумано невидима
+      const r = Math.max(ratio(mix(c, out_), out_), own[3] > 0.99 ? ratio(mix(c, own), own.slice(0, 3)) : 0);
+      if (ctl) { const fill = own[3] > 0.99 ? ratio(own.slice(0, 3), out_) : 1; if (Math.max(r, fill) < 3) out.push(['рамка поля', `${r.toFixed(2)}:1 < 3 (край поля не читается ни рамкой, ни заливкой): ${name(e)}`]); continue; }
+      const key = `${Math.round(w * 2) / 2}px ${raw}`; combos.set(key, (combos.get(key) || 0) + 1);
+      if (r >= 1.02 && r < 1.15 && !filled) faint = `${r.toFixed(2)}:1: ${name(e)}`;
+    }
+    if (faint) out.push(['линия не видна', faint]);
+  }
+  if (combos.size > 4) out.push(['зоопарк линий', `${combos.size} сочетаний толщина+цвет (не больше 4, из токенов): ${[...combos.keys()].slice(0, 8).join(' | ')}`]);
+
+  if (!dark) {
+    // Ритм: вертикальные отступы секций одного уровня (секции без отступа, например полноэкранные, не считаются)
+    const pads = [...new Set([...document.querySelectorAll('main > section, main > div > section, body > section')].filter(vis)
+      .map((e) => { const s = getComputedStyle(e); return [parseFloat(s.paddingTop), parseFloat(s.paddingBottom)]; })
+      .filter(([t, b]) => t + b > 0).map(([t, b]) => `${Math.round(t)}/${Math.round(b)}`))];
+    if (pads.length > 3) out.push(['ритм секций', `отступы секций верх/низ (px): ${pads.join(', ')}. Свести к 1–2 значениям шкалы`]);
+    // Надпись кнопки или пункта меню в 2 строки (кнопки с блоками внутри, «заголовок + подпись», пропускаются)
+    for (const e of all.filter((e) => e.matches('button,.btn,nav a,[role=button],a[class*=btn],a[class*=button]'))) {
+      if ([...e.children].some((c) => !/inline/.test(getComputedStyle(c).display))) continue;
+      const rg = document.createRange(); rg.selectNodeContents(e);
+      const tops = new Set([...rg.getClientRects()].filter((r) => r.width > 2).map((r) => Math.round(r.top / 4)));
+      if (tops.size > 1) out.push(['кнопка в 2 строки', `сократить или nowrap: ${name(e)}`]);
+    }
+  } else {
+    // Контраст текста в тёмной теме
+    for (const e of all) {
+      if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || e.closest(':disabled')) continue;
+      const s = getComputedStyle(e), bg = bgOf(e); if (!bg) continue;
+      let op = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) op *= +getComputedStyle(n).opacity;
+      const r = 1 + (ratio(mix(rgba(s.color), bg), bg) - 1) * op, fs = parseFloat(s.fontSize);
+      const need = fs >= 24 || (fs >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
+      if (r < need) out.push(['контраст', `${r.toFixed(2)}:1 < ${need}: ${name(e)}`]);
+    }
+  }
+  const cnt = {}, seen = new Set();
+  return out.filter(([k, w]) => { if (seen.has(k + w)) return false; seen.add(k + w); cnt[k] = (cnt[k] || 0) + 1; return cnt[k] <= 8; });
+};
+
+// Тёмная тема: если в CSS есть prefers-color-scheme: dark, каждая страница проверяется ещё и в ней.
+let darkCtx = null;
+{
+  const pg = await ctx.newPage();
+  await pg.goto(`http://127.0.0.1:${port}${pages[0] || '/'}`, {waitUntil: 'load'}).catch(() => {});
+  const hasDark = await pg.evaluate(() => { const has = (rules) => [...rules].some((r) => (r.media && /prefers-color-scheme:\s*dark/.test(r.media.mediaText)) || (r.cssRules && has(r.cssRules))); return [...document.styleSheets].some((s) => { try { return has(s.cssRules); } catch (e) { console.error('[polish] css', e.message); return false; } }); }).catch(() => false);
+  await pg.close();
+  if (hasDark) darkCtx = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 1, hasTouch: true, isMobile: true, colorScheme: 'dark'});
+}
+
 for (const p of pages) {
   const page = await ctx.newPage();
   await page.goto(`http://127.0.0.1:${port}${p}`, {waitUntil: 'load'}).catch(() => {});
@@ -90,6 +169,16 @@ for (const p of pages) {
   cssDone = true; // таблицы стилей общие: проверяем один раз, кроме того, что зависит от страницы
   const seen = new Set();
   for (const [k, w] of r) { const key = k + w; if (!seen.has(key)) { seen.add(key); add(p, k, w); } }
+
+  // 3b. UI: линии и рамки, ритм секций, надписи кнопок в 2 строки (скилл site-polish, references/layout.md)
+  for (const [k, w] of await page.evaluate(UI, false)) add(p, k, w);
+  if (darkCtx) {
+    const dp = await darkCtx.newPage();
+    await dp.goto(`http://127.0.0.1:${port}${p}`, {waitUntil: 'load'}).catch(() => {});
+    await dp.waitForTimeout(500);
+    for (const [k, w] of await dp.evaluate(UI, true)) add(p, k + ' (тёмная)', w);
+    await dp.close();
+  }
 
   // 4a. Инвариант «Summe»: 40 случайных нажатий +/−, после каждого итог на экране = Σ количество × цена,
   // итог не отрицательный, количество в пределах min/max. Работает для форм с [data-total] и полями data-cents.

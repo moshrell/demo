@@ -18,12 +18,12 @@ const rubriken = [
 ---
 <Base title="Hautnahtur Kosmetikstudio Gehrden" description="Kosmetikstudio Hautnahtur in Gehrden: Studio für natürliche Schönheit, schonende Haarentfernung und ganzheitliche Kosmetik." aktiv="home">
   <section class="start spalte abschnitt" aria-labelledby="start-h">
+    <h1 id="start-h" class="start__titel">Willkommen bei Hautnahtur</h1>
     <div class="start__film">
       <img class="start__poster" src={`${base}video/paste-pc.jpg`} alt="" width="1920" height="1080" fetchpriority="high" />
       <video class="start__video" muted loop playsinline preload="none" aria-hidden="true" data-film={`${base}video/paste-pc.mp4`}></video>
     </div>
     <div class="start__text">
-      <h1 id="start-h">Willkommen bei Hautnahtur</h1>
       <p class="lede">Ihr Studio für natürliche Schönheit, schonende Haarentfernung und ganzheitliche Kosmetik in {site.address.city}.</p>
       <p>Ich bin {site.owner}, Kosmetikerin und Fußpflegerin, und seit {site.since} selbstständig. Alle Behandlungen führe ich ohne Apparate durch, mit natürlichen und ganzheitlich wirkenden Produkten.</p>
       <div class="knoepfe start__knoepfe">
@@ -77,17 +77,19 @@ const rubriken = [
 
 <style>
   .start { display: grid; gap: var(--s4); }
-  .start__film { position: relative; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: #2a1a0e; }
+  .start__film { position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: #2a1a0e; }
   .start__poster, .start__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
   .start__video { opacity: 0; transition: opacity 0.8s; }
   .start__video:global(.an) { opacity: 1; }
   .start__text { display: grid; gap: var(--s2); }
   .start__text p + p { margin-top: 0; }
-  .start__text h1 { margin-bottom: var(--s1); }
   .start__knoepfe { margin-top: var(--s1); justify-content: flex-start; }
-  @media (min-width: 40rem) and (max-width: 47.99rem) { .start__film { max-width: 26rem; width: 100%; margin-inline: auto; } }
+  @media (min-width: 40rem) and (max-width: 47.99rem) { .start__film { max-width: 30rem; width: 100%; margin-inline: auto; } .start__titel { max-width: 30rem; margin-inline: auto; width: 100%; } .start__text { max-width: 30rem; margin-inline: auto; } }
   @media (min-width: 48rem) {
-    .start { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s4); align-items: center; }
+    .start { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: 'film titel' 'film text'; grid-template-rows: 1fr 1fr; column-gap: var(--s4); row-gap: var(--s2); }
+    .start__film { grid-area: film; align-self: center; aspect-ratio: 1 / 1; }
+    .start__titel { grid-area: titel; align-self: end; margin: 0; }
+    .start__text { grid-area: text; align-self: start; }
     .start__knoepfe { justify-content: flex-start; flex-wrap: nowrap; }
     .start__knoepfe :global(.btn) { padding-inline: 1.15rem; white-space: nowrap; }
   }

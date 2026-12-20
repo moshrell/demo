@@ -37,6 +37,7 @@ description: Use while building, changing or reviewing any demo, client site or 
 | кнопки, зоны нажатия, состояния, hover и тап, прыжки, анимации | `references/touch-motion.md` |
 | формы, калькуляторы, итог, худшие данные | `references/forms-data.md` |
 | концепт, герой, «чтобы было красиво», проверка на шаблон | `references/anti-template.md` (+ скилл `hallmark` для нового дизайна) |
+| разведка перед концептом или сложным блоком (запись, калькулятор, меню) | `references/research.md` |
 | открытый выбор вида или механики | `references/variants.md` |
 | любая правка | `references/lessons.md` — уроки из поправок Степана, короткий файл, читать всегда |
 
@@ -64,4 +65,4 @@ description: Use while building, changing or reviewing any demo, client site or 
 - Общее правило, не про сайты, — в `CLAUDE.md`. Степану одной строкой: что записал.
 
 ---
-Источники идей (переписаны своими словами, MIT): Emil Kowalski `mobile-native`, `break-ui`, `fix-layout-shift`, `animation-performance`, `prototype`, `learn-taste`; Meng To `no-ai-design-slop`, `optimize-web-animations`. Лицензии: `THIRD_PARTY_LICENSES.txt`. Правила разметки, линий и контраста — из аудитов демо Kravets (Kamm, Mittwoch, Nelke, Nuance, Zuckerfaden, Hallbach, hautnahtur, kravets-webdesign.de).
+Источники идей (переписаны своими словами, MIT): Emil Kowalski `ui-research`, `mobile-native`, `break-ui`, `fix-layout-shift`, `animation-performance`, `prototype`, `learn-taste`; Meng To `no-ai-design-slop`, `optimize-web-animations`. Лицензии: `THIRD_PARTY_LICENSES.txt`. Правила разметки, линий и контраста — из аудитов демо Kravets (Kamm, Mittwoch, Nelke, Nuance, Zuckerfaden, Hallbach, hautnahtur, kravets-webdesign.de).

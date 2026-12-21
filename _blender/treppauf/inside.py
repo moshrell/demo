@@ -294,6 +294,7 @@ bpy.ops.object.light_add(type='AREA', location=(0, 7.5, LA + 2.0)); _a = bpy.con
 _a.data.energy = 90; _a.data.size = 3.0; _a.data.color = (1.0, 0.72, 0.48); _a.rotation_euler = (math.radians(-70), 0, 0)
 bpy.ops.object.light_add(type='AREA', location=(0, SKY_Y - 0.6, SKY_Z + 1.2)); ml = bpy.context.object
 ml.data.energy = 260; ml.data.size = 1.0; ml.data.color = (0.5, 0.62, 1.0); ml.rotation_euler = (math.radians(-140), 0, 0)
+for _l in (_a, ml): _l.visible_glossy = False; _l.visible_transmission = False   # sonst spiegeln sich die Lichtflächen als weiße Quadrate im Dachfenster
 # Schornsteine
 for cx_, cy_ in [(-4.0, 5.2), (4.3, 7.4)]:
     zc = roof_z(cy_)

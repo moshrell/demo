@@ -114,7 +114,10 @@ const live = endpoint !== '';
       {fotos && (
         <div class="of__field">
           <label for={`${id}-fotos`}>Fotos <span class="of__opt">(optional, bis zu 3)</span></label>
-          <input id={`${id}-fotos`} name="fotos" type="file" accept="image/*" multiple aria-describedby={`${id}-err-fotos`} />
+          <div class="of__datei">
+            <input id={`${id}-fotos`} name="fotos" type="file" accept="image/*" multiple aria-describedby={`${id}-err-fotos`} />
+            <span class="of__dbtn" aria-hidden="true">Fotos auswählen</span><span class="of__dname" data-dname aria-live="polite">Noch keine Fotos</span>
+          </div>
           <p class="of__hint" id={`${id}-hint-fotos`}>{live ? 'Fotos vom Schaden helfen uns, das richtige Material mitzubringen.' : 'Demo: Fotos werden nicht hochgeladen.'}</p>
           <p class="of__err" id={`${id}-err-fotos`} hidden>Bitte höchstens 3 Fotos auswählen.</p>
         </div>
@@ -183,7 +186,13 @@ const live = endpoint !== '';
   .of__err { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--alert); }
   .of__err[hidden] { display: none; }
   .of__hint { margin: 0; font-size: var(--text-sm); color: var(--muted); }
-  .of input[type=file] { font-size: 16px; padding: 10px 0; }
+  /* eigenes Dateifeld: der Browser beschriftet seins in der Systemsprache («Choose Files») */
+  .of__datei { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; }
+  .of__datei input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  .of__dbtn { flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; font: 600 16px/1 var(--head); border-radius: var(--radius); box-shadow: inset 0 0 0 2px var(--ink); }
+  .of__datei:focus-within .of__dbtn { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .of__datei:active .of__dbtn { transform: scale(.97); }
+  .of__dname { min-width: 0; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
   .of a { color: var(--accent); text-underline-offset: 3px; }
   /* Autofill nie farbig hervorheben (Regel Stepan): Hintergrund und Schrift wie normale Felder */
   .of input:-webkit-autofill, .of input:-webkit-autofill:focus, .of textarea:-webkit-autofill {
@@ -261,6 +270,13 @@ const live = endpoint !== '';
     qty.forEach((i) => i.addEventListener('input', update));
     ['name', 'tel', 'email'].forEach((n) => field(n).addEventListener('input', () => err(field(n), false)));
     field('privacy').addEventListener('change', () => err(field('privacy'), false));
+    const datei = form.querySelector<HTMLInputElement>('input[name=fotos]');
+    datei?.addEventListener('change', () => {
+      const n = datei.files?.length || 0;
+      const el = datei.parentElement!.querySelector<HTMLElement>('[data-dname]')!;
+      el.textContent = n === 0 ? 'Noch keine Fotos' : n === 1 ? '1 Foto ausgewählt' : `${n} Fotos ausgewählt`;
+      err(datei, n > 3);
+    });
     form.querySelectorAll<HTMLInputElement>('input[name=option]').forEach((o) => o.addEventListener('change', () => { const f = form.querySelector<HTMLInputElement>('input[name=option]'); if (f) err(f, false); }));
 
     form.addEventListener('submit', (e) => {

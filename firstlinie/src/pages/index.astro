@@ -18,7 +18,7 @@ const perM2 = preise.schichten.reduce((s, l) => s + l.ab, 0);
 const total = Math.round((perM2 * preise.beispielFlaeche + preise.geruestAb) / 100) * 100;
 const top = preise.leistungen.filter((l) => ['sanierung', 'neueindeckung', 'reparatur', 'fenster', 'abo', 'check'].includes(l.id));
 const ablauf = [
-  { t: 'Anfrage', d: 'Per Formular oder Anruf. Wir melden uns am selben Werktag.' },
+  { t: 'Anfrage', d: 'Per Formular oder Anruf. Wir melden uns innerhalb eines Werktags.' },
   { t: 'Dach-Check vor Ort', d: 'Kostenlos, ca. 45 Minuten. Wir sehen uns Ihr Dach von oben und vom Dachboden an.' },
   { t: 'Angebot in 5 Werktagen', d: 'Mit Fotos, Positionen und festem Termin. Kein Warten über Wochen.' },
   { t: 'Ihr Projekt live', d: 'Während der Arbeit sehen Sie jeden Abend Fotos und den nächsten Schritt online.', href: 'projekt-live/', l: 'Beispiel ansehen' },
@@ -135,6 +135,7 @@ const ablauf = [
     .wir { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: center; }
   }
   @media (min-width: 720px) and (max-width: 1099px) { .leist ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ablauf li { align-content: start; }
 </style>
 
 

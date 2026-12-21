@@ -8,8 +8,8 @@ const tage = [
   { tag: 3, datum: 'Mi 4. März', t: 'Dämmung zur Hälfte drauf', d: '18 cm über den Sparren, Nordseite fertig. Abends mit Plane abgedeckt, für Donnerstag ist Regen angesagt.', f: 34 },
   { tag: 5, datum: 'Fr 6. März', t: 'Dämmung fertig, Unterdeckbahn liegt', d: 'Ab jetzt ist das Dach auch ohne Ziegel regendicht. Nächste Woche kommen die Latten.', f: 60 },
   { tag: 7, datum: 'Di 10. März', t: 'Konter- und Dachlattung', d: 'Die Ziegel werden am Mittwochmorgen geliefert. Bitte die Einfahrt bis 8 Uhr freihalten.', f: 88 },
-  { tag: 9, datum: 'Do 12. März', t: 'Ziegel zu zwei Dritteln verlegt', d: 'Südseite fertig, Nordseite morgen. Sturmklammern nach Windzone 2.', f: 124 },
-  { tag: 11, datum: 'Mo 16. März', t: 'First, Ortgang und Anschlüsse', d: 'Schornsteinanschluss in Zink. Morgen Abnahme mit Ihnen auf dem Gerüst, danach Abbau.', f: 150 },
+  { tag: 9, datum: 'Do 12. März', t: 'Ziegel verlegen', d: 'Südseite fertig, Nordseite morgen. Sturmklammern nach Windzone 2.', f: 124 },
+  { tag: 11, datum: 'Mo 16. März', t: 'First, Ortgang und Anschlüsse, dann Abnahme', d: 'Schornsteinanschluss in Zink. Morgen Abnahme mit Ihnen auf dem Gerüst, danach Abbau.', f: 150 },
 ];
 const heute = 3; // Index in tage: «Stand heute» im Beispiel
 const pad = (n: number) => String(n).padStart(4, '0');
@@ -19,7 +19,7 @@ const pad = (n: number) => String(n).padStart(4, '0');
 
   <div class="live" data-live-p>
     <figure class="foto">
-      <img data-foto src={`${base}schnitt/d_${pad(tage[heute].f)}.webp`} width="900" height="900" alt={`Stand Tag ${tage[heute].tag}: ${tage[heute].t}`} decoding="async" />
+      <img data-foto src={`${base}schnitt/d_${pad(tage[heute].f)}.webp`} width="1300" height="1100" alt={`Stand Tag ${tage[heute].tag}: ${tage[heute].t}`} decoding="async" />
       <figcaption><span data-ftag>Tag {tage[heute].tag} von 12 · {tage[heute].datum}</span></figcaption>
     </figure>
     <div class="stand">
@@ -49,8 +49,8 @@ const pad = (n: number) => String(n).padStart(4, '0');
 <style>
   .bsp { background: var(--paper-2); border-left: 3px solid var(--accent); padding: 10px 14px; font-size: 15px; margin: 0 0 20px; }
   .live { display: grid; gap: 20px; }
-  .foto { margin: 0; position: relative; background: radial-gradient(ellipse at 50% 60%, #fbf8f3, var(--paper-2)); border-radius: var(--radius); overflow: hidden; }
-  .foto img { width: 100%; height: auto; display: block; aspect-ratio: 1; transition: opacity .25s; }
+  .foto { margin: 0; position: relative; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); border-radius: var(--radius); overflow: hidden; }
+  .foto img { width: 100%; height: auto; display: block; aspect-ratio: 13 / 11; transition: opacity .25s; }
   .foto img.weg { opacity: .2; }
   .foto figcaption { position: absolute; left: 10px; top: 10px; background: var(--ink); color: #fff; font: 600 13px/1 var(--head); padding: 7px 9px; border-radius: var(--radius); }
   .fort { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 6px; }

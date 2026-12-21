@@ -18,15 +18,15 @@ const versicherung = ['Versicherungsschein und Schadennummer (falls schon gemeld
   <ol class="drei">{schritte.map((s) => <li><strong>{s.t}</strong><span>{s.d}</span></li>)}</ol>
   <h2>Kosten im Notdienst</h2>
   <ul class="preise">{preise.notdienst.map((p) => <li><span>{p.name}</span><strong>{p.ab}</strong></li>)}</ul>
-  <p class="hinweis">Richtwerte ab, inkl. 19 % MwSt. Ab Windstärke 8 zahlt meist die Wohngebäudeversicherung. Was sie übernimmt, steht in Ihrem Vertrag.</p>
+  <p class="hinweis">Mindestpreise, inkl. 19 % MwSt. Ab Windstärke 8 zahlt meist die Wohngebäudeversicherung. Was sie übernimmt, steht in Ihrem Vertrag.</p>
   <h2>Für die Versicherung</h2>
   <ul class="vers">{versicherung.map((v) => <li>{v}</li>)}</ul>
   </div><div class="rechts">
-  <OrderForm id="sturm" adresse fotos art="Meldung" notePlaceholder="z. B. seit wann, wo es tropft, ob schon abgedeckt ist" title="Schaden melden" options={['Ziegel verrutscht oder fehlen', 'Wasser kommt durch', 'Dachrinne oder Blech lose', 'Baum oder Ast aufs Dach', 'Etwas anderes']} optionsLabel="Was ist passiert?" submitLabel="Schaden melden" purpose="meiner Schadenmeldung" />
+  <OrderForm id="sturm" adresse fotos art="Meldung" notePlaceholder="z. B. seit wann, wo es tropft, ob schon abgedeckt ist" title="Schaden melden" options={['Ziegel verrutscht oder fehlen', 'Wasser kommt durch', 'Dachrinne oder Blech lose', 'Baum oder Ast auf dem Dach', 'Etwas anderes']} optionsLabel="Was ist passiert?" submitLabel="Schaden melden" purpose="meiner Schadenmeldung" />
   </div></div>
 </Seite>
 <style>
-  .notruf + :global(.seitenfoto) { margin-top: 18px; }
+  .links > .notruf { margin-bottom: 20px; }
   .notruf { font-size: 18px !important; padding: 16px 18px !important; line-height: 1.3 !important; }
   /* Номер отдельной крупной строкой: на телефоне надпись с номером в одну строку не помещается */
   .notruf .nr { display: block; font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }

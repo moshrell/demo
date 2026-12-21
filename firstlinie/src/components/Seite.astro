@@ -6,10 +6,10 @@ import '@fontsource/schibsted-grotesk/400.css';
 import '@fontsource/schibsted-grotesk/500.css';
 import '@fontsource/schibsted-grotesk/700.css';
 import '@fontsource/schibsted-grotesk/800.css';
-const { title, h1, lead = '', description = '', notruf = false, breit = false } = Astro.props;
+const { title, h1, lead = '', description = '', notruf = false, bewerbung = false, breit = false } = Astro.props;
 ---
 <Base title={`${title} · Hollweg Bedachungen (Demo)`} description={description || lead}>
-  <Kopf notruf={notruf} />
+  <Kopf notruf={notruf} bewerbung={bewerbung} />
   <main id="inhalt" class:list={["seite", { breit }]}>
     <h1>{h1}</h1>
     {lead && <p class="lead">{lead}</p>}

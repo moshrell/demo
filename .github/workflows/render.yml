@@ -1,0 +1,54 @@
+# Чистовой рендер любой Blender-сцены на серверах GitHub, без ПК. Описание: .claude/skills/blender-film/references/final-render.md
+# Сцена должна понимать ключи filmkit: out= w= h= spp= frames=a-b (ключ args добавляет остальное, например cam=tel).
+name: Rendern
+run-name: Rendern ${{ inputs.script }} ${{ inputs.args }}
+on:
+  workflow_dispatch:
+    inputs:
+      script: { description: 'путь к build.py от корня', required: true }
+      args: { description: 'w=720 h=1280 spp=64 cam=tel', required: true }
+      total: { description: 'сколько всего кадров', required: true }
+      teile: { description: 'на сколько серверов делить (до 18)', default: '15' }
+      vorher: { description: 'команда до рендера в папке сцены, напр. sh fetch_assets.sh', default: '' }
+      bpy: { description: 'версия Blender', default: '5.0.1' }
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { teile: '${{ steps.p.outputs.teile }}' }
+    steps:
+      - id: p
+        env: { TOTAL: '${{ inputs.total }}', TEILE: '${{ inputs.teile }}' }
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json, os
+          n, k = int(os.environ['TOTAL']), min(18, int(os.environ['TEILE']), int(os.environ['TOTAL']))
+          e = [round(i * n / k) for i in range(k + 1)]
+          print('teile=' + json.dumps([f'{a}-{b - 1}' for a, b in zip(e, e[1:])]))
+          P
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: { teil: '${{ fromJSON(needs.plan.outputs.teile) }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0
+      - env: { BPY: '${{ inputs.bpy }}' }
+        run: pip install -q --only-binary=:all: "bpy==$BPY" numpy pillow
+      - name: Rendern
+        env: { SCRIPT: '${{ inputs.script }}', ARGS: '${{ inputs.args }}', TEIL: '${{ matrix.teil }}', VORHER: '${{ inputs.vorher }}' }
+        run: |
+          set -o pipefail
+          cd "$(dirname "$SCRIPT")"
+          if [ -n "$VORHER" ]; then bash -c "$VORHER"; fi
+          python "$(basename "$SCRIPT")" $ARGS "frames=$TEIL" "out=$RUNNER_TEMP/out" 2>&1 | grep -E "FRAME|DONE|DEVICE|Error|Traceback|File|line"
+          rm -f "$RUNNER_TEMP/out/status.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'teil-${{ matrix.teil }}', path: '${{ runner.temp }}/out', retention-days: 5, compression-level: 0 }

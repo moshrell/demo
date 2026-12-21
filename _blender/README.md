@@ -1,5 +1,7 @@
 # _blender — исходники 3D-фильмов (перенесены с ПК 25.11.2026)
 
+Как делать и дорабатывать сцены: скилл `.claude/skills/blender-film/` (общие инструменты, правила, обзор всех сцен).
+
 `bay-film/` — Blender-пайплайн для Glanzleistung (интро-заезд, цвета плёнки, десктоп). Раньше: `D:\Webdesign\bay-film`.
 - Есть: скрипты (`*.py`, `*.sh`, `*.bat`, `*.js`/`*.mjs`), планы и README по версиям (`v2-blender`, `v3`, `v4`), модели `v4/assets/*.glb`, HDRI/текстуры Poly Haven, CREDITS.
 - `v3/scripts/assets/m6.glb` не загружен: это тот же файл, что `v4/assets/m6.glb` (скопировать перед рендером v3).

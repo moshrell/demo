@@ -7,6 +7,7 @@
 - Черепица: Sculta (npm `sculta-3d@0.4.7`, закреплённая версия): `npx sculta-3d eval --strict --out ziegel.glb ziegel.sc`.
 - Кадр: `~/bpyenv/bin/python build.py still 600 750 16 150` · анимация: `build.py frames 600 750 16` (телефон, m_) и `build.py frames 900 900 16` (ПК, d_) → `out/` (не в git). `START=92` — рендер только с 92-го кадра.
 - Конвертация: `python3 towebp.py out ../../firstlinie/public/schnitt m|d` (тень мягче, гаснет к краям). Доп. картинки: `OHNE_ZIEGEL=1 build.py still 600 750 16 150` → `out/oz_m.png` (и 900×900 → `oz_d.png`), затем `python3 extras.py out ../../firstlinie/public/schnitt` (чертёж `bp_*`, крыша без черепицы `oz_*`, маска дождя `regen_*` и `src/data/regen.json`).
+- Перед финалом поправить `build.py`: через `blender.exe -b -P` аргументы читаются неверно (`sys.argv[1]`), процессор прописан жёстко. Готовое в `filmkit.py` (скилл `blender-film`).
 - Финальные кадры: на видеокарте Степана, `build.py frames 1080 1350 64` и `build.py frames 1600 1600 64`, затем `towebp.py` и `extras.py`. Обрезка пустых полей в `firstlinie/src/scripts/schnitt-daten.ts` задана в пикселях черновика 600/900: при другом разрешении умножить.
 
 ## Сравнение инструментов (для решения по Sculta/Baku)

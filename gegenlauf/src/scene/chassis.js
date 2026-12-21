@@ -12,6 +12,7 @@ export const ACCENT = 0xff9d1c; // янтарный, цвет указателя
 const AMBER = new THREE.Color(ACCENT);
 const KIND = {
   anod:  {color: 0x30343a, metalness: 0.7, roughness: 0.5},
+  guss:  {color: 0x5d646e, metalness: 0.78, roughness: 0.46},  // тёмное литьё мотора: рёбра и головки должны читаться
   alu:   {color: 0x9aa0a8, metalness: 0.9, roughness: 0.48},
   steel: {color: 0xb9bec5, metalness: 1.0, roughness: 0.36},
   black: {color: 0x101114, metalness: 0.1, roughness: 0.75},
@@ -59,12 +60,17 @@ class Part {
     this.te = 0; this.td = 0; this.tx = 0;        // цели
   }
   add(kind, ...geos) { (this.geo[kind] ??= []).push(...geos.map(ni)); return this; }
+  material(kind) {
+    const m = new THREE.MeshStandardMaterial({...KIND[kind], emissive: ACCENT, emissiveIntensity: 0});
+    m.userData.base = new THREE.Color(KIND[kind].color); this.mats.push(m); return m;
+  }
+  adopt(kind, mesh, at) {                                       // готовый меш из glb: сдвиг и масштаб сжатия остаются на нём
+    mesh.position.add(at); mesh.material = this.material(kind); this.group.add(mesh); return this;
+  }
   finish() {
     for (const [kind, list] of Object.entries(this.geo)) {
       const g = mergeGeometries(list, false); list.forEach((x) => x.dispose());
-      const m = new THREE.MeshStandardMaterial({...KIND[kind], emissive: ACCENT, emissiveIntensity: 0});
-      m.userData.base = new THREE.Color(KIND[kind].color);
-      const mesh = new THREE.Mesh(g, m); mesh.name = `${this.id}_${kind}`; this.group.add(mesh); this.mats.push(m);
+      const mesh = new THREE.Mesh(g, this.material(kind)); mesh.name = `${this.id}_${kind}`; this.group.add(mesh);
     }
     this.geo = null;
     this.box = new THREE.Box3().setFromObject(this.group);
@@ -82,7 +88,8 @@ class Part {
 }
 
 // dims: замеры модели (fahrzeuge.json → masse)
-export function buildChassis(dims) {
+// motor: сцена из public/models/motor.glb
+export function buildChassis(dims, motor) {
   const root = new THREE.Group(); root.name = 'chassis';
   const parts = {};
   const P = (id, zone, explode, opts) => (parts[id] = new Part(id, zone, explode, opts));
@@ -92,44 +99,18 @@ export function buildChassis(dims) {
   // ───────── MOTOR (оппозитная «шестёрка» за задней осью; шаг цилиндров из boxer-lab/kin.js) ─────────
   const ez = zr - 0.42, ey = 0.335, pitch = E.pitch / 10;    // центр мотора, ось коленвала
   const zc = CYL.slice(0, 3).map((c) => ez + c.zc / 10);      // три пары цилиндров
-  const block = P('motor_block', 'motor', [0, 0, 0]);
-  block.add('alu', box(0.30, 0.30, 0.56, 0, ey, ez, 0.04));                                   // картер
-  for (const s of [-1, 1]) {
-    for (const z of zc) block.add('alu', cyl(0.062, 0.12, 'x', s * 0.21, ey, z, 20));          // цилиндры
-    for (const z of zc) for (const dx of [0.165, 0.19, 0.215, 0.24]) block.add('anod', cyl(0.074, 0.006, 'x', s * dx, ey, z, 20)); // рёбра
-    block.add('anod', box(0.085, 0.20, 0.52, s * 0.315, ey, ez, 0.02));                        // головки
+  // Детали мотора смоделированы в CAD (tools/motor-cad/), здесь только место, выдвижение и материалы.
+  // Имя меша в motor.glb = <узел>_<материал>; начало координат модели = ось коленвала.
+  const MOTOR = {
+    motor_block: [0, 0, 0], ventildeckel_l: [-0.07, 0, 0], ventildeckel_r: [0.07, 0, 0], zuendkerzen: [0, 0.075, 0],
+    ansaugung: [0, 0.09, 0], luftfilter: [0, 0.10, -0.03], oelfilter: [-0.05, 0.11, 0], oelwanne: [0, -0.05, 0], ims: [0, 0, 0],
+  };
+  for (const [id, explode] of Object.entries(MOTOR)) P(id, 'motor', explode, {inside: id === 'ims'});
+  const ac = P('klima', 'elektrik', [0, 0, 0]);
+  for (const mesh of [...motor.children]) {
+    const cut = mesh.name.lastIndexOf('_'), id = mesh.name.slice(0, cut), kind = mesh.name.slice(cut + 1);
+    parts[id].adopt(kind === 'anod' && id !== 'luftfilter' ? 'guss' : kind, mesh, V(0, ey, ez));
   }
-  block.add('steel', cyl(0.075, 0.03, 'z', 0, ey, ez - 0.30, 28), cyl(0.03, 0.05, 'z', 0, ey, ez - 0.31, 16)); // шкив
-  block.add('anod', cyl(0.05, 0.11, 'z', 0.2, ey + 0.17, ez - 0.25, 18));                      // генератор
-  block.add('black', tube([[0.07, ey + 0.02, ez - 0.305], [0.2, ey + 0.13, ez - 0.305], [0.24, ey + 0.2, ez - 0.305]], 0.008, 6)); // ремень
-
-  // крышки клапанов: выдвигаются в стороны (две части)
-  const coverL = P('ventildeckel_l', 'motor', [-0.07, 0, 0]), coverR = P('ventildeckel_r', 'motor', [0.07, 0, 0]);
-  for (const [p, s] of [[coverL, -1], [coverR, 1]]) {
-    p.add('alu', box(0.05, 0.19, 0.50, s * 0.385, ey, ez, 0.02));
-    for (const z of zc) p.add('steel', cyl(0.012, 0.012, 'x', s * 0.413, ey + 0.06, z, 8), cyl(0.012, 0.012, 'x', s * 0.413, ey - 0.06, z, 8));
-  }
-
-  const plugs = P('zuendkerzen', 'motor', [0, 0.075, 0]);
-  for (const s of [-1, 1]) for (const z of zc) {
-    plugs.add('steel', cyl(0.011, 0.05, 'y', s * 0.315, ey + 0.125, z, 10));
-    plugs.add('black', cyl(0.019, 0.055, 'y', s * 0.315, ey + 0.17, z, 12));                   // катушка
-  }
-  const intake = P('ansaugung', 'motor', [0, 0.09, 0]);
-  intake.add('alu', cyl(0.05, 0.40, 'z', 0, ey + 0.245, ez + 0.02, 18));                        // ресивер
-  for (const s of [-1, 1]) for (const z of zc) intake.add('alu', tube([[s * 0.04, ey + 0.25, z], [s * 0.16, ey + 0.245, z], [s * 0.245, ey + 0.19, z], [s * 0.262, ey + 0.115, z]], 0.02, 8));
-  intake.add('anod', cyl(0.034, 0.07, 'z', 0, ey + 0.245, ez - 0.215, 14));                     // дроссель
-  const airbox = P('luftfilter', 'motor', [0, 0.10, -0.03]);
-  airbox.add('black', box(0.31, 0.085, 0.15, 0.1, ey + 0.30, ez - 0.335, 0.025));
-  airbox.add('anod', box(0.27, 0.012, 0.11, 0.1, ey + 0.347, ez - 0.335, 0.004));
-  const filter = P('oelfilter', 'motor', [-0.05, 0.11, 0]);
-  filter.add('steel', cyl(0.043, 0.1, 'y', -0.118, ey + 0.208, ez - 0.238, 18));
-  filter.add('anod', cyl(0.046, 0.02, 'y', -0.118, ey + 0.155, ez - 0.238, 18), cyl(0.022, 0.012, 'y', -0.118, ey + 0.264, ez - 0.238, 6));
-  const sump = P('oelwanne', 'motor', [0, -0.05, 0]);
-  sump.add('anod', box(0.27, 0.035, 0.50, 0, ey - 0.168, ez, 0.012));
-  sump.add('steel', cyl(0.012, 0.012, 'y', 0.06, ey - 0.19, ez - 0.1, 6));                      // сливная пробка
-  const ims = P('ims', 'motor', [0, 0, 0], {inside: true});   // промежуточный вал: внутри картера, виден при подсветке
-  ims.add('steel', cyl(0.014, 0.50, 'z', 0, ey - 0.075, ez, 10), cyl(0.034, 0.03, 'z', 0, ey - 0.075, ez + 0.265, 16), cyl(0.028, 0.02, 'z', 0, ey - 0.075, ez - 0.25, 14));
 
   // ───────── KUPPLUNG & GETRIEBE (перед мотором, дифференциал на линии задней оси) ─────────
   const bz = ez + 0.28;                                        // задний торец колокола
@@ -224,12 +205,10 @@ export function buildChassis(dims) {
   wire([[0.04, 0.565, zr + 0.3], [0.1, 0.57, zr + 0.1], [0.12, 0.6, ez + 0.3], [0.1, ey + 0.21, ez + 0.2]], 0.006);
   wire([[-0.105, 0.215, 0.3], [-0.3, 0.2, 0.32], [-0.52, 0.22, 0.36]], 0.005);                    // к диагностическому разъёму
   loom.add('anod', box(0.05, 0.022, 0.03, -0.54, 0.225, 0.365, 0.004));
-  const ac = P('klima', 'elektrik', [0, 0, 0]);
   for (const s of [-1, 1]) {
     ac.add('alu', box(0.3, 0.2, 0.022, s * 0.5, 0.37, zf + 0.72, 0.004, [0.0, s * 0.5, 0]));
     for (let i = 0; i < 7; i++) ac.add('anod', box(0.29, 0.005, 0.026, s * 0.5, 0.29 + i * 0.027, zf + 0.72, 0.001, [0, s * 0.5, 0]));
   }
-  ac.add('anod', cyl(0.043, 0.11, 'z', -0.215, ey + 0.165, ez - 0.25, 16), cyl(0.05, 0.016, 'z', -0.215, ey + 0.165, ez - 0.312, 16)); // компрессор
   ac.add('steel', tube([[-0.215, ey + 0.2, ez - 0.2], [-0.25, 0.5, ez + 0.1], [-0.44, 0.3, zr + 0.5], [-0.5, 0.2, -0.5], [-0.5, 0.2, 0.7], [-0.5, 0.3, zf + 0.5], [-0.5, 0.36, zf + 0.7]], 0.006, 6, 6),
     tube([[-0.42, 0.37, zf + 0.76], [0, 0.33, zf + 0.84], [0.42, 0.37, zf + 0.76]], 0.006, 6, 8));
 

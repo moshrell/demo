@@ -1,0 +1,27 @@
+partdown 2
+part "Корпус воздушного фильтра" {
+  material "PA12"
+  color "#2b2d31"
+  made by injection_mold
+
+  // Нижняя часть корпуса
+  sketch tub_plan on xy(262) { outline = rect(310, 146, corner: 30, center: [-100, -338]) }
+  tub = extrude(tub_plan, 52)
+  tub_edge = fillet(edges(tub.start, tub.sides), 12)
+  // Вертикальные рёбра жёсткости
+  sketch rib_plan on xy(276) {
+    long = repeat(rect(6, 153), at: row(from: [-210, -338], to: [10, -338], count: 6))
+  }
+  ribs = extrude(rib_plan, 38)
+  // Патрубок к дросселю
+  sketch hose_plan on xz(232) { disc = circle(d: 88, center: [0, 250]) }
+  hose = extrude(hose_plan, 44)
+  sketch ring_plan on xz(238) { disc = circle(d: 95, center: [0, 250]) }
+  ring_a = extrude(ring_plan, 5)
+  ring_b = repeat(ring_a, count: 2, by: [0, -11, 0])
+  // Воздухозаборник
+  sketch horn_plan on yz(-240) { outline = rect(84, 36, corner: 14, center: [-338, 288]) }
+  horn = extrude(horn_plan, 52, down: true)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

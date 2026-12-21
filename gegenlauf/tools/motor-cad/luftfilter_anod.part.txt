@@ -1,0 +1,18 @@
+partdown 2
+part "Крышка воздушного фильтра" {
+  material "6061-T6"
+  color "#565c66"
+  made by cast then machine
+
+  // Крышка с буртиком
+  sketch lip_plan on xy(313) { outline = rect(320, 156, corner: 34, center: [-100, -338]) }
+  lip = extrude(lip_plan, 9)
+  sketch lid_plan on xy(320) { outline = rect(300, 136, corner: 28, center: [-100, -338]) }
+  lid = extrude(lid_plan, 22, draft: 8 deg)
+  lid_edge = fillet(edges(lid.end, lid.sides), 6)
+  // Рёбра по краям крышки
+  sketch rib_plan on lid.end { ribs = repeat(slot(from: [-108, 0], to: [108, 0], width: 5), at: [[-100, -388], [-100, -377], [-100, -299], [-100, -288]]) }
+  ribs = extrude(rib_plan, 4)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

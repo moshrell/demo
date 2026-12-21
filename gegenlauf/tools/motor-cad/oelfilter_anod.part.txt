@@ -1,0 +1,17 @@
+partdown 2
+part "Основание и колпак фильтра" {
+  material "6061-T6"
+  color "#565c66"
+  made by cast then machine
+
+  // Основание на картере
+  sketch foot_plan on xy(130) { disc = circle(d: 100, center: [118, -238]) }
+  foot = extrude(foot_plan, 25)
+  // Рифлёный колпак под ключ
+  sketch cap_plan on xy(236) { disc = circle(d: 92, center: [118, -238]) - move(spin(circle(d: 9, center: [47, 0]), count: 16), by: [118, -238]) }
+  cap = extrude(cap_plan, 24)
+  sketch hex_plan on xy(258) { hex = move(ngon(6, across: 30), by: [118, -238]) }
+  hex = extrude(hex_plan, 14)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

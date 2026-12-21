@@ -1,0 +1,12 @@
+partdown 2
+part "Марка на крышке" {
+  material "6061-T6"
+  color "#a9aeb5"
+  made by laser
+
+  // Надпись мастерской, читается с кормы
+  sketch label_plan on xy(340) { label = text("GEGENLAUF", height: 30, font: bold, at: [-100, -353], align: center) }
+  label = extrude(label_plan, 6)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

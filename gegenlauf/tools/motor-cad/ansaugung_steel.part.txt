@@ -1,0 +1,24 @@
+partdown 2
+part "Топливные рампы и крепёж" {
+  material "1018 steel"
+  color "#c9cdd2"
+  made by machine
+
+  // Топливные рампы вдоль рядов
+  sketch rail_plan on xz { rails = repeat(circle(d: 18), at: [[-262, 246], [262, 246]]) }
+  rails = extrude(rail_plan, 392, both: true)
+  // Форсунки
+  injector_0_0 = tube(along: [[-262, -152, 246], [-281, -152, 186]], d: 15)
+  injector_0_1 = tube(along: [[-262, 0, 246], [-281, 0, 186]], d: 15)
+  injector_0_2 = tube(along: [[-262, 152, 246], [-281, 152, 186]], d: 15)
+  injector_1_0 = tube(along: [[262, -152, 246], [281, -152, 186]], d: 15)
+  injector_1_1 = tube(along: [[262, 0, 246], [281, 0, 186]], d: 15)
+  injector_1_2 = tube(along: [[262, 152, 246], [281, 152, 186]], d: 15)
+  // Болты фланцев
+  sketch bolt_plan on xy(120) { bolts = repeat(ngon(6, across: 11), at: [[-292, -184], [-292, -120], [-292, -32], [-292, 32], [-292, 120], [-292, 184], [292, -184], [292, -120], [292, -32], [292, 32], [292, 120], [292, 184]]) }
+  bolts = extrude(bolt_plan, 9)
+  sketch throttle_plan on xz(186) { bolts = repeat(ngon(6, across: 9), at: [[-36, 214], [36, 214], [-36, 286], [36, 286]]) }
+  throttle_bolts = extrude(throttle_plan, 8)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

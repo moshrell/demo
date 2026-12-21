@@ -1,0 +1,16 @@
+partdown 2
+part "Приводной ремень" {
+  material "PA12"
+  color "#2b2d31"
+  made by injection_mold
+
+  // Ремень охватывает коленвал, компрессор и генератор
+  sketch belt_plan on xz(305) {
+    outer = path([52.9934, -57.2338], line([251.0083, 126.1104]), arc([213.4672, 217.9778], center: [215, 165], way: ccw), line([-201.0411, 205.9849]), arc([-227.4039, 146.6542], center: [-200, 170], way: ccw), line([-59.3751, -50.5825]), arc([52.9934, -57.2338], center: [0, 0], way: ccw))
+    inner = path([49.5963, -53.5649], line([247.6113, 129.7792]), arc([213.6118, 212.9799], center: [215, 165], way: ccw), line([-200.8965, 200.9870]), arc([-223.5978, 149.8967], center: [-200, 170], way: ccw), line([-55.5690, -47.3401]), arc([49.5963, -53.5649], center: [0, 0], way: ccw))
+    outline = outer - inner
+  }
+  belt = extrude(belt_plan, 14)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

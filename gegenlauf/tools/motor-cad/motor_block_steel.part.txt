@@ -1,0 +1,25 @@
+partdown 2
+part "Шкивы и крепёж картера" {
+  material "1018 steel"
+  color "#c9cdd2"
+  made by machine
+
+  // Шкив коленвала с ручьями под ремень
+  sketch pulley_plan on xy { half = polygon([[0, -292], [30, -292], [30, -300], [58, -300], [58, -304], [75, -304], [75, -307], [71, -308.5], [75, -310], [71, -311.5], [75, -313], [71, -314.5], [75, -316], [75, -320], [60, -320], [56, -310], [32, -310], [28, -322], [0, -322]]) }
+  pulley = revolve(pulley_plan, axis: y)
+  sketch window_plan on xz(322) { windows = spin(circle(d: 17, center: [44, 0]), count: 6) }
+  windows = cut(window_plan)
+  sketch bolt_plan on xz(320) { hex = ngon(6, across: 30) }
+  crank_bolt = extrude(bolt_plan, 12)
+  // Шкив генератора
+  sketch alt_plan on xy(170) { half = polygon([[-200, -286], [-184, -286], [-184, -303], [-168, -303], [-168, -320], [-184, -320], [-184, -328], [-200, -328]]) }
+  alt_pulley = revolve(alt_plan, axis: y, at: -200)
+  // Болты крышки ГРМ
+  sketch timing_bolt_plan on xz(284) { heads = repeat(ngon(6, across: 11), at: [[-318, 58], [-368.229, 29], [-368.229, -29], [-318, -58], [318, 58], [368.229, 29], [368.229, -29], [318, -58], [48.5, 84.0045], [-48.5, 84.0045], [-48.5, -84.0045], [48.5, -84.0045], [-205, 57], [205, 57], [-205, -57], [205, -57]]) }
+  timing_bolts = extrude(timing_bolt_plan, 8)
+  // Болты разъёма картера
+  sketch seam_plan on yz { heads = repeat(ngon(6, across: 13), at: row(from: [-196, 153], to: [252, 153], count: 7)) }
+  seam_bolts = extrude(seam_plan, 38, both: true)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

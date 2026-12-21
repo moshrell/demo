@@ -201,7 +201,7 @@ async function ladeSzene() {
   try {
     const {createStage} = await import('../scene/stage.js');
     stage = await createStage($<HTMLCanvasElement>('canvas', szene)!, {
-      modelUrl: cfg.modelUrl, dims: cfg.dims, reduced,
+      modelUrl: cfg.modelUrl, motorUrl: cfg.motorUrl, dims: cfg.dims, reduced,
       onProgress: (p: number) => { balken.style.transform = `scaleX(${0.08 + 0.92 * p})`; },
       onTooSlow: () => { stage = null; fallback = true; szene.dataset.live = '0'; kaderJetzt = ''; onScroll(); kader(aktivZone && aktivZone !== 'ganz' ? aktivZone : null); },
     });

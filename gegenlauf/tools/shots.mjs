@@ -21,6 +21,8 @@ const srv = http.createServer((q, r) => {
 const port = srv.address().port;
 const browser = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true,
   args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
+// облачный Chrome считает WebGL программно, а сайт таким браузерам отдаёт кадры: для проверки живой сцены выдаём себя за видеокарту
+const GPU = () => { const g = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (p) { return p === 0x9246 ? 'Test GPU' : g.call(this, p); }; };
 const logs = [];
 async function open(W, H, dpr = 1) {
   const page = await browser.newPage({viewport: {width: W, height: H}, deviceScaleFactor: dpr});
@@ -68,7 +70,7 @@ else if (mode === 'page') {
   const [out, size, spec, colsArg, query = ''] = rest; const [W, H] = size.split('x').map(Number);
   const mobile = W < 700;
   const ctx = await browser.newContext({viewport: {width: W, height: H}, deviceScaleFactor: 1, hasTouch: mobile, isMobile: mobile, reducedMotion: process.env.REDUCED ? 'reduce' : 'no-preference', javaScriptEnabled: !process.env.NOJS});
-  const page = await ctx.newPage();
+  await ctx.addInitScript(GPU); const page = await ctx.newPage();
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(m.type() + ': ' + m.text()); });
   page.on('pageerror', (e) => logs.push('PAGEERROR: ' + e.message));
   await page.goto(`http://127.0.0.1:${port}/${query}`);

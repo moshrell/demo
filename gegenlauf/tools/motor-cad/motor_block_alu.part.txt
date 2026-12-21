@@ -1,0 +1,54 @@
+partdown 2
+part "Картер и цилиндры" {
+  material "6061-T6"
+  color "#a9aeb5"
+  made by cast then machine
+
+  // Литой картер: гранёный профиль вдоль коленвала
+  let section = [[-150, -70], [-110, -150], [110, -150], [150, -70], [150, 70], [105, 138], [-105, 138], [-150, 70]]
+  sketch case_plan on xz { outline = polygon(section, corner: 14) }
+  crankcase = extrude(case_plan, 540, both: true)
+  // Рёбра жёсткости у коренных опор
+  sketch web_plan on xz(-236) {
+    core = polygon(section, corner: 14)
+    outline = offset(core, 9)
+  }
+  web = extrude(web_plan, 16)
+  webs = repeat(web, count: 4, by: [0, -152, 0])
+  // Фланец разъёма половин картера
+  sketch flange_plan on xz { outline = rect(20, 320, center: [0, 5]) }
+  seam_flange = extrude(flange_plan, 536, both: true)
+  // Гильзы шести цилиндров
+  sketch barrel_plan on yz { barrels = repeat(circle(d: 116), at: [[-152, 0], [0, 0], [152, 0]]) }
+  barrels = extrude(barrel_plan, 600, both: true)
+  // Опорные площадки цилиндров
+  sketch pad_plan on yz { pads = repeat(rect(142, 142, corner: 22), at: [[-152, 0], [0, 0], [152, 0]]) }
+  pads = extrude(pad_plan, 328, both: true)
+  // Крышка цепей ГРМ через оба ряда
+  sketch timing_plan on xz(262) {
+    middle = circle(d: 214)
+    arms = slot(from: [-322, 0], to: [322, 0], width: 132)
+    outline = round(middle + arms, 26)
+  }
+  timing = extrude(timing_plan, 24)
+  timing_edge = fillet(edges(timing.end, timing.sides), 5)
+  // Бобышки распредвалов и сальника коленвала
+  sketch cam_plan on xz(284) { bosses = repeat(circle(d: 84), at: [[-318, 0], [318, 0]]) }
+  cam_bosses = extrude(cam_plan, 12)
+  sketch seal_plan on xz(284) { boss = circle(d: 118) }
+  seal_boss = extrude(seal_plan, 10)
+  // Углубления в крышке облегчают вид литья
+  sketch relief_plan on xz(286) {
+    left = polygon([[-262, -34], [-128, -46], [-128, 46], [-262, 34]], corner: 12)
+    right = polygon([[262, -34], [128, -46], [128, 46], [262, 34]], corner: 12)
+  }
+  relief = cut(relief_plan, depth: 8)
+  // Кронштейны генератора и компрессора
+  sketch bracket_plan on xz(206) {
+    a = polygon([[-60, 120], [-120, 90], [-232, 142], [-232, 176], [-168, 190]], corner: 8)
+    b = polygon([[60, 120], [120, 90], [240, 140], [240, 172], [180, 180]], corner: 8)
+  }
+  brackets = extrude(bracket_plan, 18)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

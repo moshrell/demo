@@ -1,0 +1,19 @@
+partdown 2
+part "Промежуточный вал" {
+  material "1018 steel"
+  color "#c9cdd2"
+  made by machine
+
+  // Вал под коленвалом
+  sketch shaft_plan on xz { disc = circle(d: 28, center: [0, -75]) }
+  shaft = extrude(shaft_plan, 510, both: true)
+  // Звёздочки на концах
+  sketch big_plan on xz(-250) { teeth = move(gear(22, module: 3), by: [0, -75]) }
+  big_gear = extrude(big_plan, 26, down: true)
+  sketch small_plan on xz(230) { teeth = move(gear(18, module: 3), by: [0, -75]) }
+  small_gear = extrude(small_plan, 24)
+  sketch collar_plan on xz(-90) { disc = circle(d: 42, center: [0, -75]) }
+  collar = extrude(collar_plan, 20)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

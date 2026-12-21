@@ -1,6 +1,7 @@
 """Dach im Schnitt (Hollweg Bedachungen, Demo firstlinie): Testszene «Ziegel Reihe für Reihe».
 
-Lauf (Cloud, bpy aus pip):  /home/claude/bpyenv/bin/python build.py [still|frames] [breite höhe samples]
+Lauf (Cloud, bpy aus pip):  python build.py [still|frames] [breite höhe samples] [bild]; START/ENDE = Teilstück
+Endgültige Bilder: GitHub Actions «Rendern firstlinie» (.github/workflows/render-firstlinie.yml)
 Ziegel-Geometrie kommt aus Sculta (ziegel.sc → ziegel.glb), alles andere wird hier gebaut.
 Schichten treppenförmig abgeschnitten, damit man jede sieht (klassischer Schichtaufbau).
 """
@@ -18,7 +19,7 @@ W, H, SPP = (int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])) if len(sys.ar
 
 PITCH = math.radians(40)
 BATTEN = 0.34          # Lattabstand
-ROWS = 9
+ROWS = 10
 TILE_W = 0.26          # Deckbreite
 COLS = 8
 FRAMES = 150
@@ -48,6 +49,68 @@ M = {
     'boden': mat('Boden', (0.90, 0.86, 0.80), 0.9),
 }
 
+
+
+def holz(m, hell, dunkel):
+    """Maserung längs des Balkens (Objektkoordinaten: Balken liegen entlang x oder y, daher 'achse')."""
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    co = nt.nodes.new('ShaderNodeTexCoord')
+    mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = m['achse']
+    no = nt.nodes.new('ShaderNodeTexNoise')
+    no.inputs['Scale'].default_value = 1.0
+    no.inputs['Detail'].default_value = 5.0
+    no.inputs['Distortion'].default_value = 0.6
+    ra = nt.nodes.new('ShaderNodeValToRGB')
+    ra.color_ramp.elements[0].position, ra.color_ramp.elements[1].position = 0.32, 0.68
+    ra.color_ramp.elements[0].color, ra.color_ramp.elements[1].color = (*dunkel, 1), (*hell, 1)
+    nt.links.new(co.outputs['Object'], mp.inputs['Vector'])
+    nt.links.new(mp.outputs['Vector'], no.inputs['Vector'])
+    nt.links.new(no.outputs['Fac'], ra.inputs['Fac'])
+    nt.links.new(ra.outputs['Color'], b.inputs['Base Color'])
+
+
+def streuung(m, wert, korn=0.0):
+    """Jedes Teil etwas heller oder dunkler (Zufall pro Objekt), dazu feines Korn: gebrannter Ton statt Plastik."""
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    rgb = tuple(b.inputs['Base Color'].default_value)
+    oi = nt.nodes.new('ShaderNodeObjectInfo')
+    mr = nt.nodes.new('ShaderNodeMapRange')
+    mr.inputs['To Min'].default_value, mr.inputs['To Max'].default_value = 1 - wert, 1 + wert
+    hs = nt.nodes.new('ShaderNodeHueSaturation')
+    hs.inputs['Color'].default_value = rgb
+    nt.links.new(oi.outputs['Random'], mr.inputs['Value'])
+    if korn:
+        co = nt.nodes.new('ShaderNodeTexCoord')
+        no = nt.nodes.new('ShaderNodeTexNoise')
+        no.inputs['Scale'].default_value = 22.0
+        no.inputs['Detail'].default_value = 6.0
+        k = nt.nodes.new('ShaderNodeMapRange')
+        k.inputs['To Min'].default_value, k.inputs['To Max'].default_value = 1 - korn, 1 + korn
+        mu = nt.nodes.new('ShaderNodeMath')
+        mu.operation = 'MULTIPLY'
+        nt.links.new(co.outputs['Object'], no.inputs['Vector'])
+        nt.links.new(no.outputs['Fac'], k.inputs['Value'])
+        nt.links.new(mr.outputs['Result'], mu.inputs[0])
+        nt.links.new(k.outputs['Result'], mu.inputs[1])
+        nt.links.new(mu.outputs['Value'], hs.inputs['Value'])
+    else:
+        nt.links.new(mr.outputs['Result'], hs.inputs['Value'])
+    nt.links.new(hs.outputs['Color'], b.inputs['Base Color'])
+
+
+M['latte_q'] = mat('LatteQuer', (0.66, 0.46, 0.28), 0.8)
+M['sparren']['achse'] = (26.0, 1.2, 26.0)
+M['latte']['achse'] = (40.0, 1.6, 40.0)
+M['latte_q']['achse'] = (1.6, 40.0, 40.0)
+holz(M['sparren'], (0.60, 0.40, 0.23), (0.42, 0.25, 0.13))
+holz(M['latte'], (0.72, 0.52, 0.32), (0.52, 0.34, 0.19))
+holz(M['latte_q'], (0.72, 0.52, 0.32), (0.52, 0.34, 0.19))
+streuung(M['ziegel'], 0.16, 0.22)
+streuung(M['daemm'], 0.04, 0.14)
+
 roof = bpy.data.objects.new('Dach', None)
 sc.collection.objects.link(roof)
 roof.rotation_euler = Euler((PITCH, 0, 0))  # lokale y = hangaufwärts, z = Normale
@@ -68,7 +131,8 @@ def box(name, x0, x1, y0, y1, z0, z1, m):
     return o
 
 
-L = ROWS * BATTEN + 0.4
+L = 3.46
+UEBERSTAND = 0.10       # Ziegel stehen so weit über die Traufe in die Rinne
 # Treppe: jede Schicht endet weiter links (x_max), damit alle sichtbar sind
 XMAX = {'sparren': 1.45, 'daemm': 1.15, 'folie': 0.9, 'konter': 0.9, 'latte': 0.65, 'ziegel': 0.4}
 X0 = -1.15
@@ -89,8 +153,9 @@ for j in range(5):
 for i, x in enumerate([-0.95, -0.2, 0.55]):
     APPEAR.append((box(f'Konter{i}', x - 0.025, x + 0.025, -0.1, L, 0.348, 0.378, M['latte']), 64 + i * 2))
 for r in range(ROWS + 1):
-    y = 0.05 + r * BATTEN
-    APPEAR.append((box(f'Latte{r}', X0, XMAX['latte'], y, y + 0.05, 0.378, 0.408, M['latte']), 72 + r * 1.8))
+    # unterste Latte an der Traufe, jede weitere trägt die Nase einer Ziegelreihe
+    y = -0.07 if r == 0 else -UEBERSTAND + (r - 1) * BATTEN + 0.35
+    APPEAR.append((box(f'Latte{r}', X0, XMAX['latte'], y, y + 0.05, 0.378, 0.408, M['latte_q']), 72 + r * 1.7))
 
 # Ziegel aus Sculta
 bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'ziegel.glb'))
@@ -109,31 +174,39 @@ for r in range(ROWS):
         t = bpy.data.objects.new(f'Z{r}_{c}', src.data)
         sc.collection.objects.link(t)
         t.parent = roof
-        # Ziegel liegt auf der Latte, Unterkante (Nase) zeigt hangabwärts, leichte Neigung durch Überdeckung
-        y_top = 0.05 + (r + 1) * BATTEN + 0.03
-        t.rotation_euler = Euler((math.radians(-90 + 4), 0, 0))
-        t.location = Vector((x, y_top, 0.412))
+        # Kopf hängt auf der Latte, Fuß liegt auf der unteren Reihe (deshalb unten höher): so läuft Wasser ab
+        t.rotation_euler = Euler((math.radians(-90 - 4), 0, 0))
+        t.location = Vector((x, -UEBERSTAND + r * BATTEN, 0.444))
         tiles.append((r, c, t))
         APPEAR.append((t, 92 + r * 4 + c * 0.45))
 
 # Anschlüsse (Bild 132 bis 144): Rinne an der Traufe, Traufblech, Firstziegel oben
 zink = mat('Zink', (0.62, 0.64, 0.66), 0.35, 0.7)
 XZ = XMAX['ziegel']
-# halbrunde Rinne: Zylinder entlang x, oben offen (Boolean mit Quader), hängt unter der Traufe
-bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.085, depth=XZ + 0.05 - X0, location=((X0 + XZ + 0.05) / 2, -0.27, 0.33), rotation=(0, math.pi / 2, 0))
+# halbrunde Rinne: Zylinder entlang x, nach oben (Welt, nicht Dachnormale) offen, sitzt unter dem Ziegelüberstand
+RY, RZ, RL = -0.195, 0.375, XZ + 0.12 - X0 + 0.04
+RX = (X0 - 0.04 + XZ + 0.12) / 2
+bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.085, depth=RL, location=(RX, RY, RZ), rotation=(0, math.pi / 2, 0))
 rinne = bpy.context.active_object; rinne.name = 'Rinne'
-bpy.ops.object.modifier_add(type='SOLIDIFY'); rinne.modifiers[-1].thickness = 0.008
-schnitt = bpy.data.objects.new('RinneSchnitt', bpy.data.meshes.new('rs'))
-bpy.ops.mesh.primitive_cube_add(size=1, location=((X0 + XZ + 0.05) / 2, -0.27, 0.33 + 0.1))
-cut = bpy.context.active_object; cut.scale = (XZ + 0.2 - X0, 0.4, 0.2); cut.hide_render = True; cut.hide_viewport = True
+bpy.ops.object.modifier_add(type='SOLIDIFY'); rinne.modifiers[-1].thickness = 0.006
+hoch = Vector((0, math.sin(PITCH), math.cos(PITCH)))  # Welt-oben in Dachkoordinaten
+bpy.ops.mesh.primitive_cube_add(size=1, location=Vector((RX, RY, RZ)) + hoch * 0.1)
+cut = bpy.context.active_object; cut.scale = (RL - 0.012, 0.4, 0.2); cut.rotation_euler = Euler((-PITCH, 0, 0)); cut.hide_render = True; cut.hide_viewport = True
 bpy.context.view_layer.objects.active = rinne
 bpy.ops.object.modifier_add(type='BOOLEAN'); rinne.modifiers[-1].object = cut; rinne.modifiers[-1].operation = 'DIFFERENCE'
 rinne.data.materials.append(zink); rinne.parent = roof
 cut.parent = roof
 APPEAR.append((rinne, 132))
-APPEAR.append((box('Traufblech', X0, XZ + 0.05, -0.19, 0.02, 0.408, 0.413, zink), 136))
-for i, xf in enumerate([X0 + 0.15 + k * 0.33 for k in range(int((XZ - X0) / 0.33) + 1)]):
-    APPEAR.append((box(f'First{i}', xf - 0.16, xf + 0.16, L - 0.12, L + 0.08, 0.44, 0.52, M['ziegel']), 140 + i * 1.2))
+APPEAR.append((box('Traufblech', X0, XZ + 0.1, -0.2, -0.075, 0.396, 0.400, zink), 135))
+# Firstziegel: halbrunde Kappen, jede greift etwas über die vorige
+for i in range(5):
+    xf = X0 + 0.17 + i * 0.32
+    bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=0.112, radius2=0.098, depth=0.36, location=(xf, L - 0.06, 0.41), rotation=(0, math.pi / 2, 0))
+    k = bpy.context.active_object; k.name = f'First{i}'
+    bpy.ops.object.shade_smooth()
+    bpy.ops.object.modifier_add(type='EDGE_SPLIT')
+    k.data.materials.append(M['ziegel']); k.parent = roof
+    APPEAR.append((k, 138 + i * 1.4))
 
 # Animation: jedes Teil fällt kurz auf seinen Platz (entlang der Dachnormale), vorher unsichtbar
 def fcurves(o):
@@ -163,7 +236,7 @@ bpy.context.active_object.data.materials.append(M['boden'])
 bpy.context.active_object.is_shadow_catcher = True  # transparenter Hintergrund, nur der Schatten bleibt
 sun = bpy.data.lights.new('Sonne', 'SUN')
 sun.energy = 4.5
-sun.angle = math.radians(4)
+sun.angle = math.radians(24)  # weiche Schatten: die Treppenkanten der Schichten zeichnen sich nicht als Stufen ab
 so = bpy.data.objects.new('Sonne', sun)
 so.rotation_euler = Euler((math.radians(62), math.radians(0), math.radians(-35)))
 sc.collection.objects.link(so)
@@ -174,13 +247,13 @@ w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.35
 sc.world = w
 
 cam = bpy.data.cameras.new('Kamera')
-cam.lens = float(os.environ.get('LENS', 30))
+cam.lens = float(os.environ.get('LENS', 35.5))
 co = bpy.data.objects.new('Kamera', cam)
 sc.collection.objects.link(co)
-co.location = tuple(map(float, os.environ['CAM'].split(','))) if os.environ.get('CAM') else ((3.2, -2.4, 1.1) if H > W else (3.0, -2.2, 0.9))
+co.location = tuple(map(float, os.environ['CAM'].split(','))) if os.environ.get('CAM') else (2.95, -2.6, 1.35)
 target = bpy.data.objects.new('Ziel', None)
 sc.collection.objects.link(target)
-target.location = tuple(map(float, os.environ['TGT'].split(','))) if os.environ.get('TGT') else ((0.4, 1.15, 0.85) if H > W else (0.5, 1.1, 0.9))
+target.location = tuple(map(float, os.environ['TGT'].split(','))) if os.environ.get('TGT') else (-0.06, 1.08, 0.72)
 tr = co.constraints.new('TRACK_TO')
 tr.target = target
 tr.track_axis = 'TRACK_NEGATIVE_Z'
@@ -198,7 +271,7 @@ sc.view_settings.look = 'AgX - Medium High Contrast'
 sc.render.image_settings.file_format = 'PNG'
 sc.render.image_settings.color_mode = 'RGBA'
 sc.render.image_settings.compression = 15
-sc.frame_start, sc.frame_end = int(os.environ.get('START', 1)), FRAMES  # START=92: nur ab der Ziegel-Phase neu rendern
+sc.frame_start, sc.frame_end = int(os.environ.get('START', 1)), int(os.environ.get('ENDE', FRAMES))  # Teilstücke für parallele Läufe
 os.makedirs(OUT, exist_ok=True)
 # Für den Regentest: fertiges Dach ohne Ziegel und Firstziegel (Lattung und Unterdeckbahn sichtbar)
 if os.environ.get('OHNE_ZIEGEL'):
@@ -212,5 +285,5 @@ if mode == 'still':
         sc.render.filepath = os.path.join(OUT, f'still_{f:03d}.png')
         bpy.ops.render.render(write_still=True)
 else:
-    sc.render.filepath = os.path.join(OUT, ('m_' if H > W else 'd_'))
+    sc.render.filepath = os.path.join(OUT, 'f_')
     bpy.ops.render.render(animation=True)

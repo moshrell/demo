@@ -1,0 +1,32 @@
+# 3D-кадры разреза крыши (firstlinie) в финальном качестве на бесплатных серверах GitHub: ПК Степана не нужен.
+# Запуск: gh api -X POST repos/moshrell/demo/actions/workflows/render-firstlinie.yml/dispatches -f ref=main
+# Результат: артефакты frames-* (PNG) → _blender/firstlinie/out, затем python3 bilder.py (см. _blender/firstlinie/README.md).
+name: Rendern firstlinie
+on:
+  workflow_dispatch:
+    inputs:
+      samples: { description: 'Samples', default: '64' }
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        start: [1, 11, 21, 31, 41, 51, 61, 71, 81, 91, 101, 111, 121, 131, 141]
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: _blender/firstlinie }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0
+      - run: pip install -q bpy==5.3.1
+      - working-directory: _blender/firstlinie
+        env: { START: '${{ matrix.start }}', SPP: '${{ inputs.samples }}' }
+        run: |
+          ENDE=$((START + 9)) python build.py frames 1440 1200 "$SPP" | grep -E "Saved|Error" 
+          if [ "$START" = 141 ]; then OHNE_ZIEGEL=1 python build.py still 1440 1200 "$SPP" 150 | grep Saved; mv out/still_150.png out/oz.png; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: 'frames-${{ matrix.start }}', path: _blender/firstlinie/out, retention-days: 5, compression-level: 0 }

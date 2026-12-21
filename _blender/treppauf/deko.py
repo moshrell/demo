@@ -75,7 +75,7 @@ def wire(name, pts, r=0.005, mat='eisen'):
     for i, (x, y, z) in enumerate(pts): sp.points[i].co = (x, y, z, 1)
     ob = bpy.data.objects.new(name, cd); bpy.context.collection.objects.link(ob); cd.materials.append(M[mat]); return ob
 
-def bulbs(name, pts, r=0.035, mat='kette', sub=1):
+def bulbs(name, pts, r=0.035, mat='kette', sub=3):
     bm = bmesh.new()
     for p_ in pts: bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r, matrix=Matrix.Translation(p_))
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()

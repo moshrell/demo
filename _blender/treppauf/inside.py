@@ -107,12 +107,13 @@ ZETTEL = [  # (id, dy, dz, w, h, mat, Titel)
     ('hausord',    0.03, -0.17, 0.30, 0.22, 'papier', 'Hausordnung'),
     ('muell',      0.33, -0.2, 0.2, 0.18, 'papier', 'Müll'),
 ]
-for zid, dy, dz, zw, zh, zm, ztitle in ZETTEL:
-    ob = box(f'zettel_{zid}', (0.004, zw, zh), (HX - 0.068, AH_Y + dy, AH_Z + dz), zm)
+for zi_, (zid, dy, dz, zw, zh, zm, ztitle) in enumerate(ZETTEL):
+    zx_ = HX - 0.068 - zi_ * 0.005   # jeder Zettel liegt eine Lage höher, sonst schwarze Flecken bei Überlappung
+    ob = box(f'zettel_{zid}', (0.004, zw, zh), (zx_, AH_Y + dy, AH_Z + dz), zm)
     ob.rotation_euler = (math.radians(random.uniform(-3, 3)), 0, 0)
-    t = txt(ztitle, (HX - 0.072, AH_Y + dy, AH_Z + dz + zh/2 - 0.045), 0.032 if len(ztitle) < 10 else 0.026,
+    t = txt(ztitle, (zx_ - 0.004, AH_Y + dy, AH_Z + dz + zh/2 - 0.045), 0.032 if len(ztitle) < 10 else 0.026,
             'weiss' if zm == 'papierrot' else 'tinte', rot=(math.pi/2, 0, -math.pi/2))
-    cyl(f'pin_{zid}', 0.008, 0.01, (HX - 0.073, AH_Y + dy, AH_Z + dz + zh/2 - 0.015), 'led_rot', rot=(0, math.pi/2, 0), verts=12)
+    cyl(f'pin_{zid}', 0.008, 0.01, (zx_ - 0.005, AH_Y + dy, AH_Z + dz + zh/2 - 0.015), 'led_rot', rot=(0, math.pi/2, 0), verts=12)
 # Fußmatte innen, Heizkörper links
 box('hz', (0.08, 1.0, 0.6), (-HX + 0.06, 3.0, L0 + 0.55), 'fenster', 0.01)
 for k in range(12):
@@ -257,9 +258,15 @@ bpy.context.view_layer.update()
 for ob in (sash, sg, gc):
     ob.parent = SKYH; ob.matrix_parent_inverse = SKYH.matrix_world.inverted()
 # Sparren, Kehlbalken, Pfetten
+SKY_H = 0.86 * math.cos(ang_v)   # halbe Fensterlänge entlang y
+for s_ in (-1, 1):
+    yw_ = SKY_Y + s_ * SKY_H
+    wb_ = box(f'wechsel{s_}', (1.9, 0.12, 0.18), (0, 0, 0), 'balken'); wb_.location = (0, yw_, roof_z(yw_) - 0.12); wb_.rotation_euler = (ang_v, 0, 0)
 for i in range(-6, 7):
     x = i * 0.95
-    for (ya, yb) in [(0.75, RIDGE_Y), (RIDGE_Y, TY1 + 0.4)]:
+    # Mittlerer Sparren vorn endet am Dachfenster (Auswechslung), sonst fliegt die Kamera durch das Holz
+    teile_ = [(0.75, RIDGE_Y), (RIDGE_Y, TY1 + 0.4)] if i else [(0.75, SKY_Y - SKY_H), (SKY_Y + SKY_H, RIDGE_Y), (RIDGE_Y, TY1 + 0.4)]
+    for (ya, yb) in teile_:
         za_, zb2 = roof_z(ya) - 0.12, roof_z(yb) - 0.12
         L_ = math.hypot(yb - ya, zb2 - za_); ang = math.atan2(zb2 - za_, yb - ya)
         bpy.ops.mesh.primitive_cube_add(size=1, location=(x, (ya + yb)/2, (za_ + zb2)/2), rotation=(ang, 0, 0))
@@ -272,6 +279,11 @@ for py, pz in [(3.2, LA + 2.3 - 0.13), (8.8, LA + 2.3 - 0.13)]:
 box('first', (W, 0.2, 0.2), (0, RIDGE_Y, RIDGE_Z - 0.25), 'balken')
 for i in (-4, 4):
     box(f'stuetze{i}', (0.16, 0.16, 2.3), (i * 0.95, 3.2, LA + 1.15), 'balken')
+# Giebelwände: ohne sie sieht man am PC seitlich die Stadt durch den offenen Dachboden
+for s_ in (-1, 1):
+    gx_ = s_ * (W/2 - 0.12); gp_ = [(gx_, 0.7, LA - 0.05), (gx_, TY1 + 0.5, LA - 0.05), (gx_, TY1 + 0.5, roof_z(TY1 + 0.5) + 0.1), (gx_, RIDGE_Y, RIDGE_Z + 0.1), (gx_, 0.7, roof_z(0.7) + 0.1)]
+    gm_ = bpy.data.meshes.new(f'giebel{s_}'); gm_.from_pydata(gp_, [], [(0, 1, 2, 3, 4)]); gm_.materials.append(M['wandhell'])
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new(f'giebel{s_}', gm_))
 # Dachboden-Inventar
 box('truhe', (0.9, 0.5, 0.5), (-2.6, 4.0, LA + 0.25), 'holz', 0.02)
 box('truhe_d', (0.92, 0.52, 0.06), (-2.6, 4.0, LA + 0.53), 'handlauf', 0.02)

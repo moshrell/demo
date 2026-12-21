@@ -1,14 +1,14 @@
 # Treppauf — Stopp 1 «Haustür»: Altbau-Fassade (Gründerzeit), blaue Stunde, nasse Straße.
-# Blender 4.2, alles aus Code. Aufruf:
-#   blender -b -P build.py -- --out /tmp/tp --fmt tel|telclose|pc --samples 40
-import bpy, bmesh, math, sys, argparse, random
+# Blender 5.0.1, alles aus Code. Aufruf (filmkit, Skill blender-film):
+#   python build.py out=/tmp/tp/tel w=360 h=640 spp=8 cam=tel frames=0-336:12
+# 401 Bilder; zeit.json sagt, welcher Blender-Zeitpunkt (0..336) zu Bild i gehört: gleichmäßige Bildänderung, Stopps exakt.
+# Hotspots der Stopps + Bildnummern: <out>/stops.json
+import bpy, bmesh, math, sys, os, random
 from mathutils import Vector
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import filmkit as fk
 
-argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-ap = argparse.ArgumentParser()
-ap.add_argument('--out', default='/tmp/tp'); ap.add_argument('--fmt', default='tel')
-ap.add_argument('--samples', type=int, default=40); ap.add_argument('--still', default='72'); ap.add_argument('--frames', type=int, default=0); ap.add_argument('--res', type=int, default=540); ap.add_argument('--start', type=int, default=-1); ap.add_argument('--end', type=int, default=-1); ap.add_argument('--save', default='')
-A = ap.parse_args(argv)
+A = fk.args(out='out', w=360, h=640, spp=8, frames='all', gpu=0, cam='tel')
 random.seed(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
@@ -379,8 +379,7 @@ for i, n in enumerate(NAMES):
 # Anbauteile sitzen auf der Rustika-Oberfläche (Quader stehen ~6 cm vor)
 for nm in set(bpy.data.objects.keys()) - _before:
     bpy.data.objects[nm].location.y -= 0.062
-import os
-_d = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P') + 1]))
+_d = os.path.dirname(os.path.abspath(__file__))
 import time
 _t0 = time.time(); print('T build-start', len(bpy.data.objects), flush=True)
 for _f in ('inside.py', 'deko.py', 'stadt.py'):
@@ -459,13 +458,13 @@ KEYS = [
     (336, (0.0, -1.3, SKY_Z + 3.2), (0.0, -60.0, 14.4), 22, 300.0, 8),
 ]
 STOPS = {'klingel': 72, 'aushang': 134, 'treppe': 194, 'dachboden': 282, 'dach': 336}
-vert = A.fmt.startswith('tel'); fmt_key = 'tel' if vert else 'pc'
-fly = A.fmt.endswith('fly')
+fmt_key = A.cam
 bpy.ops.object.empty_add(location=KEYS[0][2]); tgt = bpy.context.object; tgt.name = 'cam_ziel'
 tc_ = cam.constraints.new('TRACK_TO'); tc_.target = tgt; tc_.track_axis = 'TRACK_NEGATIVE_Z'; tc_.up_axis = 'UP_Y'
 for key in KEYS:
     f, loc, t, lens, foc, fs = key[:6]
-    if len(key) > 6 and fmt_key in key[6]: loc, t, lens = key[6][fmt_key]
+    if len(key) > 6 and fmt_key in key[6]:
+        loc, t, lens = key[6][fmt_key]; foc = math.dist(loc, t)   # eigene Kamera braucht eigenen Fokus, sonst ist das Klingelbrett unscharf
     cam.location = loc; tgt.location = t; cam.data.lens = lens; cam.data.dof.focus_distance = foc; cam.data.dof.aperture_fstop = fs
     cam.keyframe_insert('location', frame=f); tgt.keyframe_insert('location', frame=f)
     cam.data.keyframe_insert('lens', frame=f); cam.data.dof.keyframe_insert('focus_distance', frame=f); cam.data.dof.keyframe_insert('aperture_fstop', frame=f)
@@ -478,23 +477,19 @@ for f, a_ in [(286, 0), (304, 115)]:
 for ob in (cam, tgt, cam.data, HINGE[-1], HINGE[1], SKYH):
     ad = ob.animation_data
     if ad and ad.action:
-        for fc in ad.action.fcurves:
+        for fc in fk.fcurves(ob):
             for kp in fc.keyframe_points: kp.interpolation = 'BEZIER'; kp.easing = 'AUTO'
 for ob in (HINGE[-1], HINGE[1], SKYH):
-    for fc in ob.animation_data.action.fcurves:
+    for fc in fk.fcurves(ob):
         for kp in fc.keyframe_points: kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
 # Kamera-Kurven: an den Stopps Geschwindigkeit 0 (Halt), dazwischen weich
 for ob in (cam, tgt):
-    for fc in ob.animation_data.action.fcurves:
+    for fc in fk.fcurves(ob):
         for kp in fc.keyframe_points:
             if int(kp.co.x) in STOPS.values() or int(kp.co.x) == 1: kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
 NF = KEYS[-1][0]
-S.frame_start, S.frame_end = 1, NF
-if A.frames and A.frames < NF:  # Vorschau: jeden n-ten Frame
-    S.frame_step = max(1, NF // A.frames); S.frame_start = 0
-if A.start >= 0: S.frame_start = A.start
-if A.end >= 0: S.frame_end = A.end
-S.render.resolution_x, S.render.resolution_y = (A.res, int(A.res * 16/9)) if vert else (int(A.res * 16/9), A.res)
+S.frame_start, S.frame_end = 0, NF
+S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = A.w, A.h, 100
 
 # ---- Hotspots der Stopps in Bildkoordinaten exportieren ----
 import json
@@ -504,7 +499,8 @@ def proj(co):
 def rect(ob):
     pts = [proj(ob.matrix_world @ Vector(c)) for c in ob.bound_box]
     xs = [p_[0] for p_ in pts]; ys = [p_[1] for p_ in pts]; return [min(xs), min(ys), max(xs), max(ys)]
-out = {'frames': NF, 'stops': STOPS, 'hot': {}}
+ZEIT = json.load(open(os.path.join(_d, 'zeit.json')))
+out = {'frames': ZEIT['n'] - 1, 'stops': ZEIT['stops'], 'hot': {}}
 S.frame_set(STOPS['klingel']); bpy.context.view_layer.update()
 out['hot']['klingel'] = []
 for i in range(6):
@@ -517,25 +513,18 @@ S.frame_set(STOPS['treppe']); bpy.context.view_layer.update()
 out['hot']['treppe'] = {n: proj(bpy.data.objects[f'hs_{n}'].matrix_world.translation) for n in ('lampe', 'gelaender', 'tuer', 'treppe')}
 S.frame_set(STOPS['dach']); bpy.context.view_layer.update()
 out['hot']['dach'] = {'rathaus': proj((-62, -235, 98)), 'kirche': proj((36, -290, 104)), 'leine': proj((20, -100, 0.5))}
-json.dump(out, open(f'{A.out}_{fmt_key}_stops.json', 'w'), indent=1)
-S.frame_set(1)
+os.makedirs(A.out, exist_ok=True)
+json.dump(out, open(os.path.join(A.out, 'stops.json'), 'w'), indent=1)
 
-S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = A.samples
-S.cycles.use_denoising = True; S.cycles.max_bounces = 6
-S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.view_settings.exposure = 0.2
-S.use_nodes = True; ct = S.node_tree; ct.nodes.clear()
-rl = ct.nodes.new('CompositorNodeRLayers'); gl = ct.nodes.new('CompositorNodeGlare'); gl.glare_type = 'FOG_GLOW'
-gl.quality = 'MEDIUM'; gl.threshold = 0.8; gl.size = 8; gl.mix = -0.7
-ld = ct.nodes.new('CompositorNodeLensdist'); ld.inputs[2].default_value = 0.01
-co = ct.nodes.new('CompositorNodeComposite')
-ct.links.new(rl.outputs['Image'], gl.inputs['Image']); ct.links.new(gl.outputs['Image'], ld.inputs['Image']); ct.links.new(ld.outputs['Image'], co.inputs['Image'])
-S.render.image_settings.file_format = 'PNG'
-if A.save: bpy.ops.wm.save_as_mainfile(filepath=A.save)
-if fly:
-    S.render.filepath = f'{A.out}_{A.fmt}/'
-    bpy.ops.render.render(animation=True)
-else:
-    for fr in [int(v) for v in A.still.split(',')]:
-        S.frame_set(fr); S.render.filepath = f'{A.out}_{A.fmt}_{fr:04d}.png'
-        bpy.ops.render.render(write_still=True)
-print('DONE', S.render.filepath)
+fk.setup(S, A, exposure=0.2)
+# Schein um Lampen + leichter Linsenfehler
+ct = bpy.data.node_groups.new('post', 'CompositorNodeTree'); S.compositing_node_group = ct
+ct.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+rl = ct.nodes.new('CompositorNodeRLayers'); gl = ct.nodes.new('CompositorNodeGlare'); ld = ct.nodes.new('CompositorNodeLensdist'); co = ct.nodes.new('NodeGroupOutput')
+for k_, v_ in {'Type': 'Fog Glow', 'Quality': 'Medium', 'Threshold': 0.8, 'Strength': 0.3, 'Size': 0.5}.items(): gl.inputs[k_].default_value = v_
+ld.inputs['Dispersion'].default_value = 0.004
+ct.links.new(rl.outputs['Image'], gl.inputs['Image']); ct.links.new(gl.outputs['Image'], ld.inputs['Image']); ct.links.new(ld.outputs['Image'], co.inputs[0])
+fk.check_images()
+def pose(i):
+    z = ZEIT['t'][i]; S.frame_set(int(z), subframe=z - int(z))
+fk.render(S, A, ZEIT['n'], pose)

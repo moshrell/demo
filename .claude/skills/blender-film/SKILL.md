@@ -1,6 +1,6 @@
 ---
 name: blender-film
-description: Use for anything rendered in Blender for a demo or client site - scroll-driven camera flights and frame sequences, exploded views, rooms or products built from code, seamless background loops, before/after layers, configurator renders - and when Степан says блендер, рендер, 3D-кадры, пролёт камеры, фильм на скролле, видеокарта, or asks to change or finish an existing scene in _blender/, uhren/ or zuckerpaste/. Covers choosing the technique, building the scene in Python, cloud previews, the final render on his PC, and playing frames on the page.
+description: Use for anything rendered in Blender for a demo or client site - scroll-driven camera flights and frame sequences, exploded views, rooms or products built from code, seamless background loops, before/after layers, configurator renders - and when Степан says блендер, рендер, 3D-кадры, пролёт камеры, фильм на скролле, видеокарта, or asks to change or finish an existing scene in _blender/, uhren/ or zuckerpaste/. Covers choosing the technique, building the scene in Python, cloud previews, the final render on GitHub servers or his PC, and playing frames on the page.
 ---
 
 # Blender для сайтов: от идеи до кадров на странице
@@ -12,7 +12,7 @@ description: Use for anything rendered in Blender for a demo or client site - sc
 ## Что читать дальше
 - `references/scene.md`: перед сборкой или правкой сцены (геометрия, свет, материалы, камера, скорость, отличия версий Blender).
 - `references/web.md`: перед встройкой кадров, петли или слоёв в страницу.
-- `references/pc-render.md`: когда дело дошло до чистового рендера на видеокарте Степана.
+- `references/final-render.md`: когда дело дошло до чистового рендера (серверы GitHub без ПК или видеокарта Степана).
 - `references/projects.md`: какие сцены уже есть, что из них взять, что Степан принял и отверг, что мешает их финалу.
 
 ## Готовые инструменты (`scripts/`)
@@ -23,6 +23,7 @@ description: Use for anything rendered in Blender for a demo or client site - sc
 | `sheet.py` | лист кадров для просмотра + яркость, чёрное, рывки, шов петли числами |
 | `towebp.py` | PNG в WebP под заданный вес |
 | `film-player.js` | показ кадров по скроллу, остановки, два набора (телефон и ПК) |
+| `.github/workflows/render.yml` | чистовой рендер на серверах GitHub, до 18 машин сразу |
 | `pc/` | очередь рендера для ПК: `RENDER-WATCH.bat`, `wach.ps1`, образец задания |
 
 `filmkit.py` и `vorlage.py` (как `build.py`) копируются в `_blender/<slug>/`: на ПК уходит только эта папка.
@@ -33,7 +34,7 @@ description: Use for anything rendered in Blender for a demo or client site - sc
 3. **Пробный кадр**, затем сцена. Сначала самый важный кадр в малом размере для телефона и для ПК. Выглядит дёшево: менять свет, форму или технику сейчас, а не после анимации.
 4. **Движение в черновике.** Каждый 8–10-й кадр, малый размер: `sheet.py`, посмотреть лист глазами. Потом полный черновик в облаке и сразу на страницу, чтобы Степан листал с телефона по ссылке GitHub Pages.
 5. **Правки до «нравится».** Только облако. Перерендеривать лишь затронутые кадры, `frames=92-149`.
-6. **Чистовой рендер на его видеокарте**, когда вид и движение приняты. Степан разрешил заранее, но нужен включённый ПК на зарядке: сказать, дождаться, запустить (`references/pc-render.md`).
+6. **Чистовой рендер**, когда вид и движение приняты: на серверах GitHub, ПК не нужен. Видеокарта Степана остаётся для того, что серверам не по силам (`references/final-render.md`).
 7. **Сдача.** Кадры и координаты в проект, исходники и README в `_blender/<slug>/` (как собрать, время на кадр, известные недочёты), проверки по `CLAUDE.md`, коммит после каждого этапа. Новый урок, полезный другим сценам, вписать в этот скилл, устаревшее убрать.
 
 ## Какую технику взять

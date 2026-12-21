@@ -30,7 +30,7 @@ description: Use when starting, building, checking, or publishing any demo or cl
 Раздел «Проверки» в `CLAUDE.md`: `bash _tools/check.sh <slug>`, остальные экраны, свежий ревьюер по `REVIEW.md`, строка «Проверено:» в коммите, итог GitHub Actions после push. Дополнительно перед «готово»: не осталось `TODO` и заглушек (кроме данных клиента, которые обязаны быть `TODO`), есть запасной вид без WebGL и при `prefers-reduced-motion`.
 
 ## 5. Рендер на ПК Степана (видеокарта)
-Blender целиком по скиллу `blender-film` (очередь рендера: `references/pc-render.md`). Только для тяжёлого (Blender, запись видео); Степан разрешил заранее, но спроси перед запуском.
+Blender целиком по скиллу `blender-film` (чистовой рендер на серверах GitHub, без ПК: `references/final-render.md`). Только для тяжёлого (Blender, запись видео); Степан разрешил заранее, но спроси перед запуском.
 - Подключённый корень `D:\`, в `device_bash` это `$HOME/mnt/d/`. Пути Степану давать как `D:\...`.
 - Не гонять `du`/`find` по `node_modules` (зависает). npm/node для проектов на ПК не запускать: Linux-бинарники испортят `node_modules`.
 - `device_commit_files` в существующий путь молча оставляет старый файл: загружать под новым именем и проверять.

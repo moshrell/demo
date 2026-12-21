@@ -101,6 +101,7 @@ def streuung(m, wert, korn=0.0):
     nt.links.new(hs.outputs['Color'], b.inputs['Base Color'])
 
 
+M['bremse'] = mat('Dampfbremse', (0.30, 0.52, 0.34), 0.45)
 M['latte_q'] = mat('LatteQuer', (0.66, 0.46, 0.28), 0.8)
 M['sparren']['achse'] = (26.0, 1.2, 26.0)
 M['latte']['achse'] = (40.0, 1.6, 40.0)
@@ -134,18 +135,26 @@ def box(name, x0, x1, y0, y1, z0, z1, m):
 L = 3.46
 UEBERSTAND = 0.10       # Ziegel stehen so weit über die Traufe in die Rinne
 # Treppe: jede Schicht endet weiter links (x_max), damit alle sichtbar sind
-XMAX = {'sparren': 1.45, 'daemm': 1.15, 'folie': 0.9, 'konter': 0.9, 'latte': 0.65, 'ziegel': 0.4}
+XMAX = {'sparren': 1.45, 'schalung': 1.22, 'bremse': 1.12, 'daemm': 1.0, 'folie': 0.82, 'konter': 0.82, 'latte': 0.62, 'ziegel': 0.4}
 X0 = -1.15
 for i, x in enumerate([-0.95, -0.2, 0.55, 1.3]):
-    box(f'Sparren{i}', x - 0.04, x + 0.04, -0.1, L, 0, 0.18, M['sparren'])  # Dachstuhl steht ab Bild 1 (nach dem Abriss)
+    box(f'Sparren{i}', x - 0.04, x + 0.04, -0.1, L, -0.023, 0.157, M['sparren'])  # Dachstuhl steht ab Bild 1 (nach dem Abriss)
+# Schalung und Dampfbremse: ohne luftdichte Schicht unter der Dämmung wäre der Aufbau fachlich falsch
+SB = 12
+for j in range(SB):
+    yb = -0.1 + j * (L + 0.1) / SB
+    APPEAR.append((box(f'Schalung{j}', X0, XMAX['schalung'], yb + 0.002, yb + (L + 0.1) / SB - 0.002, 0.157, 0.177, M['latte_q']), 24 + j * 0.4))
+for j in range(3):
+    yb = -0.1 + j * (L + 0.1) / 3
+    APPEAR.append((box(f'Bremse{j}', X0, XMAX['bremse'], yb, min(L, yb + (L + 0.1) / 3 + 0.08), 0.177 + j * 0.0004, 0.1785 + j * 0.0004, M['bremse']), 28 + j * 1.5))
 # Dämmplatten (Aufsparren), Platte für Platte von unten
 PL = 1.2
 for j in range(int(math.ceil((L + 0.1) / PL))):
     y0 = -0.1 + j * PL
     y1 = min(L, y0 + PL)
     for k, (xa, xb) in enumerate([(X0, -0.0), (0.0, XMAX['daemm'])]):
-        APPEAR.append((box(f'Daemm{j}{k}', xa + 0.003, xb - 0.003, y0 + 0.003, y1 - 0.003, 0.18, 0.34, M['daemm']), 24 + j * 6 + k * 3))
-        APPEAR.append((box(f'Kasch{j}{k}', xa + 0.003, xb - 0.003, y0 + 0.003, y1 - 0.003, 0.34, 0.342, M['alu']), 24 + j * 6 + k * 3))
+        APPEAR.append((box(f'Daemm{j}{k}', xa + 0.003, xb - 0.003, y0 + 0.003, y1 - 0.003, 0.18, 0.34, M['daemm']), 31 + j * 3 + k * 1.5))
+        APPEAR.append((box(f'Kasch{j}{k}', xa + 0.003, xb - 0.003, y0 + 0.003, y1 - 0.003, 0.34, 0.342, M['alu']), 31 + j * 3 + k * 1.5))
 # Unterdeckbahn in Bahnen von der Traufe nach oben
 for j in range(5):
     y0 = -0.1 + j * (L + 0.1) / 5

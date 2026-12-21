@@ -22,7 +22,7 @@
       "name": "Dämmung über den Sparren, 18 cm",
       "kurz": "Dämmung",
       "ab": 110,
-      "was": "Dämmplatten mit Alu-Kaschierung über den Sparren. Pflicht nach GEG, wenn mehr als 10 % des Daches über beheizten Räumen erneuert werden."
+      "was": "Auf Schalung und Dampfbremse kommen die Dämmplatten. Wird mehr als 10 % des Daches erneuert, ist Dämmen meist Pflicht (GModG, früher GEG)."
     },
     {
       "k": "folie",
@@ -79,7 +79,7 @@
       "id": "reparatur",
       "name": "Reparatur und Sturmschaden",
       "ab": "ab 190 €",
-      "dauer": "meist am selben oder nächsten Tag",
+      "dauer": "Notabdeckung meist am selben Tag, Reparatur nach Termin",
       "text": "Verrutschte Ziegel, undichte Stellen, lose Bleche. Mit Fotos für Ihre Versicherung."
     },
     {

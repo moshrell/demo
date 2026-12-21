@@ -63,7 +63,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
           ))}
         </ol>
         <div class="summe">
-          <span class="bsp"><span>{preise.beispielFlaeche} m², mit Gerüst</span><a class="eigen" href={`${base}#adresse`}>Ihr Dach berechnen ›</a></span>
+          <span class="bsp"><span>{preise.beispielFlaeche} m²<i class="ger">, mit Gerüst</i></span><a class="eigen" href={`${base}#adresse`}>Ihr Dach berechnen ›</a></span>
           <strong>ab <b data-sum>{fmt(preise.geruestAb)}</b> €</strong>
         </div>
       </div>
@@ -128,6 +128,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   .p { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500; }
   .sch li.da .p, .sch li.jetzt .p { color: var(--accent); font-weight: 700; }
   .summe { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 2px solid var(--ink); margin-top: 8px; padding-top: 2px; font-size: 14px; }
+  .summe .ger { font-style: normal; }
   .summe .bsp { display: grid; line-height: 1.25; padding-top: 4px; }
   .summe .eigen { color: var(--accent); font-weight: 700; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
   .summe strong { font: 800 24px/1 var(--head); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -139,10 +140,11 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     .jz__n { font-size: 18px; margin-bottom: 2px; } .jz__w { font-size: 14px; line-height: 1.35; }
     .lead { font-size: 15px; margin-bottom: 8px; }
     .btn { min-height: 44px; font-size: 15px; padding: 0 12px; }
-    .vertrauen li:nth-child(2), .hinweis, .summe .bsp > span { display: none; }
+    .vertrauen li:nth-child(2), .hinweis, .summe .ger { display: none; }
     .sch li { padding: 1px 0 1px 10px; font-size: 14px; }
     .summe { margin-top: 4px; }
-    .rbtn { min-height: 44px; font-size: 15px; }
+    .rbtn { min-height: 44px; font-size: 15px; bottom: 2px; }
+    .schnitt .bild canvas { top: -26px; } /* Traufe bleibt über dem Regentest-Knopf sichtbar */
   }
   /* Tablet hochkant: wie Telefon, größer, volle Namen */
   @media (min-width: 720px) and (orientation: portrait) {
@@ -171,7 +173,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     .kopfz { padding-bottom: 6px; } h1 { font-size: 22px; }
     .jz__n { font-size: 17px; margin: 0; } .jz__w { font-size: 13px; line-height: 1.3; }
     .lead { font-size: 14px; margin-bottom: 8px; } .btn { min-height: 44px; font-size: 15px; padding: 0 12px; }
-    .vertrauen, .hinweis, .summe .bsp > span { display: none; }
+    .vertrauen, .hinweis, .summe .ger { display: none; }
     .sch li { padding: 0 0 0 10px; font-size: 13px; line-height: 1.45; } .summe { margin-top: 2px; } .summe strong { font-size: 20px; }
     .rbtn { min-height: 44px; right: 8px; bottom: 8px; }
   }

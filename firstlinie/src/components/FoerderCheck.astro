@@ -51,7 +51,7 @@ const fragen = [
       try { sessionStorage.setItem(KEY, JSON.stringify({ s, a, d })); } catch (e) { console.error('[foerder] speichern', e); }
       if (!s || !a || !d) return;
       const z: [string, boolean][] = [];
-      if (d === 'nein') z.push(['Nur neue Ziegel ohne Dämmung werden in der Regel nicht gefördert. Achtung: Wird mehr als 10 % des Daches über beheizten Räumen erneuert, verlangt das Gesetz (GEG) meist eine Dämmung.', false]);
+      if (d === 'nein') z.push(['Nur neue Ziegel ohne Dämmung werden in der Regel nicht gefördert. Achtung: Wird mehr als 10 % des Daches über beheizten Räumen erneuert, verlangt das Gesetz (GModG, früher GEG) meist eine Dämmung.', false]);
       else {
         z.push([s === 'ja' && a === 'ja' ? 'Steuerbonus für energetische Sanierung: kann für Sie infrage kommen (selbst bewohnt, Haus älter als 10 Jahre).' : 'Steuerbonus für energetische Sanierung: eher nicht, er gilt für selbst bewohnte Häuser, die älter als 10 Jahre sind.', s === 'ja' && a === 'ja']);
         z.push(['Zuschuss vom Staat (BAFA, BEG): kann für die Dämmung infrage kommen, auch für Vermieter. Wichtig: Antrag vor dem Auftrag, Zuschuss und Steuerbonus gibt es nicht gleichzeitig.', true]);

@@ -30,7 +30,14 @@ const ids = Object.fromEntries(preise.leistungen.map((l) => [l.id, l.name]));
   };
   const fuelle = (sel: string, v: string) => {
     const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(sel);
-    if (el && !el.value.trim()) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
+    // Automatischen Text aus einer älteren Rechnung ersetzen, selbst Geschriebenes nie anfassen
+    const key = `firstlinie-auto-${sel}`;
+    let alt = '';
+    try { alt = sessionStorage.getItem(key) || ''; } catch (e) { console.error('[kontakt] lesen', e); }
+    if (!el || (el.value.trim() && el.value !== alt)) return;
+    el.value = v;
+    try { sessionStorage.setItem(key, v); } catch (e) { console.error('[kontakt] merken', e); }
+    el.dispatchEvent(new Event('input', { bubbles: true }));
   };
   requestAnimationFrame(() => {
     try {
@@ -40,11 +47,12 @@ const ids = Object.fromEntries(preise.leistungen.map((l) => [l.id, l.name]));
       const d = JSON.parse(sessionStorage.getItem('firstlinie-dach') || 'null');
       if (!d || !info) return;
       const satz = `${d.arbeit}, ${d.form}, ca. ${d.flaeche} m² Dach, Richtwert ab ${d.ab} €`;
-      info.textContent = `Aus „Dach per Adresse“: ${satz}.`;
+      const vorher = { eigen: 'Ihre Angabe', beispiel: 'Beispielhaus', adresse: 'Dach per Adresse' }[d.quelle as string] || 'Dach per Adresse';
+      info.textContent = `${vorher}: ${satz}.`;
       info.hidden = false;
       waehle(d.arbeit);
-      if (d.adresse && d.adresse !== 'Beispielhaus') fuelle('input[name=adresse]', d.adresse);
-      fuelle('textarea', `${d.adresse === 'Beispielhaus' ? 'Beispielhaus' : 'Dach per Adresse'}: ${satz}.`);
+      fuelle('input[name=adresse]', d.adresse || '');
+      fuelle('textarea', `${vorher}: ${satz}.`);
       const form = document.querySelector<HTMLFormElement>('form[data-of]');
       // nach dem Absenden nicht wieder vorbefüllen
       form?.addEventListener('submit', () => setTimeout(() => { if (form.hidden) { try { sessionStorage.removeItem('firstlinie-dach'); } catch (e) { console.error('[kontakt] aufräumen', e); } } }, 0));

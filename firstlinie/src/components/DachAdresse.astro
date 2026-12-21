@@ -198,10 +198,13 @@ const formen = [
   }
   @media (min-width: 720px) and (min-height: 560px), (min-width: 1000px) {
     .da { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .da__arbeit { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: 'karte wahl' 'karte erg'; column-gap: 40px; align-items: start; }
-    .da__karte { grid-area: karte; position: sticky; top: 90px; }
+  .da__arbeit { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: 'karte wahl' 'erg wahl'; grid-template-rows: auto 1fr; row-gap: 14px; column-gap: 40px; align-items: start; }
+    .da__karte { grid-area: karte; }
+    /* Karte 4:3, darunter der Preis: beides bleibt beim Wählen rechts im Blick */
+    .da__bild { aspect-ratio: 4 / 3; }
+    .da__zoom { inset: 50% auto auto 0; width: 100%; aspect-ratio: 1; margin-top: -50%; }
     .da__wahl { grid-area: wahl; }
-    .da__erg { grid-area: erg; }
+    .da__erg { grid-area: erg; align-self: start; }
     .da__suche { max-width: 620px; }
   }
 </style>
@@ -318,9 +321,9 @@ const formen = [
       fl.textContent = `${fmt(flaeche)} m²`;
       ab.textContent = `ab ${fmt(summe)} €`;
       rech.textContent = `${fmt(flaeche)} m² × ab ${fmt(m2)} €${auf ? ` + ${Math.round(auf * 100)} % für Grate` : ''}${geruest ? ` + Gerüst ab ${fmt(geruest)} €` : ''}`;
-      // Dauer, was teurer macht, GEG und Förderung (Förder-Check ohne Summe, wie im Brief)
+      // Dauer, was teurer macht, GModG und Förderung (Förder-Check ohne Summe, wie im Brief)
       const zeilen: string[] = [`Dauer: ${a.dauer}.`];
-      if (ak === 'neueindeckung') zeilen.push('Gesetz (GEG): Wird mehr als 10 % des Daches über beheizten Räumen erneuert, muss gedämmt werden. Dann passt eher „Dachsanierung mit Dämmung“.');
+      if (ak === 'neueindeckung') zeilen.push('Gesetz (GModG, früher GEG): Wird mehr als 10 % des Daches über beheizten Räumen erneuert, muss meist gedämmt werden. Dann passt eher „Dachsanierung mit Dämmung“.');
       if (ak === 'sanierung') zeilen.push('Für die Dämmung gibt es oft Geld vom Staat: Zuschuss (BAFA) oder Steuerbonus. ');
       zeilen.push('Teurer wird es z. B. bei morschen Sparren, Asbest in der alten Eindeckung oder Dachfenstern.');
       info.replaceChildren(...zeilen.map((z, i) => {
@@ -329,7 +332,7 @@ const formen = [
         return pEl;
       }));
       const fn = (root!.querySelector('input[name=form]:checked') as HTMLInputElement).closest('label')!.textContent!.trim();
-      try { sessionStorage.setItem('firstlinie-dach', JSON.stringify({ form: fn, arbeit: a.name, flaeche, ab: fmt(summe), adresse: manuell ? 'eigene Angabe' : place ? q.value : 'Beispielhaus' })); } catch (e) { console.error('[dach-adresse] übergabe', e); }
+      try { sessionStorage.setItem('firstlinie-dach', JSON.stringify({ form: fn, arbeit: a.name, flaeche, ab: fmt(summe), quelle: manuell ? 'eigen' : place ? 'adresse' : 'beispiel', adresse: !manuell && place ? q.value : '' })); } catch (e) { console.error('[dach-adresse] übergabe', e); }
     }
 
     function zeichne() {

@@ -4,10 +4,10 @@ import Seite from '../../components/Seite.astro';
 import site from '../../data/site.json';
 const base = import.meta.env.BASE_URL;
 const tage = [
-  { tag: 1, datum: 'Mo 2. März', t: 'Gerüst steht, alte Eindeckung ist runter', d: 'Container ist abgeholt. Die Sparren sind gut, nur zwei Stellen an der Traufe ergänzen wir morgen.', f: 1 },
-  { tag: 3, datum: 'Mi 4. März', t: 'Dämmung zur Hälfte drauf', d: '18 cm über den Sparren, Nordseite fertig. Abends mit Plane abgedeckt, für Donnerstag ist Regen angesagt.', f: 34 },
+  { tag: 1, datum: 'Mo 2. März', t: 'Gerüst steht, alte Eindeckung ist runter', d: 'Das Gerüst kam schon am Freitag, der volle Container geht heute Abend weg. Die Sparren sind gut, nur zwei Stellen an der Traufe ergänzen wir morgen.', f: 1 },
+  { tag: 3, datum: 'Mi 4. März', t: 'Dämmung zur Hälfte drauf', d: '18 cm über den Sparren, Nordseite fertig. Abends mit Plane abgedeckt, für Donnerstag ist Regen angesagt.', f: 38 },
   { tag: 5, datum: 'Fr 6. März', t: 'Dämmung fertig, Unterdeckbahn liegt', d: 'Ab jetzt ist das Dach auch ohne Ziegel regendicht. Nächste Woche kommen die Latten.', f: 60 },
-  { tag: 7, datum: 'Di 10. März', t: 'Konter- und Dachlattung', d: 'Die Ziegel werden am Mittwochmorgen geliefert. Bitte die Einfahrt bis 8 Uhr freihalten.', f: 88 },
+  { tag: 7, datum: 'Di 10. März', t: 'Konter- und Dachlattung', d: 'Die Ziegel werden am Mittwochmorgen geliefert. Bitte die Einfahrt ab 7 Uhr freihalten.', f: 88 },
   { tag: 9, datum: 'Do 12. März', t: 'Ziegel verlegen', d: 'Südseite fertig, Nordseite morgen. Sturmklammern nach Windzone 2.', f: 124 },
   { tag: 11, datum: 'Mo 16. März', t: 'First, Ortgang und Anschlüsse, dann Abnahme', d: 'Schornsteinanschluss in Zink. Morgen Abnahme mit Ihnen auf dem Gerüst, danach Abbau.', f: 150 },
 ];
@@ -71,7 +71,7 @@ const pad = (n: number) => String(n).padStart(4, '0');
   .naechst { margin-top: 16px; padding: 14px; background: var(--ink); color: #f3eee6; border-radius: var(--radius); }
   .naechst p { margin: 0 0 6px; font-size: 15px; }
   .naechst p:last-child { margin: 0; }
-  .naechst a { color: #ffb199; }
+  .naechst a { color: #ffb199; white-space: nowrap; }
   @media (min-width: 720px) and (min-height: 560px), (min-width: 1000px) {
     .live { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
     .foto { position: sticky; top: 90px; }

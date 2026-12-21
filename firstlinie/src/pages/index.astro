@@ -24,14 +24,14 @@ const ablauf = [
   { t: 'Ihr Projekt live', d: 'Während der Arbeit sehen Sie jeden Abend Fotos und den nächsten Schritt online.', href: 'projekt-live/', l: 'Beispiel ansehen' },
 ];
 ---
-<Base title="Hollweg Bedachungen · Dachdecker in Ronnenberg (Demo)" description="Dachdecker in Ronnenberg und Umgebung: Dachsanierung mit Dämmung, Neueindeckung, Reparatur und Sturmschaden. Richtpreise ab, kostenloser Dach-Check, Angebot in 5 Werktagen.">
+<Base title="Hollweg Bedachungen · Dachdecker in Ronnenberg (Demo)" description="Dachdecker in Ronnenberg und Umgebung: Dachsanierung mit Dämmung, Neueindeckung, Reparatur und Sturmschaden. Richtpreise für Ihr Dach, kostenloser Dach-Check, Angebot in 5 Werktagen.">
   <Kopf />
   <main id="inhalt">
     <Schnitt />
 
     <section class="adresse" id="adresse" aria-labelledby="adresse-h">
       <h2 id="adresse-h">Ihr Dach per Adresse</h2>
-      <p>Adresse eingeben, Ihr Haus im Luftbild antippen, Dachform wählen: Sie sehen die ungefähre Dachfläche und den Richtpreis ab für Ihr eigenes Dach.</p>
+      <p>Adresse eingeben, Ihr Haus im Luftbild antippen, Dachform wählen: Sie sehen die ungefähre Dachfläche und einen Richtpreis („ab …“) für Ihr Dach.</p>
       <DachAdresse />
     </section>
 
@@ -55,7 +55,7 @@ const ablauf = [
 
     <section class="sturm" aria-labelledby="sturm-h">
       <h2 id="sturm-h">Sturm, Hagel, Wasser im Haus?</h2>
-      <p>Unser Notdienst ist rund um die Uhr erreichbar, auch am Wochenende. Wir decken offene Stellen noch am selben Tag ab und machen die Fotos für Ihre Versicherung.</p>
+      <p>Unser Notdienst ist rund um die Uhr erreichbar, auch am Wochenende. Wir decken offene Stellen meist am selben Tag ab und machen die Fotos für Ihre Versicherung.</p>
       <div class="ctas">
         <a class="btn btn--hell" href={`tel:${site.notdienstHref}`}>Notdienst {site.notdienst}</a>
         <a class="btn btn--ghost-hell" href={`${base}sturmschaden/`}>Was jetzt zu tun ist</a>
@@ -70,7 +70,7 @@ const ablauf = [
     <section class="wir" aria-labelledby="wir-h">
       <div class="wir__txt">
       <h2 id="wir-h">{site.meister.split(',')[0]} und Team</h2>
-      <p>{site.team} Leute, eigene Kolonnen, kein Subunternehmer auf Ihrem Dach. Dachdeckermeister seit {site.seit}, Ausbildungsbetrieb, unterwegs zwischen {site.areaServed.slice(0, 5).join(', ')}.</p>
+      <p>{site.team} Leute, eigene Kolonnen, kein Subunternehmer auf Ihrem Dach. Meisterbetrieb seit {site.seit}, Ausbildungsbetrieb, unterwegs zwischen {site.areaServed.slice(0, 5).join(', ')}.</p>
       {hatBild('meister.jpg') && (
         <div class="wir__karte">
           <Foto datei="meister.jpg" ratio="3/4" class="wir__meister" alt={site.meister} sizes="120px" />

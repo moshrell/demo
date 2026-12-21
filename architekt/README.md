@@ -21,7 +21,7 @@
 - Фото: `public/img/`, WebP/JPG, `loading="lazy"`, заданные `width/height` (без прыжков вёрстки).
 - Разметка schema.org (`Architect`/`LocalBusiness`) в JSON-LD.
 - Просмотр с телефона: GitHub Pages, `https://moshrell.github.io/demo/architekt/` (workflow в `.github/workflows/pages.yml`, нужен один клик в Settings → Pages → Source: GitHub Actions).
-- Дизайн: перед кодом прогнать скилл `hallmark` (оригинал на ПК: `D:\Webdesign\.claude\skills\hallmark`, в репозитории его нет), токены цвета/шрифта лежат в `global.css`.
+- Дизайн: токены цвета/шрифта лежат в `global.css`.
 
 ## Дизайн (hallmark, зафиксировано)
 - Допущения (Степан делегировал): аудитория = частные застройщики региона Hannover; действие = запрос Erstgespräch; тон = austere (сдержанный).
@@ -149,7 +149,7 @@ Baukosten = Fläche (m²) × €/m² по типу и уровню:
 Все кадры в одном чате Gemini, единый свет и стиль, имена файлов по списку.
 
 ## Что ещё нужно сделать
-- [x] Свои скиллы и `_template` перенесены в репозиторий; hallmark остаётся только на ПК.
+- [x] Свои скиллы и `_template` перенесены в репозиторий.
 - [x] Разведка сделана (`RECON.md`): в ТЗ добавлены Kaufberatung, Förderung (FAQ) и Offene Sprechstunde.
 - [x] `PROMPTS.txt` для Gemini готов (9 кадров). Степан генерирует и кладёт файлы в `D:\Webdesign\architekt\img\`, Claude забирает их оттуда в `architekt/public/img/`.
 - [ ] Утвердить структуру и тексты.

@@ -5,7 +5,7 @@ description: Use while building, changing or reviewing any demo, client site or 
 
 # Site polish: сайт продуманный, а не «сайт в браузере»
 
-Один скилл качества для всех сайтов Степана. Мастер-копия в `moshrell/demo/.claude/skills/site-polish/`, в `moshrell/kravets-site` лежит копия: правишь одну, копируешь во вторую в том же шаге.
+Один скилл качества для всех сайтов Степана. Мастер-копия в `moshrell/demo/.claude/skills/site-polish/`, в `moshrell/kravets-site` лежит копия (вместе с `polish.mjs`, `regress.mjs`, `pagecheck.mjs`). Правишь здесь, потом в kravets-site `bash scripts/sync-demo.sh --pull`. `scripts/check.sh` там сам ругается, если копии разошлись.
 
 Как применять:
 - **Во время работы, а не в конце.** Новый блок, форма, эффект проходят через правила ниже. Подробности по теме в `references/`, читай файл, когда работа его касается (таблица ниже), а не всё подряд.
@@ -36,7 +36,7 @@ description: Use while building, changing or reviewing any demo, client site or 
 | контраст, шрифты, размеры, переносы, форматы чисел и дат | `references/type-contrast.md` |
 | кнопки, зоны нажатия, состояния, hover и тап, прыжки, анимации | `references/touch-motion.md` |
 | формы, калькуляторы, итог, худшие данные | `references/forms-data.md` |
-| концепт, герой, «чтобы было красиво», проверка на шаблон | `references/anti-template.md` (+ скилл `hallmark` для нового дизайна) |
+| концепт, герой, «чтобы было красиво», проверка на шаблон | `references/anti-template.md` |
 | разведка перед концептом или сложным блоком (запись, калькулятор, меню) | `references/research.md` |
 | открытый выбор вида или механики | `references/variants.md` |
 | любая правка | `references/lessons.md` — уроки из поправок Степана, короткий файл, читать всегда |
@@ -65,4 +65,4 @@ description: Use while building, changing or reviewing any demo, client site or 
 - Общее правило, не про сайты, — в `CLAUDE.md`. Степану одной строкой: что записал.
 
 ---
-Источники идей (переписаны своими словами, MIT): Emil Kowalski `ui-research`, `mobile-native`, `break-ui`, `fix-layout-shift`, `animation-performance`, `prototype`, `learn-taste`; Meng To `no-ai-design-slop`, `optimize-web-animations`. Лицензии: `THIRD_PARTY_LICENSES.txt`. Правила разметки, линий и контраста — из аудитов демо Kravets (Kamm, Mittwoch, Nelke, Nuance, Zuckerfaden, Hallbach, hautnahtur, kravets-webdesign.de).
+Источники идей (переписаны своими словами, MIT): Emil Kowalski `ui-research`, `mobile-native`, `break-ui`, `fix-layout-shift`, `animation-performance`, `prototype`, `learn-taste`; Meng To `no-ai-design-slop`, `optimize-web-animations`; Together AI `hallmark` (структура страницы, шапка и подвал). Лицензии: `THIRD_PARTY_LICENSES.txt`. Правила разметки, линий и контраста — из аудитов демо Kravets (Kamm, Mittwoch, Nelke, Nuance, Zuckerfaden, Hallbach, hautnahtur, kravets-webdesign.de).

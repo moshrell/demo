@@ -4,7 +4,7 @@ Zuckerfaden — «сахарная нить»: так тянется тёпла�
 Папка: zuckerfaden/ в корне moshrell/demo (на ПК D:\Webdesign\zuckerfaden) · категория портфолио: та, что в kravets-site
 для красоты (проверить works.ts; если отдельной нет — friseur) → /vorschau/<категория>/zuckerfaden/
 Сначала прочитать CLAUDE.md, _briefs/ПОДХОД_уникальные_демо.txt и _briefs/_module/ПРИЁМЫ_источники_и_находки.txt.
-Скиллы: frontend-design и hallmark ДО вёрстки, demo-site-workflow для проекта. Фото: zuckerfaden/PROMPTS.txt (уже лежит).
+Скиллы: frontend-design и site-polish ДО вёрстки, demo-site-workflow для проекта. Фото: zuckerfaden/PROMPTS.txt (уже лежит).
 Статус: собрано (19.11.2026), вторая версия после ревью Степана.
 
 ИЗМЕНЕНИЯ ПОСЛЕ РЕВЬЮ 19.11. (имеют приоритет над разделами ниже)
@@ -204,7 +204,7 @@ GSAP не нужен; всё на CSS + несколько строк JS.
 Блок 7. Gutschein (подарок). Фото gutschein-4x3.jpg + «Ein Gutschein für eine Behandlung oder einen Betrag Ihrer Wahl» +
   кнопка «Gutschein anfragen» → /gutschein/. Перед Рождеством главный сезон — блок можно включать флагом в site.json.
 
-Блок 8. Bewertungen (отзывы). Выдуманных отзывов НЕТ (правило hallmark). Блок: её просьба о мнении из принципа
+Блок 8. Bewertungen (отзывы). Выдуманных отзывов НЕТ (правило site-polish). Блок: её просьба о мнении из принципа
   («Sagen Sie mir, was Ihnen gefällt und was ich besser machen kann» — скажите, что нравится и что улучшить) + кнопка
   «Bewertungen auf Google lesen» (в демо ссылка-заглушка с пометкой TODO; у реального клиента — её профиль).
 

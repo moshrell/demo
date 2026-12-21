@@ -13,5 +13,5 @@ const { bild, alt, titel, unter } = Astro.props;
   .leistung { text-align: center; padding-top: var(--block); }
   .leistung :global(.leistung__bild) { width: 100%; max-width: 35rem; margin-inline: auto; aspect-ratio: 741 / 195; object-fit: cover; border-radius: 6px; }
   .leistung h1 { margin-top: var(--s3); }
-  .leistung__unter { margin-top: var(--s1); font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--text-2); }
+  .leistung__unter { margin-top: var(--s1); font-family: var(--serif); font-style: italic; font-size: 1.3rem; line-height: 1.35; color: var(--text-2); text-wrap: balance; }
 </style>

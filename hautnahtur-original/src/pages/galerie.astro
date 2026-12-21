@@ -9,7 +9,7 @@ const bilder = [
   ['studio-wand', 'Wandbild, Steine und Orchidee in meinem Studio'],
   ['studio-regale', 'Pflegeprodukte in meinen orangefarbenen Regalen'],
   ['studio-atame-set', 'Das atamé Start-up-Set auf bunten Handtüchern'],
-  ['studio-pandys', 'Pflegeprodukte von Pandy’s im Regal'],
+  ['studio-pandys', 'Pflegeprodukte von Pandhy’s im Regal'],
   ['studio-lampe', 'Meine Lampe in Form einer Pusteblume'],
   ['studio-lilie', 'Weiße Lilie auf orangefarbenen Handtüchern'],
 ];
@@ -47,13 +47,15 @@ const base = import.meta.env.BASE_URL;
       // Nachbarn vorladen, damit das Blättern sofort geht
       [1, -1].forEach((d) => { const nb = kacheln[(i + d + kacheln.length) % kacheln.length]; new Image().src = nb.dataset.bild!; });
     };
-    kacheln.forEach((k, n) => k.addEventListener('click', () => { von = k; zeige(n); dlg.showModal(); }));
+    kacheln.forEach((k, n) => k.addEventListener('click', () => { von = k; zeige(n); dlg.showModal(); history.pushState({ schau: 1 }, ''); }));
+    // Zurück-Taste am Handy schließt das Bild, statt die Seite zu verlassen
+    addEventListener('popstate', () => { if (dlg.open) dlg.close(); });
     dlg.querySelector('[data-zu]')!.addEventListener('click', () => dlg.close());
     dlg.querySelector('[data-zurueck]')!.addEventListener('click', () => zeige(i - 1));
     dlg.querySelector('[data-weiter]')!.addEventListener('click', () => zeige(i + 1));
     // Klick auf den dunklen Rand schließt
     dlg.addEventListener('click', (e) => { const t = e.target as HTMLElement; if (t === dlg || t.classList.contains('schau__box')) dlg.close(); });
-    dlg.addEventListener('close', () => von?.focus());
+    dlg.addEventListener('close', () => { von?.focus({ preventScroll: true }); if (history.state?.schau) history.back(); });
     dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') zeige(i - 1); else if (e.key === 'ArrowRight') zeige(i + 1); });
     // Wischen
     let x0 = 0, y0 = 0;
@@ -74,6 +76,7 @@ const base = import.meta.env.BASE_URL;
   @media (min-width: 64rem) { .galerie { --spalten: 5; max-width: none; } }
 </style>
 <style is:global>
+  html:has(.schau[open]) { overflow: hidden; }
   .schau { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; width: 100%; height: 100%; background: rgba(36, 22, 12, 0.94); color: #fff; }
   .schau::backdrop { background: rgba(36, 22, 12, 0.94); }
   .schau[open] { display: block; animation: schau-ein 0.2s ease-out; }
@@ -84,15 +87,16 @@ const base = import.meta.env.BASE_URL;
   .schau__text { max-width: 30rem; text-align: center; font-size: 1rem; line-height: 1.45; color: #f3e4cf; }
   .schau__zahl { pointer-events: none; position: absolute; left: 0; right: 0; bottom: 1.25rem; margin: 0; text-align: center; font-size: 0.95rem; color: #f3e4cf; }
   .schau button { font: inherit; color: #fff; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; cursor: pointer; display: grid; place-items: center; }
-  .schau button:hover { background: rgba(255, 255, 255, 0.22); }
+  @media (hover: hover) and (pointer: fine) { .schau button:hover { background: rgba(255, 255, 255, 0.22); } }
+  .schau button:active { background: rgba(255, 255, 255, 0.3); }
   .schau button:focus-visible { outline: 3px solid var(--honig); outline-offset: 2px; }
-  .schau__zu { position: absolute; top: 0.9rem; right: 0.9rem; width: 2.9rem; height: 2.9rem; font-size: 1.2rem; }
-  .schau__pfeil { position: absolute; top: 50%; translate: 0 -50%; width: 2.9rem; height: 2.9rem; font-size: 2.6rem; line-height: 1; padding-bottom: 0.35rem; }
-  .schau__pfeil { top: auto; bottom: 0.7rem; translate: none; }
+  .schau .schau__zu { position: absolute; top: 0.9rem; right: 0.9rem; width: 2.9rem; height: 2.9rem; font-size: 1.2rem; }
+  .schau .schau__pfeil { position: absolute; width: 2.9rem; height: 2.9rem; font-size: 2.6rem; line-height: 1; padding-bottom: 0.35rem; }
+  .schau .schau__pfeil { bottom: 0.7rem; }
   .schau__pfeil--l { left: calc(50% - 6.25rem); } .schau__pfeil--r { right: calc(50% - 6.25rem); }
   .schau__zahl { bottom: 1.35rem; }
   @media (min-width: 48rem) {
-    .schau__pfeil { width: 3.4rem; height: 3.4rem; top: 50%; bottom: auto; translate: 0 -50%; }
+    .schau .schau__pfeil { width: 3.4rem; height: 3.4rem; top: 50%; bottom: auto; translate: 0 -50%; }
     .schau__pfeil--l { left: max(1.5rem, calc(50% - 22rem)); } .schau__pfeil--r { right: max(1.5rem, calc(50% - 22rem)); }
     .schau__bild { max-height: calc(100dvh - 11rem); }
   }

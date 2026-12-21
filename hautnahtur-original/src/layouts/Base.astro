@@ -47,6 +47,8 @@ const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
     <meta property="og:image" content={ogImage} />
     <link rel="icon" href={`${base}favicon.png`} type="image/png" />
     <link rel="preload" href={schriftUrl} as="font" type="font/woff2" crossorigin />
+    <!-- Neu laden: Seite beginnt oben; Zurück-Taste behält die Stelle -->
+    <script is:inline>try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'&&!location.hash){history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',function(){setTimeout(function(){scrollTo(0,0);history.scrollRestoration='auto'},0)});}}catch(e){console.error('[base] scroll',e)}</script>
     {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
   </head>
   <body class={aktiv === "kontakt" ? "seite-kontakt" : undefined}>
@@ -92,9 +94,9 @@ const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
             <span>Mobil <a href={mob}>{site.mobile}</a></span>
             <span>E-Mail <a href={`mailto:${site.email}`}>{site.email}</a></span>
           </p>
-          <div class="fuss__karte"><Karte /></div>
         </div>
-        <div class="fuss__block">
+        <div class="fuss__karte"><Karte /></div>
+        <div class="fuss__block fuss__termine">
           <h2 class="fuss__titel">Termine</h2>
           <p>Termine nach Vereinbarung.</p>
           <p><a class="btn" href={mob}>Jetzt anrufen: {site.mobile}</a></p>
@@ -118,6 +120,11 @@ const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
       const setze = (auf: boolean) => { knopf.setAttribute('aria-expanded', String(auf)); menue.classList.toggle('offen', auf); knopf.textContent = auf ? '✕ Schließen' : 'Menü'; };
       knopf.addEventListener('click', () => setze(knopf.getAttribute('aria-expanded') !== 'true'));
       addEventListener('keydown', (e) => { if (e.key === 'Escape') zu(); });
+      // iPhone zeigt :active nur, wenn es irgendeinen touchstart-Listener gibt
+      document.addEventListener('touchstart', () => {}, { passive: true });
+      // Tippen neben das offene Menü schließt es; ebenso bei Rückkehr über die Zurück-Taste
+      document.addEventListener('click', (e) => { if (menue.classList.contains('offen') && !(e.target as Element).closest('.kopf')) zu(); });
+      addEventListener('pageshow', (e) => { if (e.persisted) zu(); });
       // Anruf-Knopf: oben (da ist der Termin-Knopf) und beim Runterlesen ausgeblendet (verdeckt sonst Text), beim Hochscrollen und am Seitenende da
       const anruf = document.querySelector<HTMLElement>('.anruf');
       if (anruf) {
@@ -134,8 +141,8 @@ const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
 </html>
 
 <style is:global>
-  .skip { position: absolute; left: -999px; top: 0.5rem; z-index: 100; padding: 0.6rem 1rem; border-radius: 999px; background: var(--braun); color: #fff; }
-  .skip:focus { left: 0.5rem; }
+  .skip { position: absolute; left: 0.5rem; top: 0.5rem; transform: translateY(-300%); z-index: 100; padding: 0.6rem 1rem; border-radius: 999px; background: var(--braun); color: #fff; }
+  .skip:focus { transform: none; }
   /* Kopf: Handy kompakt und klebend (Logo links, Menü rechts); ab Tablet wie früher: Logo mittig, Band, Menü in einer Zeile */
   .kopf { position: sticky; top: 0; z-index: 30; background: rgba(255, 253, 249, 0.97); }
   .kopf__oben { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.35rem var(--gutter); min-height: 4rem; }
@@ -147,7 +154,7 @@ const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
   .menue a, .unter a { display: flex; align-items: center; min-height: 2.9rem; text-decoration: none; color: var(--braun); font-weight: 600; }
   .menue a[aria-current='page'], .unter a[aria-current='page'] { color: var(--orange-text); }
   /* Handy: Menü klappt unter dem Kopf auf */
-  .js .menue { display: none; position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100dvh - 4.5rem); overflow: auto; padding: 0.4rem var(--gutter) 1.2rem; background: var(--grund); border-bottom: 1px solid var(--linie); box-shadow: 0 18px 30px -24px rgba(74, 47, 26, 0.5); }
+  .js .menue { display: none; position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100dvh - 4.5rem); overflow: auto; overscroll-behavior: contain; padding: 0.4rem var(--gutter) 1.2rem; background: var(--grund); border-bottom: 1px solid var(--linie); box-shadow: 0 18px 30px -24px rgba(74, 47, 26, 0.5); }
   .js .menue.offen { display: block; }
   .menue { padding: 0 var(--gutter) 0.6rem; }
   .menue__haupt > li { border-bottom: 1px solid var(--linie); }
@@ -182,10 +189,9 @@ const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
   .fuss__block > p + p { margin-top: var(--s2); }
   .fuss__wege { display: grid; gap: 0; }
   .fuss__wege a { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; }
-  .fuss__karte { margin-top: var(--s3); }
   .fuss__unten { margin-top: var(--s4); padding-top: var(--s1); border-top: 1px solid var(--linie); }
   .fuss__unten a { display: inline-flex; min-height: 2.75rem; align-items: center; margin-right: 1.2rem; }
-  @media (min-width: 48rem) { .fuss__in { grid-template-columns: 1fr 1fr; gap: var(--s5); } }
+  @media (min-width: 48rem) { .fuss__in { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: var(--s4) var(--s5); } .fuss__karte { grid-column: 2; grid-row: 1 / 3; } }
   .seite-kontakt .fuss__unten { margin-top: 0; border-top: 0; padding-top: var(--s2); }
 
   /* Handy: kleiner Anrufknopf in der Ecke statt fester Leiste */
@@ -193,6 +199,9 @@ const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
   .anruf { transition: transform 0.25s, opacity 0.25s, visibility 0.25s; }
   .anruf.weg { transform: translateY(160%); opacity: 0; visibility: hidden; }
   .anruf svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  .anruf:hover { background: #8A3608; color: #fff; }
+  @media (hover: hover) and (pointer: fine) { .anruf:hover { background: #8A3608; color: #fff; } }
+  .anruf:active { background: #8A3608; color: #fff; }
+  .kopf__menue:active { background: var(--creme); }
+  .menue a:active, .unter a:active { color: var(--orange-text); }
   @media (min-width: 48rem) { .anruf { display: none; } }
 </style>

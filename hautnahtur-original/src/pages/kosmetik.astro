@@ -16,7 +16,7 @@ const items = beh.behandlungen.filter((b) => b.linie === 'klassisch');
 
   <section class="abschnitt" aria-labelledby="kl-h">
     <div class="spalte">
-      <h2 id="kl-h" class="titel">{linie.name}</h2>
+      <h2 id="kl-h" class="titel titel--links">{linie.name}</h2>
       <p class="muted einleitung">{linie.text}</p>
       <Preisliste items={items} />
     </div>

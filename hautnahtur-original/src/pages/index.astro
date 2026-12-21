@@ -5,7 +5,7 @@ import site from '../data/site.json';
 const base = import.meta.env.BASE_URL;
 const jahre = new Date().getFullYear() - site.since;
 const saeulen = [
-  { t: 'Natürliche, ganzheitlich wirkende Produkte', d: 'Gesundheitskosmetik von atamé, reine Zuckerpaste und Pflege von Pandy’s Comfort Sugaring, reine Farb-Öle von Maria Pieper.' },
+  { t: 'Natürliche, ganzheitlich wirkende Produkte', d: 'Gesundheitskosmetik von atamé, reine Zuckerpaste und Pflege von Pandhy’s Comfort Sugaring, reine Farb-Öle von Maria Pieper.' },
   { t: 'Behandlung ohne Apparate', d: 'Alle Behandlungen werden mit den Händen und ohne Geräte durchgeführt.' },
   { t: 'Ganz individuell', d: 'Ihr Wohlbefinden und Ihr Hautgefühl liegen mir am Herzen. Gemeinsam suchen wir die Behandlung heraus, die zu Ihnen passt, auch ganz klassisch mit Mary Kay.' },
 ];
@@ -71,7 +71,9 @@ const rubriken = [
   if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     v.addEventListener('playing', () => v.classList.add('an'));
     v.src = v.dataset.film!;
-    v.play().catch((e) => console.info('start: Autoplay blockiert, Standbild bleibt', e?.name));
+    // Außerhalb des Bildschirms anhalten (Akku)
+    const los = () => v.play().catch((e) => console.info('start: Autoplay blockiert, Standbild bleibt', e?.name));
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) los(); else v.pause(); }).observe(v);
   }
 </script>
 
@@ -81,18 +83,19 @@ const rubriken = [
   .start__poster, .start__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
   .start__video { opacity: 0; transition: opacity 0.8s; }
   .start__video:global(.an) { opacity: 1; }
-  .start__text { display: grid; gap: var(--s2); }
+  .start__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
   .start__text p + p { margin-top: 0; }
   .start__knoepfe { margin-top: var(--s1); justify-content: flex-start; }
   @media (min-width: 40rem) and (max-width: 47.99rem) { .start__film { max-width: 30rem; width: 100%; margin-inline: auto; } .start__titel { max-width: 30rem; margin-inline: auto; width: 100%; } .start__text { max-width: 30rem; margin-inline: auto; } }
   @media (min-width: 48rem) {
-    .start { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: 'film titel' 'film text'; grid-template-rows: 1fr 1fr; column-gap: var(--s4); row-gap: var(--s2); }
+    .start { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-areas: 'film .' 'film titel' 'film text' 'film .'; grid-template-rows: 1fr auto auto 1fr; gap: 0 var(--s4); }
     .start__film { grid-area: film; align-self: center; aspect-ratio: 1 / 1; }
-    .start__titel { grid-area: titel; align-self: end; margin: 0; }
-    .start__text { grid-area: text; align-self: start; }
-    .start__knoepfe { justify-content: flex-start; flex-wrap: nowrap; }
+    .start__titel { grid-area: titel; margin: 0 0 var(--s2); }
+    .start__text { grid-area: text; }
+    .start__knoepfe { justify-content: flex-start; }
     .start__knoepfe :global(.btn) { padding-inline: 1.15rem; white-space: nowrap; }
   }
+  @media (min-width: 60rem) { .start { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
   .saeulen { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
   .saeulen h3 { margin-bottom: var(--s1); }
   @media (min-width: 48rem) { .saeulen { grid-template-columns: repeat(3, 1fr); gap: var(--s5); } }

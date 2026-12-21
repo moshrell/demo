@@ -40,7 +40,8 @@ jobs:
         with: { python-version: '3.11' }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0
       - env: { BPY: '${{ inputs.bpy }}' }
-        run: pip install -q --only-binary=:all: "bpy==$BPY" numpy pillow
+        run: |
+          pip install -q "bpy==$BPY" numpy pillow
       - name: Rendern
         env: { SCRIPT: '${{ inputs.script }}', ARGS: '${{ inputs.args }}', TEIL: '${{ matrix.teil }}', VORHER: '${{ inputs.vorher }}' }
         run: |

@@ -90,7 +90,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || '/
 // Ruhiger Zustand: reduced-motion, keine Animationen/Übergänge, Videos angehalten, Caret aus
 const CALM = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}';
 
-async function capture(base, p, [W, H]) {
+async function capture(base, p, [W, H], slow = false) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, isMobile: W < 900, hasTouch: W < 900, reducedMotion: 'reduce' });
   const page = await ctx.newPage(); const logs = [];
   // gleiche Uhrzeit, gleicher Zufall und gleiche Timer in «до» und «после»: Playwright-Uhr steuert Date, setTimeout, setInterval, rAF.
@@ -107,7 +107,8 @@ async function capture(base, p, [W, H]) {
   await page.clock.runFor(1500);
   // einmal durchscrollen (Lazy-Bilder, Beobachter), dann nach oben; Zeit läuft nur über die Playwright-Uhr
   const h0 = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y < h0 + H; y += Math.round(H * 0.5)) { await page.evaluate((y) => scrollTo(0, y), y); await page.waitForTimeout(90); await page.clock.runFor(250); await page.waitForTimeout(30); }
+  // slow: второй проход для «пустой полосы» (на медленном раннере Actions Beobachter не успевают за 90 мс, секции остаются невидимыми)
+  for (let y = 0; y < h0 + H; y += Math.round(H * 0.5)) { await page.evaluate((y) => scrollTo(0, y), y); await page.waitForTimeout(slow ? 400 : 90); await page.clock.runFor(250); await page.waitForTimeout(slow ? 150 : 30); }
   // alle Bilder wirklich geladen (sonst fehlt mal eins und es sieht nach Änderung aus)
   await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 8000 }).catch(() => logs.push('не все картинки загрузились за 8 с'));
   await page.evaluate(() => { scrollTo(0, 0); document.querySelectorAll('video').forEach((v) => { v.pause(); v.currentTime = 0; }); });
@@ -326,10 +327,14 @@ async function doPage(p) {
   if (!AUDIT_ONLY && !pagesB.includes(p)) sec.push('- новая страница (сравнивать не с чем)');
   for (const v of VIEWS) {
     const tag = `${p.replace(/\//g, '_') || '_'}${v.join('x')}`.replace(/^_+/, '') || 'root';
-    const a = await capture(A.url, p, v);
+    let a = await capture(A.url, p, v);
     a.logs.forEach((l) => lg.push(`${v[0]}px консоль: ${l}`));
     a.audit.forEach((l) => lg.push(`${v.join('×')}: ${l}`));
-    (await emptyGaps(a.shot, v[1])).filter(([y0, y1]) => !a.tracks.some(([t0, t1]) => y0 < t1 && y1 > t0)).forEach(([y0, y1]) => lg.push(`${v.join('×')}: пустая полоса ${y1 - y0}px без содержимого (y ${y0}–${y1}), больше экрана`));
+    const gapsOf = async (c) => (await emptyGaps(c.shot, v[1])).filter(([y0, y1]) => !c.tracks.some(([t0, t1]) => y0 < t1 && y1 > t0));
+    let gaps = await gapsOf(a);
+    // пустая полоса подтверждается медленным повторным проходом: на загруженном раннере секции с появлением при прокрутке иногда не успевают показаться
+    if (gaps.length) { const aSlow = await capture(A.url, p, v, true); const g2 = await gapsOf(aSlow); if (g2.length < gaps.length) { gaps = g2; a = { ...a, shot: aSlow.shot, tracks: aSlow.tracks }; } }
+    gaps.forEach(([y0, y1]) => lg.push(`${v.join('×')}: пустая полоса ${y1 - y0}px без содержимого (y ${y0}–${y1}), больше экрана`));
     if (!pagesB.includes(p)) continue;
     const b = await capture(B.url, p, v);
     const g = geodiff(b.geo, a.geo);

@@ -1,0 +1,14 @@
+partdown 2
+part "Болты поддона" {
+  material "1018 steel"
+  color "#c9cdd2"
+  made by machine
+
+  // Болты фланца и сливная пробка
+  sketch bolt_plan on xy(-157) { bolts = repeat(ngon(6, across: 11), at: [[-132, -232], [-132, -116], [-132, 0], [-132, 116], [-132, 232], [132, -232], [132, -116], [132, 0], [132, 116], [132, 232]]) }
+  bolts = extrude(bolt_plan, 10, down: true)
+  sketch drain_plan on xy(-178) { hex = move(ngon(6, across: 24), by: [-60, -100]) }
+  drain = extrude(drain_plan, 24, down: true)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

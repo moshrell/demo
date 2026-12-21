@@ -5,10 +5,12 @@ const root = path.resolve('dist'); const types = {'.html': 'text/html', '.js': '
 const srv = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {'content-type': types[path.extname(f)] || 'application/octet-stream'}); fs.createReadStream(f).pipe(r); }).listen(0);
 const url = `http://127.0.0.1:${srv.address().port}/`;
 const browser = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
+// облачный Chrome считает WebGL программно, а сайт таким браузерам отдаёт кадры: для проверки живой сцены выдаём себя за видеокарту
+const GPU = () => { const g = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (p) { return p === 0x9246 ? 'Test GPU' : g.call(this, p); }; };
 let fail = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fail++; };
 async function run(name, {W, H, reduced = false, query = ''}) {
   const ctx = await browser.newContext({viewport: {width: W, height: H}, hasTouch: W < 900, isMobile: W < 700, reducedMotion: reduced ? 'reduce' : 'no-preference'});
-  const page = await ctx.newPage(); const errs = [];
+  await ctx.addInitScript(GPU); const page = await ctx.newPage(); const errs = [];
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(url + query); await page.waitForFunction('window.__szeneFertig === true', null, {timeout: 180000}); await page.waitForTimeout(800);
   const sum = () => page.evaluate(() => document.querySelector('[data-leiste-summe]').textContent);

@@ -1,0 +1,17 @@
+partdown 2
+part "Дроссельная заслонка" {
+  material "6061-T6"
+  color "#565c66"
+  made by cast then machine
+
+  // Корпус дросселя с фланцем
+  sketch body_plan on xz(174) { disc = circle(d: 78, center: [0, 250]) }
+  body = extrude(body_plan, 66)
+  sketch flange_plan on xz(178) { plate = rect(92, 92, corner: 18, center: [0, 250]) }
+  flange = extrude(flange_plan, 10)
+  // Привод заслонки сбоку
+  sketch motor_plan on yz(20) { box = rect(38, 44, center: [-214, 250], corner: 7) }
+  motor = extrude(motor_plan, 44)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

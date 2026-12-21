@@ -1,0 +1,17 @@
+partdown 2
+part "Свечи зажигания" {
+  material "1018 steel"
+  color "#c9cdd2"
+  made by machine
+
+  // Шестигранник и корпус свечи
+  sketch hex_plan on xy(86) { hexes = repeat(ngon(6, across: 20), at: [[-341, -152], [-341, 0], [-341, 152], [341, -152], [341, 0], [341, 152]]) }
+  hexes = extrude(hex_plan, 18)
+  sketch body_plan on xy(74) { bodies = repeat(circle(d: 14), at: [[-341, -152], [-341, 0], [-341, 152], [341, -152], [341, 0], [341, 152]]) }
+  bodies = extrude(body_plan, 44)
+  // Болты катушек
+  sketch bolt_plan on xy(150) { bolts = repeat(ngon(6, across: 9), at: [[-341, -181], [-341, -29], [-341, 123], [341, -181], [341, -29], [341, 123]]) }
+  bolts = extrude(bolt_plan, 14)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

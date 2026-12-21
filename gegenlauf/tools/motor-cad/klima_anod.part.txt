@@ -1,0 +1,16 @@
+partdown 2
+part "Компрессор климата" {
+  material "6061-T6"
+  color "#565c66"
+  made by cast then machine
+
+  // Корпус компрессора с рёбрами и фланцами
+  sketch body_plan on xz(200) { disc = circle(d: 88, center: [215, 165]) }
+  body = extrude(body_plan, 88)
+  sketch rib_plan on xz(208) { ribs = move(spin(rect(98, 9), count: 4, step: 45 deg), by: [215, 165]) }
+  ribs = extrude(rib_plan, 66)
+  sketch port_plan on xy(195) { ports = repeat(circle(d: 26), at: [[202, -226], [226, -258]]) }
+  ports = extrude(port_plan, 28)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

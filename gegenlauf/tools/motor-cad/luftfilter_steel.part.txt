@@ -1,0 +1,12 @@
+partdown 2
+part "Защёлки корпуса" {
+  material "1018 steel"
+  color "#c9cdd2"
+  made by machine
+
+  // Пружинные защёлки
+  sketch clip_plan on xz(406) { clips = repeat(rect(20, 40, corner: 4), at: [[-190, 310], [-100, 310], [-10, 310]]) }
+  clips = extrude(clip_plan, 14)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

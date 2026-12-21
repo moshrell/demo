@@ -1,0 +1,12 @@
+partdown 2
+part "Масляный фильтр" {
+  material "1018 steel"
+  color "#c9cdd2"
+  made by machine
+
+  // Корпус фильтра с завальцовкой
+  sketch can_plan on xz(238) { half = polygon([[118, 154], [161, 154], [161, 163], [158, 166], [158, 238], [152, 248], [140, 254], [118, 254]]) }
+  can = revolve(can_plan, axis: y, at: 118)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

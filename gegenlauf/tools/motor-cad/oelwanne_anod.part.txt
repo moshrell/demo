@@ -1,0 +1,17 @@
+partdown 2
+part "Масляный поддон" {
+  material "6061-T6"
+  color "#565c66"
+  made by cast then machine
+
+  // Фланец и ванна
+  sketch flange_plan on xy(-150) { outline = rect(286, 512, corner: 22) }
+  flange = extrude(flange_plan, 9, down: true)
+  sketch tub_plan on xy(-156) { outline = rect(244, 470, corner: 24) }
+  tub = extrude(tub_plan, 24, down: true, draft: 8 deg)
+  // Рёбра охлаждения вдоль машины
+  sketch rib_plan on xy(-178) { ribs = repeat(rect(5, 420), at: row(from: [-96, 0], to: [96, 0], count: 9)) }
+  ribs = extrude(rib_plan, 13, down: true)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

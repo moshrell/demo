@@ -3,9 +3,9 @@
 // deshalb nur «kann infrage kommen» und der Hinweis, dass wir es vor dem Auftrag prüfen.
 const base = import.meta.env.BASE_URL;
 const fragen = [
-  { k: 'selbst', t: 'Wohnen Sie selbst im Haus?' },
-  { k: 'alt', t: 'Ist das Haus älter als 10 Jahre?' },
-  { k: 'daemm', t: 'Soll das Dach gedämmt werden?' },
+  { k: 'selbst', t: 'Wohnen Sie selbst im Haus?', weiss: false },
+  { k: 'alt', t: 'Ist das Haus älter als 10 Jahre?', weiss: true },
+  { k: 'daemm', t: 'Soll das Dach gedämmt werden?', weiss: true },
 ];
 ---
 <section class="fc" id="foerder" aria-labelledby="fc-h" data-fc>
@@ -17,6 +17,7 @@ const fragen = [
         <legend>{f.t}</legend>
         <label><input type="radio" name={`fc-${f.k}`} value="ja" /><span>Ja</span></label>
         <label><input type="radio" name={`fc-${f.k}`} value="nein" /><span>Nein</span></label>
+        {f.weiss && <label><input type="radio" name={`fc-${f.k}`} value="offen" /><span>Weiß ich nicht</span></label>}
       </fieldset>
     ))}
   </div>
@@ -53,7 +54,9 @@ const fragen = [
       const z: [string, boolean][] = [];
       if (d === 'nein') z.push(['Nur neue Ziegel ohne Dämmung werden in der Regel nicht gefördert. Achtung: Wird mehr als 10 % des Daches über beheizten Räumen erneuert, verlangt das Gesetz (GModG, früher GEG) meist eine Dämmung.', false]);
       else {
-        z.push([s === 'ja' && a === 'ja' ? 'Steuerbonus für energetische Sanierung: kann für Sie infrage kommen (selbst bewohnt, Haus älter als 10 Jahre).' : 'Steuerbonus für energetische Sanierung: eher nicht, er gilt für selbst bewohnte Häuser, die älter als 10 Jahre sind.', s === 'ja' && a === 'ja']);
+        if (d === 'offen') z.push(['Ob Dämmen bei Ihnen sinnvoll ist, sehen wir beim Dach-Check. Falls ja, gilt:', true]);
+        if (s === 'ja' && a === 'offen') z.push(['Steuerbonus für energetische Sanierung: kann infrage kommen, wenn das Haus älter als 10 Jahre ist. Das Baujahr klären wir beim Dach-Check.', true]);
+        else z.push([s === 'ja' && a === 'ja' ? 'Steuerbonus für energetische Sanierung: kann für Sie infrage kommen (selbst bewohnt, Haus älter als 10 Jahre).' : 'Steuerbonus für energetische Sanierung: eher nicht, er gilt für selbst bewohnte Häuser, die älter als 10 Jahre sind.', s === 'ja' && a === 'ja']);
         z.push(['Zuschuss vom Staat (BAFA, BEG): kann für die Dämmung infrage kommen, auch für Vermieter. Wichtig: Antrag vor dem Auftrag, Zuschuss und Steuerbonus gibt es nicht gleichzeitig.', true]);
       }
       erg.replaceChildren(...z.map(([t, ok]) => { const p = document.createElement('p'); p.textContent = t; if (!ok) p.className = 'nein'; return p; }));

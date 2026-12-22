@@ -6,7 +6,7 @@ import proj4 from 'proj4';
 import type { Pt } from './geom';
 export type { Pt } from './geom';
 export * from './geom';
-export interface Place { label: string; lat: number; lon: number; }
+export interface Place { label: string; lat: number; lon: number; ohneNr?: boolean; }
 
 proj4.defs('EPSG:25832', '+proj=utm +zone=32 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs');
 const toUtm = (lon: number, lat: number) => proj4('EPSG:4326', 'EPSG:25832', [lon, lat]) as [number, number];
@@ -84,10 +84,33 @@ const ringOf = (el: Element, ox: number, oy: number): Pt[] => {
   return ring;
 };
 
-export async function loadBuildings(place: Place, signal?: AbortSignal): Promise<Pt[][]> {
+export type Haus = { ring: Pt[]; dach: Facette[] | null };
+/** Gebäude um die Adresse. `dach` = Dachseiten aus dem amtlichen 3D-Modell (null = nicht im Datenbestand). */
+export async function loadBuildings(place: Place, base: string, signal?: AbortSignal): Promise<Haus[]> {
   const [ox, oy] = toUtm(place.lon, place.lat);
   const feats = await wfs('ave:GebaeudeBauwerk', place.lat, place.lon, 60, signal);
-  return feats.map((f) => ringOf(f, ox, oy)).filter((r) => r.length >= 3);
+  const l = feats.map((f) => ({ ring: ringOf(f, ox, oy), id: txt(f, 'oid').slice(8, 16) /* DENIAL43 + 8 Zeichen, danach nur Objektart */ })).filter((r) => r.ring.length >= 3);
+  // Kacheln (1 km²) rund um die Adresse: meist eine, an der Kante bis zu vier
+  const ks = new Set<string>();
+  for (const dx of [-60, 60]) for (const dy of [-60, 60]) ks.add(`${Math.floor((ox + dx) / 1000)}_${Math.floor((oy + dy) / 1000)}`);
+  const da = (await Promise.all([...ks].filter((k) => KACHELN.has(k)).map((k) => kachel(base, k, signal)))).filter((x) => x !== null);
+  return l.map(({ ring, id }) => {
+    for (const { k, d } of da) if (id in d) { const [kx, ky] = k.split('_').map(Number); return { ring, dach: facetten(d[id], kx, ky, ox, oy) }; }
+    return { ring, dach: null };
+  });
+}
+
+// Dachseiten: LGLN LoD2 (CC BY 4.0), mit tools/lod2dach.py auf Neigung, Richtung und Umriss verkleinert, gzip, liegt auf unserem Server.
+import liste from '../data/dach-kacheln.json';
+import { facetten, type Facette } from './dach-rechner';
+const KACHELN = new Set<string>(liste);
+async function kachel(base: string, k: string, signal?: AbortSignal) {
+  try {
+    const r = await fetch(`${base}dach/${k}.dach`, { signal });
+    if (!r.ok || !r.body) throw new Error(`dach ${r.status}`);
+    const d = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json() as Record<string, number[][]>;
+    return { k, d };
+  } catch (e) { if (signal?.aborted) throw e; console.error('[geo] Dachdaten', k, e); return null; }
 }
 
 

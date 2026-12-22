@@ -3,16 +3,18 @@
 // Dachform und Neigung → Dachfläche ca. und Richtpreis ab. Anfragen gehen nur auf Knopfdruck raus, nichts wird gespeichert
 // außer im sessionStorage dieses Tabs (damit nichts verloren geht und das Formular die Werte übernimmt).
 import preise from '../data/preise.json';
+import { STEIL } from '../scripts/dach-rechner';
 const base = import.meta.env.BASE_URL;
 const L = Object.fromEntries(preise.leistungen.map((l) => [l.id, l]));
 const num = (s: string) => Number(s.replace(/[^\d]/g, ''));
 const cfg = {
   geruest: preise.geruestAb,
   betonMinus: preise.betonMinus,
+  aufbauten: Object.fromEntries(preise.aufbauten.map((a) => [a.id, { n: a.name, ab: a.ab }])),
   arbeiten: {
-    sanierung: { name: L.sanierung.name, m2: num(L.sanierung.ab), steil: true, dauer: L.sanierung.dauer },
-    neueindeckung: { name: L.neueindeckung.name, m2: num(L.neueindeckung.ab), steil: true, dauer: L.neueindeckung.dauer },
-    flachdach: { name: L.flachdach.name, m2: num(L.flachdach.ab), steil: false, dauer: L.flachdach.dauer },
+    sanierung: { name: L.sanierung.name, wann: 'wenn es oben kalt oder zugig ist', m2: num(L.sanierung.ab), steil: true, dauer: L.sanierung.dauer },
+    neueindeckung: { name: L.neueindeckung.name, wann: 'wenn schon gut gedämmt ist', m2: num(L.neueindeckung.ab), steil: true, dauer: L.neueindeckung.dauer },
+    flachdach: { name: L.flachdach.name, wann: 'neu abdichten', m2: num(L.flachdach.ab), steil: false, dauer: L.flachdach.dauer },
   },
 };
 const formen = [
@@ -20,6 +22,13 @@ const formen = [
   { k: 'walm', n: 'Walmdach', d: 'M4 30 L16 12 H32 L44 30 Z M8 30 V40 H40 V30' },
   { k: 'pult', n: 'Pultdach', d: 'M4 26 L44 12 V30 H4 Z M8 30 V40 H40 V30' },
   { k: 'flach', n: 'Flachdach', d: 'M4 22 H44 V27 H4 Z M8 27 V40 H40 V27' },
+];
+// Neigung in Alltagssprache statt in Grad; «Weiß ich nicht» ist vorgewählt und rechnet mit dem typischen Wert
+const steil = [
+  { k: 'unklar', n: 'Weiß ich nicht', d: '' },
+  { k: 'flach', n: 'Eher flach', d: 'M4 30 L24 21 L44 30 Z M8 30 V42 H40 V30' },
+  { k: 'mittel', n: 'Normal', d: 'M4 30 L24 13 L44 30 Z M8 30 V42 H40 V30' },
+  { k: 'steil', n: 'Steil', d: 'M6 30 L24 3 L42 30 Z M8 30 V42 H40 V30' },
 ];
 ---
 <div class="da" data-da data-cfg={JSON.stringify(cfg)}>
@@ -55,28 +64,41 @@ const formen = [
         </div>
         <p class="da__lade" data-lade>Luftbild wird geladen …</p>
       </div>
-      <figcaption data-cap>Luftbild und Gebäude: LGLN, DOP20 und ALKIS, CC BY 4.0</figcaption>
+      <figcaption data-cap>Luftbild, Gebäude, 3D-Dächer: LGLN (DOP20, ALKIS, LoD2), CC BY 4.0</figcaption>
     </figure>
 
     <div class="da__wahl">
-      <p class="da__haus" data-haus aria-live="polite"></p>
-      <fieldset>
-        <legend>Dachform</legend>
-        <div class="da__formen">
-          {formen.map((f, i) => (
-            <label class="da__form">
-              <input type="radio" name="form" value={f.k} checked={i === 0} />
-              <svg viewBox="0 0 48 44" aria-hidden="true"><path d={f.d} /></svg>
-              <span>{f.n}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <div class="da__neig" data-neig-box>
-        <label for="da-neig">Dachneigung <output data-neig-out>40°</output></label>
-        <input id="da-neig" type="range" min="10" max="55" step="5" value="40" data-neig />
-        <p class="da__klein" data-form-hint>Unsicher? Beim Satteldach sind hier 40° typisch.</p>
-      </div>
+      <div class="da__haus" data-haus aria-live="polite"></div>
+      <p class="da__fern" data-fern hidden></p>
+      <details class="da__selbst" data-selbst>
+        <summary>Dach selbst einstellen</summary>
+        <fieldset>
+          <legend>Dachform</legend>
+          <div class="da__formen">
+            {formen.map((f, i) => (
+              <label class="da__form">
+                <input type="radio" name="form" value={f.k} checked={i === 0} />
+                <svg viewBox="0 0 48 44" aria-hidden="true"><path d={f.d} /></svg>
+                <span>{f.n}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset data-neig-box>
+          <legend>Wie steil ist es?</legend>
+          <div class="da__formen">
+            {steil.map((f, i) => (
+              <label class="da__form">
+                <input type="radio" name="steil" value={f.k} checked={i === 0} />
+                {f.d ? <svg viewBox="0 0 48 44" aria-hidden="true"><path d={f.d} /></svg> : <b aria-hidden="true">?</b>}
+                <span>{f.n}</span>
+              </label>
+            ))}
+          </div>
+          <p class="da__klein" data-form-hint></p>
+        </fieldset>
+        <button type="button" class="da__bsp" data-amtlich hidden>Zurück zu den gemessenen Werten</button>
+      </details>
       <fieldset data-arbeit-box>
         <legend>Was soll gemacht werden?</legend>
         <div class="da__arbeiten" data-arbeiten></div>
@@ -88,6 +110,22 @@ const formen = [
           <label class="da__arb2"><input type="radio" name="ziegel" value="beton" /><span>Betondachstein</span><small>{`ab ${cfg.betonMinus} € / m² günstiger`}</small></label>
         </div>
       </fieldset>
+      <fieldset data-auf-box>
+        <legend>Was ist auf dem Dach? <span class="da__opt">(optional)</span></legend>
+        <ul class="da__auf">
+          {preise.aufbauten.map((a) => (
+            <li>
+              <span id={`da-a-${a.id}`}>{a.name}<small>{a.klein}, ab {a.ab.toLocaleString('de-DE')} €</small></span>
+              <span class="da__st" role="group" aria-labelledby={`da-a-${a.id}`}>
+                <button type="button" data-auf={a.id} data-d="-1" aria-label={`${a.name}: eins weniger`} disabled>−</button>
+                <output data-n={a.id}>0</output>
+                <button type="button" data-auf={a.id} data-d="1" aria-label={`${a.name}: eins mehr`}>+</button>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p class="da__klein">Nicht sicher? Lassen Sie es bei 0, wir zählen beim Dach-Check nach.</p>
+      </fieldset>
       <div class="da__info" data-info aria-live="polite"></div>
     </div>
 
@@ -95,7 +133,7 @@ const formen = [
       <p class="da__fl">Dachfläche ca. <strong data-fl>–</strong></p>
       <p class="da__ab"><span class="da__rp">Richtpreis </span><strong data-ab>–</strong></p>
       <p class="da__rech" data-rech></p>
-      <p class="da__klein" data-quelle>Grobe Schätzung aus Luftbild und Kataster, inkl. 19 % MwSt. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.</p>
+      <p class="da__klein" data-quelle>Richtwert aus Kataster und 3D-Modell, inkl. 19 % MwSt. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.</p>
       <p class="da__mini">Richtwert, verbindlich erst nach Besichtigung</p>
       <a class="da__cta" href={`${base}kontakt/`} data-cta aria-label="Kostenlosen Dach-Check anfragen"><span class="da__lang">Kostenlosen Dach-Check anfragen</span><span class="da__kurz" aria-hidden="true">Dach-Check</span></a>
     </div>
@@ -119,13 +157,13 @@ const formen = [
   .da__zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .da__arb2 { position: relative; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid #c9bdae; border-radius: var(--radius); background: #fff; cursor: pointer; font: 600 15px/1.2 var(--head) !important; }
   .da__arb2 input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-  .da__arb2 small { font: 400 13px/1.2 var(--body, inherit); color: var(--muted); }
+  .da__arb2 small { font: 400 13px/1.3 var(--head); color: var(--muted); }
   .da__arb2:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #fbf3ee; }
   .da__arb2:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
   .da__info { display: grid; gap: 6px; font-size: 14px; color: #3d352f; }
   .da__info :global(p) { margin: 0; padding: 8px 10px; background: var(--paper-2); border-left: 3px solid var(--accent); }
   .da__info :global(a) { color: var(--accent); }
-  .da__arbeit.manuell .da__karte, .da__arbeit.manuell .da__neig, .da__arbeit.manuell [data-haus] { display: none; }
+  .da__arbeit.manuell .da__karte, .da__arbeit.manuell [data-neig-box], .da__arbeit.manuell [data-haus] { display: none; }
   .da__klein { font-size: 13px; color: var(--muted); margin: 8px 0 0; max-width: 60ch; }
   .da__klein a { color: inherit; }
   .da__fehler { color: var(--alert); margin: 8px 0 0; }
@@ -146,6 +184,10 @@ const formen = [
   .da__bild svg { touch-action: manipulation; }
   .da__bild :global(.geb) { fill: rgba(255, 255, 255, .08); stroke: #fff; stroke-width: .25; stroke-opacity: .75; cursor: pointer; }
   .da__bild :global(.geb.sel) { fill: rgba(155, 58, 36, .16); stroke: #ffb199; stroke-width: .5; stroke-opacity: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: zieh 1.1s ease-out forwards; }
+  /* Dachseiten aus dem 3D-Modell: helle Seite, dunkle Seite, wie das Licht darauf fällt */
+  .da__bild :global(.seite) { stroke: #fff; stroke-width: .22; stroke-linejoin: round; pointer-events: none; animation: auf .5s ease-out both; }
+  .da__bild :global(.mass) { font: 700 1.5px var(--head); fill: #fff; stroke: rgba(31, 26, 23, .8); stroke-width: .45; paint-order: stroke; text-anchor: middle; dominant-baseline: central; pointer-events: none; animation: auf .5s ease-out .5s both; }
+  @keyframes auf { from { opacity: 0; } }
   .da__bild :global(.pin) { fill: var(--accent); stroke: #fff; stroke-width: .35; pointer-events: none; }
   .da__bild.bsp :global(.geb) { stroke: var(--ink); stroke-opacity: .55; fill: rgba(255, 255, 255, .55); }
   .da__bild.bsp :global(.geb.sel) { stroke: var(--accent); stroke-opacity: 1; fill: rgba(155, 58, 36, .18); }
@@ -154,7 +196,11 @@ const formen = [
   .da__lade[hidden] { display: none; }
   .da__karte figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
-  .da__haus { margin: 0 0 6px; font-size: 15px; }
+  .da__fern { margin: 6px 0 10px; padding: 10px 12px; background: #fff; border-left: 3px solid var(--alert); font-size: 15px; }
+  .da__fern[hidden], .da__arbeit.manuell .da__fern { display: none; }
+  .da__arbeit { scroll-margin-top: 76px; }
+  .da__haus { margin: 0 0 4px; font-size: 15px; line-height: 1.45; }
+  .da__haus :global(strong) { display: block; font: 800 20px/1.2 var(--head); margin-bottom: 4px; }
   .da fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
   .da legend { padding: 0; margin-bottom: 8px; }
   .da__formen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -164,13 +210,28 @@ const formen = [
   .da__form:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #fbf3ee; }
   .da__form:has(input:checked) svg { stroke: var(--accent); }
   .da__form:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .da__neig { margin-bottom: 14px; }
-  .da__neig[hidden] { display: none; }
-  .da__neig output { color: var(--accent); margin-left: 6px; }
-  .da__neig input { width: 100%; margin-top: 10px; accent-color: var(--accent); height: 44px; }
+  .da fieldset[hidden] { display: none; }
+  .da__form b { height: 36px; display: grid; place-items: center; font-size: 24px; }
+  .da__selbst { margin: 0 0 16px; }
+  .da__selbst summary { min-height: 44px; display: flex; align-items: center; gap: 8px; font: 600 15px/1.2 var(--head); color: var(--accent); cursor: pointer; list-style: none; }
+  .da__selbst summary::-webkit-details-marker { display: none; }
+  .da__selbst summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid; border-bottom: 2px solid; transform: translateY(-2px) rotate(45deg); }
+  .da__selbst[open] summary::after { transform: translateY(2px) rotate(225deg); }
+  .da__selbst > fieldset { margin-top: 6px; }
+  .da__opt { font-weight: 400; color: var(--muted); }
+  .da__auf { list-style: none; margin: 0; padding: 0; }
+  .da__auf li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; font: 600 15px/1.25 var(--head); }
+  .da__auf li + li { border-top: 1px solid var(--rule); }
+  .da__auf small { display: block; font: 400 13px/1.35 var(--head); color: var(--muted); }
+  .da__st { display: grid; grid-template-columns: 44px 28px 44px; align-items: center; text-align: center; flex: none; }
+  .da__st button { height: 44px; border: 1px solid #8f8273; border-radius: var(--radius); background: #fff; color: var(--ink); font: 600 20px/1 var(--head); cursor: pointer; }
+  .da__st button:active { background: var(--paper-2); }
+  .da__st button:disabled { opacity: .4; cursor: default; }
+  .da__st output { font-variant-numeric: tabular-nums; }
   .da__arbeiten { display: grid; gap: 6px; }
   .da__arbeiten :global(.da__arb) { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid #c9bdae; border-radius: var(--radius); background: #fff; cursor: pointer; font: 500 15px/1.25 var(--head) !important; position: relative; }
   .da__arbeiten :global(.da__arb input) { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .da__arbeiten :global(.da__arb em) { display: block; font: 400 13px/1.35 var(--head); color: var(--muted); }
   .da__arbeiten :global(.da__arb small) { color: var(--muted); font-size: 13px; white-space: nowrap; }
   .da__arbeiten :global(.da__arb:has(input:checked)) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #fbf3ee; }
   .da__arbeiten :global(.da__arb:has(input:focus-visible)) { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -180,6 +241,7 @@ const formen = [
   .da__fl { font-size: 15px; }
   .da__ab { font: 800 26px/1.15 var(--head); margin-top: 2px !important; }
   .da__ab strong { color: #ffb199; }
+  .da__ab:has(.lang) .da__rp { display: none; }
   .da__rech { font-size: 13px; color: #cfc4b7; margin-top: 4px !important; }
   .da__erg .da__klein { color: #bfb3a5; }
   .da__kurz, .da__mini { display: none; }
@@ -191,6 +253,7 @@ const formen = [
     .da__fl { font-size: 13px; color: #cfc4b7; }
     .da__fl strong { color: #f3eee6; }
     .da__ab { font-size: 22px; white-space: nowrap; }
+    .da__ab .lang { font-size: 17px; }
     .da__cta { grid-row: 1 / span 3; grid-column: 2; margin: 0; padding: 0 16px; }
     .da__lang { display: none; }
     .da__kurz { display: inline; }
@@ -211,12 +274,14 @@ const formen = [
 
 <script>
   import type { Place, Pt } from '../scripts/geo';
+  import type { Haus } from '../scripts/geo';
   import { area, centroid, inside, distPtPoly } from '../scripts/geom';
+  import { FORM, STEIL, GRATE, GROSS, dachflaeche, lies, preis, type Facette, type Form, type Steil } from '../scripts/dach-rechner';
 
-  type Arbeit = { name: string; m2: number; steil: boolean };
+  type Arbeit = { name: string; wann: string; m2: number; steil: boolean };
   const root = document.querySelector<HTMLElement>('[data-da]');
   if (root) {
-    const cfg = JSON.parse(root.dataset.cfg || '{}') as { geruest: number; arbeiten: Record<string, Arbeit> };
+    const cfg = JSON.parse(root.dataset.cfg || '{}') as { geruest: number; betonMinus: number; arbeiten: Record<string, Arbeit>; aufbauten: Record<string, { n: string; ab: number }> };
     const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
     const suche = $<HTMLFormElement>('[data-suche]');
     const q = $<HTMLInputElement>('#da-q');
@@ -228,8 +293,10 @@ const formen = [
     const lade = $<HTMLElement>('[data-lade]');
     const cap = $<HTMLElement>('[data-cap]');
     const haus = $<HTMLElement>('[data-haus]');
-    const neig = $<HTMLInputElement>('[data-neig]');
-    const neigOut = $<HTMLOutputElement>('[data-neig-out]');
+    const fern = $<HTMLElement>('[data-fern]');
+    const selbst = $<HTMLDetailsElement>('[data-selbst]');
+    const amtlich = $<HTMLButtonElement>('[data-amtlich]');
+    const aufBox = $<HTMLElement>('[data-auf-box]');
     const neigBox = $<HTMLElement>('[data-neig-box]');
     const arbBox = $<HTMLElement>('[data-arbeiten]');
     const fl = $<HTMLElement>('[data-fl]');
@@ -241,14 +308,18 @@ const formen = [
     const fmt = (n: number) => n.toLocaleString('de-DE');
     const NS = 'http://www.w3.org/2000/svg';
 
-    // Dachform: typische Neigung in der Region und Aufschlag für Arbeit, die die Form mit sich bringt
-    const FORM: Record<string, { neig: number; auf: number; hint: string }> = {
-      sattel: { neig: 40, auf: 0, hint: 'Satteldach: zwei Flächen, am einfachsten zu decken. Unsicher? 40° sind hier typisch.' },
-      walm: { neig: 35, auf: 0.08, hint: 'Walmdach: vier Flächen mit Graten, mehr Zuschnitt und Gratziegel, daher etwa 8 % mehr. Typisch 30 bis 35°.' },
-      pult: { neig: 15, auf: 0, hint: 'Pultdach: eine flache Fläche, kleiner als ein Satteldach. Ziegel brauchen meist mindestens 15 bis 22°, darunter decken wir mit Blech oder Bahn.' },
-      flach: { neig: 3, auf: 0, hint: '' },
-    };
-    let neigBewegt = false;
+    // Woher die Werte kommen: «gemessen» = 3D-Modell des Landes, «selbst» = der Kunde hat Form oder Neigung geändert
+    let eigen = false;
+    const anzahl: Record<string, number> = Object.fromEntries(Object.keys(cfg.aufbauten).map((k) => [k, 0]));
+    const wert = (n: string) => root!.querySelector<HTMLInputElement>(`input[name=${n}]:checked`)?.value || '';
+    const setze = (n: string, v: string) => { const i = root!.querySelector<HTMLInputElement>(`input[name=${n}][value="${v}"]`); if (i) i.checked = true; };
+    let wunsch = ''; // gespeicherte Arbeit, bis die Liste zum Dach passt
+    let daecher: (Facette[] | null)[] = [];
+    /** Gemessenes Dach des gewählten Hauses, sofern vorhanden und nicht von Hand überschrieben */
+    /** Neues Haus oder neue Quelle: nichts vom vorigen Dach mitnehmen (Form, Neigung, Aufbauten) */
+    const frisch = () => { eigen = false; for (const k in anzahl) anzahl[k] = 0; setze('form', 'sattel'); setze('steil', 'unklar'); };
+    const zeigeErgebnis = () => arbeit.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    const modell = () => (!manuell && !eigen && sel >= 0 && daecher[sel] ? lies(daecher[sel]!) : null);
     let manuell = 0;
     const m2In = $<HTMLInputElement>('#da-m2');
     const m2Err = $<HTMLElement>('[data-m2-err]');
@@ -266,73 +337,77 @@ const formen = [
 
     const save = () => {
       try {
-        const f = (root.querySelector('input[name=form]:checked') as HTMLInputElement)?.value;
-        const a = (root.querySelector('input[name=arbeit]:checked') as HTMLInputElement)?.value;
-        sessionStorage.setItem(KEY, JSON.stringify({ q: q.value, place, bsp: !place && rings === BSP, manuell, ziegel: (root.querySelector('input[name=ziegel]:checked') as HTMLInputElement)?.value, sel, form: f, neig: neig.value, arbeit: a }));
+        sessionStorage.setItem(KEY, JSON.stringify({ q: q.value, place, bsp: !place && rings === BSP, manuell, sel, eigen, form: wert('form'), steil: wert('steil'), arbeit: wert('arbeit'), ziegel: wert('ziegel'), anzahl, offen: selbst.open }));
       } catch (e) { console.error('[dach-adresse] speichern', e); }
     };
 
     const zeigeFehler = (t: string) => { fehler.textContent = t; fehler.hidden = !t; };
 
+    const dachform = (): Form => modell()?.form ?? (wert('form') as Form);
+
     function arbeitenListe() {
-      const form = (root!.querySelector('input[name=form]:checked') as HTMLInputElement).value;
-      const steil = form !== 'flach';
-      const alt = (root!.querySelector('input[name=arbeit]:checked') as HTMLInputElement | null)?.value;
+      const steil = dachform() !== 'flach';
+      const alt = wert('arbeit') || wunsch;
       const passend = Object.entries(cfg.arbeiten).filter(([, a]) => a.steil === steil);
       arbBox.replaceChildren(...passend.map(([k, a], i) => {
         const l = document.createElement('label');
         l.className = 'da__arb';
         const inp = document.createElement('input');
         inp.type = 'radio'; inp.name = 'arbeit'; inp.value = k;
-        inp.checked = alt ? alt === k : i === 0;
+        inp.checked = alt === k;
         const s = document.createElement('span'); s.textContent = a.name;
+        const w = document.createElement('em'); w.textContent = a.wann; s.append(w);
         const m = document.createElement('small'); m.textContent = `ab ${fmt(a.m2)} € / m²`;
         l.append(inp, s, m);
         return l;
       }));
       if (!arbBox.querySelector('input:checked')) (arbBox.querySelector('input') as HTMLInputElement).checked = true;
-      neigBox.hidden = !steil;
     }
 
     function rechne() {
-      const form = (root!.querySelector('input[name=form]:checked') as HTMLInputElement).value;
-      const ak = (root!.querySelector('input[name=arbeit]:checked') as HTMLInputElement)?.value;
+      const m = modell();
+      const form = dachform();
+      const ak = wert('arbeit');
       const a = cfg.arbeiten[ak];
-      neigOut.textContent = `${neig.value}°`;
       const steil = form !== 'flach';
-      zBox.hidden = !steil;
-      if ((!manuell && sel < 0) || !a) { fl.textContent = '–'; ab.textContent = 'Haus antippen'; rech.textContent = ''; info.replaceChildren(); return; }
-      const auf = FORM[form]?.auf || 0;
-      let flaeche: number;
-      if (manuell) flaeche = manuell;
-      else {
-        const r = rings[sel];
-        const A = area(r);
-        const P = r.reduce((s, p, i) => { const n = r[(i + 1) % r.length]; return s + Math.hypot(n[0] - p[0], n[1] - p[1]); }, 0);
-        const ue = steil ? 0.5 : 0.2; // Dachüberstand in m
-        const grund = A + P * ue + 4 * ue * ue;
-        const grad = steil ? Number(neig.value) : 3;
-        flaeche = Math.round(grund / Math.cos((grad * Math.PI) / 180));
+      zBox.hidden = !steil; aufBox.hidden = !steil;
+      neigBox.hidden = wert('form') === 'flach';
+      amtlich.hidden = !(eigen && sel >= 0 && daecher[sel]);
+      const st = wert('steil') as Steil;
+      const typisch = FORM[wert('form') as Form].neig;
+      const neig = m ? m.neig : st === 'unklar' ? typisch : STEIL[st];
+      formHint.textContent = st === 'unklar' ? `Kein Problem: Wir rechnen mit etwa ${typisch}°, das ist beim ${FORM[wert('form') as Form].n} hier üblich.` : `Wir rechnen mit etwa ${neig}°.`;
+      for (const k in anzahl) {
+        $<HTMLOutputElement>(`[data-n=${k}]`).textContent = String(anzahl[k]);
+        $<HTMLButtonElement>(`[data-auf=${k}][data-d="-1"]`).disabled = anzahl[k] <= 0;
+        $<HTMLButtonElement>(`[data-auf=${k}][data-d="1"]`).disabled = anzahl[k] >= 12;
       }
-      const beton = steil && (root!.querySelector('input[name=ziegel]:checked') as HTMLInputElement)?.value === 'beton';
-      const m2 = a.m2 - (beton ? cfg.betonMinus : 0);
-      const geruest = steil ? cfg.geruest : 0;
-      const summe = Math.ceil((flaeche * m2 * (1 + auf) + geruest) / 100) * 100;
+      if ((!manuell && sel < 0) || !a) { fl.textContent = '–'; ab.textContent = 'Haus antippen'; rech.textContent = ''; info.replaceChildren(); return; }
+      const flaeche = manuell || dachflaeche(rings[sel], form, neig, m ? daecher[sel] : null);
+      const beton = steil && wert('ziegel') === 'beton';
+      const grate = m ? m.seiten > 2 || form === 'mehr' : form === 'walm';
+      const extras = Object.entries(cfg.aufbauten).map(([k, x]) => ({ ...x, k, n: anzahl[k], name: x.n })).filter((x) => x.n > 0);
+      const summe = preis({ flaeche, m2: a.m2, beton, betonMinus: cfg.betonMinus, geruest: cfg.geruest, grate, steil, extras });
       fl.textContent = `${fmt(flaeche)} m²`;
-      ab.textContent = `ab ${fmt(summe)} €`;
-      rech.textContent = `${fmt(flaeche)} m² × ab ${fmt(m2)} €${auf ? ` + ${Math.round(auf * 100)} % für Grate` : ''}${geruest ? ` + Gerüst ab ${fmt(geruest)} €` : ''}`;
+      const gross = flaeche > GROSS;
+      ab.textContent = gross ? 'Preis vor Ort' : `ab ${fmt(summe)} €`;
+      ab.classList.toggle('lang', gross);
+      const teile = steil ? extras.map((x) => `${x.n} × ${x.name}`) : [];
+      rech.textContent = `${fmt(flaeche)} m² × ab ${fmt(a.m2 - (beton ? cfg.betonMinus : 0))} €${steil && grate ? ` + ${Math.round(GRATE * 100)} % für Grate und Kehlen` : ''}${steil ? ` + Gerüst ab ${fmt(cfg.geruest)} €` : ''}${teile.length ? ` + ${teile.join(' + ')}` : ''}`;
       // Dauer, was teurer macht, GModG und Förderung (Förder-Check ohne Summe, wie im Brief)
-      const zeilen: string[] = [`Dauer: ${a.dauer}.`];
+      if (gross) rech.textContent = 'Bei großen Dächern hängen Gerüst und Bauzeit stark vom Gebäude ab. Wir rechnen das nach dem kostenlosen Termin genau.';
+      const zeilen: string[] = gross ? [] : [`Dauer: ${a.dauer}.`];
       if (ak === 'neueindeckung') zeilen.push('Gesetz (GModG, früher GEG): Wird mehr als 10 % des Daches über beheizten Räumen erneuert, muss meist gedämmt werden. Dann passt eher „Dachsanierung mit Dämmung“.');
       if (ak === 'sanierung') zeilen.push('Für die Dämmung gibt es oft Geld vom Staat: Zuschuss (BAFA) oder Steuerbonus. ');
-      zeilen.push('Teurer wird es z. B. bei morschen Sparren, Asbest in der alten Eindeckung oder Dachfenstern.');
+      if (m && steil && m.flachM2 >= 8) zeilen.push(`Dazu gehören ca. ${fmt(m.flachM2)} m² Flachdach (Anbau). Die sind hier nicht eingerechnet.`);
+      zeilen.push(steil ? 'Teurer wird es z. B. bei morschen Sparren oder Asbest in der alten Eindeckung.' : 'Teurer wird es z. B., wenn die Dämmung unter der alten Abdichtung nass ist.');
       info.replaceChildren(...zeilen.map((z, i) => {
         const pEl = document.createElement('p'); pEl.textContent = z;
-        if (ak === 'sanierung' && i === 1) { const l = document.createElement('a'); l.href = `${base}leistungen/#foerder`; l.textContent = 'Förder-Check'; pEl.append(l); }
+        if (z.startsWith('Für die Dämmung')) { const l = document.createElement('a'); l.href = `${base}leistungen/#foerder`; l.textContent = 'Förder-Check'; pEl.append(l); }
         return pEl;
       }));
-      const fn = (root!.querySelector('input[name=form]:checked') as HTMLInputElement).closest('label')!.textContent!.trim();
-      try { sessionStorage.setItem('firstlinie-dach', JSON.stringify({ form: fn, arbeit: a.name, flaeche, ab: fmt(summe), quelle: manuell ? 'eigen' : place ? 'adresse' : 'beispiel', adresse: !manuell && place ? q.value : '' })); } catch (e) { console.error('[dach-adresse] übergabe', e); }
+      const fn = m && m.form === 'mehr' ? dachname(m) : FORM[form].n;
+      try { sessionStorage.setItem('firstlinie-dach', JSON.stringify({ form: fn, aufbauten: teile.join(', '), arbeit: a.name, flaeche, ab: gross ? '' : fmt(summe), quelle: manuell ? 'eigen' : place ? 'adresse' : 'beispiel', adresse: !manuell && place ? place.label : '' })); } catch (e) { console.error('[dach-adresse] übergabe', e); }
     }
 
     function zeichne() {
@@ -352,19 +427,61 @@ const formen = [
           p.style.setProperty('--len', String(len));
         }
       });
+      // Dachseiten des gewählten Hauses mit Fläche
+      const fs = sel >= 0 && !eigen ? daecher[sel] : null;
+      const texte: SVGElement[] = [];
+      const gross = fs ? Math.max(1, ...fs.map((f) => f.grund)) : 1;
+      const lagen = (fs || []).map((f, i) => {
+        const p = document.createElementNS(NS, 'polygon');
+        p.setAttribute('points', f.ring.map((q) => q.join(',')).join(' '));
+        p.setAttribute('class', 'seite');
+        // Licht aus Südwest: 0 = Schatten, 1 = Sonne
+        const l = f.neig < 7 ? 0.5 : (1 + Math.cos(((f.richt - 215) * Math.PI) / 180)) / 2;
+        p.setAttribute('fill', `rgba(${Math.round(120 + 115 * l)}, ${Math.round(40 + 85 * l)}, ${Math.round(24 + 66 * l)}, .5)`);
+        p.style.animationDelay = `${0.15 + i * 0.05}s`;
+        if (f.grund >= 14 && f.grund > gross * 0.18) {
+          const t = document.createElementNS(NS, 'text'); const c = centroid(f.ring);
+          t.setAttribute('x', c[0].toFixed(1)); t.setAttribute('y', c[1].toFixed(1)); t.setAttribute('class', 'mass');
+          t.textContent = `${Math.round(f.flaeche)} m²`; texte.push(t);
+        }
+        return p;
+      });
       // ausgewähltes Haus oben
-      const s = svg.querySelector('.sel'); if (s) svg.append(s);
+      const s = svg.querySelector('.sel'); if (s) svg.append(s, ...lagen, ...texte);
       const pin = document.createElementNS(NS, 'circle');
       pin.setAttribute('r', '0.9'); pin.setAttribute('class', 'pin');
       pin.setAttribute('cx', '0'); pin.setAttribute('cy', '0'); // Punkt der gefundenen Adresse
-      if (place) svg.append(pin);
+      if (place && !lagen.length) svg.append(pin);
+    }
+
+    // Luftlinie Ronnenberg → Adresse; Einsatzgebiet laut Dach-Check 25 km
+    const km = (p: Place) => Math.hypot((p.lat - 52.3196) * 111.3, (p.lon - 9.6553) * 68);
+    const dachname = (m: ReturnType<typeof lies>) => (m.form !== 'mehr' ? `${FORM[m.form].n} mit ${m.seiten === 1 ? 'einer Seite' : `${m.seiten} Seiten`}` : m.teile > 6 ? `Verwinkeltes Dach, ${m.teile} Flächen` : `Dach mit ${m.seiten} Seiten`);
+    function beschreibe(user: boolean) {
+      fern.hidden = !place || km(place) <= 25;
+      if (place && !fern.hidden) fern.textContent = `Diese Adresse liegt etwa ${Math.round(km(place))} km von Ronnenberg entfernt. Kostenlos kommen wir im Umkreis von 25 km. Rufen Sie bitte kurz an, ob es bei Ihnen auch geht.`;
+      const satz = (kopf: string, rest: string) => { const s = document.createElement('strong'); s.textContent = kopf; haus.replaceChildren(s, rest); };
+      if (sel < 0) { haus.textContent = 'Kein Gebäude genau an der Adresse gefunden: Tippen Sie Ihr Haus im Luftbild an.'; return; }
+      const falsch = user ? '' : place?.ohneNr ? ' Diese Hausnummer fehlt in der Karte. Tippen Sie bitte Ihr Haus an, falls es ein anderes ist.' : ' Falsches Gebäude? Einfach ein anderes antippen.';
+      const m = modell();
+      if (m && m.form !== 'flach') satz(dachname(m), `Neigung etwa ${m.neig}°, gemessen im amtlichen 3D-Modell.${falsch}`);
+      else if (m) {
+        satz('Flachdach', `So steht es im 3D-Modell des Landes.${falsch} `);
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'da__bsp'; b.textContent = 'Stimmt nicht, mein Dach ist schräg';
+        b.addEventListener('click', () => { eigen = true; setze('form', 'sattel'); setze('steil', 'unklar'); selbst.open = true; arbeitenListe(); zeichne(); beschreibe(true); rechne(); save(); });
+        haus.append(b);
+      }
+      else satz(`Grundfläche ca. ${fmt(Math.round(area(rings[sel])))} m²`, (!place ? 'Gezeichnetes Beispiel.' : eigen ? 'Form und Neigung haben Sie selbst eingestellt.' : 'Das 3D-Modell sagt zu diesem Dach nichts Sicheres. Wählen Sie unten die Dachform, den Rest schätzen wir.') + falsch);
     }
 
     function waehle(i: number, user: boolean) {
+      if (i !== sel && sel >= 0 && user) frisch();
       sel = i;
-      zeichne();
-      haus.textContent = i >= 0 ? `${user ? 'Ausgewählt' : 'Ihr Haus'}: Grundfläche ca. ${fmt(Math.round(area(rings[i])))} m². ${user ? '' : 'Falsches Gebäude? Einfach ein anderes antippen.'}` : 'Kein Gebäude genau an der Adresse gefunden: tippen Sie Ihr Haus im Luftbild an.';
-      rechne(); save();
+      const m = modell();
+      if (m) { setze('form', m.form === 'mehr' ? 'walm' : m.form); if (m.form !== 'flach') setze('steil', m.neig < 32 ? 'flach' : m.neig < 47 ? 'mittel' : 'steil'); }
+      if (!eigen && i >= 0 && place) selbst.open = !daecher[i];
+      zeichne(); beschreibe(user);
+      arbeitenListe(); rechne(); save();
       zoome();
     }
 
@@ -383,6 +500,16 @@ const formen = [
     }
 
     function automatisch() {
+      const i = treffer_haus();
+      // Punkt liegt auf Anbau oder Garage: das Haus direkt daneben meinen
+      if (i >= 0 && area(rings[i]) < 45) {
+        const o: Pt = [0, 0];
+        const g = rings.map((r, k) => ({ k, d: distPtPoly(o, r) })).filter((x) => area(rings[x.k]) >= 60 && x.d < 12).sort((a, b) => a.d - b.d)[0];
+        if (g) return g.k;
+      }
+      return i;
+    }
+    function treffer_haus() {
       const o: Pt = [0, 0];
       let i = rings.findIndex((r) => inside(o, r));
       if (i < 0 && rings.length) {
@@ -395,13 +522,13 @@ const formen = [
 
     async function lade_ort(p: Place, gespeichert?: number) {
       ctrl?.abort(); ctrl = new AbortController(); manuell = 0; arbeit.classList.remove('manuell');
-      place = p; rings = []; sel = -1;
+      place = p; rings = []; daecher = []; sel = -1; if (gespeichert === undefined) { frisch(); arbeitenListe(); }
       img.closest('.da__bild')!.classList.remove('bsp');
-      quelle.textContent = 'Grobe Schätzung aus Luftbild und Kataster, inkl. 19 % MwSt. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.';
+      quelle.textContent = 'Richtwert aus Kataster und 3D-Modell, inkl. 19 % MwSt. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.';
       arbeit.hidden = false;
       lade.hidden = false; lade.textContent = 'Luftbild wird geladen …';
       img.classList.remove('ok'); img.hidden = false;
-      cap.textContent = 'Luftbild und Gebäude: LGLN, DOP20 und ALKIS, CC BY 4.0';
+      cap.textContent = 'Luftbild, Gebäude, 3D-Dächer: LGLN (DOP20, ALKIS, LoD2), CC BY 4.0';
       zeichne(); haus.textContent = ''; rechne(); zoome();
       const G = await import('../scripts/geo');
       const px = Math.min(1200, Math.round(svg.getBoundingClientRect().width * 1.5 * Math.min(2, devicePixelRatio || 1)) || 900);
@@ -409,7 +536,8 @@ const formen = [
       img.onerror = () => { lade.textContent = 'Luftbild gerade nicht erreichbar. Die Umrisse funktionieren trotzdem.'; };
       img.src = G.dopUrl(p, 30, px);
       try {
-        rings = await G.loadBuildings(p, ctrl.signal);
+        const haeuser: Haus[] = await G.loadBuildings(p, base, ctrl.signal);
+        rings = haeuser.map((h) => h.ring); daecher = haeuser.map((h) => h.dach);
         const i = gespeichert !== undefined && gespeichert < rings.length ? gespeichert : automatisch();
         waehle(i, gespeichert !== undefined && gespeichert >= 0);
         if (!rings.length) haus.textContent = 'Hier sind keine Gebäude im Kataster. Probieren Sie die genaue Hausnummer.';
@@ -421,14 +549,15 @@ const formen = [
     }
 
     function beispiel(gespeichert?: number) {
-      ctrl?.abort(); manuell = 0; arbeit.classList.remove('manuell');
-      place = null; rings = BSP; arbeit.hidden = false;
+      if (gespeichert === undefined) frisch();
+      ctrl?.abort(); manuell = 0; arbeit.classList.remove('manuell'); sel = -1;
+      place = null; rings = BSP; daecher = []; arbeit.hidden = false; selbst.open = true;
       img.closest('.da__bild')!.classList.add('bsp');
       img.removeAttribute('src'); img.hidden = true; lade.hidden = true;
       cap.textContent = 'Beispielhaus (gezeichnet, ohne Luftbild). Tippen Sie auch die Garage oder das Nachbarhaus an.';
       waehle(gespeichert ?? 0, false);
       quelle.textContent = 'Beispielrechnung mit einem gezeichneten Haus, inkl. 19 % MwSt. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.';
-      haus.textContent = `Beispielhaus: Grundfläche ca. ${fmt(Math.round(area(BSP[sel])))} m².`;
+      haus.textContent = `Beispielhaus: Grundfläche ca. ${fmt(Math.round(area(BSP[sel])))} m². Mit Ihrer Adresse messen wir Ihr echtes Dach.`;
     }
 
     suche.addEventListener('submit', async (e) => {
@@ -441,13 +570,15 @@ const formen = [
       btn.disabled = true; btn.textContent = 'Suche …';
       try {
         const G = await import('../scripts/geo');
-        const liste = await G.geocode(t);
+        const nr = t.split(',')[0].match(/\s(\d+\s?[a-zA-Z]?)\s*$/)?.[1];
+        // Dienst kennt die Straße, aber nicht die Hausnummer: Nummer des Kunden behalten und darauf hinweisen
+        const liste = (await G.geocode(t)).map((p) => (nr && !/\d/.test(p.label.split(',')[0]) ? { ...p, label: p.label.replace(/^[^,]*/, (s) => `${s} ${nr}`), ohneNr: true } : p));
         if (!liste.length) { zeigeFehler('Keine Adresse in Niedersachsen gefunden. Bitte mit Ort eingeben, z. B. „Hauptstraße 12, Ronnenberg“.'); return; }
-        if (liste.length === 1) { q.value = liste[0].label; lade_ort(liste[0]); return; }
+        if (liste.length === 1) { q.value = liste[0].label; q.blur(); lade_ort(liste[0]); zeigeErgebnis(); return; }
         treffer.replaceChildren(...liste.map((p) => {
           const li = document.createElement('li');
           const b = document.createElement('button'); b.type = 'button'; b.textContent = p.label;
-          b.addEventListener('click', () => { q.value = p.label; treffer.hidden = true; lade_ort(p); });
+          b.addEventListener('click', () => { q.value = p.label; treffer.hidden = true; lade_ort(p); zeigeErgebnis(); });
           li.append(b); return li;
         }));
         treffer.hidden = false;
@@ -462,25 +593,33 @@ const formen = [
       const ok = v >= 20 && v <= 2000;
       m2Err.hidden = ok; m2In.setAttribute('aria-invalid', String(!ok));
       if (!ok) { m2In.focus(); return; }
-      ctrl?.abort(); manuell = v; place = null; rings = []; sel = -1;
+      if (scroll && !manuell) frisch(); // andere Quelle als zuvor; nur eine neue Zahl behält die Angaben
+      arbeitenListe();
+      ctrl?.abort(); manuell = v; place = null; rings = []; daecher = []; sel = -1; selbst.open = true;
       arbeit.hidden = false; arbeit.classList.add('manuell');
-      rechne(); save();
-      if (scroll) arbeit.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      arbeitenListe(); rechne(); save();
+      if (scroll) zeigeErgebnis();
     }
     root.querySelector('[data-manuell]')!.addEventListener('click', () => manuellRechnen());
     m2In.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); manuellRechnen(); } });
-    root.querySelector('[data-bsp]')!.addEventListener('click', () => { beispiel(); arbeit.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); save(); });
+    root.querySelector('[data-bsp]')!.addEventListener('click', () => { beispiel(); zeigeErgebnis(); save(); });
     root.addEventListener('change', (e) => {
       const t = e.target as HTMLInputElement;
-      if (t.name === 'form') {
-        arbeitenListe();
-        const fm = FORM[t.value];
-        if (fm && !neigBewegt && t.value !== 'flach') neig.value = String(fm.neig);
-        if (fm) formHint.textContent = fm.hint;
+      if (t.name === 'form' || t.name === 'steil') {
+        // beim ersten Eingriff die gemessene Form als Ausgangspunkt übernehmen
+        eigen = true;
+        arbeitenListe(); if (!manuell && sel >= 0) { zeichne(); beschreibe(true); }
       }
       rechne(); save();
     });
-    neig.addEventListener('input', () => { neigBewegt = true; rechne(); save(); });
+    amtlich.addEventListener('click', () => { eigen = false; arbeitenListe(); zeichne(); beschreibe(true); rechne(); save(); });
+    selbst.addEventListener('toggle', () => save());
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-auf]');
+      if (!b) return;
+      anzahl[b.dataset.auf!] = Math.max(0, Math.min(12, anzahl[b.dataset.auf!] + Number(b.dataset.d)));
+      rechne(); save();
+    });
     q.addEventListener('input', save);
     cta.addEventListener('click', rechne);
 
@@ -490,13 +629,16 @@ const formen = [
       const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
       if (s) {
         q.value = s.q || '';
-        if (s.form) { const f = root.querySelector<HTMLInputElement>(`input[name=form][value=${s.form}]`); if (f) f.checked = true; arbeitenListe(); }
-        if (s.neig) { neig.value = s.neig; neigBewegt = true; }
-        if (s.form && FORM[s.form]?.hint) formHint.textContent = FORM[s.form].hint;
-        if (s.arbeit) { const a = root.querySelector<HTMLInputElement>(`input[name=arbeit][value=${s.arbeit}]`); if (a) a.checked = true; }
+        if (s.form) setze('form', s.form);
+        if (s.steil) setze('steil', s.steil);
+        if (s.ziegel) setze('ziegel', s.ziegel);
+        eigen = !!s.eigen;
+        for (const k in anzahl) anzahl[k] = Math.max(0, Math.min(12, Number(s.anzahl?.[k]) || 0));
+        if (s.arbeit && cfg.arbeiten[s.arbeit] && !cfg.arbeiten[s.arbeit].steil) wunsch = s.arbeit;
+        arbeitenListe();
+        if (s.arbeit) { wunsch = s.arbeit; setze('arbeit', s.arbeit); }
         if (s.place) lade_ort(s.place, s.sel);
-        if (s.ziegel) { const z = root.querySelector<HTMLInputElement>(`input[name=ziegel][value=${s.ziegel}]`); if (z) z.checked = true; }
-        if (s.place) {} else if (s.manuell) { m2In.value = String(s.manuell); manuellRechnen(false); } else if (s.bsp) beispiel(s.sel);
+        else if (s.manuell) { m2In.value = String(s.manuell); manuellRechnen(false); } else if (s.bsp) beispiel(s.sel);
       }
     } catch (e) { console.error('[dach-adresse] wiederherstellen', e); }
   }

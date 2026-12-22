@@ -135,6 +135,8 @@ const steps = phasen.map((p) => ({ ...p, cum: (cum += p.pay) }));
 
   /* Telefon: Bild dominiert, Panel kompakt */
   :global(.ba-live) .ba__hint { position: absolute; left: var(--gutter); top: -2.75rem; margin: 0; padding: 0.4rem 0.75rem; background: oklch(19% 0.045 265 / 0.72); color: var(--color-chalk); border-radius: 2px; white-space: nowrap; z-index: 2; }
+  /* schmale Telefone: Hinweis eine Zeile höher, sonst liegt «Überspringen» darauf */
+  @media (max-width: 460px) and (orientation: portrait) { :global(.ba-live) .ba__hint { top: -5.4rem; } }
   @media (max-width: 63.99rem) and (min-height: 501px) {
     :global(.ba-live) .ba__pin { height: calc(100svh - var(--header-h) - var(--bar-h) - env(safe-area-inset-bottom)); }
   }

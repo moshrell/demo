@@ -30,6 +30,19 @@ export const VIEWS = {
   scan:     {az: 58, el: 24, r: 2.6, rv: 1.75, t: [0, 0.45, 0]},
 };
 
+// откуда смотреть на услугу, если направления зоны мало (ключ: её детали через «+» или первая деталь).
+// klar: какие соседи становятся стеклянными, чтобы деталь не пряталась за ними ('alle' = всё вокруг мотора)
+export const BLICK = {
+  'oelfilter+oelwanne': {az: 138, el: 22, klar: 'alle'},
+  luftfilter: {az: 158, el: 34},
+  'oelfilter+oelwanne+luftfilter+ansaugung+zuendkerzen_l+zuendkerzen_r': {az: 152, el: 36, klar: ['motor_block', 'ladeluftkuehler', 'ventildeckel_l', 'ventildeckel_r']},
+  zuendkerzen_l: {az: 116, el: 38, klar: ['luftfilter', 'ladeluftkuehler', 'ansaugung']}, ventildeckel_l: {az: 116, el: 38, klar: ['luftfilter', 'ladeluftkuehler', 'ansaugung']},
+  motor_block: {az: 138, el: 28, klar: ['luftfilter', 'ladeluftkuehler', 'ansaugung', 'turbolader', 'endschalldaempfer', 'kat', 'kruemmer']},
+  bremse_vorn: {az: 24, el: 30}, bremse_hinten: {az: 156, el: 30},
+};
+const blickAuf = (teile) => (teile?.length ? BLICK[teile.join('+')] || BLICK[teile[0]] : null);
+const KLAR_TEILE = ['motor_block', 'ventildeckel_l', 'ventildeckel_r', 'zuendkerzen_l', 'zuendkerzen_r', 'ansaugung', 'luftfilter', 'ladeluftkuehler', 'turbolader', 'kruemmer', 'kat', 'endschalldaempfer'];
+
 const ghostShader = (planes) => new THREE.ShaderMaterial({
   uniforms: {uColor: {value: new THREE.Color(0xdde6f0)}, uBase: {value: 0.05}, uRim: {value: 0.85}, uPow: {value: 2.0}, uOpacity: {value: 1}},
   vertexShader: `#include <common>
@@ -132,7 +145,8 @@ export async function createStage(canvas, opts = {}) {
   car.add(chassis);
   const lauf = buildLauf(ACCENT); lauf.group.position.copy(motorMitte); chassis.add(lauf.group);
   for (const m of lauf.mats) m.clippingPlanes = [ghostPlane];
-  const glasMats = Object.values(parts).flatMap((p) => p.mats).filter((m) => m.userData.glas);
+  const klarTeile = KLAR_TEILE.map((id) => parts[id]).filter(Boolean);
+  for (const p of klarTeile) { p.f = p.tf = 0; for (const m of p.mats) m.transparent = true; }
   const chassisMats = [];
   for (const p of Object.values(parts)) for (const m of p.mats) { m.clippingPlanes = [ghostPlane]; chassisMats.push(m); }
   const modelPart = (id, zone, group) => {
@@ -195,26 +209,43 @@ export async function createStage(canvas, opts = {}) {
   const outV = {az: 0, el: 0, r: 1, t: new THREE.Vector3()}, outA = {az: 0, el: 0, r: 1, t: new THREE.Vector3()};
   const auftaktV = {...VIEWS.auftakt, t: new THREE.Vector3(...VIEWS.auftakt.t)};
 
+  // услуга: кадр строго по её деталям. Все углы их габаритов (вместе с выдвижением) проецируются на плоскость камеры,
+  // расстояние берётся такое, чтобы они целиком вошли на этом экране, с полем по краям
+  const ecke = new THREE.Vector3(), re = new THREE.Vector3(), ho = new THREE.Vector3(), zu = new THREE.Vector3();
+  function einpassen(v, base) {
+    const teile = S.teile.map((id) => parts[id]).filter(Boolean); if (!teile.length) return;
+    const blick = blickAuf(S.teile); if (blick) { v.az = blick.az; v.el = blick.el; }
+    const az = v.az * D2R, el = v.el * D2R;
+    zu.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));      // от цели к камере
+    re.set(Math.cos(az), 0, -Math.sin(az)); ho.crossVectors(zu, re);
+    const pts = []; let x0 = 9, x1 = -9, y0 = 9, y1 = -9, z0 = 9, z1 = -9;
+    for (const p of teile) for (let i = 0; i < 8; i++) {
+      ecke.set(i & 1 ? p.box.max.x : p.box.min.x, i & 2 ? p.box.max.y : p.box.min.y, i & 4 ? p.box.max.z : p.box.min.z); if (p.explode) ecke.add(p.explode);
+      const q = [ecke.dot(re), ecke.dot(ho), ecke.dot(zu)]; pts.push(q);
+      x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]);
+    }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2, tan = Math.tan(FOV * D2R / 2), rand = 0.84;
+    let r = 0.5, rv = 0.32;                                    // ближе не подъезжать: деталь должна читаться вместе с соседями
+    for (const [x, y, z] of pts) {
+      r = Math.max(r, Math.abs(x - cx) / rand + (z - cz) * tan * camera.aspect);
+      rv = Math.max(rv, Math.abs(y - cy) / rand + (z - cz) * tan);
+    }
+    v.r = r; v.rv = rv;
+    v.t.set(0, 0, 0).addScaledVector(re, cx).addScaledVector(ho, cy).addScaledVector(zu, cz);
+  }
+
   function focusGoal() {
     if (S.scan) return {...VIEWS.scan, t: new THREE.Vector3(...VIEWS.scan.t)};
     if (!S.zone) return {...VIEWS.xray, t: new THREE.Vector3(...VIEWS.xray.t)};
     const base = VIEWS[S.zone] || VIEWS.xray;
     const v = {...base, t: new THREE.Vector3(...base.t)};
-    if (S.teile?.length) {                                     // услуга: кадр по границам её узлов, направление — как у зоны
-      const b = new THREE.Box3();
-      for (const id of S.teile) if (parts[id]) b.union(parts[id].box);
-      if (!b.isEmpty()) {
-        const c = b.getCenter(new THREE.Vector3()), sz = b.getSize(tmpV);
-        v.t.lerp(c, 0.6);
-        v.r = Math.min(base.r, Math.max(0.85, 0.62 * Math.max(sz.x, sz.z, sz.y * 1.3) + 0.3));
-        v.rv = base.rv ? base.rv * v.r / base.r : undefined;
-        if (/^(zuendkerzen|ventildeckel)/.test(S.teile[0])) { v.az = 104; v.el = 36; v.r = 0.85; v.t.set(-0.12, 0.42, -1.62); }   // свечи и крышки сидят сбоку, у колеса
-        else if (sz.x > 1.2 && sz.z < 1) v.az = v.t.z > 0 ? 24 : 156;   // узлы одной оси: смотреть спереди или сзади
-      }
-    }
+    if (S.teile?.length) einpassen(v, base);
     return v;
   }
   function setFocus({zone = null, teile = null, scan = false} = {}, instant = false) {
+    const klar = zone ? blickAuf(teile)?.klar : null;
+    for (const p of klarTeile) { p.tf = klar && !teile.includes(p.id) && (klar === 'alle' || klar.includes(p.id)) ? 1 : 0; if (instant || reduced) p.f = p.tf; }
+    if (instant || reduced) applyMotor();
     S.zone = zone; S.teile = teile; S.laufBis = performance.now() + LAUF_MS;
     const zoneIds = zone ? ZONE_PARTS[zone] || [] : [];
     for (const p of Object.values(parts)) {
@@ -254,7 +285,7 @@ export async function createStage(canvas, opts = {}) {
   const motorZone = () => S.t > 0.6 && S.zone === 'motor' && !S.teile?.length;
   function applyMotor() {
     const g = S.glas; lauf.group.visible = g > 0.01;
-    for (const m of glasMats) { m.opacity = 1 - 0.83 * g; m.depthWrite = g < 0.05; }
+    for (const p of klarTeile) for (const m of p.mats) { m.opacity = (m.userData.glas ? 1 - 0.83 * g : 1) * (1 - 0.74 * p.f); m.depthWrite = m.opacity > 0.95; }
     if (lauf.group.visible) lauf.setze(S.th);
   }
   function auftaktKraft(now) {
@@ -292,7 +323,7 @@ export async function createStage(canvas, opts = {}) {
       if (Math.abs(ziel - S.glas) > 0.004) { S.glas += (ziel - S.glas) * Math.min(1, dt * (S.auftakt ? 12 : 3.2)); busy = true; } else S.glas = ziel;
       S.drehzahl += ((an ? 1 : 0) - S.drehzahl) * Math.min(1, dt * 2.2);
       if (!an && S.drehzahl < 0.02) S.drehzahl = 0;
-      if (S.glas > 0.01) { S.th += dt * 7 * S.drehzahl; laeuft = S.drehzahl > 0; applyMotor(); } else if (lauf.group.visible || glasMats[0].opacity < 1) applyMotor();
+      if (S.glas > 0.01) { S.th += dt * 7 * S.drehzahl; laeuft = S.drehzahl > 0; applyMotor(); } else if (lauf.group.visible) applyMotor();
     } else if (S.glas !== (motorZone() ? 1 : 0)) { S.glas = motorZone() ? 1 : 0; applyMotor(); }
     // узлы
     for (const p of Object.values(parts)) {
@@ -300,6 +331,9 @@ export async function createStage(canvas, opts = {}) {
       if (Math.abs(p.te - p.e) + Math.abs(p.td - p.d) + Math.abs(p.tx - p.x) > 0.004) { p.e += (p.te - p.e) * k; p.d += (p.td - p.d) * k; p.x += (p.tx - p.x) * k; p.apply(); busy = true; }
       else if (p.e !== p.te || p.d !== p.td || p.x !== p.tx) { p.e = p.te; p.d = p.td; p.x = p.tx; p.apply(); }
     }
+    let klarNeu = false;
+    for (const p of klarTeile) if (p.f !== p.tf) { p.f = Math.abs(p.tf - p.f) < 0.01 ? p.tf : p.f + (p.tf - p.f) * Math.min(1, dt * 6); klarNeu = true; }
+    if (klarNeu) { applyMotor(); busy = true; }
     if (S.scan) busy = true;
     applyBody();
     renderer.render(scene, camera);

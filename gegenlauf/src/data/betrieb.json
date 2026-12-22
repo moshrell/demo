@@ -39,13 +39,10 @@
   "chamber": "Handwerkskammer Hannover, Berliner Allee 17, 30175 Hannover",
   "vat": "DE000000000 (Demo)",
   "rueckruf": "innerhalb eines Werktags",
-  "markenkurz": "Freie Werkstatt, keine Porsche-Vertragswerkstatt.",
   "markenhinweis": "Freie Werkstatt. Keine Porsche-Vertragswerkstatt, keine Verbindung zur Dr. Ing. h.c. F. Porsche AG.",
   "hero": {
     "titel": "Freie Porsche-Werkstatt in Hannover.",
-    "zusatz": "Erst der Preis, dann die Arbeit.",
-    "nutzen": "Wartung, Bremsen und Kupplung für 911, Boxster und Cayman. Sie sehen am Fahrzeug, wo wir arbeiten und was es kostet, bevor Sie anrufen.",
-    "cta": "Preis berechnen"
+    "zusatz": "Erst der Preis, dann die Arbeit."
   },
   "fakten": [
     {

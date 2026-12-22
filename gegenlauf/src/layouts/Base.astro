@@ -4,6 +4,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import '../styles/global.css';
+import schrift from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import site from '../data/betrieb.json';
 const {
   title = site.name,
@@ -41,12 +42,13 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
 <html lang="de">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#131416" />
     <meta name="color-scheme" content="dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={index ? 'index, follow' : 'noindex, nofollow'} />
+    <link rel="preload" as="font" type="font/woff2" href={schrift} crossorigin />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <meta property="og:type" content="website" />

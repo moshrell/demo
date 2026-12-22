@@ -35,25 +35,12 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
         <img class="szene__bild szene__bild--b" alt="" width="720" height="450" decoding="async" data-bild-b />
         <canvas aria-hidden="true"></canvas>
         <div class="szene__lade" aria-hidden="true"><i data-lade></i></div>
-        <div class="szene__text">
-          <p class="szene__schema">Schematische Darstellung<br /><span data-schema>Beispiel: 911 Turbo S (992)</span></p>
-        </div>
-      </div>
-
-      <div class="held held--weiter">
-        <a class="btn btn--amber held__cta" href="#service" data-cta>{site.hero.cta}</a>
-        <p class="held__nutzen">{site.hero.nutzen}</p>
-        <p class="held__eilig">Warnleuchte an? <a href="#termin" data-ziel data-diagnose>Diagnose anfragen</a></p>
-        <p class="held__fein">{site.markenkurz}</p>
+        <p class="szene__schema" data-schema hidden></p>
       </div>
 
       <section class="blatt" id="service" aria-labelledby="h-service">
-        <div class="blatt__kopf">
-          <h2 id="h-service">Service am Fahrzeug</h2>
-        </div>
-
         <fieldset class="schritt" id="modell">
-          <legend><b>1</b> · Ihr Modell</legend>
+          <legend><h2 id="h-service">Ihr Modell</h2></legend>
           <div class="chips">
             {preise.modelle.map((m) => (
               <label class="chip"><input type="radio" name="modell_chip" value={m.id} checked={m.id === std} /><span>{m.label}</span></label>
@@ -63,7 +50,7 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
           <noscript><p class="held__fein">Ohne JavaScript sehen Sie die Preise für Boxster 986/987. Alle Modelle stehen in der Tabelle unten.</p></noscript>
         </fieldset>
 
-        <p class="schritt__titel" id="l-zonen"><b>2</b> · Bereich am Fahrzeug</p>
+        <p class="schritt__titel" id="l-zonen">Was steht an?</p>
         <div class="zonen" role="group" aria-labelledby="l-zonen">
           <div class="zonen__reihe">
             {preise.zonen.map((z) => (
@@ -72,7 +59,13 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
           </div>
         </div>
 
-        <p class="fuer" data-fuer hidden><span>ab-Preise für <b data-fuer-modell></b></span><a href="#modell" data-zum-modell>Modell ändern</a></p>
+        <noscript><style is:inline>.fuer { display: none !important; }</style></noscript>
+        <div class="fuer" data-fuer>
+          <span id="l-fuer">ab-Preise für</span>
+          <div class="wahl" data-label="l-fuer" data-nur-unten>
+            <select id="p-modell" data-modell autocomplete="off">{preise.modelle.map((m) => <option value={m.id} selected={m.id === std}>{m.label}</option>)}</select>
+          </div>
+        </div>
 
         {preise.zonen.map((z) => (
           <section class="zone" id={`zone-${z.id}`} data-zone-block={z.id} aria-labelledby={`hz-${z.id}`}>
@@ -109,7 +102,7 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
               </table>
             </div>
           </details>
-          <p>Alle Preise sind ab-Preise in Euro, {preise.mwst} Der genaue Preis steht nach der Fahrzeugannahme fest. Beispielpreise dieser Demo-Seite.</p>
+          <p>Alle Preise sind ab-Preise in Euro, {preise.mwst} Der genaue Preis steht nach der Fahrzeugannahme fest. Beispielpreise dieser Demo-Seite. Das Fahrzeug ist schematisch dargestellt, Beispiel: 911 Turbo S (992).</p>
         </div>
         <div class="blatt__ende" data-ohne-wahl>
           <p>Nicht sicher, was es ist? Wir finden es heraus.</p>
@@ -122,7 +115,7 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
       <div class="teil__innen">
         <div class="teil__kopf">
           <h2 id="h-warum">Warum frei?</h2>
-          <p>Weil Sie mit dem Meister sprechen, der an Ihrem Wagen arbeitet. Drei Dinge halten wir dabei fest.</p>
+          <p>Weil Sie mit dem Meister sprechen, der an Ihrem Wagen arbeitet. Wir sind eine freie Werkstatt, keine Porsche-Vertragswerkstatt.</p>
         </div>
         <dl class="fakten">
           {site.fakten.map((f) => <div><dt>{f.wert}</dt><dd>{f.text}</dd></div>)}
@@ -169,7 +162,6 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
                 </dl>
                 <div class="fall__fuss">
                   <span class="fall__preis">{f.preis}</span>
-                  <a class="btn" href="#service" data-zeige-zone={f.zone} data-zeige-teile={JSON.stringify(f.teile)}>Am Fahrzeug zeigen</a>
                 </div>
               </div>
             </article>

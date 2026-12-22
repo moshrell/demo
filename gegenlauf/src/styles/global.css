@@ -87,16 +87,11 @@ a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color
 .kopf__tel { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--color-line-2); border-radius: var(--radius); font-size: var(--text-sm); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .kopf__nr { display: none; }
 
-/* Bühne: Titel → Fahrzeug → ein Knopf → Serviceblatt */
+/* Bühne: Titel → Fahrzeug → Modell und Leistungen */
 .buehne { position: relative; }
 .held { padding: 0 var(--gutter); display: grid; gap: var(--space-md); max-width: 44rem; }
 .held--titel { padding-block: var(--space-sm) var(--space-smd); }
-.held--titel h1 span { display: block; margin-top: 0.35em; font-size: 0.62em; font-weight: 500; font-stretch: 108%; letter-spacing: 0; color: var(--color-muted); }
-.held--weiter { padding-block: var(--space-md) var(--space-lg); }
-.held__cta { justify-self: stretch; }
-.held__nutzen { color: var(--color-muted); max-width: 34rem; }
-.held__eilig { font-size: var(--text-sm); color: var(--color-muted); }
-.held__eilig a { color: var(--color-ink); display: inline-flex; align-items: center; min-height: 2.75rem; }
+.held--titel h1 span { display: block; margin-top: 0.4em; font-size: clamp(1.05rem, 0.56em, 1.75rem); font-weight: 500; font-stretch: 108%; letter-spacing: 0; color: var(--color-muted); }
 .held__fein { font-size: var(--text-xs); color: var(--color-muted); max-width: 34rem; }
 
 .szene { position: sticky; top: 0; z-index: 20; height: var(--szene-h); background: radial-gradient(120% 90% at 50% 62%, oklch(24% 0.006 80) 0%, var(--color-bg) 62%); overflow: hidden; touch-action: pan-y; }
@@ -111,19 +106,14 @@ a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color
 .szene[data-live='1'] .szene__lade i, .szene[data-live='0'] .szene__lade i { opacity: 0; }
 /* oben und unten läuft der Schauraum ohne Kante in die Seite aus, solange das Auto auf dem ersten Bildschirm steht */
 .szene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--color-bg), oklch(17% 0.004 80 / 0)) top / 100% 2.5rem no-repeat, linear-gradient(to top, var(--color-bg), oklch(17% 0.004 80 / 0)) bottom / 100% 3.5rem no-repeat; pointer-events: none; transition: opacity 320ms var(--ease-out); }
-.szene[data-roentgen='1']::after { opacity: 0; }
-.szene__text { position: absolute; z-index: 1; left: var(--gutter); right: var(--gutter); bottom: 0.5rem; display: flex; justify-content: space-between; align-items: end; gap: var(--space-md); font-size: var(--text-xs); color: var(--color-muted); pointer-events: none; opacity: 0; transition: opacity var(--dur) var(--ease-out); text-shadow: 0 0 6px var(--color-bg), 0 0 14px var(--color-bg); }
-.szene[data-roentgen='1'] .szene__text, .szene[data-auftakt='1'] .szene__text { opacity: 1; }
-.szene__schema { text-align: right; margin-left: auto; }
-.szene__schema { padding: 0.2rem 0.4rem; margin-inline: -0.4rem; border-radius: var(--radius); background: oklch(17% 0.005 80 / 0.72); }
-.szene__schema { margin-left: auto; }
+.szene[data-roentgen='1']:not([data-frei])::after { opacity: 0; }
+.szene__schema { position: absolute; z-index: 1; right: 0.6rem; bottom: 0.6rem; max-width: calc(100% - 1.2rem); padding: 0.25rem 0.5rem; border-radius: var(--radius); background: oklch(17% 0.005 80 / 0.8); font-size: var(--text-xs); line-height: 1.35; color: var(--color-ink); pointer-events: none; }
 
 /* Serviceblatt */
 .blatt { padding: var(--space-lg) var(--gutter) 0; max-width: 46rem; scroll-margin-top: calc(var(--szene-h) - 1rem); }
-.blatt__kopf { margin-bottom: var(--space-md); }
 .schritt { border: 0; padding: 0; margin: 0 0 var(--space-lg); min-width: 0; }
-.schritt > legend, .schritt__titel { padding: 0; margin-bottom: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
-.schritt > legend b, .schritt__titel b { color: var(--color-ink); font-weight: 600; }
+.schritt > legend { padding: 0; }
+.schritt h2, .schritt__titel { margin-bottom: var(--space-smd); font: 600 var(--text-lg)/1.2 var(--font-display); font-stretch: 112%; color: var(--color-ink); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .chip { position: relative; }
 .chip input { position: absolute; opacity: 0; inset: 0; }
@@ -146,11 +136,24 @@ a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color
 [hidden] { display: none !important; }
 .js .zone[hidden] { display: none; }
 .entfaellt { margin-top: var(--space-smd); font-size: var(--text-sm); color: var(--color-accent); }
-#modell { scroll-margin-top: calc(var(--szene-h) + 1rem); }
-.fuer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); min-height: 2.75rem; margin-top: calc(-1 * var(--space-md)); border-bottom: 1px solid var(--color-line); font-size: var(--text-sm); color: var(--color-muted); }
-.fuer span { line-height: 1.25; }
-.fuer b { font-weight: 600; color: var(--color-ink); }
-.fuer a { flex: none; display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-ink); }
+.fuer { display: flex; align-items: center; gap: var(--space-sm); min-height: 3.25rem; margin-top: calc(-1 * var(--space-md)); border-bottom: 1px solid var(--color-line); font-size: var(--text-sm); color: var(--color-muted); }
+/* Auswahlliste: öffnet an Ort und Stelle über dem Inhalt */
+.wahl { position: relative; min-width: 0; }
+.wahl__knopf { display: inline-flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--color-ink); font-weight: 600; text-align: left; cursor: pointer; }
+.wahl__knopf::after { content: ''; flex: none; width: 0.5rem; height: 0.5rem; margin-top: -0.25rem; border: solid var(--color-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--dur) var(--ease-out); }
+.wahl__knopf[aria-expanded='true']::after { margin-top: 0.2rem; transform: rotate(-135deg); }
+.wahl__liste { position: absolute; z-index: 14; left: -0.6rem; top: calc(100% + 0.25rem); min-width: 15.5rem; padding: 0.3rem; overflow-y: auto; overscroll-behavior: contain; border-radius: 8px; background: var(--color-bg-3); box-shadow: 0 16px 40px oklch(6% 0.004 80 / 0.7); outline: 0; }
+.wahl__liste[data-oben] { top: auto; bottom: calc(100% + 0.25rem); }
+.wahl__liste li { position: relative; display: flex; align-items: center; min-height: 3rem; padding: 0 2.5rem 0 0.75rem; border-radius: 5px; font-size: var(--text-md); color: var(--color-ink); white-space: nowrap; cursor: pointer; }
+.wahl__liste li[data-an] { background: var(--color-line); }
+.wahl__liste li[aria-selected='true'] { font-weight: 600; color: var(--color-accent); }
+.wahl__liste li[aria-selected='true']::after { content: ''; position: absolute; right: 0.95rem; top: 50%; width: 0.8rem; height: 0.42rem; margin-top: -0.38rem; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.wahl--feld .wahl__knopf { width: 100%; min-height: 3rem; padding: 0 1rem 0 0.85rem; border: 1px solid var(--color-line-2); border-radius: var(--radius); background: var(--color-bg); font-size: 1rem; font-weight: 400; }
+.wahl--feld .wahl__knopf[aria-expanded='true'] { border-color: var(--color-ink); }
+.wahl--feld .wahl__liste { left: 0; right: 0; }
+.fuer { position: relative; }
+.fuer .wahl { position: static; }
+.fuer .wahl__liste { left: 0; min-width: min(17rem, 100%); }
 .pos[data-drin] .pos__kopf { cursor: default; }
 .pos[data-drin] .pos__name, .pos[data-drin] .pos__preis { color: var(--color-muted); font-weight: 400; }
 .pos[data-drin] input { opacity: 0.45; cursor: default; }
@@ -218,7 +221,6 @@ a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color
 .fall dd { margin: 0; }
 .fall__fuss { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-top: var(--space-xs); }
 .fall__preis { font: 500 var(--text-md) var(--font-mono); color: var(--color-accent); white-space: nowrap; }
-.fall .btn { min-height: 2.75rem; font-size: var(--text-sm); padding: 0 0.9rem; }
 .faq { display: grid; max-width: 46rem; }
 .faq details { border-top: 1px solid var(--color-line); }
 .faq details:last-child { border-bottom: 1px solid var(--color-line); }
@@ -233,7 +235,7 @@ a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color
 .kontakt__tel { font: 500 var(--text-xl) var(--font-mono); text-decoration: none; white-space: nowrap; }
 
 /* Fuß */
-.fuss { padding: var(--space-xl) var(--gutter) var(--space-lg); border-top: 1px solid var(--color-line); display: grid; gap: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+.fuss { padding: var(--space-xl) var(--gutter) var(--space-lg); display: grid; gap: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
 .fuss__marke { font-family: var(--font-display); font-stretch: 125%; font-weight: 750; font-size: clamp(1.9rem, 1.2rem + 4vw, 3.4rem); line-height: 1; color: var(--color-ink); overflow-wrap: anywhere; }
 /* Serviceheft-Seite: Kontakt als Heftseite mit Stempel (Scheckheft = lückenlose Wartungshistorie) */
 .heft { position: relative; display: grid; gap: var(--space-md); padding: var(--space-md) var(--space-md) var(--space-sm) calc(var(--space-md) + 0.9rem); border: 1px solid var(--color-line-2); border-radius: 6px; background: var(--color-bg-2); }
@@ -244,8 +246,8 @@ a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color
 .heft__stempel { flex: none; width: 4.75rem; height: 4.75rem; color: var(--color-accent); transform: rotate(-11deg); opacity: 0.92; }
 .heft__kreis { fill: currentColor; font-family: var(--font-mono); font-weight: 500; }
 .heft__demo { fill: currentColor; font-family: var(--font-display); font-stretch: 125%; font-weight: 750; letter-spacing: 0.06em; }
-.heft__zeilen { display: grid; margin: 0; }
-.heft__zeilen > div { display: grid; gap: 0.15rem; padding: var(--space-smd) 0; border-top: 1px dashed var(--color-line-2); }
+.heft__zeilen { display: grid; gap: var(--space-lg); margin: 0 0 var(--space-sm); } /* Gruppen durch Abstand, die Heftseite hat schon einen Rahmen */
+.heft__zeilen > div { display: grid; gap: 0.15rem; }
 .heft__zeilen dt { font: 500 var(--text-xs) var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); }
 .heft__zeilen dd { margin: 0; color: var(--color-ink); overflow-wrap: anywhere; }
 .heft__zeilen dd a { color: var(--color-ink); }
@@ -258,7 +260,7 @@ a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color
 
 /* Leiste unten: ein Knopf mit der Summe. Erscheint mit der ersten Leistung, geht am Formular weg */
 .leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: var(--space-sm) var(--gutter); padding-bottom: max(var(--space-sm), env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--color-bg) 62%, oklch(17% 0.004 80 / 0)); transform: translateY(110%); visibility: hidden; transition: transform 260ms var(--ease-out), visibility 260ms; }
-html[data-wahl-da]:not([data-beim-formular], [data-am-anfang]) .leiste { transform: none; visibility: visible; }
+html[data-wahl-da]:not([data-beim-formular], [data-auswahl-offen]) .leiste { transform: none; visibility: visible; }
 .leiste .btn { width: 100%; min-height: 3.25rem; padding: 0 1rem; justify-content: space-between; box-shadow: 0 6px 24px oklch(8% 0.004 80 / 0.6); }
 .leiste__wahl { display: grid; text-align: left; line-height: 1.15; }
 .leiste__wahl small { font-size: 0.75rem; font-weight: 500; }
@@ -284,7 +286,6 @@ html[data-wahl-da] .blatt__fuss { padding-bottom: calc(var(--leiste-h) + var(--s
 @media (min-width: 48rem) and (max-width: 61.99rem) and (min-height: 34.01rem) {
   :root { --szene-h: min(42svh, 62vw); --zonen-h: 7.25rem; }
   .blatt, .held { max-width: none; }
-  .held__cta { justify-self: start; min-width: 18rem; }
   .zonen__reihe { flex-wrap: wrap; overflow: visible; }
   .leiste .btn { width: 28rem; max-width: 100%; margin-inline: auto; display: flex; }
 }
@@ -298,17 +299,13 @@ html[data-wahl-da] .blatt__fuss { padding-bottom: calc(var(--leiste-h) + var(--s
   .kopf__ruf { display: none; }
   .kopf__nr { display: inline; }
   .buehne { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  .szene { grid-column: 1; grid-row: 1 / span 3; align-self: start; border-right: 1px solid var(--color-line); }
-  .held { grid-column: 2; min-height: 50svh; }
-  .held--titel { grid-row: 1; align-content: end; padding-block: 5rem var(--space-md); }
-  .held--weiter { grid-row: 2; align-content: start; padding-block: var(--space-md) var(--space-xl); }
-  .held--weiter .held__nutzen { order: -1; }
-  .held__cta { justify-self: start; }
-  .blatt { grid-column: 2; grid-row: 3; padding-top: var(--space-xl); scroll-margin-top: 0; }
-  #modell { scroll-margin-top: 4rem; }
+  .szene { grid-column: 1; grid-row: 1 / span 2; align-self: start; border-right: 1px solid var(--color-line); }
+  .held { grid-column: 2; }
+  .held--titel { grid-row: 1; padding-block: 5.5rem var(--space-md); }
+  .blatt { grid-column: 2; grid-row: 2; padding-top: var(--space-md); scroll-margin-top: 0; }
   .zonen { top: 0; }
   .zone { scroll-margin-top: var(--zonen-h); }
-  .szene__text { bottom: calc(var(--leiste-h) + var(--space-md) + 1rem); }
+  .szene__schema { bottom: calc(var(--leiste-h) + 1.75rem); }
   .zonen__reihe { flex-wrap: wrap; overflow: visible; }
   .kontakt { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .leiste { left: var(--gutter); right: auto; bottom: var(--space-md); width: min(25rem, 40vw); padding: 0; background: none; transform: translateY(calc(100% + 2rem)); }
@@ -326,9 +323,7 @@ html[data-wahl-da] .blatt__fuss { padding-bottom: calc(var(--leiste-h) + var(--s
   .held--titel { padding-top: 3.5rem; }
   .zonen__reihe { flex-wrap: nowrap; overflow-x: auto; }
   .blatt { padding-top: var(--space-lg); }
-  .held { gap: var(--space-sm); }
   h1 { font-size: 1.45rem; font-stretch: 112%; }
-  .held__nutzen { font-size: var(--text-sm); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -339,3 +334,4 @@ html[data-wahl-da] .blatt__fuss { padding-bottom: calc(var(--leiste-h) + var(--s
 @media (max-width: 47.99rem) {
   dd > a[href^="tel:"], dd > a[href^="mailto:"], .kontakt__tel, .recht p > a:only-child { display: inline-flex; align-items: center; min-height: 2.75rem; }
 }
+@media (max-width: 47.99rem) { .heft dd > a { margin-block: -0.6rem; } } /* Fingerfläche ohne größeren Zeilenabstand */

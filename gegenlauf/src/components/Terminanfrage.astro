@@ -19,10 +19,12 @@ const id = 'termin';
     <fieldset class="ta__gruppe">
       <legend>Fahrzeug</legend>
       <div class="ta__feld">
-        <label for="f-modell">Modell</label>
-        <select id="f-modell" name="modell" autocomplete="off">
+        <label for="f-modell" id="l-modell">Modell</label>
+        <div class="wahl wahl--feld" data-label="l-modell">
+        <select id="f-modell" name="modell" data-modell autocomplete="off">
           {preise.modelle.map((m) => <option value={m.id} selected={m.id === preise.standardModell}>{m.label}</option>)}
         </select>
+        </div>
         <p class="entfaellt" data-entfaellt aria-live="polite" hidden></p>
       </div>
       <div class="ta__zwei">

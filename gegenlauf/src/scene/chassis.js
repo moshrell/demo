@@ -101,7 +101,7 @@ export function buildChassis(dims, motor, fahrwerk) {
   // Имя меша в motor.glb = <узел>_<материал>; начало координат модели = ось коленвала.
   const MOTOR = {
     motor_block: [0, 0, 0], ventildeckel_l: [-0.07, 0, 0], ventildeckel_r: [0.07, 0, 0], zuendkerzen_l: [-0.13, 0, 0], zuendkerzen_r: [0.13, 0, 0],
-    ansaugung: [0, 0, 0], luftfilter: [0, 0, 0], ladeluftkuehler: [0, 0, 0], turbolader: [0, 0, 0], oelfilter: [0, 0.10, 0], oelwanne: [0, -0.05, 0], ims: [0, 0, 0],
+    ansaugung: [0, 0, 0], luftfilter: [0, 0, 0], ladeluftkuehler: [0, 0, 0], turbolader: [0, 0, 0], oelfilter: [0, 0.10, 0], oelwanne: [0, -0.09, 0], ims: [0, 0, 0],
   };
   for (const [id, explode] of Object.entries(MOTOR)) P(id, 'motor', explode, {inside: id === 'ims'});
   P('kruemmer', 'abgas', [0, 0, 0]);

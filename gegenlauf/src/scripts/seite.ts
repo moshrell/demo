@@ -1,5 +1,6 @@
 // Логика страницы: модель → цены → Summe → заявка; чипы зон ↔ сцена; ленивая загрузка 3D; запасной режим кадрами.
 // Без этого скрипта страница остаётся рабочей: цены для 986/987, таблица, форма как обычный HTML.
+import {auswahl} from './auswahl';
 type Stage = Awaited<ReturnType<typeof import('../scene/stage.js')['createStage']>>;
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
@@ -28,6 +29,8 @@ const szene = $('#szene')!;
 const cfg = JSON.parse(szene.dataset.config!);
 const form = $<HTMLFormElement>('#termin')!;
 const modellSel = $<HTMLSelectElement>('#f-modell')!;
+const modellSels = $$<HTMLSelectElement>('select[data-modell]');
+const zeigeWahl = modellSels.map((s) => auswahl(s));
 const posList = $$<HTMLLIElement>('.pos');
 const boxOf = (li: HTMLElement) => $<HTMLInputElement>('input[type=checkbox]', li)!;
 const zchips = $$<HTMLAnchorElement>('.zchip');
@@ -77,10 +80,8 @@ function abgleich() {
 
 function setModell(m: string, save = true) {
   modell = m; if (save) store.set('gl:modell', m);
-  modellSel.value = m;
+  modellSels.forEach((s) => { s.value = m; }); zeigeWahl.forEach((f) => f());
   $$<HTMLInputElement>('input[name=modell_chip]').forEach((r) => { r.checked = r.value === m; });
-  $('[data-fuer]')!.hidden = false;
-  $('[data-fuer-modell]')!.textContent = modellSel.selectedOptions[0].textContent;
   refresh();
 }
 
@@ -125,7 +126,7 @@ function refresh() {
 }
 
 $$<HTMLInputElement>('input[name=modell_chip]').forEach((r) => r.addEventListener('change', () => { if (r.checked) setModell(r.value); }));
-modellSel.addEventListener('change', () => setModell(modellSel.value));
+modellSels.forEach((s) => s.addEventListener('change', () => setModell(s.value)));
 
 // ───────── Zonen und Leistungen ↔ Szene ─────────
 let stage: Stage | null = null;
@@ -143,35 +144,33 @@ function setZone(z: string | null, scroll = false) {
   if (scroll && z) zurListe();
   focusScene();
 }
-// Neuer Bereich: die Liste beginnt immer bei der ersten Leistung, direkt unter der klebenden Leiste mit den Bereichen.
-// Nach oben ohne Fahrt (der Inhalt ist ohnehin neu), nach unten gleitend.
+// Neuer Bereich, während die Leiste schon klebt: die neue Liste beginnt bei der ersten Leistung, Auto und Leiste stehen dabei still.
+// Klebt sie noch nicht, bleibt die Seite, wo sie ist: ein Klick bewegt nie die Seite (Regel von Stepan, 22.12.2026).
 const zonenLeiste = $('.zonen')!;
 function zurListe() {
   const klebt = parseFloat(getComputedStyle(zonenLeiste).top) || 0;
   const y = Math.round($('[data-fuer]')!.getBoundingClientRect().top + scrollY - klebt - zonenLeiste.offsetHeight);
-  if (Math.abs(y - scrollY) < 2) return;
-  scrollTo({top: y, behavior: reduced || y < scrollY ? 'instant' : 'smooth'});
+  if (y < scrollY - 1) scrollTo({top: y, behavior: 'instant'});
 }
 // Показанный узел из другой Baureihe (серии), чем машина в кадре: честная строка у сцены.
-const schema = $('[data-schema]')!, schemaText = schema.textContent!;
-function baureihe(li: HTMLElement | null) { schema.textContent = li?.dataset.baureihe || schemaText; }
-let fall: {teile: string[]; li: HTMLElement | null} | null = null; // gezeigter Auftrag «Aus der Werkstatt»
+const schema = $('[data-schema]')!;
+function baureihe(li: HTMLElement | null) { const t = li?.dataset.baureihe; schema.hidden = !t; if (t) schema.textContent = t; }
 function focusScene(scanNow = false) {
   const z = aktivZone;
-  let teile: string[] | null = fall?.teile ?? null, scan = false;
+  let teile: string[] | null = null, scan = false;
   if (letzte && boxOf(letzte).checked && !letzte.hidden && letzte.dataset.zone === z) {
     teile = JSON.parse(letzte.dataset.teile!); if (!teile!.length) teile = null;
     scan = !!letzte.dataset.scan && scanNow;
   }
-  baureihe(fall ? fall.li : teile ? letzte : null);
+  baureihe(teile ? letzte : null);
   const zone3d = z && z !== 'ganz' ? z : null;
   if (stage) { if (roentgen) stage.setFocus({zone: zone3d, teile, scan: scan || (z === 'ganz' && scanNow)}); }
   else kader(zone3d);
 }
-zchips.forEach((c) => c.addEventListener('click', (e) => { e.preventDefault(); letzte = fall = null; const z = c.dataset.zone!; setZone(z, true); if (z === 'ganz') focusScene(true); }));
+zchips.forEach((c) => c.addEventListener('click', (e) => { e.preventDefault(); letzte = null; roentgenAn(); const z = c.dataset.zone!; setZone(z, true); if (z === 'ganz') focusScene(true); }));
 for (const li of posList) boxOf(li).addEventListener('change', () => {
   const on = boxOf(li).checked;
-  letzte = on ? li : null; fall = null;
+  letzte = on ? li : null; roentgenAn();
   if (on && aktivZone !== li.dataset.zone) setZone(li.dataset.zone!); else focusScene(on);
   if (on && li.dataset.scan) focusScene(true);
   // klappt darüber eine enthaltene Leistung zu, bleibt die angetippte Zeile trotzdem unter dem Finger
@@ -180,22 +179,17 @@ for (const li of posList) boxOf(li).addEventListener('change', () => {
   const weg = li.getBoundingClientRect().top - vorher;
   if (Math.abs(weg) > 1) scrollBy({top: weg, behavior: 'instant'});
 });
-// «Aus der Werkstatt»: случай показывает узел на машине
-$$<HTMLAnchorElement>('[data-zeige-zone]').forEach((a) => a.addEventListener('click', (e) => {
-  e.preventDefault(); letzte = null;
-  fall = {teile: JSON.parse(a.dataset.zeigeTeile!), li: posList.find((li) => li.dataset.baureihe && li.dataset.teile === a.dataset.zeigeTeile) ?? null};
-  setZone(a.dataset.zeigeZone!, true);
-}));
-
 // ───────── Скролл → прогресс «рентгена» (родной скролл, без перехвата) ─────────
 const blatt = $('#service')!, buehne = $('#buehne')!, kontakt = $('#kontakt')!;
 let roentgen = false, ticking = false;
+let benutzt = false; // sobald ein Bereich oder eine Leistung angetippt ist, bleibt das Auto offen, auch ganz oben auf der Seite
+function roentgenAn() { if (!benutzt) { benutzt = true; onScroll(); } }
 function progress() {
   const vh = innerHeight, sr = szene.getBoundingClientRect(), br = blatt.getBoundingClientRect(), wr = buehne.getBoundingClientRect();
   const twoCol = sr.height > vh * 0.8;
   const stuckBottom = twoCol ? vh * 0.32 : sr.height;
-  const docTop = br.top + scrollY, s1 = Math.max(60, docTop - stuckBottom - 24), s0 = s1 * 0.12;
-  const tIn = (scrollY - s0) / (s1 - s0);
+  const docTop = br.top + scrollY, s1 = Math.max(160, docTop - stuckBottom - 24), s0 = s1 * 0.12;
+  const tIn = benutzt ? 1 : (scrollY - s0) / (s1 - s0);
   const tOut = (wr.bottom - (twoCol ? vh * 0.75 : sr.height) - 16) / (vh * 0.28);
   return Math.max(0, Math.min(1, tIn, tOut));
 }
@@ -204,9 +198,7 @@ function onScroll() {
   const t = progress();
   document.documentElement.toggleAttribute('data-nach-buehne', buehne.getBoundingClientRect().bottom < innerHeight * 0.55);
   document.documentElement.toggleAttribute('data-beim-formular', kontakt.getBoundingClientRect().top < innerHeight * 0.7); // dort hat das Formular seinen eigenen Knopf
-  // solange der Knopf auf dem ersten Bildschirm zu sehen ist, kommt unten kein zweiter dazu
-  const sr = szene.getBoundingClientRect(), cta = $('[data-cta]')!.getBoundingClientRect();
-  document.documentElement.toggleAttribute('data-am-anfang', cta.bottom > (sr.height > innerHeight * 0.8 ? 0 : sr.bottom));
+  szene.toggleAttribute('data-frei', szene.getBoundingClientRect().top > 1); // noch nicht oben angeklebt: Kante bleibt weich
   stage?.setScroll(t);
   const r = t > 0.6;
   if (r !== roentgen) { roentgen = r; szene.dataset.roentgen = r ? '1' : '0'; if (!stage) kader(aktivZone && aktivZone !== 'ganz' ? aktivZone : null); else if (r) focusScene(); else stage.setFocus({}); }
@@ -338,7 +330,7 @@ form.addEventListener('submit', (e) => {
   form.hidden = true; fertig.hidden = false; fertig.focus();
   leeren(); store.del(KEY); // Auswahl ist verschickt: Leiste und Häkchen gehen mit
 });
-function leeren() { ruht.clear(); posList.forEach((li) => (boxOf(li).checked = false)); letzte = fall = null; refresh(); focusScene(); }
+function leeren() { ruht.clear(); posList.forEach((li) => (boxOf(li).checked = false)); letzte = null; refresh(); focusScene(); }
 $('[data-neu]')!.addEventListener('click', () => {
   form.reset(); leeren();
   fertig.hidden = true; form.hidden = false; setModell(modell);
@@ -354,4 +346,3 @@ const fotoText = () => { if (fotoName) fotoName.textContent = fotoIn?.files?.[0]
 fotoIn?.addEventListener('change', fotoText); form.addEventListener('reset', () => setTimeout(fotoText, 0));
 setZone(store.get<string | null>('gl:zone', null) ?? 'motor');
 onScroll();
-$('[data-zum-modell]')!.addEventListener('click', (e) => { e.preventDefault(); $('#service')!.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); });

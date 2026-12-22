@@ -29,7 +29,7 @@ const imBrowser = () => {
   const name = (e) => `${e.tagName.toLowerCase()}${e.classList[0] ? '.' + e.classList[0] : ''}`;
   const sichtbar = (e) => { for (let x = e; x && x !== document.documentElement; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity < 0.5) return false; } return true; };
   const fest = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'sticky' || p === 'fixed') return x; } return null; };
-  const deckt = (e) => { const c = getComputedStyle(e); if (+c.opacity < 0.5) return false; if (/^(IMG|CANVAS|VIDEO|IFRAME)$/.test(e.tagName)) return true; const m = c.backgroundColor.match(/[\d.]+/g) || []; return (m.length === 4 ? +m[3] : m.length === 3 ? 1 : 0) > 0.6; };
+  const deckt = (e) => { if (!sichtbar(e)) return false; const c = getComputedStyle(e); /* auch unsichtbare Eltern: ausgeblendete Karte deckt nichts zu */ if (/^(IMG|CANVAS|VIDEO|IFRAME)$/.test(e.tagName)) return true; const m = c.backgroundColor.match(/[\d.]+/g) || []; return (m.length === 4 ? +m[3] : m.length === 3 ? 1 : 0) > 0.6; };
   window.__weg = {
     naht() {
       const out = [];

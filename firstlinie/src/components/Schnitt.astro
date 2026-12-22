@@ -12,7 +12,7 @@ import site from '../data/site.json';
 import regen from '../data/regen.json';
 import { N, ranges } from '../scripts/schnitt-daten';
 const base = import.meta.env.BASE_URL;
-// film: vor dem Schichtaufbau läuft einmal der Film «Abriss» (_blender/dachfilm). Sein letztes Bild = erstes Bild der Schichten.
+// film: vor dem Schichtaufbau läuft einmal der Film «Sturm» (_blender/dachfilm). Sein letztes Bild = erstes Bild der Schichten.
 const { film = false } = Astro.props as { film?: boolean };
 const layers = preise.schichten.map((s) => ({ ...s, f: ranges[s.k] }));
 // Texte über dem Dach: 7 Schichten, danach die drei Phasen des Regentests. Alle liegen übereinander, damit nichts springt.
@@ -28,7 +28,8 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   <div class="stick">
     {film && (
       <div class="film" data-film aria-hidden="true">
-        <video muted playsinline autoplay preload="auto" disablepictureinpicture width="900" height="1600" poster={`${base}film/abriss.webp`} ><source src={`${base}film/abriss.mp4`} type="video/mp4" media="(orientation: portrait)" /></video>
+        <picture><source srcset={`${base}film/sturm_tel.webp`} media="(orientation: portrait)" /><img src={`${base}film/sturm_pc.webp`} alt="" /></picture>
+        <video muted playsinline autoplay preload="auto" disablepictureinpicture ><source src={`${base}film/sturm_tel.mp4`} type="video/mp4" media="(orientation: portrait)" /><source src={`${base}film/sturm_pc.mp4`} type="video/mp4" media="(orientation: landscape)" /></video>
       </div>
     )}
     <div class="kopfz">
@@ -144,17 +145,17 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
 
   /* Film: füllt den ganzen ersten Bildschirm und schrumpft beim Ausblenden genau auf die Lage der Schichtbilder (Skript) */
   .film { position: absolute; inset: 0; overflow: hidden; z-index: 0; background: var(--paper); transition: opacity .25s; }
-  .film video { position: absolute; left: 0; top: 0; height: auto; max-width: none; transform-origin: 50% 50%; will-change: transform; }
-  .film::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(18, 30, 48, .72), rgba(18, 30, 48, .5) 17%, transparent 36%, transparent 68%, rgba(18, 24, 20, .45)); transition: opacity .7s; }
+  .film video, .film img { position: absolute; left: 0; top: 0; height: auto; max-width: none; will-change: transform; }
+  .film::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(20, 28, 52, .56), rgba(20, 28, 52, .4) 17%, transparent 38%, transparent 68%, rgba(18, 24, 20, .45)); transition: opacity .7s; }
   .film.weg { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s linear .25s; }
   .mitfilm .kopfz, .mitfilm .text, .mitfilm .bild { position: relative; z-index: 1; }
   .mitfilm .plan { display: none; }
   .film:not(.weg) ~ .bild .mat { visibility: hidden; }
   .mitfilm h1 { transition: color .7s, opacity .3s, transform .3s, visibility 0s; }
   .mitfilm .lead, .mitfilm .vertrauen, .mitfilm .hinweis { transition: opacity .5s; }
-  @media (orientation: portrait) { .film-an h1 { color: #fff; } }
-  @media (orientation: landscape) { .film { display: none; } .film:not(.weg) ~ .bild .mat { visibility: visible; } } /* Querformat: eigener Film 16:9 fehlt noch */
-  @media (orientation: portrait) { .film-an .lead, .film-an .vertrauen, .film-an .hinweis { opacity: 0; } }
+  .film-an h1 { color: #fff; }
+  @media (orientation: landscape) { .film::after { background: linear-gradient(90deg, transparent 42%, rgba(18, 28, 46, .66) 68%, rgba(18, 28, 46, .78)); } }
+  .film-an .lead, .film-an .vertrauen, .film-an .hinweis { opacity: 0; }
   .film-an .btn--ghost { background: var(--paper); box-shadow: none; }
   .mitfilm:not(.film-an) .film::after { opacity: 0; }
   /* Video rundet Farben etwas anders als CSS: weiche Ränder statt eines sichtbaren Rechtecks */
@@ -401,20 +402,28 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     }
     rbtn.addEventListener('click', () => { load(N - 1); regenStart(); });
 
-    // ---------- Film «Abriss»: läuft einmal beim Öffnen. Scrollen, reduzierte Bewegung oder kein Autoplay → sofort die Sparren.
+    // ---------- Film «Sturm»: läuft einmal beim Öffnen. Scrollen, reduzierte Bewegung oder kein Autoplay → sofort die Sparren.
     if (filmBox) {
       const v = filmBox.querySelector('video')!;
-      const AUS = 5.9, ENDE = 6.75; // Sekunden: Ränder sind Papier, ab hier rückt der Film auf seinen Platz; danach steht das Schlussbild
+      const bilder = [v, filmBox.querySelector('img')!]; // Standbild liegt unter dem Video, bis das erste Bild da ist
+      const AUS = 3.8, ENDE = 4.5; // Sekunden: Ränder sind Papier, ab hier rückt der Film auf seinen Platz; danach steht das Schlussbild
+      const quer = matchMedia('(orientation: landscape)');
+      // Breite des Films im Verhältnis zu den Schichtbildern, Seitenverhältnis, Dachmitte im Film (wie BR, MX in _blender/dachfilm)
+      const [FB, FV, MX] = quer.matches ? [2400 / 1300, 9 / 16, 0.29] : [1, 16 / 9, 0.5];
+      for (const el of bilder) el.style.transformOrigin = `${MX * 100}% 50%`;
       let fertig = false, raf = 0;
       const lage = () => {
         const b = box.getBoundingClientRect(), s = filmBox.getBoundingClientRect();
-        const w = Math.min(b.width, (b.height * set.w) / set.h), h = (w * 16) / 9;      // Lage der Schichtbilder
+        const w = Math.min(b.width, (b.height * set.w) / set.h) * FB, h = w * FV;      // Lage der Schichtbilder
         const cx = b.left - s.left + b.width / 2, cy = parseFloat(getComputedStyle(cv).top) + b.top - s.top + cv.clientHeight / 2;
-        v.style.width = `${w}px`; v.style.left = `${cx - w / 2}px`; v.style.top = `${cy - h / 2}px`;
-        const deckt = Math.max((2 * Math.max(cx, s.width - cx)) / w, (2 * Math.max(cy, s.height - cy)) / h); // deckt den Bildschirm
+        const deckt = Math.max(cx / (w * MX), (s.width - cx) / (w * (1 - MX)), (2 * Math.max(cy, s.height - cy)) / h); // deckt den Bildschirm
         const p = Math.min(1, Math.max(0, (v.currentTime - AUS) / (ENDE - AUS))), e = p * p * p * (p * (6 * p - 15) + 10);
-        v.style.transform = `scale(${deckt + (1 - deckt) * e})`;
-        if (v.currentTime > AUS) sec.classList.remove('film-an');
+        for (const el of bilder) {
+          el.style.width = `${w}px`; el.style.left = `${cx - w * MX}px`; el.style.top = `${cy - h / 2}px`;
+          el.style.transform = `scale(${deckt + (1 - deckt) * e})`;
+        }
+        if (v.currentTime > 0.05) bilder[1].style.visibility = 'hidden';
+        if (v.currentTime > AUS + 0.15) sec.classList.remove('film-an');
       };
       const schluss = () => {
         if (fertig) return; fertig = true; cancelAnimationFrame(raf);
@@ -423,9 +432,8 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       };
       const beimScrollen = () => { if (scrollY > 24) schluss(); };
       const lauf = () => { if (fertig) return; lage(); raf = requestAnimationFrame(lauf); };
-      const quer = matchMedia('(orientation: landscape)');
       quer.addEventListener('change', schluss);
-      if (ruhig || quer.matches || scrollY > 24) schluss();
+      if (ruhig || scrollY > 24) schluss();
       else {
         lauf();
         v.addEventListener('ended', schluss); v.addEventListener('error', schluss);

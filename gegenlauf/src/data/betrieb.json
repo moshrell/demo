@@ -41,7 +41,7 @@
   "rueckruf": "innerhalb eines Werktags",
   "markenhinweis": "Freie Werkstatt. Keine Porsche-Vertragswerkstatt, keine Verbindung zur Dr. Ing. h.c. F. Porsche AG.",
   "hero": {
-    "titel": "Freie Porsche-Werkstatt in Hannover. Festpreise vorab.",
+    "titel": "Freie Porsche-Werkstatt in Hannover. Erst der Preis, dann die Arbeit.",
     "nutzen": "Wartung, Bremsen und Kupplung für 911, Boxster und Cayman. Sie sehen am Fahrzeug, wo wir arbeiten und was es kostet, bevor Sie anrufen.",
     "cta": "Preis berechnen",
     "anruf": "Anrufen"
@@ -70,8 +70,8 @@
       "text": "Sie entscheiden: Originalteil oder das baugleiche Teil des Zulieferers, der es auch ans Band liefert. Auf der Rechnung steht, was verbaut wurde. Öl stellen wir, weil wir für das Material einstehen."
     },
     {
-      "titel": "Der Preis steht, bevor das Auto auf der Bühne ist",
-      "text": "Für Wartung und typische Reparaturen nennen wir einen Festpreis je Modell. Finden wir bei der Annahme mehr, rufen wir an und Sie entscheiden. Ohne Ihr Ja wird nichts zusätzlich gemacht."
+      "titel": "Der Preis steht, bevor wir anfangen",
+      "text": "Für Wartung und typische Reparaturen sehen Sie hier den Ab-Preis für Ihr Modell. Den genauen Preis nennen wir nach der Annahme, bevor wir anfangen. Finden wir später mehr, rufen wir an und Sie entscheiden. Ohne Ihr Ja wird nichts zusätzlich gemacht."
     }
   ],
   "ablauf": [
@@ -80,8 +80,8 @@
       "text": "Modell, Baujahr, Kilometerstand und gewünschte Arbeiten, online oder am Telefon."
     },
     {
-      "titel": "Rückruf mit Festpreis",
-      "text": "Ein Meister ruft innerhalb eines Werktags zurück, klärt Rückfragen und nennt den Preis."
+      "titel": "Rückruf vom Meister",
+      "text": "Ein Meister ruft innerhalb eines Werktags zurück, klärt Rückfragen und nennt den voraussichtlichen Preis."
     },
     {
       "titel": "Termin",
@@ -148,7 +148,7 @@
     },
     {
       "q": "Holen Sie das Fahrzeug ab?",
-      "a": "Ja, im Raum Hannover auf Wunsch mit Hol- und Bringservice. Kreuzen Sie es in der Anfrage an, den Preis nennen wir beim Rückruf zusammen mit dem Festpreis."
+      "a": "Ja, im Raum Hannover auf Wunsch mit Hol- und Bringservice. Kreuzen Sie es in der Anfrage an, den Preis dafür nennen wir beim Rückruf."
     },
     {
       "q": "Wie lange dauert eine Wartung?",

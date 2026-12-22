@@ -15,7 +15,7 @@ const foto = (name: string) => fs.existsSync(`public/img/${name}`);
 const hours = site.hours.map((h) => `${h.label} ${h.open}–${h.close} Uhr`).join(', ');
 const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, motorUrl: base + 'models/motor.glb', fahrwerkUrl: base + 'models/fahrwerk.glb', dims: car.masse, kader: base + 'img/szene/', rueckruf: site.rueckruf };
 ---
-<Base title={`${site.name} · Freie Porsche-Werkstatt in Hannover`} description="Freie Werkstatt für Porsche 911, Boxster und Cayman in Hannover: Wartung nach Herstellervorgabe zu Festpreisen, Preis je Modell online berechnen, Termin anfragen." faq={site.faq} image="img/szene/og.jpg">
+<Base title={`${site.name} · Freie Porsche-Werkstatt in Hannover`} description="Freie Werkstatt für Porsche 911, Boxster und Cayman in Hannover: Wartung nach Herstellervorgabe, Ab-Preis je Modell online berechnen, Termin anfragen." faq={site.faq} image="img/szene/og.jpg">
   <link slot="head" rel="preload" as="image" href={`${base}img/szene/poster.webp`} fetchpriority="high" />
   <a class="skip" href="#service">Zu den Preisen</a>
   <header class="kopf">
@@ -110,7 +110,7 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
           <p>Alle Preise sind ab-Preise in Euro, {preise.mwst} Der genaue Preis steht nach der Fahrzeugannahme fest. Beispielpreise dieser Demo-Seite.</p>
         </div>
         <div class="blatt__ende">
-          <p>Auswahl fertig? Ein Meister ruft mit dem Festpreis zurück.</p>
+          <p>Auswahl fertig? Ein Meister ruft Sie zurück.</p>
           <a class="btn btn--amber" href="#termin" data-zum-termin>Termin anfragen</a>
         </div>
       </section>

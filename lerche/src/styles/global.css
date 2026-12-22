@@ -27,11 +27,11 @@
 html { background: var(--night); -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); font: 400 16px/1.58 var(--sans); overflow-x: clip; }
 img, svg { max-width: 100%; display: block; }
-a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a { -webkit-tap-highlight-color: transparent; color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 h1, h2, h3, p, dl, dd, ol, ul, figure, fieldset { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
 fieldset { border: 0; min-width: 0; }
-button, input { font: inherit; color: inherit; }
+button, input { -webkit-tap-highlight-color: transparent; font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 h1, h2 { font-family: var(--serif); font-weight: 340; font-variation-settings: 'opsz' 60; letter-spacing: -0.022em; text-wrap: balance; }
 h1 { font-size: clamp(2.4rem, min(11vw, 17svh), 5.6rem); line-height: 0.96; }
@@ -66,7 +66,7 @@ h3 { font: 400 1.36rem/1.2 var(--serif); color: var(--ink); }
 /* бирка: главный призыв к действию */
 .tag { position: relative; display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px 0 44px; background: var(--ink); color: var(--night); border: 0; cursor: pointer; text-decoration: none; font: 700 0.76rem/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; clip-path: polygon(15px 0, 100% 0, 100% 100%, 15px 100%, 0 50%); transition: background-color 0.2s; }
 .tag::before { content: ''; position: absolute; left: 19px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--night); box-shadow: 0 0 0 2px var(--dawn); }
-.tag:hover { background: var(--dawn); }
+@media (hover: hover) { .tag:hover { background: var(--dawn); } }
 .tag:focus-visible { outline: none; background: var(--dawn); }
 .tag--small { min-height: 36px; padding: 0 14px 0 32px; font-size: 0.68rem; clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 50%); }
 .tag--small::before { left: 14px; width: 7px; height: 7px; margin-top: -3.5px; }
@@ -96,6 +96,14 @@ h3 { font: 400 1.36rem/1.2 var(--serif); color: var(--ink); }
 /* ── подъём ── */
 main { position: relative; z-index: 2; }
 .ascent { position: relative; height: 1000svh; }
+.ascent--film { height: 1350svh; }
+/* Film «Aufstieg» im Hochformat: Standbild → Vorspann-Video → Einzelbilder unter dem Finger, alle deckungsgleich */
+.kino { position: fixed; inset: 0 0 auto 0; height: 100lvh; z-index: 0; overflow: hidden; background: #0b0d18; display: none; }
+.kino__bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kino video { transition: opacity 0.25s; }
+.kino video.weg { opacity: 0; }
+@media (orientation: portrait) { .kino { display: block; } }
+.kino-an .sky { display: none; }
 .station { position: absolute; left: 0; right: 0; height: 100svh; top: calc(var(--i) / 6 * (100% - 100svh)); display: flex; flex-direction: column; justify-content: flex-end; padding: 96px calc(var(--tape) + 14px) 84px var(--gutter); }
 .js .station { position: fixed; top: 0; height: 100svh; visibility: hidden; pointer-events: none; }
 .js .station__in { pointer-events: auto; }
@@ -107,6 +115,9 @@ main { position: relative; z-index: 2; }
 .station__in::before { content: ''; position: absolute; z-index: -1; inset: -90px -100vw -40svh; background: linear-gradient(rgba(4, 7, 16, 0), rgba(4, 7, 16, 0.6) 120px, rgba(4, 7, 16, 0.78)); pointer-events: none; }
 .station--float .station__in::before { inset: -40svh -100vw -110px; background: linear-gradient(rgba(4, 7, 16, 0.5), rgba(4, 7, 16, 0.35) 60%, rgba(4, 7, 16, 0)); }
 .station--float { justify-content: flex-start; padding-top: 104px; }
+/* Film: beim Frühstück steht der Text über dem Tisch, nicht auf ihm */
+.kino-an .station:nth-child(3) { justify-content: flex-start; padding-top: 84px; }
+.kino-an .station:nth-child(3) .station__in::before { inset: -84px -100vw -100px; background: linear-gradient(rgba(4, 7, 16, 0.5), rgba(4, 7, 16, 0.5) 72%, rgba(4, 7, 16, 0)); }
 .way { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 14px; font: 400 0.86rem/1.4 var(--mono); letter-spacing: 0.02em; }
 .way span:first-child { color: var(--dawn); }
 .way i { flex: 0 0 16px; height: 1px; background: var(--dawn); }

@@ -1,5 +1,6 @@
 // Прокрутка → высота. От высоты зависят сцена, лента альтиметра, приборы и видимость станций.
-import { APEX, altAt, horizon, pressure, temperature, tplus } from './atmosphere';
+import film from '../data/film.json';
+import { APEX, altAt, altFilm, horizon, pressure, temperature, tplus } from './atmosphere';
 import { windowDates } from './windows';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -13,6 +14,8 @@ if (!location.hash) scrollTo(0, 0);
 const ascent = $('#ascent');
 const stations = [...document.querySelectorAll<HTMLElement>('.station')];
 const N = stations.length - 1;
+const kino = document.querySelector<HTMLElement>('#kino'); // Film-Fassung: Stationen liegen ungleichmäßig, Zeit statt Anteil
+const AT = kino ? film.at : stations.map((_, i) => i), ENDE = kino ? film.end : N;
 const scale = $('#tapeScale');
 const odoCols = [...document.querySelectorAll<HTMLElement>('.odo__strip')];
 const gTime = $('#gTime'), gTemp = $('#gTemp'), gPress = $('#gPress'), gHor = $('#gHor');
@@ -21,13 +24,13 @@ const PX_KM = 130; // пикселей ленты на километр
 document.querySelectorAll<HTMLElement>('.tape__km').forEach((e) => { e.style.bottom = `${Number(e.dataset.km) * PX_KM}px`; });
 scale.style.height = `${(APEX / 1000) * PX_KM}px`;
 
-let target = 0, alt = 0, p = 0, post = 0, yaw = 0, yawTo = 0;
+let target = 0, alt = 0, p = 0, post = 0, yaw = 0, yawTo = 0, zt = 0, postWeich = 0;
 
 function measure() {
   const r = ascent.getBoundingClientRect();
   const span = r.height - innerHeight;
   p = Math.min(1, Math.max(0, -r.top / span)); if (p > 0.9995) p = 1;
-  target = altAt(p);
+  target = kino ? altFilm(zt) : altAt(p);
   post = Math.min(1, Math.max(0, (-r.top - span) / (innerHeight * 0.7)));
 }
 
@@ -53,12 +56,12 @@ function paint() {
 
   // станции: видна та, чья высота сейчас в центре
   stations.forEach((s, i) => {
-    const d = Math.abs(p * N - i);
+    const d = Math.abs((kino ? zt : p * N) - AT[i]);
     let o = 1 - Math.min(1, Math.max(0, (d - 0.2) / 0.22));
-    if (i === N && p >= 1) o = Math.max(0, 1 - post * 3); // уходит раньше, чем первый лист доезжает до текста
+    if (i === N && p >= 0.999) o = Math.max(0, 1 - post * 3); // уходит раньше, чем первый лист доезжает до текста
     s.style.opacity = o.toFixed(3);
     s.style.visibility = o < 0.02 ? 'hidden' : 'visible';
-    if (!still) (s.firstElementChild as HTMLElement).style.transform = `translate3d(0, ${((i - p * N) * 120).toFixed(1)}px, 0)`;
+    if (!still) (s.firstElementChild as HTMLElement).style.transform = `translate3d(0, ${((AT[i] - (kino ? zt : p * N)) * 120).toFixed(1)}px, 0)`;
   });
   root.style.setProperty('--alt', (alt / APEX).toFixed(4));
   root.style.setProperty('--post', post.toFixed(3));
@@ -68,21 +71,33 @@ function paint() {
 let prev = performance.now();
 function tick(now: number) {
   const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+  const weich = still ? 1 : 1 - Math.exp(-dt * (kino ? 9 : 7));
+  if (kino) { zt += (p * ENDE - zt) * weich; if (Math.abs(p * ENDE - zt) < 0.002) zt = p * ENDE; }
   measure();
-  alt = still ? target : alt + (target - alt) * (1 - Math.exp(-dt * 7));
+  postWeich += (post - postWeich) * weich;
+  alt = kino ? target : alt + (target - alt) * weich;
   if (Math.abs(target - alt) < 0.5) alt = target;
   yaw += (yawTo - yaw) * (1 - Math.exp(-dt * 6));
   paint();
   requestAnimationFrame(tick);
 }
-measure(); alt = target; paint();
+measure(); zt = p * ENDE; measure(); alt = target; postWeich = post; paint();
 requestAnimationFrame(tick);
 
 // ── сцена ────────────────────────────────────────────────────────────────────
 const canvas = $('#sky') as unknown as HTMLCanvasElement;
-import('./scene').then(({ initScene }) => {
-  if (!initScene(canvas, () => ({ alt, yaw, post }), still)) { root.classList.add('no-gl'); canvas.dataset.live = '0'; }
-}).catch(() => { root.classList.add('no-gl'); canvas.dataset.live = '0'; });
+let live = false, laeuft = false;
+const hoch = matchMedia('(orientation: portrait)');
+function buehne() {
+  const f = !!kino && hoch.matches;
+  root.classList.toggle('kino-an', f);
+  if (f) { if (!laeuft) { laeuft = true; import('./kino').then(({ initKino }) => initKino(kino!, () => ({ T: zt, post: postWeich }), still)).catch((e) => console.error('[kino]', e)); } return; }
+  if (live) return; live = true;
+  import('./scene').then(({ initScene }) => {
+    if (!initScene(canvas, () => ({ alt, yaw, post }), still)) { root.classList.add('no-gl'); canvas.dataset.live = '0'; }
+  }).catch(() => { root.classList.add('no-gl'); canvas.dataset.live = '0'; });
+}
+buehne(); hoch.addEventListener('change', buehne);
 
 // на потолке: провести пальцем в сторону, чтобы осмотреться
 let dragX: number | null = null, dragY = 0, dragYaw = 0;
@@ -106,7 +121,7 @@ plan.addEventListener('click', (e) => {
   if (a.dataset.jump !== undefined) {
     e.preventDefault();
     const top = ascent.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + (Number(a.dataset.jump) / N) * (ascent.offsetHeight - innerHeight), behavior: still ? 'auto' : 'smooth' });
+    scrollTo({ top: top + (AT[Number(a.dataset.jump)] / ENDE) * (ascent.offsetHeight - innerHeight), behavior: still ? 'auto' : 'smooth' });
   }
 });
 

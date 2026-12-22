@@ -1,5 +1,6 @@
 // Стандартная атмосфера (ISA) и геометрия полёта: из них считаются приборы и свет сцены.
 import flight from '../data/flight.json';
+import film from '../data/film.json';
 
 export const APEX = flight.apex;
 export const CLIMB = 5; // м/с
@@ -48,6 +49,12 @@ export function altAt(p: number): number {
     }
   }
   return APEX;
+}
+
+/** То же для фильма: T в шагах 0…film.end, таблица снята с кривой ALT в _blender/lerche/film.py */
+export function altFilm(T: number): number {
+  const x = Math.min(film.n - 1, Math.max(0, T * film.fps)), i = Math.min(film.n - 2, Math.floor(x));
+  return film.alt[i] + (film.alt[i + 1] - film.alt[i]) * (x - i);
 }
 
 /** Плавная интерполяция значений, заданных по ключевым высотам станций */

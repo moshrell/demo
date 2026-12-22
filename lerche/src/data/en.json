@@ -81,7 +81,8 @@
     {
       "label": "Float",
       "title": "Float.",
-      "body": "Two hours at 25,000 metres. Drag sideways to look around."
+      "body": "Two hours at 25,000 metres. Drag sideways to look around.",
+      "bodyFilm": "Two hours at 25,000 metres. Below you the Earth curves, above you it is night."
     }
   ],
   "hours": {

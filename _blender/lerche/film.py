@@ -1,7 +1,7 @@
 """Der ganze Film «Aufstieg» für lerche, ein Prozess, Bild für Bild: himmel.c + Blender + Farbe → PNG.
 T = Zeit in «Schritten»: −1…0 spielt beim Öffnen von selbst (teil=auf), 0…8,3 führt der Finger (Stationen siehe STAT), bis 9 Blick in die Sterne (teil=film).
   python3 film.py teil=film out=/tmp/x w=216 h=384 spp=6 frames=0-304:12
-Vorher: python3 fetch_assets.py; gcc -O3 -march=native -ffast-math -fopenmp himmel.c -o /tmp/himmel -lm; pip install opencv-python-headless OpenEXR"""
+Vorher: python3 fetch_assets.py; python3 boden.py; gcc -O3 -march=native -ffast-math -fopenmp himmel.c -o /tmp/himmel -lm; pip install opencv-python-headless OpenEXR"""
 import math, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import bpy, cv2, numpy as np
@@ -96,15 +96,24 @@ REST = [o for o in FO if o not in LICHTER and not o.name.startswith('Nebel')]
 # Flugzeug mit Kondensstreifen, das bei 11 km unter dem Fenster durchzieht
 flug = bpy.data.objects.new('Flug', None); sc.collection.objects.link(flug)
 JET = fk.material('Jet', (.85, .86, .88), .3, .1); STRICH = bpy.data.materials.new('Streifen'); STRICH.use_nodes = True; nt = STRICH.node_tree; nt.nodes.clear(); n_ = nt.nodes.new
-df, tr, mx, lw, o_, no, co, mu, tl = (n_(x) for x in ('ShaderNodeBsdfDiffuse', 'ShaderNodeBsdfTransparent', 'ShaderNodeMixShader', 'ShaderNodeLayerWeight', 'ShaderNodeOutputMaterial', 'ShaderNodeTexNoise', 'ShaderNodeTexCoord', 'ShaderNodeMath', 'ShaderNodeBsdfTranslucent'))
-ad = n_('ShaderNodeAddShader'); df.inputs[0].default_value = tl.inputs[0].default_value = (.8, .8, .8, 1); nt.links.new(df.outputs[0], ad.inputs[0]); nt.links.new(tl.outputs[0], ad.inputs[1])
-no.inputs['Scale'].default_value = .035; nt.links.new(co.outputs['Object'], no.inputs[0]); lw.inputs[0].default_value = .5; iv = n_('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1; nt.links.new(lw.outputs['Facing'], iv.inputs[1]); mu.operation = 'MULTIPLY'; nt.links.new(iv.outputs[0], mu.inputs[0]); nt.links.new(no.outputs[0], mu.inputs[1]); m9 = n_('ShaderNodeMath'); m9.operation = 'MULTIPLY'; m9.inputs[1].default_value = 2.4; m9.use_clamp = True; nt.links.new(mu.outputs[0], m9.inputs[0]); nt.links.new(m9.outputs[0], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(ad.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o_.inputs[0])
+spur = bpy.data.objects.new('Spur', None); sc.collection.objects.link(spur)                 # das Muster steht in der Luft, nicht am Flugzeug
+tr, em, mx, o_, no, co, uv, se, m1, m2 = (n_('ShaderNode' + x) for x in ('BsdfTransparent', 'Emission', 'MixShader', 'OutputMaterial', 'TexNoise', 'TexCoord', 'UVMap', 'SeparateXYZ', 'Math', 'MapRange'))
+em.inputs[0].default_value = (1, .975, .94, 1); em.inputs[1].default_value = 3.0; co.object = spur; no.inputs['Scale'].default_value = .045; no.inputs['Detail'].default_value = 5; nt.links.new(co.outputs['Object'], no.inputs[0]); nt.links.new(uv.outputs[0], se.inputs[0])
+# quer rund auslaufend (u: −1…1), längs v = Deckung; das Rauschen frisst den Rand aus
+m1.operation = 'ADD'; m3 = n_('ShaderNodeMath'); m3.operation = 'POWER'; m3.inputs[1].default_value = 2; m4 = n_('ShaderNodeMath'); m4.operation = 'MULTIPLY'; m4.inputs[1].default_value = 1.5; nt.links.new(se.outputs[0], m3.inputs[0]); nt.links.new(no.outputs[0], m4.inputs[0]); nt.links.new(m3.outputs[0], m1.inputs[0]); nt.links.new(m4.outputs[0], m1.inputs[1])
+m2.interpolation_type = 'SMOOTHSTEP'; m2.inputs['From Min'].default_value, m2.inputs['From Max'].default_value, m2.inputs['To Min'].default_value, m2.inputs['To Max'].default_value = .95, 1.75, 1, 0; nt.links.new(m1.outputs[0], m2.inputs[0]); m5 = n_('ShaderNodeMath'); m5.operation = 'MULTIPLY'; nt.links.new(m2.outputs[0], m5.inputs[0]); nt.links.new(se.outputs[1], m5.inputs[1])
+nt.links.new(m5.outputs[0], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o_.inputs[0])
+def streifen(x0):
+    """Band zur Kabine gedreht (die liegt rechts oberhalb); Röhren gehen nicht: Strahlen verfangen sich in kilometerlangen Dreiecken und werden schwarz"""
+    P = [((i / 90) ** 1.7 * 3200, .8 + 15 * (i / 90) ** .8) for i in range(91)]; V = [(x0 * (1 - min(1, d / 260)) - .34 * q * r, -21 - d, -1.4 + .94 * q * r) for d, r in P for q in (-1, 1)]; me = bpy.data.meshes.new('Streifen'); me.from_pydata(V, [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(90)]); u_ = me.uv_layers.new()
+    for l in me.loops: i, q = divmod(l.vertex_index, 2); d = P[i][0]; u_.data[l.index].uv = (2 * q - 1, min(1, d / 14) * (1 - .4 * min(1, d / 2600)))
+    me.materials.append(STRICH); neu('Streifen', me, flug)
 rumpf = dreh('Rumpf', bogen([(0, -19), (.9, -18.4), (1.7, -16.6), (1.95, -13), (1.95, 8), (1.5, 14), (.5, 19), (0, 19.6)], 4), JET, flug, 24); rumpf.rotation_euler = (rad(90), 0, 0)   # Nase +y
 def flaeche(P, d=.28): me = bpy.data.meshes.new('F'); me.from_pydata([(x, y, z + s * d) for s in (-.5, .5) for x, y, z in P], [], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]); me.materials.append(JET); return neu('F', me, flug)
 for s in (-1, 1):
     flaeche([(s * 1.6, 4.5, -.6), (s * 17.5, -5.2, .9), (s * 17.5, -6.8, .9), (s * 1.6, -3.2, -.6)]); flaeche([(s * .6, -14.4, .7), (s * 6.4, -18, 1.1), (s * 6.4, -19.2, 1.1), (s * .6, -17.8, .7)])
     t = dreh('Triebwerk', [(0, -1.9), (.8, -1.9), (1.05, 0), (1.0, 1.8), (.8, 1.9), (0, 1.5)], JET, flug, 20); t.rotation_euler = (rad(90), 0, 0); t.location = (s * 5.6, 2.8, -1.6)
-    k = dreh('Streifen', [(.7 + 6 * (i / 40) ** .6, -(i / 40) * 1500) for i in range(41)], STRICH, flug, 16); k.rotation_euler = (rad(-90), 0, 0); k.location = (s * 5.6, -22, -1.4)
+    streifen(s * 5.6)
 me = bpy.data.meshes.new('L'); me.from_pydata([(dx, y, z) for dx in (-.16, .16) for y, z in ((-12.5, 1.6), (-17, 7.2), (-19.2, 7.2), (-18, 1.4))], [], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3)]); me.materials.append(JET); neu('Leitwerk', me, flug)
 FLUG = [o for o in bpy.data.objects if o.parent is flug]
 
@@ -132,18 +141,19 @@ def lade(knoten, pfad, x):
 def bild(f, ziel):
     T = zeit(f); m = ALT(T); x, y, z, yaw, pitch, fov = (k(T) for k in BAHN); s = SONNE(T); az = SAZ(T); W_, H_ = A.w, A.h
     hoch = max(.004, (m + z + (1.5 if T < .7 else 0)) / 1000)
+    PW = 1024 if 1.7 < T < 3.1 or T > 5.85 else 512               # von außen spiegelt sich die Welt in den Scheiben
     ab = math.sqrt(x * x + y * y + z * z) / 1000; nah = 1.3 < m / 1000 < 3.3
-    hk = [f'{k}={v:.5f}' for k, v in dict(sun=s, saz=az, cov=COV(T), cir=CIR(T), gross=GROSS(T), rp=RP(T), stern=STERN(T), cx=CX + x / 1000, cz=CZ + y / 1000, t=T * 3).items()]
+    hk = [f'{k}={v:.5f}' for k, v in dict(sun=s, saz=az, cov=COV(T), cir=CIR(T), gross=GROSS(T), rp=RP(T), stern=STERN(T), cx=CX + x / 1000, cz=CZ + y / 1000, t=T * 3, boden=2 if T < 2 else 0, bx=x, bz=y - 500 * (m / 1500) ** .8).items()]
     son = subprocess.run([compose.BIN, TMP + '.raw', f'w={W_}', f'h={H_}', 'ss=2', f'alt={hoch}', f'yaw={yaw}', f'pitch={pitch}', f'fov={fov}', *hk] + ([f'nah={ab}'] if nah else []), check=True, capture_output=True, text=True).stdout.strip()
-    subprocess.run([compose.BIN, TMP + 'p.raw', 'w=512', 'h=256', 'ss=1', 'pano=1', 'scheibe=0', f'alt={hoch}', *hk], check=True, capture_output=True)
-    lade(en, TMP + '.hdr', np.roll(np.fromfile(TMP + 'p.raw', 'f4').reshape(256, 512, 3), -128, 1))
+    subprocess.run([compose.BIN, TMP + 'p.raw', f'w={PW}', f'h={PW // 2}', 'ss=1', 'pano=1', 'scheibe=0', f'alt={hoch}', *hk], check=True, capture_output=True)
+    lade(en, TMP + '.hdr', np.roll(np.fromfile(TMP + 'p.raw', 'f4').reshape(PW // 2, PW, 3), -PW // 4, 1))
     him = np.fromfile(TMP + '.raw', 'f4').reshape(H_, W_, 3)
     c = [float(v) for v in son.split(',')]; mc = max(c); SL.energy = 20 * mc; SL.color = [v / mc for v in c] if mc > 0 else (1, 1, 1); SO.hide_render = mc < .003
     d = Vector((math.sin(rad(az)) * math.cos(rad(s)), math.cos(rad(az)) * math.cos(rad(s)), math.sin(rad(s)))); SO.rotation_quaternion = d.to_track_quat('Z', 'Y')
     cam.location = (x, y, z); cam.rotation_euler = (rad(90 + pitch), 0, rad(-yaw)); cam.data.lens = 12 / math.tan(rad(fov) / 2)
     form(fuell(m)); kapsel.rotation_euler = (0, 0, rad(96)); H.hide_render = 3.06 < T < 5.93
     fe = 1 - fk.ease((m - 45) / 330); feld = m < 375
-    FELD.location = (0, 1500 * (m / 1500) ** 1.25, -m)
+    FY = 500 * (m / 1500) ** .8; FELD.location = (0, FY, -m)      # Wind: das Startfeld bleibt vorn unter uns, dahinter die Vorstadt
     for v in wf: v.outputs[0].default_value = fe
     for o in REST: o.hide_render = not feld
     for o, n, de in NEBEL: n.inputs['Density'].default_value = de * fe ** 2; o.hide_render = fe < .1
@@ -152,9 +162,10 @@ def bild(f, ziel):
     for n, e in LM: n.inputs[1].default_value = e * la
     for l, e in LL: l.energy = e * la
     for l, e in LS: l.energy = e * (1 - fk.ease(m / 5))
-    da = 3.9 < T < 5.1; u = T - 4.5
+    da = 3.85 < T < 6.6                                          # Flugzeug kommt links außerhalb des Bildes, zieht bei T 4,5 vorbei, rechts hinaus; der Streifen bleibt stehen und sinkt unter uns weg
     for o in FLUG: o.hide_render = not da
-    flug.location = (74 + 150 * u, 196 - 10 * u, -50 - 30 * u); flug.rotation_euler = (0, 0, rad(-94))
+    u = 340 * (T - 4.5); z_ = -50 + 60 * max(0, 4.5 - T) - 110 * max(0, T - 4.6) ** 1.15; flug.location = (80 + .990 * u, 247 - .139 * u, z_); flug.rotation_euler = (0, 0, rad(-98)); spur.location = (80, 247, z_); spur.rotation_euler = (0, 0, rad(-98))
+    SPIEGEL.outputs[0].default_value = 1 - .72 * (fk.ease((T - 2.9) / .2) - fk.ease((T - 5.82) / .2))   # innen entspiegelt, sonst liegt die Decke als Fleck auf dem Himmel
     voll = not nah                                               # Himmel gleich mitrendern: über die Deckung würde Glas und Nebel rauschen
     sc.render.film_transparent = not voll; mx.inputs[0].default_value = 0
     if voll:

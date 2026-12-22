@@ -27,10 +27,20 @@ def licht(name, c, s):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (*c, 1); e.inputs[1].default_value = s; o = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(e.outputs[0], o.inputs[0]); return m
 WARM = licht('Warm', (1, .62, .30), 5 * A.lampe)
 def glas():
-    m = bpy.data.materials.new('Glas'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new
-    t, g, x, f, o = N('ShaderNodeBsdfTransparent'), N('ShaderNodeBsdfGlossy'), N('ShaderNodeMixShader'), N('ShaderNodeFresnel'), N('ShaderNodeOutputMaterial')
-    t.inputs[0].default_value = (.93, .96, .97, 1); g.inputs['Roughness'].default_value = .0; f.inputs[0].default_value = 1.38
-    nt.links.new(f.outputs[0], x.inputs[0]); nt.links.new(t.outputs[0], x.inputs[1]); nt.links.new(g.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], o.inputs[0]); return m
+    """Scheibe: spiegelt in der Mitte kaum, zum flachen Winkel hin weich zunehmend. Der Fresnel-Knoten taugt hier nicht: auf der Rückseite rechnet er Totalreflexion, ab 46° wird die Scheibe schlagartig zum Spiegel."""
+    m = bpy.data.materials.new('Glas'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; K = nt.links.new
+    t, g, x, o, ge, do = N('ShaderNodeBsdfTransparent'), N('ShaderNodeBsdfGlossy'), N('ShaderNodeMixShader'), N('ShaderNodeOutputMaterial'), N('ShaderNodeNewGeometry'), N('ShaderNodeVectorMath')
+    def ma(op, a, b=None, clamp=False):
+        n = N('ShaderNodeMath'); n.operation = op; n.use_clamp = clamp
+        for i, q in enumerate((a, b)):
+            if q is None: continue
+            if isinstance(q, (int, float)): n.inputs[i].default_value = q
+            else: K(q, n.inputs[i])
+        return n.outputs[0]
+    do.operation = 'DOT_PRODUCT'; K(ge.outputs['Incoming'], do.inputs[0]); K(ge.outputs['Normal'], do.inputs[1]); c = ma('ABSOLUTE', do.outputs['Value']); f = ma('ADD', ma('MULTIPLY', ma('POWER', ma('SUBTRACT', 1, c, True), 5), .96), .04); f = ma('DIVIDE', ma('MULTIPLY', f, 2), ma('ADD', f, 1))   # Schlick, zwei Flächen
+    global SPIEGEL; SPIEGEL = N('ShaderNodeValue'); SPIEGEL.outputs[0].default_value = 1; f = ma('MULTIPLY', f, SPIEGEL.outputs[0])
+    t.inputs[0].default_value = (.95, .97, .975, 1); g.inputs['Roughness'].default_value = .0
+    K(f, x.inputs[0]); K(t.outputs[0], x.inputs[1]); K(g.outputs[0], x.inputs[2]); K(x.outputs[0], o.inputs[0]); return m
 GLAS = glas()
 def folie():
     """dünne Ballonfolie: glänzt am Rand, leuchtet im Gegenlicht, lässt den Himmel durch"""

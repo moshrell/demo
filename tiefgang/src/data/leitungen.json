@@ -1,5 +1,0 @@
-[
-  { "id": "strom", "name": "Strom", "tiefe": 0.7, "breite": 0.4, "farbe": "#c4261d", "radius": 0.055, "meter": 38 },
-  { "id": "wasser", "name": "Wasser", "tiefe": 1.2, "breite": 0.55, "farbe": "#1c6fd0", "radius": 0.06, "meter": 62 },
-  { "id": "abwasser", "name": "Abwasser", "tiefe": 1.8, "breite": 0.7, "farbe": "#c2561c", "radius": 0.11, "meter": 95 }
-]

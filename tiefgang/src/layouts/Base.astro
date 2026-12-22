@@ -1,0 +1,39 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import site from '../data/site.json';
+const { title, description, knapp = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(`${base}img/vorschau.webp`, Astro.site).href} />
+    <meta name="theme-color" content="#c6d5db" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <script is:inline>try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'&&!location.hash){history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',function(){setTimeout(function(){scrollTo(0,0);history.scrollRestoration='auto'},0)});}}catch(e){console.error('[base] scroll',e)}</script>
+  </head>
+  <body class:list={{ knapp }} data-base={base}>
+    <slot />
+    <footer class="sohle">
+      <div class="breite">
+        <p class="sohle__name">{site.name}</p>
+        <address>{site.address.street}, {site.address.zip} {site.address.city}<br /><a href={`tel:${site.tel}`}>{site.phone}</a><br />{site.zeiten}</address>
+        <nav aria-label="Rechtliches"><a href={`${base}impressum/`}>Impressum</a><a href={`${base}datenschutz/`}>Datenschutz</a></nav>
+        <p class="sohle__demo">Demo-Seite: Betrieb, Personen und Preise sind erfunden. <a href="https://kravets-webdesign.de/kontakt/">Eine solche Website für Ihren Betrieb anfragen</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

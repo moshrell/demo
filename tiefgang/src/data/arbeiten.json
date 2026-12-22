@@ -1,0 +1,25 @@
+{
+  "hinweis": "Alle Preise sind Beispiele dieser Demo-Seite, brutto, als Startpreis. Beim echten Betrieb hier dessen Sätze eintragen.",
+  "arbeiten": [
+    {
+      "id": "hausanschluss", "name": "Hausanschluss", "kurz": "Wasser, Strom, Glasfaser",
+      "drin": ["Leitungsauskunft und Ortung alter Leitungen", "Graben, Sandbett, Warnband", "Erde zurück und lagenweise verdichtet", "Rasen oder Pflaster wieder geschlossen"],
+      "extra": ["Gebühren Ihres Netzbetreibers", "Arbeiten auf der öffentlichen Straße, die vergibt der Netzbetreiber"]
+    },
+    {
+      "id": "einfahrt", "name": "Einfahrt", "kurz": "Pflaster, das trägt",
+      "drin": ["Aushub und Abfuhr", "Tragschicht aus Schotter, gewalzt", "Randsteine in Beton, Splittbett, Pflaster", "Anschluss an Rasen und Gehweg"],
+      "extra": ["Genehmigung für eine neue Gehwegabsenkung", "Entwässerungsrinne, falls das Gelände zum Haus fällt"]
+    },
+    {
+      "id": "keller", "name": "Nasser Keller", "kurz": "Von außen abdichten",
+      "drin": ["Wand abschnittsweise bis zur Sohle freigelegt", "Reinigung, Bitumen in zwei Lagen, Noppenbahn", "Drainagerohr in Kies", "Verfüllen, verdichten, Rasen"],
+      "extra": ["Erlaubnis zum Ableiten des Drainagewassers", "Terrasse oder Treppe vor der Wand abbauen", "Prüfung der Ursache vorab: nicht jeder nasse Keller braucht einen Bagger"]
+    },
+    {
+      "id": "baugrube", "name": "Baugrube", "kurz": "Fürs neue Haus",
+      "drin": ["Mutterboden abgeschoben und auf dem Grundstück gelagert", "Aushub geböscht, Abfuhr mit eigenem Kipper", "Tragschicht verdichtet", "Übergabe mit Höhenprotokoll"],
+      "extra": ["Bodengutachten (beauftragen Sie vor dem Bau)", "Entsorgung von belastetem Boden", "Wasserhaltung bei hohem Grundwasser"]
+    }
+  ]
+}

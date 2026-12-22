@@ -1,0 +1,10 @@
+{
+  "name": "Brinkhege Erdbau",
+  "legalName": "Brinkhege Erdbau GmbH (erfunden)",
+  "inhaber": "Jörn Brinkhege",
+  "address": { "street": "Kieskuhle 7", "zip": "30890", "city": "Barsinghausen" },
+  "phone": "030 23125 417",
+  "tel": "+493023125417",
+  "email": "anfrage@example.com",
+  "zeiten": "Mo bis Fr 7 bis 17 Uhr"
+}

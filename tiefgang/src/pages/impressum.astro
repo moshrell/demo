@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+import fs from 'node:fs';
+const base = import.meta.env.BASE_URL;
+const fotos = fs.existsSync('src/data/fotos.json') ? JSON.parse(fs.readFileSync('src/data/fotos.json', 'utf8')) : [];
+---
+<Base title={`Impressum · ${site.name}`} description="Impressum der Demo-Seite Brinkhege Erdbau.">
+  <main class="recht">
+    <a class="zurueck" href={base}>← Zur Startseite</a>
+    <h1>Impressum</h1>
+    <p><strong>Beispielseite von Kravets Webdesign.</strong> Betrieb, Personen, Adresse, Telefonnummer und Preise sind erfunden. Auf dieser Seite sind keine KI-erzeugten Bilder.</p>
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>{site.legalName}<br />{site.address.street}<br />{site.address.zip} {site.address.city}</p>
+    <p>Vertreten durch: {site.inhaber}</p>
+    <h2>Kontakt</h2>
+    <p>Telefon: {site.phone}<br />E-Mail: {site.email}</p>
+    <h2>Register und Umsatzsteuer</h2>
+    <p>Handelsregister und Umsatzsteuer-Identifikationsnummer: beim echten Betrieb an dieser Stelle.</p>
+    <h2>Bilder und Software</h2>
+    <p>3D-Szene: eigene Darstellung, Maße der Maschinen vereinfacht. Texturen und Himmel: Poly Haven (CC0). three.js: MIT-Lizenz, <a href={`${base}THIRD_PARTY_LICENSES.txt`}>Lizenztexte</a>.</p>
+    {fotos.length > 0 && <p>Fotos: {fotos.map((f: { von: string }) => f.von).join(', ')} auf Unsplash (Unsplash-Lizenz). Symbolbilder, die abgebildeten Personen haben mit dem erfundenen Betrieb nichts zu tun.</p>}
+    <h2>Verbraucherstreitbeilegung</h2>
+    <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+  </main>
+</Base>

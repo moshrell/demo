@@ -1,0 +1,8 @@
+[
+  { "id": "platte", "name": "Rüttelplatte", "breite": 0.56, "wofuer": "verdichtet Kies und Erde, wo keine Walze hinkommt" },
+  { "id": "walze", "name": "Tandemwalze", "breite": 1.11, "wofuer": "walzt Einfahrten und Wege fest" },
+  { "id": "mini", "name": "Minibagger", "breite": 1.35, "wofuer": "Leitungsgräben und Arbeiten im Garten" },
+  { "id": "mittel", "name": "Kompaktbagger", "breite": 1.75, "wofuer": "Einfahrten und Kellerwände" },
+  { "id": "gross", "name": "Bagger, 10 t", "breite": 2.2, "wofuer": "Baugruben und viel Erde in kurzer Zeit" },
+  { "id": "kipper", "name": "Dreiachs-Kipper", "breite": 2.55, "wofuer": "bringt Schotter und fährt den Aushub ab" }
+]

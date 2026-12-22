@@ -3,14 +3,14 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-type V2 = [number, number];
+export type V2 = [number, number];
 const LB = 3.65, LS = 1.95, LK = 1.08;           // Ausleger, Stiel, Löffel (Drehpunkt bis Zahnspitze)
 export const FUSS: V2 = [0.42, 1.38];            // Auslegerfuß im Oberwagen
 const ZB = 0.2;                                  // Auslegerebene, rechts neben der Kabine
 
 export type Haltung = { th: number; r: number; y: number; ph: number };
 
-class Teil {
+export class Teil {
   geos = new Map<THREE.Material, THREE.BufferGeometry[]>();
   add(m: THREE.Material, g: THREE.BufferGeometry, x = 0, y = 0, z = 0) {
     const n = g.index ? g.toNonIndexed() : g;
@@ -19,7 +19,7 @@ class Teil {
     (this.geos.get(m) ?? this.geos.set(m, []).get(m)!).push(n);
     return this;
   }
-  box(m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number, r = 0.03) { return this.add(m, new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), x, y, z); }
+  box(m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number, r = 0.03) { return this.add(m, new RoundedBoxGeometry(w, h, d, Math.min(w, h, d) < 0.07 ? 1 : 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), x, y, z); }
   zyl(m: THREE.Material, r: number, l: number, x: number, y: number, z: number, achse: 'x' | 'y' | 'z' = 'z', r2 = r, n = 24) {
     const g = new THREE.CylinderGeometry(r2, r, l, n);
     if (achse === 'z') g.rotateX(Math.PI / 2); if (achse === 'x') g.rotateZ(Math.PI / 2);
@@ -27,7 +27,7 @@ class Teil {
   }
   ext(m: THREE.Material, pts: V2[], b: number, z: number, bev = 0.02) {
     const s = new THREE.Shape(pts.map((p) => new THREE.Vector2(...p)));
-    const g = new THREE.ExtrudeGeometry(s, { depth: b - 2 * bev, bevelEnabled: bev > 0, bevelSize: bev, bevelThickness: bev, bevelSegments: 2, curveSegments: 8 });
+    const g = new THREE.ExtrudeGeometry(s, { depth: b - 2 * bev, bevelEnabled: bev > 0, bevelSize: bev, bevelThickness: bev, bevelSegments: bev > 0.015 ? 2 : 1, curveSegments: 8 });
     return this.add(m, g, 0, 0, z - b / 2 + bev);
   }
   rohr(m: THREE.Material, pts: [number, number, number][], r: number) {
@@ -45,6 +45,7 @@ export class Bagger {
   private stiel = new THREE.Group();
   private loeffel = new THREE.Group();
   private ladung: THREE.Mesh;
+  kurs = 0;
   private wippe = new THREE.Group();
   private koppel = new THREE.Group();
   private zyl: { fass: THREE.Object3D; stange: THREE.Object3D; l: number }[] = [];
@@ -53,8 +54,12 @@ export class Bagger {
   fuell = 0;
   spitze = new THREE.Vector3();
   h: Haltung = { th: 0.6, r: 4.6, y: 1.8, ph: -3.2 };
+  /** bequeme Ruhehaltung, Löffel eingerollt vor der Maschine */
+  ruhe(th = this.kurs): Haltung { return { th, r: 3.6 * this.s, y: 1.0 * this.s, ph: -3.1 }; }
 
-  constructor(erde: THREE.Material) {
+  /** s = Größe (1 = etwa 10 t), breite = Löffelbreite in m */
+  constructor(erde: THREE.Material, public s = 1, breite = 0.78) {
+    breite /= s; this.wurzel.scale.setScalar(s);
     const S = (c: number, r: number, me = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: me });
     const lack = new THREE.MeshPhysicalMaterial({ color: 0xe79a00, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.25 });
     const dunkel = S(0x23262a, 0.55, 0.2), gummi = S(0x17181a, 0.85), stahl = S(0x6d6f70, 0.45, 0.75), blank = S(0xd9dcdf, 0.18, 1), rahmen = S(0x15171a, 0.4, 0.3);
@@ -78,7 +83,7 @@ export class Bagger {
     const sg = new Teil().box(gummi, 0.135, 0.045, 0.44, 0, 0, 0, 0.012).box(gummi, 0.03, 0.05, 0.44, 0, 0.03, 0, 0.008);
     this.schuhe = new THREE.InstancedMesh(mergeGeometries([...sg.geos.values()][0])!, gummi, 88);
     this.schuhe.castShadow = this.schuhe.receiveShadow = true; this.schuhe.frustumCulled = false;
-    this.wurzel.add(this.schuhe); this.fahren(0);
+    this.wurzel.add(this.schuhe);
 
     // Oberwagen
     const o = new Teil();
@@ -129,23 +134,23 @@ export class Bagger {
     a.bau(this.ausleger); this.ausleger.position.set(FUSS[0], FUSS[1], ZB); this.ober.add(this.ausleger);
 
     // Stiel
-    const s = new Teil().ext(lack, [[-0.56, -0.1], [-0.1, -0.23], [0.4, -0.17], [LS - 0.1, -0.1], [LS + 0.05, 0], [LS - 0.1, 0.1], [0.5, 0.21], [0.05, 0.27], [-0.56, 0.08]], 0.24, 0, 0.018);
-    s.zyl(stahl, 0.055, 0.36, LS, 0, 0).zyl(dunkel, 0.09, 0.3, LS, 0, 0).zyl(stahl, 0.05, 0.34, -0.48, 0, 0).box(dunkel, 0.2, 0.16, 0.1, 0.22, 0.28, 0, 0.02).zyl(stahl, 0.04, 0.4, LS - 0.4, 0.02, 0);
-    s.bau(this.stiel); this.ausleger.add(this.stiel); this.stiel.position.set(LB, 0, 0);
+    const sl = new Teil().ext(lack, [[-0.56, -0.1], [-0.1, -0.23], [0.4, -0.17], [LS - 0.1, -0.1], [LS + 0.05, 0], [LS - 0.1, 0.1], [0.5, 0.21], [0.05, 0.27], [-0.56, 0.08]], 0.24, 0, 0.018);
+    sl.zyl(stahl, 0.055, 0.36, LS, 0, 0).zyl(dunkel, 0.09, 0.3, LS, 0, 0).zyl(stahl, 0.05, 0.34, -0.48, 0, 0).box(dunkel, 0.2, 0.16, 0.1, 0.22, 0.28, 0, 0.02).zyl(stahl, 0.04, 0.4, LS - 0.4, 0.02, 0);
+    sl.bau(this.stiel); this.ausleger.add(this.stiel); this.stiel.position.set(LB, 0, 0);
 
     // Löffel: x zur Zahnspitze, y zum Rücken
     const prof: V2[] = [[-0.12, 0.05], [-0.1, 0.3], [0.12, 0.46], [0.42, 0.52], [0.7, 0.45], [0.9, 0.27], [1.0, 0.03]];
-    const B = 0.78, lf = new Teil();
+    const B = breite, lf = new Teil();
     const seite: V2[] = [...prof, [0.62, -0.05], [0.1, -0.12]];
     for (const z of [-1, 1]) lf.ext(dunkel, seite, 0.035, z * (B / 2 - 0.018), 0.004);
     const innen = prof.map(([x, y]) => [0.4 + (x - 0.4) * 0.93, y * 0.93 - 0.002] as V2).reverse();
     lf.ext(dunkel, [...prof, ...innen], B - 0.02, 0, 0);
-    for (const z of [-0.3, -0.1, 0.1, 0.3]) lf.ext(stahl, [[0.93, 0.07], [1.02, 0.06], [1.16, -0.01], [1.02, -0.03], [0.93, -0.01]], 0.085, z, 0.008);
+    const zn = Math.max(3, Math.round(B / 0.2)); for (let k = 0; k < zn; k++) lf.ext(stahl, [[0.93, 0.07], [1.02, 0.06], [1.16, -0.01], [1.02, -0.03], [0.93, -0.01]], 0.085, (k / (zn - 1) - 0.5) * (B - 0.16), 0.008);
     for (const z of [-0.13, 0.13]) lf.ext(dunkel, [[-0.1, -0.08], [0.12, -0.08], [0.2, 0.4], [-0.06, 0.36], [-0.14, 0.2]], 0.045, z, 0.006);
     lf.zyl(stahl, 0.05, 0.36, 0, 0, 0).zyl(stahl, 0.04, 0.36, -0.04, 0.27, 0);
     lf.bau(this.loeffel); this.stiel.add(this.loeffel); this.loeffel.position.set(LS, 0, 0);
     const lg = new THREE.SphereGeometry(1, 28, 18), lp = lg.attributes.position;
-    for (let i = 0; i < lp.count; i++) { const x = lp.getX(i), y = lp.getY(i), z = lp.getZ(i), n = 1 + 0.09 * Math.sin(x * 9 + z * 7) * Math.sin(y * 8 + z * 11); lp.setXYZ(i, x * 0.43 * n, y * 0.3 * n, Math.sign(z) * Math.pow(Math.abs(z), 0.6) * 0.345); }
+    for (let i = 0; i < lp.count; i++) { const x = lp.getX(i), y = lp.getY(i), z = lp.getZ(i), n = 1 + 0.09 * Math.sin(x * 9 + z * 7) * Math.sin(y * 8 + z * 11); lp.setXYZ(i, x * 0.43 * n, y * 0.3 * n, Math.sign(z) * Math.pow(Math.abs(z), 0.6) * B * 0.44); }
     lg.computeVertexNormals();
     this.ladung = new THREE.Mesh(lg, erde); this.ladung.position.set(0.46, 0.06, 0); this.ladung.castShadow = true; this.loeffel.add(this.ladung);
 
@@ -164,7 +169,7 @@ export class Bagger {
     this.ober.add(...neu(0.075, 1.15), ...neu(0.075, 1.15));
     this.ausleger.add(...neu(0.075, 1.3));
     this.stiel.add(...neu(0.06, 0.8));
-    this.setze(this.h);
+    this.fahren(0); this.setze(this.h);
   }
 
   private zylinder(k: number, a: V2, b: V2, z: number) {
@@ -172,8 +177,13 @@ export class Bagger {
     fass.position.set(a[0], a[1], z); stange.position.set(b[0], b[1], z); fass.rotation.z = stange.rotation.z = w;
   }
 
-  fahren(dx: number) {
-    this.wurzel.position.x += dx; this.weg += dx;
+  /** Maschine hinstellen; die Ketten laufen den Weg mit */
+  stelle(x: number, z: number, kurs = this.kurs, y = 0) {
+    const p = this.wurzel.position, d = (x - p.x) * Math.cos(kurs) + (z - p.z) * Math.sin(kurs);
+    p.set(x, y, z); this.kurs = kurs; this.wurzel.rotation.y = -kurs; if (Math.abs(d) < 1) this.fahren(d / this.s); this.setze(this.h);
+  }
+  private fahren(dx: number) {
+    this.weg += dx;
     const n = 44, r = 0.315, l = 1.18, um = 4 * l + 2 * Math.PI * r, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
     for (let s = 0; s < 2; s++) for (let k = 0; k < n; k++) {
       let u = (((k / n) * um + this.weg) % um + um) % um, x: number, y: number, w: number;
@@ -189,13 +199,13 @@ export class Bagger {
 
   /** th Schwenkwinkel, r/y Zahnspitze in der Auslegerebene (vom Drehkranz, Höhe über Rasen), ph Richtung des Löffels */
   setze(h: Haltung) {
-    this.h = h;
-    const qx = h.r - LK * Math.cos(h.ph) - FUSS[0], qy = h.y - LK * Math.sin(h.ph) - FUSS[1];
+    this.h = h; const R0 = h.r / this.s, Y0 = (h.y - this.wurzel.position.y) / this.s;
+    const qx = R0 - LK * Math.cos(h.ph) - FUSS[0], qy = Y0 - LK * Math.sin(h.ph) - FUSS[1];
     const dd = Math.hypot(qx, qy), d = THREE.MathUtils.clamp(dd, 1.9, LB + LS - 0.03);
     const al = Math.atan2(qy, qx) + Math.acos((LB * LB + d * d - LS * LS) / (2 * LB * d));
     const bx = Math.cos(al) * LB, by = Math.sin(al) * LB, Qx = (qx / dd) * d, Qy = (qy / dd) * d, be = Math.atan2(Qy - by, Qx - bx);
     // seitlicher Versatz der Auslegerebene ausgleichen
-    this.ober.rotation.y = -(h.th - Math.asin(THREE.MathUtils.clamp(ZB / Math.max(h.r, 1), -1, 1)));
+    this.ober.rotation.y = -(h.th - this.kurs - Math.asin(THREE.MathUtils.clamp(ZB / Math.max(R0, 1), -1, 1)));
     this.ausleger.rotation.z = al; this.stiel.rotation.z = be - al; this.loeffel.rotation.z = h.ph - be;
     const c = Math.cos(al), s = Math.sin(al), im = (x: number, y: number): V2 => [FUSS[0] + x * c - y * s, FUSS[1] + x * s + y * c];
     const m = im(0.44 * LB, 0.62 * Math.sin(Math.PI * Math.pow(0.44, 0.82)) - 0.1);

@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import DatenschutzForm from '../components/DatenschutzForm.astro';
+import site from '../data/site.json';
+const base = import.meta.env.BASE_URL;
+---
+<Base title={`Datenschutz · ${site.name}`} description="Datenschutzhinweise der Demo-Seite Brinkhege Erdbau.">
+  <main class="recht">
+    <a class="zurueck" href={base}>← Zur Startseite</a>
+    <h1>Datenschutz</h1>
+    <p>Diese Seite kommt ohne Cookies, Statistik und fremde Dienste aus. Schriften, Bilder und die 3D-Szene liegen auf unserem eigenen Server.</p>
+    <DatenschutzForm formName="Anfrage-Formular" data="Name, Telefonnummer, Ort der Baustelle, E-Mail-Adresse (freiwillig), Nachricht (freiwillig) und die Angaben aus der Planung (Arbeit, Maße, Preis)" />
+    <h2>Planung im Browser</h2>
+    <p>Ihre Auswahl im Planer (Arbeit, Maße, gezeichneter Leitungsweg) merkt sich nur der Browser in diesem Tab. Sie wird erst mit der Anfrage übermittelt.</p>
+    <h2>Server-Protokolle</h2>
+    <p>Beim Aufruf speichert der Webserver technisch notwendige Daten (IP-Adresse, Zeitpunkt, aufgerufene Datei). Rechtsgrundlage ist das berechtigte Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</p>
+  </main>
+</Base>

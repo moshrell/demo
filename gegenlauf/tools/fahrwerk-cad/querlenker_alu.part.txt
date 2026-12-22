@@ -3,39 +3,22 @@ part "Рычаги подвески" {
   material "6061-T6"
   color "#a9aeb5"
   made by forge then machine
-  // Кованый рычаг с карманами
-  sketch arm_f_plan on xy(-114) {
-    a = slot(from: [700, 2451.5], to: [372, 2611.5], width: 58, end_width: 46)
-    b = slot(from: [700, 2451.5], to: [372, 2291.5], width: 58, end_width: 46)
-    web = slot(from: [505, 2543.5], to: [505, 2359.5], width: 34)
-    outline = round(a + b + web, 10)
-  }
+
+  // Спереди: поперечный рычаг и продольная тяга (McPherson)
+  sketch arm_f_plan on xy(-114) { arm = slot(from: [700, 2451.5], to: [372, 2475.5], width: 62, end_width: 46) }
   arm_f = extrude(arm_f_plan, 26)
-  sketch pocket_f_plan on xy(-88) {
-    a = slot(from: [620, 2490.5], to: [545, 2527.1], width: 30, end_width: 28)
-    a2 = slot(from: [462, 2567.5], to: [412, 2592.0], width: 25, end_width: 24)
-    b = slot(from: [620, 2412.5], to: [545, 2375.9], width: 30, end_width: 28)
-    b2 = slot(from: [462, 2335.5], to: [412, 2311.0], width: 25, end_width: 24)
-  }
+  sketch pocket_f_plan on xy(-88) { p = slot(from: [628, 2456.5], to: [436, 2470.5], width: 34, end_width: 26) }
   pocket_f = cut(pocket_f_plan, depth: 9)
-  // Кованый рычаг с карманами
-  sketch arm_r_plan on xy(-109.5) {
-    a = slot(from: [700, 0], to: [372, 160], width: 58, end_width: 46)
-    b = slot(from: [700, 0], to: [372, -125], width: 58, end_width: 46)
-    web = slot(from: [505, 92], to: [505, -72], width: 34)
-    outline = round(a + b + web, 10)
-  }
+  trail_f = tube(along: [[652, 2445.5, -101], [372, 2279.5, -101]], d: 30)
+  // Сзади пять рычагов на колесо: два нижних, два верхних и тяга схождения
+  sketch arm_r_plan on xy(-109.5) { arm = slot(from: [700, -20], to: [372, -112], width: 58, end_width: 46) }
   arm_r = extrude(arm_r_plan, 26)
-  sketch pocket_r_plan on xy(-83.5) {
-    a = slot(from: [620, 39], to: [545, 75.6], width: 30, end_width: 28)
-    a2 = slot(from: [462, 116], to: [412, 140.5], width: 25, end_width: 24)
-    b = slot(from: [620, -30.5], to: [545, -59], width: 30, end_width: 28)
-    b2 = slot(from: [462, -90.7], to: [412, -109.8], width: 25, end_width: 24)
-  }
+  sketch pocket_r_plan on xy(-83.5) { p = slot(from: [630, -39.6], to: [440, -93], width: 32, end_width: 26) }
   pocket_r = cut(pocket_r_plan, depth: 9)
-  // Верхний рычаг сзади
-  upper = tube(along: [[352, 57, 128], [540, 48, 142], [690, 0, 112]], d: 24, bend: 60)
-  other = mirror(arm_f + pocket_f + arm_r + pocket_r + upper, across: yz)
+  trail_r = tube(along: [[690, 16, -96.5], [372, 164, -96.5]], d: 30)
+  upper_a = tube(along: [[352, 57, 128], [540, 48, 146], [690, 14, 116]], d: 25, bend: 60)
+  upper_b = tube(along: [[352, -96, 120], [540, -84, 140], [690, -30, 114]], d: 25, bend: 60)
+  other = mirror(arm_f + pocket_f + trail_f + arm_r + pocket_r + trail_r + upper_a + upper_b, across: yz)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

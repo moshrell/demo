@@ -1,0 +1,14 @@
+partdown 2
+part "Сердцевины интеркулеров" {
+  material "6061-T6"
+  color "#565c66"
+  made by cast then machine
+
+  // Две сердцевины рядом, лежат за мотором с наклоном к корме
+  frame tilt = place(origin: [0, -330, 312], z: [0, -0.3, 0.954], x: [1, 0, 0])
+  sketch core_plan on tilt { core = rect(212, 176, center: [156, 0]) }
+  core = extrude(core_plan, 66, both: true)
+  other = mirror(core, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

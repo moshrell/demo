@@ -1,12 +1,15 @@
 partdown 2
-part "Защёлки корпуса" {
+part "Хомуты и защёлки фильтров" {
   material "1018 steel"
   color "#c9cdd2"
   made by machine
 
-  // Пружинные защёлки
-  sketch clip_plan on xz(406) { clips = repeat(rect(20, 40, corner: 4), at: [[-190, 310], [-100, 310], [-10, 310]]) }
-  clips = extrude(clip_plan, 14)
+  // Хомут у компрессора и защёлки крышки
+  sketch ring_plan on xz(232) { ring = circle(d: 86, center: [476, -92]) }
+  ring = extrude(ring_plan, 13)
+  sketch clip_plan on yz(556) { clips = repeat(rect(20, 34, corner: 4), at: [[-260, 244], [-190, 244], [-120, 244]]) }
+  clips = extrude(clip_plan, 10)
+  other = mirror(ring + clips, across: yz)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

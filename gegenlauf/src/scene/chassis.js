@@ -14,8 +14,9 @@ const KIND = {
   guss:  {color: 0x5d646e, metalness: 0.78, roughness: 0.46},  // тёмное литьё мотора: рёбра и головки должны читаться
   alu:   {color: 0x9aa0a8, metalness: 0.9, roughness: 0.48},
   grau:  {color: 0x747a83, metalness: 0.8, roughness: 0.5},    // корпус коробки и колокол: литьё светлее мотора
-  titan: {color: 0xb39a7e, metalness: 0.95, roughness: 0.36},  // коллекторы: лёгкий цвет побежалости
-  feder: {color: 0x96161c, metalness: 0.25, roughness: 0.42},  // пружины в цвет суппортов
+  eisen: {color: 0x6a5646, metalness: 0.72, roughness: 0.58},  // литой чугун коллекторов и турбин, лёгкая побежалость
+  kern:  {color: 0x14161a, metalness: 0.6, roughness: 0.55},   // сердцевина интеркулера
+  feder: {color: 0x434a54, metalness: 0.55, roughness: 0.42},  // пружины серые: красные бывают только у тюнинга
   steel: {color: 0xb9bec5, metalness: 1.0, roughness: 0.36},
   black: {color: 0x101114, metalness: 0.1, roughness: 0.75},
   pan:   {color: 0x1b1d21, metalness: 0.5, roughness: 0.65},
@@ -43,6 +44,9 @@ function rod(a, b, r, seg = 8) { // прямой стержень между д�
   g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), B.clone().sub(A).normalize())));
   g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2); return g;
 }
+// что становится стеклом, когда мотор показан в работе: корпуса да, навеска и крепёж остаются металлом
+const GLAS = {motor_block: ['alu', 'guss'], ventildeckel_l: ['alu'], ventildeckel_r: ['alu'], turbolader: ['alu', 'eisen'], ansaugung: ['alu']};
+
 class Part {
   constructor(id, zone, explode = [0, 0, 0], opts = {}) {
     this.id = id; this.zone = zone; this.explode = V(...explode); this.inside = !!opts.inside;
@@ -53,7 +57,11 @@ class Part {
   add(kind, ...geos) { (this.geo[kind] ??= []).push(...geos.map(ni)); return this; }
   material(kind) {
     const m = new THREE.MeshStandardMaterial({...KIND[kind], emissive: ACCENT, emissiveIntensity: 0});
-    m.userData.base = new THREE.Color(KIND[kind].color); this.mats.push(m); return m;
+    m.userData.base = new THREE.Color(KIND[kind].color); this.mats.push(m);
+    // корпуса мотора умеют становиться стеклом; transparent включён сразу, чтобы шейдер не пересобирался на ходу
+    if (this.inside) m.transparent = true;   // рисуется после прозрачных корпусов, иначе они её закроют
+    if (GLAS[this.id]?.includes(kind)) { m.transparent = true; m.userData.glas = true; }
+    return m;
   }
   adopt(kind, mesh, at) {                                       // готовый меш из glb: сдвиг и масштаб сжатия остаются на нём
     mesh.position.add(at); mesh.material = this.material(kind); this.group.add(mesh); return this;
@@ -64,7 +72,7 @@ class Part {
       const mesh = new THREE.Mesh(g, this.material(kind)); mesh.name = `${this.id}_${kind}`; this.group.add(mesh);
     }
     this.geo = null;
-    this.box = new THREE.Box3().setFromObject(this.group);
+    this.box = new THREE.Box3().setFromObject(this.group); this.apply();
     return this;
   }
   apply() {
@@ -74,6 +82,7 @@ class Part {
       m.emissiveIntensity = this.e * 0.42;
       if (this.inside) { const on = this.e > 0.3; m.depthTest = !on; }
     }
+    if (this.id === 'ims') this.group.visible = this.e > 0.02;   // в моторе 992 промежуточного вала нет: виден только в своей услуге
     if (this.inside) this.group.renderOrder = this.e > 0.3 ? 20 : 0;
   }
 }
@@ -91,21 +100,22 @@ export function buildChassis(dims, motor, fahrwerk) {
   // Детали мотора смоделированы в CAD (tools/motor-cad/), здесь только место, выдвижение и материалы.
   // Имя меша в motor.glb = <узел>_<материал>; начало координат модели = ось коленвала.
   const MOTOR = {
-    motor_block: [0, 0, 0], ventildeckel_l: [-0.07, 0, 0], ventildeckel_r: [0.07, 0, 0], zuendkerzen: [0, 0.075, 0],
-    ansaugung: [0, 0.09, 0], luftfilter: [0, 0.10, -0.03], oelfilter: [-0.05, 0.11, 0], oelwanne: [0, -0.05, 0], ims: [0, 0, 0],
+    motor_block: [0, 0, 0], ventildeckel_l: [-0.07, 0, 0], ventildeckel_r: [0.07, 0, 0], zuendkerzen_l: [-0.13, 0, 0], zuendkerzen_r: [0.13, 0, 0],
+    ansaugung: [0, 0, 0], luftfilter: [0, 0, 0], ladeluftkuehler: [0, 0, 0], turbolader: [0, 0, 0], oelfilter: [0, 0.10, 0], oelwanne: [0, -0.05, 0], ims: [0, 0, 0],
   };
   for (const [id, explode] of Object.entries(MOTOR)) P(id, 'motor', explode, {inside: id === 'ims'});
+  P('kruemmer', 'abgas', [0, 0, 0]);
   const ac = P('klima', 'elektrik', [0, 0, 0]);
   for (const mesh of [...motor.children]) {
     const cut = mesh.name.lastIndexOf('_'), id = mesh.name.slice(0, cut), kind = mesh.name.slice(cut + 1);
-    parts[id].adopt(kind === 'anod' && id !== 'luftfilter' ? 'guss' : kind, mesh, V(0, ey, ez));
+    parts[id].adopt(kind !== 'anod' ? kind : id === 'ladeluftkuehler' ? 'kern' : 'guss', mesh, V(0, ey, ez));
   }
 
   // ───────── KUPPLUNG, GETRIEBE, ABGAS, FAHRWERK (CAD: tools/fahrwerk-cad/) ─────────
   // Начало координат модели: центр машины по ширине, задняя ось по длине, высота оси коленвала.
   const FAHRWERK = {
     kupplung: ['getriebe', [0, 0, 0]], kupplungsscheibe: ['getriebe', [0, 0, 0], {inside: true}], getriebe: ['getriebe', [0, 0, 0]], antriebswellen: ['getriebe', [0, 0, 0]],
-    kruemmer: ['abgas', [0, -0.03, 0]], kat: ['abgas', [0, -0.02, -0.02]], endschalldaempfer: ['abgas', [0, 0, 0]],
+    allrad: ['getriebe', [0, 0, 0]], kat: ['abgas', [0, 0, 0]], endschalldaempfer: ['abgas', [0, 0, 0]],
     hilfsrahmen: ['fahrwerk', [0, 0, 0]], querlenker: ['fahrwerk', [0, -0.035, 0]], federbeine: ['fahrwerk', [0, 0.06, 0]], spurstangen: ['fahrwerk', [0, 0, 0]],
   };
   for (const [id, args] of Object.entries(FAHRWERK)) P(id, ...args);
@@ -149,6 +159,16 @@ export function buildChassis(dims, motor, fahrwerk) {
   ac.add('steel', tube([[-0.215, ey + 0.2, ez - 0.2], [-0.25, 0.5, ez + 0.1], [-0.44, 0.3, zr + 0.5], [-0.5, 0.2, -0.5], [-0.5, 0.2, 0.7], [-0.5, 0.3, zf + 0.5], [-0.5, 0.36, zf + 0.7]], 0.006, 6, 6),
     tube([[-0.42, 0.37, zf + 0.76], [0, 0.33, zf + 0.84], [0.42, 0.37, zf + 0.76]], 0.006, 6, 8));
 
+  // ───────── охлаждение: радиаторы в углах носа и посередине, трубы к мотору через туннель ─────────
+  const kuehler = P('kuehler', 'basis', [0, 0, 0]);
+  for (const s of [-1, 1]) {
+    kuehler.add('kern', box(0.34, 0.24, 0.036, s * 0.52, 0.37, zf + 0.66, 0.004, [0, s * 0.5, 0]));
+    kuehler.add('black', box(0.03, 0.25, 0.05, s * 0.375, 0.37, zf + 0.74, 0.006, [0, s * 0.5, 0]), box(0.03, 0.25, 0.05, s * 0.665, 0.37, zf + 0.58, 0.006, [0, s * 0.5, 0]));
+    kuehler.add('steel', tube([[s * 0.36, 0.3, zf + 0.72], [s * 0.3, 0.24, zf + 0.45], [s * 0.4, 0.2, zf + 0.1], [s * 0.34, 0.2, 0.75], [s * 0.15, 0.2, 0.55], [s * 0.15, 0.2, -0.45], [s * 0.2, 0.2, zr + 0.42], [s * 0.2, 0.24, zr - 0.1]], 0.017, 7, 4));
+  }
+  kuehler.add('kern', box(0.5, 0.15, 0.034, 0, 0.3, zf + 0.83, 0.004));
+  kuehler.add('black', box(0.03, 0.16, 0.05, -0.265, 0.3, zf + 0.83, 0.006), box(0.03, 0.16, 0.05, 0.265, 0.3, zf + 0.83, 0.006));
+
   // ───────── основа: днище с туннелем, лонжероны, бак ─────────
   const pan = P('boden', 'basis', [0, 0, 0]);
   pan.add('pan', box(1.36, 0.022, 1.46, 0, 0.165, 0.11, 0.008), box(0.2, 0.085, 1.46, 0, 0.215, 0.11, 0.03));
@@ -156,18 +176,18 @@ export function buildChassis(dims, motor, fahrwerk) {
     pan.add('pan', box(0.075, 0.1, 1.5, s * 0.715, 0.2, 0.11, 0.02));
     pan.add('pan', rod([s * 0.42, 0.21, 0.82], [s * 0.3, yf - 0.1, zf - 0.2], 0.026, 8), rod([s * 0.5, 0.21, -0.6], [s * 0.33, yr - 0.1, zr + 0.2], 0.026, 8));
   }
-  pan.add('black', box(0.62, 0.18, 0.3, 0, 0.36, 0.72, 0.05));                                 // топливный бак
+  pan.add('black', box(0.62, 0.17, 0.3, 0, 0.485, 0.72, 0.05));                                // топливный бак над карданным валом
 
   for (const p of Object.values(parts)) { p.finish(); root.add(p.group); }
-  return {root, parts};
+  return {root, parts, motorMitte: V(0, ey, ez)};
 }
 
 // группы деталей для услуг и зон (ключи = "teile" в src/data/preise.json)
 export const ZONE_PARTS = {
-  motor: ['motor_block', 'ventildeckel_l', 'ventildeckel_r', 'zuendkerzen', 'ansaugung', 'luftfilter', 'oelfilter', 'oelwanne', 'ims'],
-  getriebe: ['kupplung', 'kupplungsscheibe', 'getriebe', 'antriebswellen'],
+  motor: ['motor_block', 'ventildeckel_l', 'ventildeckel_r', 'zuendkerzen_l', 'zuendkerzen_r', 'ansaugung', 'luftfilter', 'ladeluftkuehler', 'turbolader', 'oelfilter', 'oelwanne', 'ims'],
+  getriebe: ['kupplung', 'kupplungsscheibe', 'getriebe', 'antriebswellen', 'allrad'],
   bremsen: ['bremse_vorn', 'bremse_hinten', 'bremsleitung'],
   fahrwerk: ['hilfsrahmen', 'querlenker', 'federbeine', 'spurstangen'],
-  abgas: ['kruemmer', 'kat', 'endschalldaempfer', 'endrohre'],
+  abgas: ['turbolader', 'kruemmer', 'kat', 'endschalldaempfer', 'endrohre'],
   elektrik: ['batterie', 'steuergeraet', 'kabelbaum', 'klima'],
 };

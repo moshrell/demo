@@ -1,0 +1,17 @@
+partdown 2
+part "Литые выпускные коллекторы" {
+  material "1018 steel"
+  color "#6d5c50"
+  made by cast then machine
+
+  // Литой коллектор под головкой собирает три цилиндра
+  sketch flange_plan on xy(-104) { flanges = repeat(rect(76, 64, corner: 18), at: [[290, 118], [290, 0], [290, -118]]) }
+  flanges = extrude(flange_plan, 10, down: true)
+  log = tube(along: spline([[304, 128, -152], [312, 20, -158], [326, -100, -158], [366, -220, -154], [424, -330, -146], [470, -374, -142]]), d: 50)
+  port_0 = tube(along: spline([[290, 118, -108], [294, 116, -132], [304, 100, -154]]), d: 42)
+  port_1 = tube(along: spline([[290, 0, -108], [296, -6, -134], [314, -26, -157]]), d: 42)
+  port_2 = tube(along: spline([[290, -118, -108], [300, -126, -134], [330, -140, -157]]), d: 42)
+  other = mirror(flanges + log + port_0 + port_1 + port_2, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

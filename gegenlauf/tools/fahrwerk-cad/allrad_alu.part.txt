@@ -1,0 +1,17 @@
+partdown 2
+part "Передний дифференциал" {
+  material "6061-T6"
+  color "#a9aeb5"
+  made by forge then machine
+
+  // Корпус переднего редуктора с рубашкой охлаждения
+  sketch body_plan on xy(14) { half = polygon([[0, 2451.5], [96, 2451.5], [96, 2503.5], [84, 2507.5], [66, 2537.5], [0, 2541.5]]) }
+  body = revolve(body_plan, axis: x, at: 2451.5)
+  other = mirror(body, across: yz)
+  sketch neck_plan on xy(14) { half = polygon([[0, 2255.5], [58, 2255.5], [58, 2271.5], [46, 2281.5], [70, 2391.5], [0, 2391.5]]) }
+  neck = revolve(neck_plan, axis: y)
+  sketch web_plan on yz(-90) { webs = move(spin(rect(180, 7), count: 4, step: 45 deg), by: [2451.5, 14]) }
+  webs = extrude(web_plan, 180)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

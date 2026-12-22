@@ -4,10 +4,12 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {buildEnvironment, buildFloor, flakeNormalMap} from './studio.js';
 import {buildChassis, ZONE_PARTS, ACCENT} from './chassis.js';
+import {buildLauf} from './lauf.js';
 
 const A0 = 1.6;                 // соотношение сторон постера; уже него машина вписывается по ширине, шире — по высоте
 const FOV = 26;
 const D2R = Math.PI / 180;
+const LAUF_MS = 15000;             // столько мотор работает после последнего касания или прокрутки
 const METALL = new Set(['motor', 'getriebe', 'abgas', 'fahrwerk']);   // обзор этих зон: металл без подкраски, янтарь только у выбранной услуги
 const AMBER = new THREE.Color(ACCENT);
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -18,12 +20,13 @@ const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t
 export const VIEWS = {
   hero:     {az: 34, el: 9, r: 2.2, t: [0, 0.56, 0]},
   xray:     {az: 38, el: 34, r: 2.55, rv: 1.85, t: [0, 0.35, 0]},
-  motor:    {az: 150, el: 34, r: 0.95, t: [0, 0.42, -1.66]},
+  motor:    {az: 112, el: 43, r: 0.72, t: [0, 0.37, -1.62]},
   getriebe: {az: 118, el: 42, r: 0.95, t: [0, 0.34, -1.05]},
   bremsen:  {az: 48, el: 44, r: 2.5, rv: 1.8, t: [0, 0.25, 0]},
   fahrwerk: {az: 32, el: 38, r: 2.5, rv: 1.8, t: [0, 0.3, 0]},
   abgas:    {az: 158, el: 15, r: 1.0, t: [0, 0.3, -1.9]},
   elektrik: {az: 24, el: 46, r: 2.45, rv: 1.85, t: [0, 0.3, 0]},
+  auftakt:  {az: 112, el: 40, r: 0.76, t: [0, 0.39, -1.6]},   // открытие: мотор в работе, камера сбоку сверху, поршни не закрыты интеркулером
   scan:     {az: 58, el: 24, r: 2.6, rv: 1.75, t: [0, 0.45, 0]},
 };
 
@@ -115,7 +118,7 @@ export async function createStage(canvas, opts = {}) {
 
   // «рентген»: проход глубины + контурное свечение
   const ghostMat = ghostShader([ghostPlane]);
-  const depthMat = new THREE.MeshBasicMaterial({colorWrite: false, clippingPlanes: [ghostPlane]});
+  const depthMat = new THREE.MeshBasicMaterial({colorWrite: false, transparent: true, clippingPlanes: [ghostPlane]});
   const ghostObjs = [];
   for (const k of ['ghost', 'ghostWheels']) eachMesh(G[k], (o) => {
     o.material = ghostMat; o.renderOrder = 6;
@@ -125,13 +128,18 @@ export async function createStage(canvas, opts = {}) {
   });
 
   // ── узлы шасси кодом + псевдо-узлы из модели (тормоза, насадки выпуска) ──
-  const {root: chassis, parts} = buildChassis(dims, motorGltf.scene, fahrwerkGltf.scene);
+  const {root: chassis, parts, motorMitte} = buildChassis(dims, motorGltf.scene, fahrwerkGltf.scene);
   car.add(chassis);
+  const lauf = buildLauf(ACCENT); lauf.group.position.copy(motorMitte); chassis.add(lauf.group);
+  for (const m of lauf.mats) m.clippingPlanes = [ghostPlane];
+  const glasMats = Object.values(parts).flatMap((p) => p.mats).filter((m) => m.userData.glas);
   const chassisMats = [];
   for (const p of Object.values(parts)) for (const m of p.mats) { m.clippingPlanes = [ghostPlane]; chassisMats.push(m); }
   const modelPart = (id, zone, group) => {
     const mats = [];
-    eachMesh(group, (o) => { o.material = o.material.clone(); o.material.userData.base = o.material.color.clone(); o.material.emissive = new THREE.Color(ACCENT); o.material.emissiveIntensity = 0; o.material.emissiveMap = null; mats.push(o.material); });
+    eachMesh(group, (o) => { const name = o.material.name; o.material = o.material.clone();
+      if (name === 'brakes') { o.material.color.set(0xd6a009); o.material.roughness = 0.38; }   // жёлтые суппорты = керамика PCCB, серийная на Turbo S
+      o.material.userData.base = o.material.color.clone(); o.material.emissive = new THREE.Color(ACCENT); o.material.emissiveIntensity = 0; o.material.emissiveMap = null; mats.push(o.material); });
     const p = {id, zone, group, mats, e: 0, d: 0, x: 0, te: 0, td: 0, tx: 0, box: new THREE.Box3().setFromObject(group),
       apply() { for (const m of mats) { m.color.copy(m.userData.base).multiplyScalar(1 - 0.55 * this.d).lerp(AMBER, this.e * 0.55); m.emissiveIntensity = this.e * 0.4; } }};
     parts[id] = p;
@@ -152,7 +160,8 @@ export async function createStage(canvas, opts = {}) {
     camFrom: null, camTo: null, camT0: 0, camDur: 0.8,
     focus: {...VIEWS.xray, t: new THREE.Vector3(...VIEWS.xray.t)},
     tilt: {x: 0, y: 0, gx: 0, gy: 0},
-    wake: 1, wakeT0: 0,                // 0..1 прогресс «пробуждения»
+    auftakt: 0, ak: 0, akStop: 0, akAb: 0,   // открытие: время старта (0 = нет), сила 0..1, время и сила в момент остановки
+    glas: 0, th: 0.6, drehzahl: 0, laufBis: 0, // мотор: стекло 0..1, угол вала, обороты 0..1, до какого времени работать
     scan: 0, scanT0: 0,                // 0 = нет; иначе время старта сканера
     visible: true, running: false, dirty: true, w: 0, h: 0,
   };
@@ -183,7 +192,8 @@ export async function createStage(canvas, opts = {}) {
     out.t.lerpVectors(a.t, b.t, k); return out;
   };
   const heroV = {...VIEWS.hero, t: new THREE.Vector3(...VIEWS.hero.t)};
-  const outV = {az: 0, el: 0, r: 1, t: new THREE.Vector3()};
+  const outV = {az: 0, el: 0, r: 1, t: new THREE.Vector3()}, outA = {az: 0, el: 0, r: 1, t: new THREE.Vector3()};
+  const auftaktV = {...VIEWS.auftakt, t: new THREE.Vector3(...VIEWS.auftakt.t)};
 
   function focusGoal() {
     if (S.scan) return {...VIEWS.scan, t: new THREE.Vector3(...VIEWS.scan.t)};
@@ -198,13 +208,14 @@ export async function createStage(canvas, opts = {}) {
         v.t.lerp(c, 0.6);
         v.r = Math.min(base.r, Math.max(0.85, 0.62 * Math.max(sz.x, sz.z, sz.y * 1.3) + 0.3));
         v.rv = base.rv ? base.rv * v.r / base.r : undefined;
-        if (sz.x > 1.2 && sz.z < 1) v.az = v.t.z > 0 ? 24 : 156;   // узлы одной оси: смотреть спереди или сзади
+        if (/^(zuendkerzen|ventildeckel)/.test(S.teile[0])) { v.az = 104; v.el = 36; v.r = 0.85; v.t.set(-0.12, 0.42, -1.62); }   // свечи и крышки сидят сбоку, у колеса
+        else if (sz.x > 1.2 && sz.z < 1) v.az = v.t.z > 0 ? 24 : 156;   // узлы одной оси: смотреть спереди или сзади
       }
     }
     return v;
   }
   function setFocus({zone = null, teile = null, scan = false} = {}, instant = false) {
-    S.zone = zone; S.teile = teile;
+    S.zone = zone; S.teile = teile; S.laufBis = performance.now() + LAUF_MS;
     const zoneIds = zone ? ZONE_PARTS[zone] || [] : [];
     for (const p of Object.values(parts)) {
       const inZone = zoneIds.includes(p.id), sel = teile?.includes(p.id);
@@ -221,7 +232,7 @@ export async function createStage(canvas, opts = {}) {
   }
 
   function applyBody() {
-    const t = S.t, sweep = smooth(0.02, 0.8, t), up = smooth(0.25, 1, t);
+    const t = Math.max(S.t, S.ak), sweep = smooth(0.02, 0.8, t), up = smooth(0.25, 1, t);
     const zs = zs0 + (zs1 - zs0) * sweep;
     solidPlane.constant = zs; ghostPlane.constant = -zs;
     lift.position.y = dims.hub * up;
@@ -239,8 +250,23 @@ export async function createStage(canvas, opts = {}) {
     if (sheet.visible) { sheet.position.z = sz; sheet.material.uniforms.uOpacity.value = so; }
   }
 
+  // мотор в работе: корпуса становятся стеклом, внутри видны поршни; выбранная услуга снова показывает металл
+  const motorZone = () => S.t > 0.6 && S.zone === 'motor' && !S.teile?.length;
+  function applyMotor() {
+    const g = S.glas; lauf.group.visible = g > 0.01;
+    for (const m of glasMats) { m.opacity = 1 - 0.83 * g; m.depthWrite = g < 0.05; }
+    if (lauf.group.visible) lauf.setze(S.th);
+  }
+  function auftaktKraft(now) {
+    if (!S.auftakt) return 0;
+    if (S.akStop) { const k = clamp01((now - S.akStop) / 500); if (k >= 1) { S.auftakt = 0; opts.onAuftakt?.(false); } return S.akAb * (1 - ease(k)); }
+    const s = (now - S.auftakt) / 1000;
+    if (s > 7) { S.auftakt = 0; opts.onAuftakt?.(false); return 0; }
+    return smooth(0.2, 2.3, s) * (1 - smooth(5.0, 7.0, s));
+  }
+
   const tier = {prepass: true, level: 'hoch'};
-  let last = 0; const perf = {n: 0, sum: 0, done: still};
+  let last = 0, spaeter = 0; const perf = {n: 0, sum: 0, done: still};
   function frame(now) {
     S.running = false;
     if (!S.visible) return;
@@ -250,16 +276,24 @@ export async function createStage(canvas, opts = {}) {
     // прогресс скролла: мягкое сглаживание
     const dT = S.tGoal - S.t;
     if (Math.abs(dT) > 0.0005) { S.t += reduced ? dT : dT * Math.min(1, dt * 9); busy = true; } else S.t = S.tGoal;
-    // пробуждение: блик проходит по кузову, машина доворачивается на 8°
-    if (S.wake < 1) { S.wake = clamp01((now - S.wakeT0) / 1500); busy = true; }
-    const wk = 1 - ease(S.wake);
-    car.rotation.y = -8 * D2R * wk;
-    scene.environmentRotation.y = 1.15 * wk;
+    // открытие: кузов становится стеклом, камера уходит к работающему мотору, потом лак возвращается
+    S.ak = auftaktKraft(now); if (S.auftakt) busy = true;
+    scene.environmentRotation.y = 0.9 * S.ak;
     // камера
     if (S.camTo) { const k = clamp01((now - S.camT0) / (S.camDur * 1000)); mixView(S.camFrom, S.camTo, ease(k), S.focus); if (k >= 1) S.camTo = null; else busy = true; }
     S.tilt.x += (S.tilt.gx - S.tilt.x) * Math.min(1, dt * 6); S.tilt.y += (S.tilt.gy - S.tilt.y) * Math.min(1, dt * 6);
     if (Math.abs(S.tilt.gx - S.tilt.x) + Math.abs(S.tilt.gy - S.tilt.y) > 0.002) busy = true;
-    placeCamera(mixView(heroV, S.focus, ease(smooth(0.05, 0.95, S.t)), outV));
+    mixView(heroV, S.focus, ease(smooth(0.05, 0.95, S.t)), outV);
+    placeCamera(S.ak > 0.001 ? mixView(outV, auftaktV, S.ak * (1 - S.t), outA) : outV);
+    // мотор: разгоняется и останавливается плавно; без касаний через LAUF_MS глохнет, чтобы телефон не грелся
+    let laeuft = false;
+    if (!reduced) {
+      const zone = motorZone(), an = S.ak > 0.05 || (zone && now < S.laufBis), ziel = Math.max(S.ak, zone ? 1 : 0);
+      if (Math.abs(ziel - S.glas) > 0.004) { S.glas += (ziel - S.glas) * Math.min(1, dt * (S.auftakt ? 12 : 3.2)); busy = true; } else S.glas = ziel;
+      S.drehzahl += ((an ? 1 : 0) - S.drehzahl) * Math.min(1, dt * 2.2);
+      if (!an && S.drehzahl < 0.02) S.drehzahl = 0;
+      if (S.glas > 0.01) { S.th += dt * 7 * S.drehzahl; laeuft = S.drehzahl > 0; applyMotor(); } else if (lauf.group.visible || glasMats[0].opacity < 1) applyMotor();
+    } else if (S.glas !== (motorZone() ? 1 : 0)) { S.glas = motorZone() ? 1 : 0; applyMotor(); }
     // узлы
     for (const p of Object.values(parts)) {
       const k = Math.min(1, dt * 7);
@@ -281,14 +315,15 @@ export async function createStage(canvas, opts = {}) {
         opts.onTier?.(tier.level, avg);
       }
     }
-    if (busy) kick();
+    // крутится только мотор: хватает 30 кадров в секунду
+    if (busy) kick(); else if (laeuft) { clearTimeout(spaeter); spaeter = setTimeout(kick, 20); }
   }
-  function kick() { if (!S.running && S.visible && !still) { S.running = true; requestAnimationFrame(frame); } }
+  function kick() { if (!S.running && S.visible && !still && !document.hidden) { S.running = true; requestAnimationFrame(frame); } }
 
   // прогрев шейдеров: все материалы обоих состояний
-  size(); S.t = 0.5; applyBody(); placeCamera(heroV);
+  size(); S.t = 0.5; S.glas = 0.5; applyBody(); applyMotor(); placeCamera(heroV);
   try { await renderer.compileAsync(scene, camera); } catch { renderer.compile(scene, camera); }
-  S.t = 0; applyBody();
+  S.t = 0; S.glas = 0; applyBody(); applyMotor();
   onProgress(1);
 
   const io = new IntersectionObserver((es) => { S.visible = es[0].isIntersecting; if (S.visible) kick(); }, {rootMargin: '80px'});
@@ -305,20 +340,21 @@ export async function createStage(canvas, opts = {}) {
   }
 
   const api = {
-    setScroll(t) { t = clamp01(t); if (Math.abs(t - S.tGoal) > 0.0005) { S.tGoal = t; if (S.wake < 1) S.wake = 1; kick(); } },
+    setScroll(t) { t = clamp01(t); if (Math.abs(t - S.tGoal) > 0.0005) { S.tGoal = t; S.laufBis = performance.now() + LAUF_MS; if (t > 0.02) api.stopWake(); kick(); } },
     setFocus,
-    wake() { if (reduced) return; S.wake = 0; S.wakeT0 = performance.now(); kick(); },
-    stopWake() { if (S.wake < 1) { S.wake = 1; kick(); } },
+    wake() { if (reduced) return; S.auftakt = performance.now(); S.akStop = 0; opts.onAuftakt?.(true); kick(); },
+    stopWake() { if (S.auftakt && !S.akStop) { S.akStop = performance.now(); S.akAb = S.ak; kick(); } },
     render() { S.visible = true; frame(performance.now()); },
     // стоп-кадр для постера, запасного режима и проверки: всё мгновенно
-    shot({t = 0, zone = null, teile = null, view = null, w, h} = {}) {
+    shot({t = 0, zone = null, teile = null, view = null, w, h, winkel = 0.6, glas = null, ak = 0} = {}) {
       if (w && h) { canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; }
       S.w = 0; size();
-      S.t = S.tGoal = t; S.wake = 1; S.tilt.gx = S.tilt.gy = S.tilt.x = S.tilt.y = 0;
+      S.t = S.tGoal = t; S.auftakt = 0; S.ak = ak; S.tilt.gx = S.tilt.gy = S.tilt.x = S.tilt.y = 0;
       setFocus({zone, teile}, true);
       if (view) mixView({...view, t: new THREE.Vector3(...view.t)}, {...view, t: new THREE.Vector3(...view.t)}, 1, S.focus);
-      car.rotation.y = 0; scene.environmentRotation.y = 0;
-      placeCamera(view ? S.focus : mixView(heroV, S.focus, ease(smooth(0.05, 0.95, S.t)), outV));
+      S.th = winkel; S.glas = glas ?? Math.max(ak, motorZone() ? 1 : 0); applyMotor(); scene.environmentRotation.y = 0.9 * ak;
+      mixView(heroV, S.focus, ease(smooth(0.05, 0.95, S.t)), outV);
+      placeCamera(view ? S.focus : ak ? mixView(outV, auftaktV, ak * (1 - t), outA) : outV);
       applyBody(); renderer.render(scene, camera);
       return {calls: renderer.info.render.calls, tris: renderer.info.render.triangles};
     },

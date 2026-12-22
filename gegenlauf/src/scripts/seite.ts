@@ -117,6 +117,9 @@ function setZone(z: string | null, scroll = false) {
   if (scroll) $('#service')!.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
   focusScene();
 }
+// Показанный узел из другой Baureihe (серии), чем машина в кадре: честная строка у сцены.
+const schema = $('[data-schema]')!, schemaText = schema.textContent!;
+function baureihe(li: HTMLElement | null) { schema.textContent = li?.dataset.baureihe || schemaText; }
 function focusScene(scanNow = false) {
   const z = aktivZone;
   let teile: string[] | null = null, scan = false;
@@ -124,6 +127,7 @@ function focusScene(scanNow = false) {
     teile = JSON.parse(letzte.dataset.teile!); if (!teile!.length) teile = null;
     scan = !!letzte.dataset.scan && scanNow;
   }
+  baureihe(teile ? letzte : null);
   const zone3d = z && z !== 'ganz' ? z : null;
   if (stage) { if (roentgen) stage.setFocus({zone: zone3d, teile, scan: scan || (z === 'ganz' && scanNow)}); }
   else kader(zone3d);
@@ -141,6 +145,7 @@ $$<HTMLAnchorElement>('[data-zeige-zone]').forEach((a) => a.addEventListener('cl
   e.preventDefault(); letzte = null;
   setZone(a.dataset.zeigeZone!, true);
   const teile = JSON.parse(a.dataset.zeigeTeile!);
+  baureihe(posList.find((li) => li.dataset.baureihe && li.dataset.teile === a.dataset.zeigeTeile) ?? null);
   if (stage) stage.setFocus({zone: a.dataset.zeigeZone!, teile}); else kader(a.dataset.zeigeZone!);
 }));
 
@@ -203,13 +208,14 @@ async function ladeSzene() {
     stage = await createStage($<HTMLCanvasElement>('canvas', szene)!, {
       modelUrl: cfg.modelUrl, motorUrl: cfg.motorUrl, fahrwerkUrl: cfg.fahrwerkUrl, dims: cfg.dims, reduced,
       onProgress: (p: number) => { balken.style.transform = `scaleX(${0.08 + 0.92 * p})`; },
+      onAuftakt: (an: boolean) => { szene.dataset.auftakt = an ? '1' : '0'; },
       onTooSlow: () => { stage = null; fallback = true; szene.dataset.live = '0'; kaderJetzt = ''; onScroll(); kader(aktivZone && aktivZone !== 'ganz' ? aktivZone : null); },
     });
     stage.setScroll(progress());
     if (aktivZone && roentgen) focusScene();
     szene.dataset.live = '1';
     bildB.style.opacity = '0'; kaderJetzt = 'poster';
-    if (!store.get('gl:wach', false) && scrollY < 40) { stage.wake(); store.set('gl:wach', true); addEventListener('pointerdown', () => stage?.stopWake(), {once: true, passive: true}); }
+    if (scrollY < 40) { stage.wake(); addEventListener('pointerdown', () => stage?.stopWake(), {once: true, passive: true}); }
     (window as any).__stage = stage;
   } catch (err) {
     console.warn('3D-Szene nicht geladen, Standbilder bleiben aktiv', err);

@@ -6,19 +6,19 @@ part "Клапанная крышка правая" {
 
   // Фланец с приливами под болты
   sketch flange_plan on yz(-358) {
-    plate = rect(506, 172, corner: 26)
-    ears = repeat(circle(d: 27), at: [[-236, -83], [-236, 83], [-79, -83], [-79, 83], [79, -83], [79, 83], [236, -83], [236, 83]])
+    plate = rect(456, 172, center: [-24, 0], corner: 26)
+    ears = repeat(circle(d: 27), at: [[-238, -83], [-238, 83], [-96, -83], [-96, 83], [48, -83], [48, 83], [190, -83], [190, 83]])
     outline = round(plate + ears, 5)
   }
   flange = extrude(flange_plan, 9, down: true)
   // Корпус крышки с литейным уклоном
-  sketch body_plan on yz(-365) { outline = rect(478, 136, corner: 26) }
+  sketch body_plan on yz(-365) { outline = rect(428, 136, center: [-24, 0], corner: 26) }
   body = extrude(body_plan, 38, draft: 5 deg, down: true)
   body_edge = fillet(edges(body.end, body.sides), 9)
-  // Продольные рёбра и марка мастерской
-  sketch rib_plan on body.end { ribs = repeat(slot(from: [-205, 0], to: [205, 0], width: 6), at: [[0, -46], [0, -34], [0, 34], [0, 46]]) }
-  ribs = extrude(rib_plan, 5)
-  sketch label_plan on body.end { label = text("GEGENLAUF", height: 36, font: bold, at: [0, -18], align: center) }
+  // Колодцы катушек, рёбра и марка мастерской
+  sketch well_plan on body.end { wells = repeat(circle(d: 58), at: [[-118, 18], [0, 18], [118, 18]]) }
+  wells = extrude(well_plan, 7)
+  sketch label_plan on body.end { label = text("GEGENLAUF", height: 26, font: bold, at: [24, -52], align: center) }
   label = extrude(label_plan, 4)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

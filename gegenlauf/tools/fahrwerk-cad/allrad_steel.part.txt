@@ -1,0 +1,19 @@
+partdown 2
+part "Карданный вал и передние валы" {
+  material "304 stainless"
+  color "#c9cdd2"
+  made by machine
+
+  // Карданный вал в туннеле, один шарнир у коробки
+  shaft = tube(along: [[0, 796, 0], [0, 2255.5, 14]], d: 62)
+  sketch cardan_plan on xy { half = polygon([[0, 732], [46, 732], [46, 744], [26, 750], [26, 762], [40, 766], [40, 796], [31, 812], [0, 812]]) }
+  cardan = revolve(cardan_plan, axis: y)
+  sketch flange_plan on xz(-2243.5) { disc = circle(d: 96, center: [0, 14]) }
+  flange = extrude(flange_plan, 12)
+  // Передние приводные валы с шарнирами
+  sketch half_plan on xy(14) { half = polygon([[94, 2451.5], [94, 2495.5], [146, 2495.5], [152, 2487.5], [168, 2465.5], [590, 2465.5], [600, 2489.5], [650, 2493.5], [690, 2493.5], [690, 2451.5]]) }
+  axle = revolve(half_plan, axis: x, at: 2451.5)
+  other = mirror(axle, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

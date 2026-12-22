@@ -1,0 +1,15 @@
+partdown 2
+part "Бандажи глушителя" {
+  material "PA12"
+  color "#5a5d63"
+  made by injection_mold
+
+  // Два стяжных бандажа
+  sketch strap_plan on yz(104) { ring = rect(196, 178, corner: 77, center: [-880, -66]) - rect(186, 168, corner: 72, center: [-880, -66]) }
+  strap = extrude(strap_plan, 24)
+  sketch lug_plan on yz(108) { lug = rect(30, 40, center: [-810, 26], corner: 5) }
+  lug = extrude(lug_plan, 16)
+  other = mirror(strap + lug, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

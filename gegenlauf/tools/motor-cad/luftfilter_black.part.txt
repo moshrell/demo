@@ -1,27 +1,23 @@
 partdown 2
-part "Корпус воздушного фильтра" {
+part "Корпуса воздушных фильтров" {
   material "PA12"
   color "#2b2d31"
   made by injection_mold
 
-  // Нижняя часть корпуса
-  sketch tub_plan on xy(262) { outline = rect(310, 146, corner: 30, center: [-100, -338]) }
-  tub = extrude(tub_plan, 52)
-  tub_edge = fillet(edges(tub.start, tub.sides), 12)
-  // Вертикальные рёбра жёсткости
-  sketch rib_plan on xy(276) {
-    long = repeat(rect(6, 153), at: row(from: [-210, -338], to: [10, -338], count: 6))
-  }
-  ribs = extrude(rib_plan, 38)
-  // Патрубок к дросселю
-  sketch hose_plan on xz(232) { disc = circle(d: 88, center: [0, 250]) }
-  hose = extrude(hose_plan, 44)
-  sketch ring_plan on xz(238) { disc = circle(d: 95, center: [0, 250]) }
-  ring_a = extrude(ring_plan, 5)
-  ring_b = repeat(ring_a, count: 2, by: [0, -11, 0])
-  // Воздухозаборник
-  sketch horn_plan on yz(-240) { outline = rect(84, 36, corner: 14, center: [-338, 288]) }
-  horn = extrude(horn_plan, 52, down: true)
+  // Коробка в задней арке, за колесом
+  sketch box_plan on xy(150) { outline = rect(150, 230, corner: 28, center: [640, -190]) }
+  tub = extrude(box_plan, 96)
+  tub_edge = fillet(edges(tub.start, tub.sides), 14)
+  sketch lip_plan on xy(240) { outline = rect(162, 242, corner: 32, center: [640, -190]) }
+  lip = extrude(lip_plan, 10)
+  sketch lid_plan on xy(249) { outline = rect(146, 226, corner: 26, center: [640, -190]) }
+  lid = extrude(lid_plan, 62, draft: 9 deg)
+  lid_edge = fillet(edges(lid.end, lid.sides), 8)
+  sketch rib_plan on xy(170) { ribs = repeat(rect(157, 6), at: row(from: [640, -280], to: [640, -100], count: 6)) }
+  ribs = extrude(rib_plan, 64)
+  // Впускной патрубок к компрессору
+  hose = tube(along: spline([[628, -150, 156], [612, -140, 70], [560, -148, -30], [500, -168, -78], [476, -206, -92], [476, -246, -92]]), d: 76)
+  other = mirror(tub + lip + lid + ribs + hose, across: yz)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

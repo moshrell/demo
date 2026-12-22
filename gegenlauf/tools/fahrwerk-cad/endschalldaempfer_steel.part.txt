@@ -1,31 +1,25 @@
 partdown 2
-part "Задние глушители" {
+part "Глушитель" {
   material "304 stainless"
   color "#c9cdd2"
   made by machine
 
-  // Две банки с завальцованными торцами
-  sketch body_plan on yz(206) { outline = rect(112, 124, corner: 54, center: [-866, -32]) }
-  body = extrude(body_plan, 296)
-  ends = fillet(edges(body.start + body.end, body.sides), 14)
-  sketch seam_plan on yz(222) { outline = rect(120, 132, corner: 58, center: [-866, -32]) }
-  seam = extrude(seam_plan, 6)
-  seams = repeat(seam, at: [[0, 0, 0], [66, 0, 0], [198, 0, 0], [258, 0, 0]])
-  // Рельефные площадки на задней стенке
-  // Скрещённые перепускные трубы
-  cross_a = tube(along: spline([[214, -866, -10], [150, -866, -10], [60, -884, -18], [0, -886, -32], [-60, -884, -46], [-150, -866, -54], [-214, -866, -54]]), d: 44)
-  cross_b = tube(along: spline([[214, -866, -54], [150, -866, -54], [60, -848, -46], [0, -846, -32], [-60, -848, -18], [-150, -866, -10], [-214, -866, -10]]), d: 44)
-  // Хомуты труб
-  sketch clamp_plan on yz(176) { rings = repeat(circle(d: 53), at: [[-866, -10], [-866, -54]]) }
-  clamps = extrude(clamp_plan, 12)
-  // Выходы к насадкам
-  sketch exit_plan on xz(905) { outlets = repeat(circle(d: 62), at: [[352, -20], [474, -20]]) }
-  outlets = extrude(exit_plan, 44)
-  // Кронштейны подвеса
-  sketch hanger_plan on yz(300) { plate = polygon([[-886, 20], [-846, 20], [-854, 66], [-878, 66]], corner: 6) - circle(d: 12, center: [-866, 52]) }
-  hanger = extrude(hanger_plan, 6)
-  hangers = repeat(hanger, count: 2, by: [120, 0, 0])
-  other = mirror(body + ends + seam + seams + clamps + outlets + hanger + hangers, across: yz)
+  // Один глушитель поперёк машины, торцы завальцованы
+  sketch body_plan on yz(0) { outline = rect(186, 168, corner: 72, center: [-880, -66]) }
+  body = extrude(body_plan, 424, both: true)
+  sketch ends_plan on yz(0) { outline = rect(158, 140, corner: 58, center: [-880, -66]) }
+  ends = extrude(ends_plan, 452, both: true)
+  sketch seam_plan on yz(203) { outline = rect(196, 178, corner: 77, center: [-880, -66]) }
+  seam = extrude(seam_plan, 7)
+  // Муфты к катализаторам
+  sketch sleeve_plan on yz(226) { ring = circle(d: 82, center: [-896, -104]) }
+  sleeve = extrude(sleeve_plan, 62)
+  // Выходы к четырём насадкам, заслонки с приводом
+  out_a = tube(along: spline([[196, -930, -24], [262, -934, 4], [326, -930, 10], [352, -950, -6], [352, -990, -20]]), d: 54)
+  out_b = tube(along: spline([[190, -872, -4], [270, -866, 34], [390, -872, 44], [462, -900, 26], [474, -950, -12], [474, -990, -20]]), d: 54)
+  sketch act_plan on yz(262) { box = rect(44, 40, center: [-852, 74], corner: 8) }
+  act = extrude(act_plan, 52)
+  other = mirror(seam + sleeve + out_a + out_b + act, across: yz)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

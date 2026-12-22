@@ -20,10 +20,13 @@ part "Рулевая рейка и тяги" {
   rod_r = tube(along: [[338, 118, -66.5], [704, 62, -41.5]], d: 18)
   sketch end_r_plan on xy(-59.5) { disc = circle(d: 32, center: [690, 64]) }
   end_r = extrude(end_r_plan, 36)
+  // Привод подруливания задней оси на каждой стороне
+  ras = tube(along: [[196, 128, -66.5], [330, 118, -66.5]], d: 58)
+  ras_motor = tube(along: [[214, 176, -62.5], [300, 170, -62.5]], d: 50)
   // Стойки стабилизаторов
   link_f = tube(along: [[612, 2499.5, -24], [640, 2483.5, 150]], d: 12)
   link_r = tube(along: [[614, 62, -32], [622, 46, 134]], d: 12)
-  other = mirror(rack + rod_f + end_f + rod_r + end_r + link_f + link_r, across: yz)
+  other = mirror(rack + rod_f + end_f + rod_r + end_r + ras + ras_motor + link_f + link_r, across: yz)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

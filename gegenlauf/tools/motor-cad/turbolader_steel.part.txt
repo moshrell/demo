@@ -1,0 +1,19 @@
+partdown 2
+part "Подшипниковый корпус и привод VTG" {
+  material "1018 steel"
+  color "#c9cdd2"
+  made by machine
+
+  // Средний корпус между компрессором и турбиной
+  sketch mid_plan on xy(-92) { half = polygon([[476, -316], [508, -316], [508, -322], [498, -324], [498, -338], [510, -340], [510, -348], [476, -348]]) }
+  mid = revolve(mid_plan, axis: y, at: 476)
+  // Электропривод изменяемой геометрии и тяга
+  sketch act_plan on yz(520) { outline = rect(62, 50, corner: 12, center: [-318, -20]) }
+  act = extrude(act_plan, 38)
+  sketch act_cap_plan on yz(556) { disc = circle(d: 38, center: [-326, -20]) }
+  act_cap = extrude(act_cap_plan, 10)
+  rod = tube(along: [[546, -340, -30], [532, -384, -58]], d: 9)
+  other = mirror(mid + act + act_cap + rod, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

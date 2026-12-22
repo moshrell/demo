@@ -4,19 +4,19 @@ part "Катализаторы" {
   color "#c9cdd2"
   made by machine
 
-  // Корпус с конусами и поясками
-  sketch can_plan on xy(-153) { half = polygon([[366, -693], [407, -693], [407, -702], [397, -702], [400, -708], [418, -726], [418, -742], [421, -742], [421, -749], [418, -749], [418, -783], [421, -783], [421, -790], [418, -790], [418, -804], [398, -824], [366, -824]]) }
-  can = revolve(can_plan, axis: y, at: 366)
-  // Поворот к глушителю
-  outlet = tube(along: [[366, -800, -153], [366, -866, -153], [366, -866, -50]], d: 58, bend: 48)
-  sketch clamp_plan on xy(-104) { ring = circle(d: 70, center: [366, -866]) }
-  clamp = extrude(clamp_plan, 12, down: true)
+  // Колено от турбины внутрь
+  inlet = tube(along: [[476, -826, -92], [476, -896, -104], [420, -896, -104]], d: 62, bend: 40)
+  sketch vband_plan on xz(832) { ring = circle(d: 78, center: [476, -92]) }
+  vband = extrude(vband_plan, 12)
+  // Банка катализатора поперёк машины
+  sketch can_plan on xy(-104) { half = polygon([[432, -896], [432, -863], [416, -840], [404, -840], [404, -837], [396, -837], [396, -840], [336, -840], [336, -837], [328, -837], [328, -840], [316, -840], [298, -861], [232, -861], [232, -896]]) }
+  can = revolve(can_plan, axis: x, at: -896)
   // Датчик кислорода
-  sketch sensor_plan on yz(410) { hex = move(ngon(6, across: 22), by: [-716, -153]) }
+  sketch sensor_plan on xy(-50) { hex = move(ngon(6, across: 22), by: [372, -904]) }
   boss = extrude(sensor_plan, 12)
-  sketch probe_plan on yz(420) { disc = circle(d: 14, center: [-716, -153]) }
-  probe = extrude(probe_plan, 34)
-  other = mirror(can + outlet + clamp + boss + probe, across: yz)
+  sketch probe_plan on xy(-40) { disc = circle(d: 14, center: [372, -904]) }
+  probe = extrude(probe_plan, 30)
+  other = mirror(inlet + vband + can + boss + probe, across: yz)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

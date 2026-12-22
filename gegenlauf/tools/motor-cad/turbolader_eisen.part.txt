@@ -1,0 +1,14 @@
+partdown 2
+part "Корпуса турбин" {
+  material "1018 steel"
+  color "#6d5c50"
+  made by cast then machine
+
+  // Улитка турбины
+  volute = tube(along: spline([[470, -374, -142], [508, -375, -130], [525, -376, -94], [512, -377, -56], [476, -378, -42], [440, -379, -56], [428, -380, -92]]), d: 44)
+  sketch body_plan on xy(-92) { half = polygon([[476, -346], [508, -346], [512, -356], [522, -360], [522, -394], [506, -402], [506, -416], [476, -416]]) }
+  body = revolve(body_plan, axis: y, at: 476)
+  other = mirror(volute + body, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

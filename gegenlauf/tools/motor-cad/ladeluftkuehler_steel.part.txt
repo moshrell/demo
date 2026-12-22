@@ -1,0 +1,14 @@
+partdown 2
+part "Пластины интеркулеров" {
+  material "1018 steel"
+  color "#c9cdd2"
+  made by machine
+
+  // Ряды пластин видны сверху и снизу
+  frame tilt = place(origin: [0, -330, 312], z: [0, -0.3, 0.954], x: [1, 0, 0])
+  sketch bar_plan on tilt { bars = repeat(rect(3.4, 172), at: row(from: [60, 0], to: [252, 0], count: 21)) }
+  bars = extrude(bar_plan, 73, both: true)
+  other = mirror(bars, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -5,13 +5,13 @@ part "Сайлентблоки и пыльники" {
   made by injection_mold
 
   // Сайлентблоки на подрамнике
-  sketch bush_0_plan on xz(-2587.5) { disc = circle(d: 50, center: [362, -101]) }
+  sketch bush_0_plan on xz(-2451.5) { disc = circle(d: 50, center: [362, -101]) }
   bush_0 = extrude(bush_0_plan, 48, down: true)
-  sketch bush_1_plan on xz(-2267.5) { disc = circle(d: 50, center: [362, -101]) }
+  sketch bush_1_plan on xz(-2255.5) { disc = circle(d: 50, center: [362, -101]) }
   bush_1 = extrude(bush_1_plan, 48, down: true)
-  sketch bush_2_plan on xz(-136) { disc = circle(d: 50, center: [362, -96.5]) }
+  sketch bush_2_plan on xz(-140) { disc = circle(d: 50, center: [362, -96.5]) }
   bush_2 = extrude(bush_2_plan, 48, down: true)
-  sketch bush_3_plan on xz(149) { disc = circle(d: 50, center: [362, -96.5]) }
+  sketch bush_3_plan on xz(136) { disc = circle(d: 50, center: [362, -96.5]) }
   bush_3 = extrude(bush_3_plan, 48, down: true)
   // Шаровые опоры и верхние шарниры
   sketch ball_f_plan on xy(-121) { disc = circle(d: 44, center: [700, 2451.5]) }
@@ -20,7 +20,9 @@ part "Сайлентблоки и пыльники" {
   ball_r = extrude(ball_r_plan, 44)
   sketch top_plan on xz(-37) { disc = circle(d: 38, center: [350, 128]) }
   top = extrude(top_plan, 40, down: true)
-  other = mirror(bush_0 + bush_1 + bush_2 + bush_3 + ball_f + ball_r + top, across: yz)
+  sketch top_b_plan on xz(76) { disc = circle(d: 38, center: [350, 120]) }
+  top_b = extrude(top_b_plan, 40)
+  other = mirror(bush_0 + bush_1 + bush_2 + bush_3 + ball_f + ball_r + top + top_b, across: yz)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

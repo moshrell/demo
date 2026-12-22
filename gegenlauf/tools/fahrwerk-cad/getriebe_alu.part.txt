@@ -47,6 +47,19 @@ part "Корпус коробки передач" {
   sketch web_plan on yz(112) { webs = move(spin(rect(236, 7), count: 5, step: 36 deg), by: [0, 13.5]) - circle(d: 90, center: [0, 13.5]) }
   webs = extrude(web_plan, 44)
   other = mirror(diff + webs, across: yz)
+  // Поддон снизу на болтах, рёбра вдоль
+  sketch pan_plan on xy(-118) { outline = rect(236, 330, center: [0, 236], corner: 26) }
+  pan = extrude(pan_plan, 34, down: true)
+  sketch pan_rib_plan on xy(-150) { ribs = repeat(rect(6, 280), at: row(from: [-80, 236], to: [80, 236], count: 7)) }
+  pan_ribs = extrude(pan_rib_plan, 12, down: true)
+  // Теплообменник масла сверху
+  sketch cooler_plan on xy(120) { outline = rect(120, 190, center: [0, 200], corner: 14) }
+  cooler = extrude(cooler_plan, 46)
+  sketch groove_plan on yz { grooves = repeat(rect(260, 4), at: row(from: [200, 138], to: [200, 158], count: 3)) - rect(178, 60, center: [200, 148]) }
+  grooves = cut(groove_plan)
+  // Выход на карданный вал передней оси
+  sketch out_plan on xz(-700) { disc = circle(d: 104) }
+  out = extrude(out_plan, 34, down: true)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

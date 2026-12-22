@@ -9,7 +9,12 @@ part "Пыльники валов" {
   inner = revolve(in_plan, axis: x)
   sketch out_plan on xy(16) { half = polygon([[690, 12], [690, 46], [684.12, 48.5], [672.38, 35.5], [660.62, 42.5], [648.88, 29.5], [637.12, 36.5], [625.38, 23.5], [613.62, 30.5], [601.88, 17.5], [596, 22], [596, 12]]) }
   outer = revolve(out_plan, axis: x)
-  other = mirror(inner + outer, across: yz)
+  // Передняя ось
+  sketch fin_plan on xy(14) { half = polygon([[146, 2463.5], [146, 2493.5], [151.38, 2496], [162.12, 2483], [172.88, 2490], [183.62, 2477], [194.38, 2484], [205.12, 2471], [215.88, 2478], [226.62, 2465], [232, 2469.5], [232, 2463.5]]) }
+  finner = revolve(fin_plan, axis: x, at: 2451.5)
+  sketch fout_plan on xy(14) { half = polygon([[606, 2463.5], [606, 2491.5], [600.62, 2494.1], [589.88, 2481.4], [579.12, 2488.6], [568.38, 2475.9], [557.62, 2483.1], [546.88, 2470.4], [536.12, 2477.6], [525.38, 2464.9], [520, 2469.5], [520, 2463.5]]) }
+  fouter = revolve(fout_plan, axis: x, at: 2451.5)
+  other = mirror(inner + outer + finner + fouter, across: yz)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

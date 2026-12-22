@@ -14,8 +14,10 @@ part "Крепёж и пробки коробки" {
   sketch end_plan on xz(-699) { heads = repeat(ngon(6, across: 12), at: [[-70.331, -42], [-70.331, 42], [70.331, -42], [70.331, 42], [-36, -76.317], [36, -76.317], [-36, 76.317], [36, 76.317]]) }
   end_bolts = extrude(end_plan, 9, down: true)
   // Пробки: сливная снизу, заливная сбоку
-  sketch drain_plan on xy(-112) { hex = move(ngon(6, across: 24), by: [28, 340]) }
+  sketch drain_plan on xy(-150) { hex = move(ngon(6, across: 24), by: [92, 340]) }
   drain = extrude(drain_plan, 16, down: true)
+  sketch pan_bolt_plan on xy(-150) { heads = repeat(ngon(6, across: 11), at: [[-106, 90], [-106, 163], [-106, 236], [-106, 309], [-106, 382], [106, 90], [106, 163], [106, 236], [106, 309], [106, 382]]) }
+  pan_bolts = extrude(pan_bolt_plan, 8, down: true)
   // Болты колокола
   sketch bell_plan on xz(121) { heads = spin(move(ngon(6, across: 14), by: [180, 0]), count: 10) }
   bell_bolts = extrude(bell_plan, 11, down: true)

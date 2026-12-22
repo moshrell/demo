@@ -1,28 +1,26 @@
 partdown 2
-part "Рёбра, головки и генератор" {
+part "Головки и генератор" {
   material "6061-T6"
   color "#565c66"
   made by cast then machine
 
-  // Рёбра охлаждения: пакет пластин на каждом цилиндре, слева и справа
-  sketch fin_plan on yz(170) { fins = repeat(rect(147, 158, corner: 26) - circle(d: 114), at: [[-152, 0], [0, 0], [152, 0]]) }
-  fin = extrude(fin_plan, 4.4)
-  fins = repeat(fin, count: 9, by: [11, 0, 0])
-  // Головка блока
-  sketch head_plan on yz(270) { outline = rect(500, 172, corner: 18) }
-  head = extrude(head_plan, 88)
-  sketch head_fin_plan on yz(276) { outline = rect(520, 196, corner: 24) }
-  head_fin = extrude(head_fin_plan, 5)
-  head_fins = repeat(head_fin, count: 5, by: [11, 0, 0])
-  sketch cam_plan on yz(330) { outline = rect(520, 192, corner: 26) }
+  // Головка блока с водяной рубашкой
+  sketch head_plan on yz(226) { outline = rect(452, 176, center: [-24, 0], corner: 22) }
+  head = extrude(head_plan, 106)
+  sketch seam_plan on yz(222) { outline = rect(462, 190, center: [-24, 0], corner: 26) }
+  seam = extrude(seam_plan, 10)
+  sketch cam_plan on yz(330) { outline = rect(470, 196, center: [-24, 0], corner: 30) }
   cam_box = extrude(cam_plan, 28)
-  // Впускные приливы сверху, выпускные снизу
-  sketch intake_plan on xy(60) { bosses = repeat(rect(56, 84, corner: 14), at: [[292, -152], [292, 0], [292, 152]]) }
+  // Корпуса регуляторов фаз у крышки цепей
+  sketch phaser_plan on xz(238) { caps = repeat(circle(d: 76), at: [[318, 46], [318, -46]]) }
+  phasers = extrude(phaser_plan, 58)
+  // Впускные приливы сверху
+  sketch intake_plan on xy(60) { bosses = repeat(rect(54, 78, corner: 14), at: [[272, -118], [272, 0], [272, 118]]) }
   intake_boss = extrude(intake_plan, 52)
-  sketch exhaust_plan on xy(-60) { bosses = repeat(rect(58, 72, corner: 20), at: [[315, -152], [315, 0], [315, 152]]) }
-  exhaust_boss = extrude(exhaust_plan, 48, down: true)
+  sketch exhaust_plan on xy(-60) { bosses = repeat(rect(58, 72, corner: 20), at: [[290, -118], [290, 0], [290, 118]]) }
+  exhaust_boss = extrude(exhaust_plan, 46, down: true)
   // Второй ряд
-  bank = mirror(fin + fins + head + head_fin + head_fins + cam_box + intake_boss + exhaust_boss, across: yz)
+  bank = mirror(head + seam + cam_box + phasers + intake_boss + exhaust_boss, across: yz)
   // Генератор с вентиляционными окнами
   sketch alt_plan on xz(186) { disc = circle(d: 104, center: [-200, 170]) }
   alternator = extrude(alt_plan, 104)

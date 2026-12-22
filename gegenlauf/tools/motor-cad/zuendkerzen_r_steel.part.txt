@@ -1,0 +1,16 @@
+partdown 2
+part "Свечи и болты катушек справа" {
+  material "1018 steel"
+  color "#c9cdd2"
+  made by machine
+
+  // Свеча стоит вдоль цилиндра, шестигранник внутри колодца
+  sketch hex_plan on yz(-372) { hexes = repeat(ngon(6, across: 20), at: [[-118, 18], [0, 18], [118, 18]]) }
+  hexes = extrude(hex_plan, 20, down: true)
+  sketch body_plan on yz(-340) { bodies = repeat(circle(d: 14), at: [[-118, 18], [0, 18], [118, 18]]) }
+  bodies = extrude(body_plan, 40, down: true)
+  sketch bolt_plan on yz(-430) { bolts = repeat(ngon(6, across: 9), at: [[-148, 18], [-30, 18], [88, 18]]) }
+  bolts = extrude(bolt_plan, 13, down: true)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

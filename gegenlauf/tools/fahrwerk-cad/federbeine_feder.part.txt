@@ -1,7 +1,7 @@
 partdown 2
 part "Пружины" {
   material "1018 steel"
-  color "#a8262b"
+  color "#4a5059"
   made by "cold coiling" then coat
   // Пружина передняя
   spring_f = tube(along: helix(d: 98, pitch: 24.729, turns: 5.25, about: place(origin: [619.452, 2451.5, 282.272], z: [-0.23464053, 0, 0.97208221])), d: 13)

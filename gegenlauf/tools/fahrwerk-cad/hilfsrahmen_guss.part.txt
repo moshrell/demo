@@ -29,7 +29,7 @@ part "Подрамники и стабилизаторы" {
   sketch cwin_r_plan on xy { wins = repeat(slot(from: [-34, 0], to: [34, 0], width: 26), at: [[-165, 178], [-55, 178], [55, 178], [165, 178], [-165, 78], [-55, 78], [55, 78], [165, 78]]) }
   cwin_r = cut(cwin_r_plan)
   // Стойки верхних рычагов сзади
-  sketch tower_plan on yz(334) { tower = polygon([[20, -96.5], [92, -96.5], [74, 150], [40, 150]], corner: 10) - circle(d: 26, center: [57, 60]) }
+  sketch tower_plan on yz(334) { tower = polygon([[20, -96.5], [92, -96.5], [74, 150], [40, 150]], corner: 10) + polygon([[-140, -96.5], [-70, -96.5], [-80, 142], [-114, 142]], corner: 10) - circle(d: 26, center: [57, 60]) }
   tower = extrude(tower_plan, 18)
   tower_other = mirror(tower, across: yz)
   // Стабилизаторы поперечной устойчивости

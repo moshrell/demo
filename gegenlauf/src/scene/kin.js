@@ -1,9 +1,10 @@
 // Pure math for a flat-six (boxer) engine. No three.js in here.
-// Units: 1 unit = 100 mm.  ASSUMED design numbers (not measured from a real engine):
-//   bore 97 mm, stroke 81.5 mm, rod c/c 130 mm, cylinder pitch 152 mm.
+// Units: 1 unit = 100 mm.  Numbers:
+//   bore 102 mm, stroke 76.4 mm, cylinder pitch 118 mm: 3.745 cm3 like the 911 Turbo S (992), source: Christophorus 394.
+//   rod c/c 142 mm is ASSUMED (chosen so that the piston crown meets the head in motor.glb).
 // Firing order 1-6-2-4-3-5 (right bank 1-2-3, left bank 4-5-6), 120 deg apart.
 export const E = {
-  bore: 0.97, stroke: 0.815, rod: 1.30, pitch: 1.52, pairGap: 0.50,
+  bore: 1.02, stroke: 0.764, rod: 1.42, pitch: 1.18, pairGap: 0.42,
   pinW: 0.34, pinR: 0.26, mainR: 0.30, mainW: 0.38,
 };
 E.r = E.stroke / 2;

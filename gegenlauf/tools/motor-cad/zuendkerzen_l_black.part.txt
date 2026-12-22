@@ -1,0 +1,19 @@
+partdown 2
+part "Катушки зажигания слева" {
+  material "PA12"
+  color "#2b2d31"
+  made by injection_mold
+
+  // Наконечник уходит в колодец, корпус катушки снаружи
+  sketch boot_plan on yz(388) { boots = repeat(circle(d: 30), at: [[-118, 18], [0, 18], [118, 18]]) }
+  boots = extrude(boot_plan, 36)
+  sketch tab_plan on yz(423) { tabs = repeat(slot(from: [0, 0], to: [-30, 0], width: 20), at: [[-118, 18], [0, 18], [118, 18]]) }
+  tabs = extrude(tab_plan, 10)
+  sketch coil_plan on yz(420) { coils = repeat(rect(44, 36, corner: 9), at: [[-114, 18], [4, 18], [122, 18]]) }
+  coils = extrude(coil_plan, 34)
+  coil_edge = fillet(edges(coils.end, coils.sides), 4)
+  sketch plug_plan on yz(430) { plugs = repeat(rect(26, 20, corner: 3), at: [[-84, 18], [34, 18], [152, 18]]) }
+  plugs = extrude(plug_plan, 16)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -99,7 +99,8 @@
     "oelwanne",
     "luftfilter",
     "ansaugung",
-    "zuendkerzen"
+    "zuendkerzen_l",
+    "zuendkerzen_r"
    ],
    "inhalt": [
     "Umfang der kleinen Wartung",
@@ -125,7 +126,8 @@
    "name": "Zündkerzen wechseln",
    "kurz": "sechs Kerzen, Zündspulen geprüft",
    "teile": [
-    "zuendkerzen"
+    "zuendkerzen_l",
+    "zuendkerzen_r"
    ],
    "inhalt": [
     "Sechs Zündkerzen erneuern",
@@ -169,6 +171,7 @@
   },
   {
    "id": "ims-lager",
+   "baureihe": "Zwischenwelle: nur ältere Motoren (M96/M97), nicht im 992",
    "zone": "motor",
    "name": "IMS-Lager nachrüsten",
    "kurz": "Lager der Zwischenwelle, bekannte Schwachstelle der M96/M97-Motoren",
@@ -199,6 +202,7 @@
   },
   {
    "id": "ventilspiel",
+   "baureihe": "Einstellbar nur bei luftgekühlten Motoren (964, 993)",
    "zone": "motor",
    "name": "Ventilspiel einstellen",
    "kurz": "luftgekühlte Motoren, mit neuen Deckeldichtungen",
@@ -255,6 +259,7 @@
   },
   {
    "id": "kupplung",
+   "baureihe": "Kupplungsscheibe: Schaltgetriebe. Der 992 Turbo S hat PDK",
    "zone": "getriebe",
    "name": "Kupplung",
    "kurz": "Satz mit Scheibe, Druckplatte, Ausrücklager",

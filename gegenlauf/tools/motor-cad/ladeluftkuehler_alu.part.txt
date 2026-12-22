@@ -1,0 +1,16 @@
+partdown 2
+part "Наддувные трубы" {
+  material "6061-T6"
+  color "#a9aeb5"
+  made by cast then machine
+
+  // Горячая сторона: от компрессора вверх к наружному бачку
+  hot = tube(along: spline([[430, -292, -84], [398, -330, -40], [396, -352, 60], [392, -350, 190], [352, -336, 276], [300, -332, 300]]), d: 54)
+  // Холодная сторона: из внутренних бачков через тройник к дросселю
+  cold = tube(along: spline([[34, -330, 352], [34, -270, 352], [20, -226, 318], [4, -214, 262]]), d: 44)
+  sketch bead_plan on xy(120) { ring = circle(d: 63, center: [395, -353]) }
+  bead = extrude(bead_plan, 12)
+  other = mirror(hot + cold + bead, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

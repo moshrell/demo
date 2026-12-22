@@ -5,9 +5,9 @@ part "Болты крышки правой" {
   made by machine
 
   // Восемь болтов с буртиком
-  sketch washer_plan on yz(-366) { washers = repeat(circle(d: 19), at: [[-236, -83], [-236, 83], [-79, -83], [-79, 83], [79, -83], [79, 83], [236, -83], [236, 83]]) }
+  sketch washer_plan on yz(-366) { washers = repeat(circle(d: 19), at: [[-238, -83], [-238, 83], [-96, -83], [-96, 83], [48, -83], [48, 83], [190, -83], [190, 83]]) }
   washers = extrude(washer_plan, 3, down: true)
-  sketch head_plan on yz(-368) { heads = repeat(ngon(6, across: 13), at: [[-236, -83], [-236, 83], [-79, -83], [-79, 83], [79, -83], [79, 83], [236, -83], [236, 83]]) }
+  sketch head_plan on yz(-368) { heads = repeat(ngon(6, across: 13), at: [[-238, -83], [-238, 83], [-96, -83], [-96, 83], [48, -83], [48, 83], [190, -83], [190, 83]]) }
   heads = extrude(head_plan, 9, down: true)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

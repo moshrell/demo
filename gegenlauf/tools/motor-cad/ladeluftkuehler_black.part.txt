@@ -1,0 +1,17 @@
+partdown 2
+part "Бачки и воздуховод интеркулеров" {
+  material "PA12"
+  color "#2b2d31"
+  made by injection_mold
+
+  // Пластиковые бачки по бокам, рамка и перемычка
+  frame tilt = place(origin: [0, -330, 312], z: [0, -0.3, 0.954], x: [1, 0, 0])
+  sketch tank_plan on tilt { tanks = rect(54, 188, center: [284, 0], corner: 16) + rect(46, 188, center: [34, 0], corner: 14) }
+  tanks = extrude(tank_plan, 84, both: true)
+  tank_edge = fillet(edges(tanks.end, tanks.sides), 9)
+  sketch rim_plan on tilt { rim = rect(640, 206, corner: 22) - rect(208, 168, center: [156, 0], corner: 6) - rect(208, 168, center: [-156, 0], corner: 6) }
+  rim = extrude(rim_plan, 12, both: true)
+  other = mirror(tanks, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

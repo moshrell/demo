@@ -1,0 +1,16 @@
+partdown 2
+part "Корпуса компрессоров" {
+  material "6061-T6"
+  color "#a9aeb5"
+  made by cast then machine
+
+  // Улитка компрессора: спираль растёт к выходу
+  volute = tube(along: spline([[476, -286, -44], [510, -287, -56], [526, -288, -92], [511, -289, -128], [476, -290, -144], [438, -291, -130], [424, -292, -92]]), d: 42)
+  sketch body_plan on xy(-92) { half = polygon([[476, -240], [516, -240], [518, -256], [532, -270], [536, -310], [510, -318], [476, -318]]) }
+  body = revolve(body_plan, axis: y, at: 476)
+  sketch rim_plan on xz(238) { ring = circle(d: 90, center: [476, -92]) }
+  rim = extrude(rim_plan, 8)
+  other = mirror(volute + body + rim, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

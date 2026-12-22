@@ -102,9 +102,10 @@ a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color
 .szene__lade i { display: block; height: 100%; background: var(--color-accent); transform-origin: 0 50%; transform: scaleX(0); transition: transform 200ms linear, opacity 400ms 200ms; }
 .szene[data-live='1'] .szene__lade i, .szene[data-live='0'] .szene__lade i { opacity: 0; }
 .szene__text { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 0.5rem; display: flex; justify-content: space-between; align-items: end; gap: var(--space-md); font-size: var(--text-xs); color: var(--color-muted); pointer-events: none; opacity: 0; transition: opacity var(--dur) var(--ease-out); text-shadow: 0 0 6px var(--color-bg), 0 0 14px var(--color-bg); }
-.szene[data-roentgen='1'] .szene__text { opacity: 1; }
-.szene__hinweis { color: var(--color-ink); max-width: 20rem; }
-.szene[data-gewaehlt='1'] .szene__hinweis { visibility: hidden; }
+.szene[data-roentgen='1'] .szene__text, .szene[data-auftakt='1'] .szene__text { opacity: 1; }
+.szene[data-auftakt='1']:not([data-roentgen='1']) .szene__hinweis { display: none; }
+.szene__hinweis { color: var(--color-ink); max-width: 20rem; flex: 1 1 0; min-width: 0; }
+.szene[data-gewaehlt='1'] .szene__hinweis { display: none; }
 .szene__schema { text-align: right; margin-left: auto; }
 .szene__schema, .szene__hinweis { padding: 0.2rem 0.4rem; margin-inline: -0.4rem; border-radius: var(--radius); background: oklch(17% 0.005 80 / 0.72); }
 .szene__schema { margin-left: auto; }

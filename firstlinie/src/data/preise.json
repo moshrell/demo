@@ -134,8 +134,8 @@
   ],
   "betonMinus": 10,
   "aufbauten": [
-    { "id": "gaube", "name": "Gauben", "klein": "Fenster mit eigenem Dach", "ab": 1500 },
-    { "id": "fenster", "name": "Dachfenster", "klein": "in der Dachfläche, erneuern", "ab": 900 },
-    { "id": "kamin", "name": "Schornsteine", "klein": "neu einfassen", "ab": 400 }
+    { "id": "gaube", "name": "Gauben", "eins": "Gaube", "klein": "Fenster mit eigenem Dach", "ab": 1500 },
+    { "id": "fenster", "name": "Dachfenster", "eins": "Dachfenster", "klein": "in der Dachfläche, erneuern", "ab": 900 },
+    { "id": "kamin", "name": "Schornsteine", "eins": "Schornstein", "klein": "neu einfassen", "ab": 400 }
   ]
 }

@@ -9,6 +9,7 @@ export const FORM: Record<Form, { n: string; neig: number }> = {
   flach: { n: 'Flachdach', neig: 3 }, mehr: { n: 'Verwinkeltes Dach', neig: 40 },
 };
 export const STEIL: Record<Exclude<Steil, 'unklar'>, number> = { flach: 25, mittel: 40, steil: 52 };
+export const GROSS = 500; // m²: darüber kein Richtpreis, Gerüst und Dauer lassen sich nicht pauschal nennen
 export const GRATE = 0.08; // Mehraufwand für Grate und Kehlen ab drei Dachseiten
 const UE = 0.5, UE_FLACH = 0.2; // Dachüberstand in m, im Kataster nicht enthalten
 
@@ -30,19 +31,20 @@ export function facetten(roh: number[][], kx: number, ky: number, ox: number, oy
 export function lies(fs: Facette[]) {
   const steil = fs.filter((f) => f.neig >= 7);
   const gS = steil.reduce((s, f) => s + f.grund, 0), gA = fs.reduce((s, f) => s + f.grund, 0);
-  if (!fs.length || gS < gA * 0.2) return { form: 'flach' as Form, seiten: 0, neig: 3, geneigt: 0, flachM2: Math.round(gA) };
-  // gleiche Richtung = eine Dachseite; Splitter unter 4 % zählen nicht mit
+  if (!fs.length || gS < gA * 0.2) return { form: 'flach' as Form, seiten: 0, teile: 0, neig: 3, geneigt: 0, flachM2: Math.round(gA) };
+  // gleiche Richtung = eine Dachseite; Splitter unter 3 % zählen nicht mit
   const seiten: { richt: number; g: number }[] = [];
   for (const f of [...steil].sort((a, b) => b.grund - a.grund)) {
     const s = seiten.find((x) => { const d = Math.abs(x.richt - f.richt) % 360; return Math.min(d, 360 - d) < 25; });
     if (s) s.g += f.grund; else seiten.push({ richt: f.richt, g: f.grund });
   }
-  const gross = seiten.filter((s) => s.g > gS * 0.04);
+  const gross = seiten.filter((s) => s.g > gS * 0.03);
   const n = gross.length;
   const gegen = n === 2 && Math.abs(Math.abs(gross[0].richt - gross[1].richt) - 180) < 30;
-  const form: Form = n === 1 ? 'pult' : gegen ? 'sattel' : n === 4 ? 'walm' : 'mehr';
+  const teile = steil.filter((f) => f.grund > gS * 0.02).length; // Zahl der Einzelflächen: viele = verwinkelt, auch bei vier Richtungen
+  const form: Form = teile > 6 ? 'mehr' : n === 1 ? 'pult' : gegen ? 'sattel' : n === 4 ? 'walm' : 'mehr';
   const A = steil.reduce((s, f) => s + f.flaeche, 0);
-  return { form, seiten: n, neig: Math.round((Math.acos(Math.min(1, gS / A)) * 180) / Math.PI), geneigt: gS / gA, flachM2: Math.round(gA - gS) };
+  return { form, seiten: n, teile, neig: Math.round((Math.acos(Math.min(1, gS / A)) * 180) / Math.PI), geneigt: gS / gA, flachM2: Math.round(gA - gS) };
 }
 
 /** Dachfläche in m². Mit 3D-Modell: gemessene Flächen + Überstand. Ohne: Umriss / cos(Neigung). */

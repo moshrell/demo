@@ -185,3 +185,6 @@ p { margin: 0; }
   body { padding-bottom: 0; }
   .hd__cta { display: inline-flex; min-height: 2.5rem; padding-block: 0.4rem; }
 }
+
+html { -webkit-tap-highlight-color: transparent; }
+a:active, button:active { opacity: .75; }

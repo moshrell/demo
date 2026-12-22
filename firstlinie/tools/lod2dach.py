@@ -34,7 +34,10 @@ def kachel(xy):
         i = R_ID.search(b); g = R_GEM.search(b)
         if not i or (GEM and g and g[1].decode() not in GEM): continue
         fs = [q for r in R_ROOF.findall(b) for m in R_POLY.findall(r) if (q := facette(m, x * 1000, y * 1000))]
-        d[i[1].decode()] = [] if all(q[0] < 7 for q in fs) else fs
+        flach = all(q[0] < 7 for q in fs)
+        # roofType 9999 = Dachform unbekannt: als flacher Klotz gespeichert, obwohl oft Ziegel darauf liegen → weglassen, die Seite fragt dann
+        if flach and b'<bldg:roofType>9999<' in b: continue
+        d[i[1].decode()] = [] if flach else fs
     if not d: return xy, 0, 0
     s = json.dumps(d, separators=(',', ':')); open(f, 'w').write(s)
     return xy, len(d), len(s)

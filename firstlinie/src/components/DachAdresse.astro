@@ -12,9 +12,9 @@ const cfg = {
   betonMinus: preise.betonMinus,
   aufbauten: Object.fromEntries(preise.aufbauten.map((a) => [a.id, { n: a.name, ab: a.ab }])),
   arbeiten: {
-    sanierung: { name: L.sanierung.name, m2: num(L.sanierung.ab), steil: true, dauer: L.sanierung.dauer },
-    neueindeckung: { name: L.neueindeckung.name, m2: num(L.neueindeckung.ab), steil: true, dauer: L.neueindeckung.dauer },
-    flachdach: { name: L.flachdach.name, m2: num(L.flachdach.ab), steil: false, dauer: L.flachdach.dauer },
+    sanierung: { name: L.sanierung.name, wann: 'wenn es oben kalt oder zugig ist', m2: num(L.sanierung.ab), steil: true, dauer: L.sanierung.dauer },
+    neueindeckung: { name: L.neueindeckung.name, wann: 'wenn schon gut gedämmt ist', m2: num(L.neueindeckung.ab), steil: true, dauer: L.neueindeckung.dauer },
+    flachdach: { name: L.flachdach.name, wann: 'neu abdichten', m2: num(L.flachdach.ab), steil: false, dauer: L.flachdach.dauer },
   },
 };
 const formen = [
@@ -68,7 +68,8 @@ const steil = [
     </figure>
 
     <div class="da__wahl">
-      <p class="da__haus" data-haus aria-live="polite"></p>
+      <div class="da__haus" data-haus aria-live="polite"></div>
+      <p class="da__fern" data-fern hidden></p>
       <details class="da__selbst" data-selbst>
         <summary>Dach selbst einstellen</summary>
         <fieldset>
@@ -195,6 +196,9 @@ const steil = [
   .da__lade[hidden] { display: none; }
   .da__karte figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
+  .da__fern { margin: 6px 0 10px; padding: 10px 12px; background: #fff; border-left: 3px solid var(--alert); font-size: 15px; }
+  .da__fern[hidden], .da__arbeit.manuell .da__fern { display: none; }
+  .da__arbeit { scroll-margin-top: 76px; }
   .da__haus { margin: 0 0 4px; font-size: 15px; line-height: 1.45; }
   .da__haus :global(strong) { display: block; font: 800 20px/1.2 var(--head); margin-bottom: 4px; }
   .da fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
@@ -227,6 +231,7 @@ const steil = [
   .da__arbeiten { display: grid; gap: 6px; }
   .da__arbeiten :global(.da__arb) { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid #c9bdae; border-radius: var(--radius); background: #fff; cursor: pointer; font: 500 15px/1.25 var(--head) !important; position: relative; }
   .da__arbeiten :global(.da__arb input) { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .da__arbeiten :global(.da__arb em) { display: block; font: 400 13px/1.35 var(--head); color: var(--muted); }
   .da__arbeiten :global(.da__arb small) { color: var(--muted); font-size: 13px; white-space: nowrap; }
   .da__arbeiten :global(.da__arb:has(input:checked)) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #fbf3ee; }
   .da__arbeiten :global(.da__arb:has(input:focus-visible)) { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -236,6 +241,7 @@ const steil = [
   .da__fl { font-size: 15px; }
   .da__ab { font: 800 26px/1.15 var(--head); margin-top: 2px !important; }
   .da__ab strong { color: #ffb199; }
+  .da__ab:has(.lang) .da__rp { display: none; }
   .da__rech { font-size: 13px; color: #cfc4b7; margin-top: 4px !important; }
   .da__erg .da__klein { color: #bfb3a5; }
   .da__kurz, .da__mini { display: none; }
@@ -247,6 +253,7 @@ const steil = [
     .da__fl { font-size: 13px; color: #cfc4b7; }
     .da__fl strong { color: #f3eee6; }
     .da__ab { font-size: 22px; white-space: nowrap; }
+    .da__ab .lang { font-size: 17px; }
     .da__cta { grid-row: 1 / span 3; grid-column: 2; margin: 0; padding: 0 16px; }
     .da__lang { display: none; }
     .da__kurz { display: inline; }
@@ -269,9 +276,9 @@ const steil = [
   import type { Place, Pt } from '../scripts/geo';
   import type { Haus } from '../scripts/geo';
   import { area, centroid, inside, distPtPoly } from '../scripts/geom';
-  import { FORM, STEIL, GRATE, dachflaeche, lies, preis, type Facette, type Form, type Steil } from '../scripts/dach-rechner';
+  import { FORM, STEIL, GRATE, GROSS, dachflaeche, lies, preis, type Facette, type Form, type Steil } from '../scripts/dach-rechner';
 
-  type Arbeit = { name: string; m2: number; steil: boolean };
+  type Arbeit = { name: string; wann: string; m2: number; steil: boolean };
   const root = document.querySelector<HTMLElement>('[data-da]');
   if (root) {
     const cfg = JSON.parse(root.dataset.cfg || '{}') as { geruest: number; betonMinus: number; arbeiten: Record<string, Arbeit>; aufbauten: Record<string, { n: string; ab: number }> };
@@ -286,6 +293,7 @@ const steil = [
     const lade = $<HTMLElement>('[data-lade]');
     const cap = $<HTMLElement>('[data-cap]');
     const haus = $<HTMLElement>('[data-haus]');
+    const fern = $<HTMLElement>('[data-fern]');
     const selbst = $<HTMLDetailsElement>('[data-selbst]');
     const amtlich = $<HTMLButtonElement>('[data-amtlich]');
     const aufBox = $<HTMLElement>('[data-auf-box]');
@@ -308,6 +316,9 @@ const steil = [
     let wunsch = ''; // gespeicherte Arbeit, bis die Liste zum Dach passt
     let daecher: (Facette[] | null)[] = [];
     /** Gemessenes Dach des gewählten Hauses, sofern vorhanden und nicht von Hand überschrieben */
+    /** Neues Haus oder neue Quelle: nichts vom vorigen Dach mitnehmen (Form, Neigung, Aufbauten) */
+    const frisch = () => { eigen = false; for (const k in anzahl) anzahl[k] = 0; setze('form', 'sattel'); setze('steil', 'unklar'); };
+    const zeigeErgebnis = () => arbeit.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     const modell = () => (!manuell && !eigen && sel >= 0 && daecher[sel] ? lies(daecher[sel]!) : null);
     let manuell = 0;
     const m2In = $<HTMLInputElement>('#da-m2');
@@ -345,6 +356,7 @@ const steil = [
         inp.type = 'radio'; inp.name = 'arbeit'; inp.value = k;
         inp.checked = alt === k;
         const s = document.createElement('span'); s.textContent = a.name;
+        const w = document.createElement('em'); w.textContent = a.wann; s.append(w);
         const m = document.createElement('small'); m.textContent = `ab ${fmt(a.m2)} € / m²`;
         l.append(inp, s, m);
         return l;
@@ -373,26 +385,29 @@ const steil = [
       if ((!manuell && sel < 0) || !a) { fl.textContent = '–'; ab.textContent = 'Haus antippen'; rech.textContent = ''; info.replaceChildren(); return; }
       const flaeche = manuell || dachflaeche(rings[sel], form, neig, m ? daecher[sel] : null);
       const beton = steil && wert('ziegel') === 'beton';
-      const grate = m ? m.seiten > 2 : form === 'walm';
+      const grate = m ? m.seiten > 2 || form === 'mehr' : form === 'walm';
       const extras = Object.entries(cfg.aufbauten).map(([k, x]) => ({ ...x, k, n: anzahl[k], name: x.n })).filter((x) => x.n > 0);
       const summe = preis({ flaeche, m2: a.m2, beton, betonMinus: cfg.betonMinus, geruest: cfg.geruest, grate, steil, extras });
       fl.textContent = `${fmt(flaeche)} m²`;
-      ab.textContent = `ab ${fmt(summe)} €`;
+      const gross = flaeche > GROSS;
+      ab.textContent = gross ? 'Preis vor Ort' : `ab ${fmt(summe)} €`;
+      ab.classList.toggle('lang', gross);
       const teile = steil ? extras.map((x) => `${x.n} × ${x.name}`) : [];
       rech.textContent = `${fmt(flaeche)} m² × ab ${fmt(a.m2 - (beton ? cfg.betonMinus : 0))} €${steil && grate ? ` + ${Math.round(GRATE * 100)} % für Grate und Kehlen` : ''}${steil ? ` + Gerüst ab ${fmt(cfg.geruest)} €` : ''}${teile.length ? ` + ${teile.join(' + ')}` : ''}`;
       // Dauer, was teurer macht, GModG und Förderung (Förder-Check ohne Summe, wie im Brief)
-      const zeilen: string[] = [`Dauer: ${a.dauer}.`];
+      if (gross) rech.textContent = 'Bei großen Dächern hängen Gerüst und Bauzeit stark vom Gebäude ab. Wir rechnen das nach dem kostenlosen Termin genau.';
+      const zeilen: string[] = gross ? [] : [`Dauer: ${a.dauer}.`];
       if (ak === 'neueindeckung') zeilen.push('Gesetz (GModG, früher GEG): Wird mehr als 10 % des Daches über beheizten Räumen erneuert, muss meist gedämmt werden. Dann passt eher „Dachsanierung mit Dämmung“.');
       if (ak === 'sanierung') zeilen.push('Für die Dämmung gibt es oft Geld vom Staat: Zuschuss (BAFA) oder Steuerbonus. ');
       if (m && steil && m.flachM2 >= 8) zeilen.push(`Dazu gehören ca. ${fmt(m.flachM2)} m² Flachdach (Anbau). Die sind hier nicht eingerechnet.`);
       zeilen.push(steil ? 'Teurer wird es z. B. bei morschen Sparren oder Asbest in der alten Eindeckung.' : 'Teurer wird es z. B., wenn die Dämmung unter der alten Abdichtung nass ist.');
       info.replaceChildren(...zeilen.map((z, i) => {
         const pEl = document.createElement('p'); pEl.textContent = z;
-        if (ak === 'sanierung' && i === 1) { const l = document.createElement('a'); l.href = `${base}leistungen/#foerder`; l.textContent = 'Förder-Check'; pEl.append(l); }
+        if (z.startsWith('Für die Dämmung')) { const l = document.createElement('a'); l.href = `${base}leistungen/#foerder`; l.textContent = 'Förder-Check'; pEl.append(l); }
         return pEl;
       }));
-      const fn = FORM[form].n;
-      try { sessionStorage.setItem('firstlinie-dach', JSON.stringify({ form: fn, aufbauten: teile.join(', '), arbeit: a.name, flaeche, ab: fmt(summe), quelle: manuell ? 'eigen' : place ? 'adresse' : 'beispiel', adresse: !manuell && place ? q.value : '' })); } catch (e) { console.error('[dach-adresse] übergabe', e); }
+      const fn = m && m.form === 'mehr' ? dachname(m) : FORM[form].n;
+      try { sessionStorage.setItem('firstlinie-dach', JSON.stringify({ form: fn, aufbauten: teile.join(', '), arbeit: a.name, flaeche, ab: gross ? '' : fmt(summe), quelle: manuell ? 'eigen' : place ? 'adresse' : 'beispiel', adresse: !manuell && place ? place.label : '' })); } catch (e) { console.error('[dach-adresse] übergabe', e); }
     }
 
     function zeichne() {
@@ -439,18 +454,28 @@ const steil = [
       if (place && !lagen.length) svg.append(pin);
     }
 
+    // Luftlinie Ronnenberg → Adresse; Einsatzgebiet laut Dach-Check 25 km
+    const km = (p: Place) => Math.hypot((p.lat - 52.3196) * 111.3, (p.lon - 9.6553) * 68);
+    const dachname = (m: ReturnType<typeof lies>) => (m.form !== 'mehr' ? `${FORM[m.form].n} mit ${m.seiten === 1 ? 'einer Seite' : `${m.seiten} Seiten`}` : m.teile > 6 ? `Verwinkeltes Dach, ${m.teile} Flächen` : `Dach mit ${m.seiten} Seiten`);
     function beschreibe(user: boolean) {
+      fern.hidden = !place || km(place) <= 25;
+      if (place && !fern.hidden) fern.textContent = `Diese Adresse liegt etwa ${Math.round(km(place))} km von Ronnenberg entfernt. Kostenlos kommen wir im Umkreis von 25 km. Rufen Sie bitte kurz an, ob es bei Ihnen auch geht.`;
       const satz = (kopf: string, rest: string) => { const s = document.createElement('strong'); s.textContent = kopf; haus.replaceChildren(s, rest); };
       if (sel < 0) { haus.textContent = 'Kein Gebäude genau an der Adresse gefunden: Tippen Sie Ihr Haus im Luftbild an.'; return; }
-      const falsch = user ? '' : ' Falsches Gebäude? Einfach ein anderes antippen.';
+      const falsch = user ? '' : place?.ohneNr ? ' Diese Hausnummer fehlt in der Karte. Tippen Sie bitte Ihr Haus an, falls es ein anderes ist.' : ' Falsches Gebäude? Einfach ein anderes antippen.';
       const m = modell();
-      if (m && m.form !== 'flach') satz(`${FORM[m.form].n} mit ${m.seiten === 1 ? 'einer Seite' : `${m.seiten} Seiten`}`, `Neigung etwa ${m.neig}°, gemessen im amtlichen 3D-Modell.${falsch}`);
-      else if (m) satz('Flachdach', `So steht es im amtlichen 3D-Modell.${falsch}`);
-      else satz(`Grundfläche ca. ${fmt(Math.round(area(rings[sel])))} m²`, (eigen ? 'Form und Neigung haben Sie selbst eingestellt.' : 'Für dieses Haus liegt kein 3D-Modell vor. Wählen Sie unten die Dachform, den Rest schätzen wir.') + falsch);
+      if (m && m.form !== 'flach') satz(dachname(m), `Neigung etwa ${m.neig}°, gemessen im amtlichen 3D-Modell.${falsch}`);
+      else if (m) {
+        satz('Flachdach', `So steht es im 3D-Modell des Landes.${falsch} `);
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'da__bsp'; b.textContent = 'Stimmt nicht, mein Dach ist schräg';
+        b.addEventListener('click', () => { eigen = true; setze('form', 'sattel'); setze('steil', 'unklar'); selbst.open = true; arbeitenListe(); zeichne(); beschreibe(true); rechne(); save(); });
+        haus.append(b);
+      }
+      else satz(`Grundfläche ca. ${fmt(Math.round(area(rings[sel])))} m²`, (!place ? 'Gezeichnetes Beispiel.' : eigen ? 'Form und Neigung haben Sie selbst eingestellt.' : 'Das 3D-Modell sagt zu diesem Dach nichts Sicheres. Wählen Sie unten die Dachform, den Rest schätzen wir.') + falsch);
     }
 
     function waehle(i: number, user: boolean) {
-      if (i !== sel && sel >= 0 && user) eigen = false;
+      if (i !== sel && sel >= 0 && user) frisch();
       sel = i;
       const m = modell();
       if (m) { setze('form', m.form === 'mehr' ? 'walm' : m.form); if (m.form !== 'flach') setze('steil', m.neig < 32 ? 'flach' : m.neig < 47 ? 'mittel' : 'steil'); }
@@ -475,6 +500,16 @@ const steil = [
     }
 
     function automatisch() {
+      const i = treffer_haus();
+      // Punkt liegt auf Anbau oder Garage: das Haus direkt daneben meinen
+      if (i >= 0 && area(rings[i]) < 45) {
+        const o: Pt = [0, 0];
+        const g = rings.map((r, k) => ({ k, d: distPtPoly(o, r) })).filter((x) => area(rings[x.k]) >= 60 && x.d < 12).sort((a, b) => a.d - b.d)[0];
+        if (g) return g.k;
+      }
+      return i;
+    }
+    function treffer_haus() {
       const o: Pt = [0, 0];
       let i = rings.findIndex((r) => inside(o, r));
       if (i < 0 && rings.length) {
@@ -487,7 +522,7 @@ const steil = [
 
     async function lade_ort(p: Place, gespeichert?: number) {
       ctrl?.abort(); ctrl = new AbortController(); manuell = 0; arbeit.classList.remove('manuell');
-      place = p; rings = []; daecher = []; sel = -1; if (gespeichert === undefined) eigen = false;
+      place = p; rings = []; daecher = []; sel = -1; if (gespeichert === undefined) { frisch(); arbeitenListe(); }
       img.closest('.da__bild')!.classList.remove('bsp');
       quelle.textContent = 'Richtwert aus Kataster und 3D-Modell, inkl. 19 % MwSt. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.';
       arbeit.hidden = false;
@@ -514,7 +549,8 @@ const steil = [
     }
 
     function beispiel(gespeichert?: number) {
-      ctrl?.abort(); manuell = 0; arbeit.classList.remove('manuell');
+      if (gespeichert === undefined) frisch();
+      ctrl?.abort(); manuell = 0; arbeit.classList.remove('manuell'); sel = -1;
       place = null; rings = BSP; daecher = []; arbeit.hidden = false; selbst.open = true;
       img.closest('.da__bild')!.classList.add('bsp');
       img.removeAttribute('src'); img.hidden = true; lade.hidden = true;
@@ -534,13 +570,15 @@ const steil = [
       btn.disabled = true; btn.textContent = 'Suche …';
       try {
         const G = await import('../scripts/geo');
-        const liste = await G.geocode(t);
+        const nr = t.split(',')[0].match(/\s(\d+\s?[a-zA-Z]?)\s*$/)?.[1];
+        // Dienst kennt die Straße, aber nicht die Hausnummer: Nummer des Kunden behalten und darauf hinweisen
+        const liste = (await G.geocode(t)).map((p) => (nr && !/\d/.test(p.label.split(',')[0]) ? { ...p, label: p.label.replace(/^[^,]*/, (s) => `${s} ${nr}`), ohneNr: true } : p));
         if (!liste.length) { zeigeFehler('Keine Adresse in Niedersachsen gefunden. Bitte mit Ort eingeben, z. B. „Hauptstraße 12, Ronnenberg“.'); return; }
-        if (liste.length === 1) { q.value = liste[0].label; lade_ort(liste[0]); return; }
+        if (liste.length === 1) { q.value = liste[0].label; q.blur(); lade_ort(liste[0]); zeigeErgebnis(); return; }
         treffer.replaceChildren(...liste.map((p) => {
           const li = document.createElement('li');
           const b = document.createElement('button'); b.type = 'button'; b.textContent = p.label;
-          b.addEventListener('click', () => { q.value = p.label; treffer.hidden = true; lade_ort(p); });
+          b.addEventListener('click', () => { q.value = p.label; treffer.hidden = true; lade_ort(p); zeigeErgebnis(); });
           li.append(b); return li;
         }));
         treffer.hidden = false;
@@ -555,14 +593,16 @@ const steil = [
       const ok = v >= 20 && v <= 2000;
       m2Err.hidden = ok; m2In.setAttribute('aria-invalid', String(!ok));
       if (!ok) { m2In.focus(); return; }
+      if (scroll && !manuell) frisch(); // andere Quelle als zuvor; nur eine neue Zahl behält die Angaben
+      arbeitenListe();
       ctrl?.abort(); manuell = v; place = null; rings = []; daecher = []; sel = -1; selbst.open = true;
       arbeit.hidden = false; arbeit.classList.add('manuell');
-      rechne(); save();
-      if (scroll) arbeit.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      arbeitenListe(); rechne(); save();
+      if (scroll) zeigeErgebnis();
     }
     root.querySelector('[data-manuell]')!.addEventListener('click', () => manuellRechnen());
     m2In.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); manuellRechnen(); } });
-    root.querySelector('[data-bsp]')!.addEventListener('click', () => { beispiel(); arbeit.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); save(); });
+    root.querySelector('[data-bsp]')!.addEventListener('click', () => { beispiel(); zeigeErgebnis(); save(); });
     root.addEventListener('change', (e) => {
       const t = e.target as HTMLInputElement;
       if (t.name === 'form' || t.name === 'steil') {

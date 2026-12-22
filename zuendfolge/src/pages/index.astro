@@ -27,20 +27,18 @@ const wa = site.whatsapp ? `https://wa.me/${site.whatsapp.replace(/\D/g, '')}` :
       </nav>
     </div>
 
-    <div class="wrap cluster" id="cluster" data-state="test">
-      <div class="g g--speed" aria-hidden="true">
-        <Gauge name="speed" max={240} major={40} minor={20} unit="km/h" rest={0} />
-      </div>
+    <div class="wrap cockpit">
+      <h1>Dein Auto meldet sich. Wir hören zu.</h1>
 
-      <p class="tft-status"><i class="dot" aria-hidden="true"></i><span data-status aria-live="polite">Selbsttest</span></p>
-
-      <div class="tft">
-        <h1>Dein Auto meldet sich. Wir hören zu.</h1>
-        <p class="tft-sub">{site.claim}, {site.region}. Sag uns, was dein Auto zeigt, hört oder fühlt. Du siehst sofort, wie dringend es ist und was es kostet.</p>
-        <div class="tft-cta">
-          <a class="btn btn--amber" href="#termin">Termin anfragen</a>
-          <a class="btn btn--ghost" href="#diagnose">Symptom wählen</a>
+      <!-- Instrument: scripts/cockpit.js zeichnet live, das Bild steht bis dahin und ohne WebGL -->
+      <div class="stage">
+        <div class="stage-3d" id="stage">
+          <picture>
+            <source media="(min-width: 640px) and (min-height: 501px)" srcset={`${base}img/instrument-breit.webp`} width="1472" height="864" />
+            <img class="stage-img" src={`${base}img/instrument.webp`} alt="" width="880" height="856" fetchpriority="high" />
+          </picture>
         </div>
+        <button type="button" class="stage-read" id="readout" aria-label="Anzeige: Selbsttest" disabled></button>
       </div>
 
       <div class="lamps-wrap">
@@ -48,7 +46,7 @@ const wa = site.whatsapp ? `https://wa.me/${site.whatsapp.replace(/\D/g, '')}` :
         <ul class="lamps" aria-labelledby="lamps-hint">
           {lamps.map((l) => (
             <li>
-              <button type="button" class="lamp" data-pick={l.id} data-lamp={l.lamp}>
+              <button type="button" class="lamp" data-pick={l.id} data-lamp={l.lamp} data-read={`${l.short}  ${l.preis}`} data-urg={l.urgency} data-urg-label={U[l.urgency].label}>
                 <span class="lamp-ico"><Icon name={l.icon} size={32} /></span>
                 <span class="lamp-t">{l.short}</span>
               </button>
@@ -57,8 +55,12 @@ const wa = site.whatsapp ? `https://wa.me/${site.whatsapp.replace(/\D/g, '')}` :
         </ul>
       </div>
 
-      <div class="g g--tacho" aria-hidden="true">
-        <Gauge name="tacho" max={8} major={1} minor={0.5} redFrom={6.5} unit="1/min x 1000" rest={0.1} />
+      <div class="lead">
+        <p>{site.claim}, {site.region}. Sag uns, was dein Auto zeigt, hört oder fühlt. Du siehst sofort, wie dringend es ist und was es kostet.</p>
+        <div class="lead-cta">
+          <a class="btn btn--amber" href="#termin">Termin anfragen</a>
+          <a class="btn btn--ghost" href="#diagnose">Symptom wählen</a>
+        </div>
       </div>
     </div>
 

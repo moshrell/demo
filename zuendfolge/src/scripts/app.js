@@ -3,42 +3,70 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smooth = reduce ? 'auto' : 'smooth';
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/* ---------- 1. Zündung: Selbsttest wie beim echten Start ---------- */
+/* ---------- 1. Instrument: startet beim Öffnen, danach meldet es reihum, was eine Lampe bedeutet ---------- */
 const hero = $('.hero');
-const cluster = $('#cluster');
-const statusEl = $('[data-status]');
-const needles = $$('.hero .needle');
-const cyl = $$('.logo-cyl i');
+const stage = $('#stage');
+const readout = $('#readout');
+const lampBtns = $$('.lamp');
+const cyl = $$('.hero .logo-cyl i');
 const setNeedle = (n, v) => n.style.setProperty('--v', String(v));
-const restNeedles = () => needles.forEach((n) => setNeedle(n, n.dataset.rest ?? 0));
-const FIRING = [1, 3, 4, 2];
 document.documentElement.classList.add('js');
 
-async function ignite() {
-  if (reduce) {
-    cluster.dataset.state = 'ready';
-    statusEl.textContent = 'Bereit';
-    restNeedles();
-    return;
-  }
-  cluster.dataset.state = 'test';
-  hero.classList.add('is-test');
-  needles.forEach((n) => setNeedle(n, 1));
-  for (const n of FIRING) {
-    cyl.find((c) => c.dataset.n === String(n))?.classList.add('on');
-    await wait(140);
-  }
-  await wait(380);
-  restNeedles();
-  hero.classList.remove('is-test');
-  cyl.forEach((c) => c.classList.remove('on'));
-  await wait(500);
-  cluster.dataset.state = 'ready';
-  statusEl.textContent = 'Bereit';
+const URG_TONE = { go: 'green', soon: 'amber', stop: 'red', plan: 'blue' };
+let cockpit = null, live = null, cycle = 0, cycleI = 0, first = 0;
+const busy = () => document.hidden || scrollY >= innerHeight || document.querySelector('dialog:modal') || readout.matches(':hover, :focus-visible');
+function report(btn) {
+  if (!cockpit || !btn) return;
+  live = btn;
+  lampBtns.forEach((b) => b.classList.toggle('is-live', b === btn));
+  cockpit.show(btn.dataset.read, btn.dataset.urgLabel, URG_TONE[btn.dataset.urg]);
+  readout.disabled = false;
+  readout.setAttribute('aria-label', `${btn.dataset.read}, ${btn.dataset.urgLabel}. Befund öffnen`);
 }
-window.addEventListener('load', () => setTimeout(ignite, 250));
+function runCycle(delay = 3200) {
+  clearInterval(cycle);
+  if (reduce) return;
+  cycle = setInterval(() => { if (!busy()) report(lampBtns[cycleI++ % lampBtns.length]); }, delay);
+}
+const holdOn = (btn) => { clearTimeout(first); cycleI = lampBtns.indexOf(btn) + 1; report(btn); runCycle(); };
+lampBtns.forEach((b) => {
+  b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && holdOn(b));
+  b.addEventListener('focus', () => holdOn(b));
+  b.addEventListener('click', () => holdOn(b));
+});
+readout.addEventListener('click', () => live && pick(live.dataset.pick, { open: true, scroll: true }));
+
+function onPhase(p) {
+  hero.classList.toggle('is-test', p === 'test');
+  if (live || reduce) return; // Besucher hat schon gewählt: Anzeige gehört ihm
+  if (p === 'start') cockpit?.show('Motor startet', 'Zündfolge 1-3-4-2');
+  if (p === 'run') {
+    cockpit?.show('Motor läuft', 'Alles bereit', 'green');
+    first = setTimeout(() => { report(lampBtns[cycleI++]); runCycle(); }, 1500);
+  }
+}
+function onFire(n) {
+  const c = cyl.find((x) => x.dataset.n === String(n));
+  if (!c || !hero.classList.contains('is-test')) return;
+  c.classList.add('on');
+  setTimeout(() => c.classList.remove('on'), 150);
+}
+import('./cockpit.js')
+  .then((m) => m.startCockpit(stage, { reduce, readout, onFire, onPhase, freeze: window.__standbild ?? null }))
+  .then((c) => {
+    cockpit = c;
+    if (c.at) stage.cockpit = c; // Standbild (reduzierte Bewegung, tools/instrument-bild.mjs)
+    stage.classList.add('is-live');
+    if (reduce) report(lampBtns[cycleI++]);
+  })
+  .catch((e) => {
+    console.info('[cockpit] Standbild statt 3D:', e.message);
+    stage.classList.add('is-still');
+    hero.classList.remove('is-test');
+    readout.hidden = true;
+  });
+stage.addEventListener('cockpit-lost', () => { stage.classList.remove('is-live'); stage.classList.add('is-still'); readout.hidden = true; clearInterval(cycle); });
 
 /* ---------- 2. Bordcomputer + Befund (Sheet am Telefon, Karte am Rechner) ---------- */
 const tabs = $$('.mode');

@@ -10,7 +10,7 @@ const num = (s: string) => Number(s.replace(/[^\d]/g, ''));
 const cfg = {
   geruest: preise.geruestAb,
   betonMinus: preise.betonMinus,
-  aufbauten: Object.fromEntries(preise.aufbauten.map((a) => [a.id, { n: a.name, ab: a.ab }])),
+  aufbauten: Object.fromEntries(preise.aufbauten.map((a) => [a.id, { n: a.name, eins: a.eins, ab: a.ab }])),
   arbeiten: {
     sanierung: { name: L.sanierung.name, wann: 'wenn es oben kalt oder zugig ist', m2: num(L.sanierung.ab), steil: true, dauer: L.sanierung.dauer },
     neueindeckung: { name: L.neueindeckung.name, wann: 'wenn schon gut gedämmt ist', m2: num(L.neueindeckung.ab), steil: true, dauer: L.neueindeckung.dauer },
@@ -281,7 +281,7 @@ const steil = [
   type Arbeit = { name: string; wann: string; m2: number; steil: boolean };
   const root = document.querySelector<HTMLElement>('[data-da]');
   if (root) {
-    const cfg = JSON.parse(root.dataset.cfg || '{}') as { geruest: number; betonMinus: number; arbeiten: Record<string, Arbeit>; aufbauten: Record<string, { n: string; ab: number }> };
+    const cfg = JSON.parse(root.dataset.cfg || '{}') as { geruest: number; betonMinus: number; arbeiten: Record<string, Arbeit>; aufbauten: Record<string, { n: string; eins: string; ab: number }> };
     const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
     const suche = $<HTMLFormElement>('[data-suche]');
     const q = $<HTMLInputElement>('#da-q');
@@ -392,7 +392,7 @@ const steil = [
       const gross = flaeche > GROSS;
       ab.textContent = gross ? 'Preis vor Ort' : `ab ${fmt(summe)} €`;
       ab.classList.toggle('lang', gross);
-      const teile = steil ? extras.map((x) => `${x.n} × ${x.name}`) : [];
+      const teile = steil ? extras.map((x) => `${x.n} × ${x.n === 1 ? x.eins : x.name}`) : [];
       rech.textContent = `${fmt(flaeche)} m² × ab ${fmt(a.m2 - (beton ? cfg.betonMinus : 0))} €${steil && grate ? ` + ${Math.round(GRATE * 100)} % für Grate und Kehlen` : ''}${steil ? ` + Gerüst ab ${fmt(cfg.geruest)} €` : ''}${teile.length ? ` + ${teile.join(' + ')}` : ''}`;
       // Dauer, was teurer macht, GModG und Förderung (Förder-Check ohne Summe, wie im Brief)
       if (gross) rech.textContent = 'Bei großen Dächern hängen Gerüst und Bauzeit stark vom Gebäude ab. Wir rechnen das nach dem kostenlosen Termin genau.';

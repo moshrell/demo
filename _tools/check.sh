@@ -4,7 +4,7 @@
 #   bash _tools/check.sh --changed [база]   — только папки, изменённые относительно базы (по умолчанию origin/main)
 # Выход 0 = всё чисто, 1 = есть находки (список в конце). Отчёты: /tmp/check-<папка>/.
 # Скрипты всегда свежие из _template/tools (копия в <папка>/.check-tools, не коммитится).
-# Осознанные исключения: regress.config.json в папке проекта: "ignore" (regress) и "polishIgnore" (polish), у каждого "why".
+# Осознанные исключения: regress.config.json в папке проекта: "ignore" (regress) "polishIgnore" (polish) и "pageIgnore" (pagecheck), у каждого "why".
 # Свой калькулятор: <папка>/tools/invarianten.mjs (выход не 0 = нарушено), запускается, если есть.
 # Запускается и в чате, и в GitHub Actions (.github/workflows/checks.yml).
 set -u
@@ -42,6 +42,8 @@ for slug in "$@"; do
     if [ -f tools/invarianten.mjs ]; then node tools/invarianten.mjs >"$OUT/invarianten.txt" 2>&1 || echo "INVARIANTEN"; fi
     node -e '
       const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8").replace(/^[^{]*/, ""));
+      let ig = []; try { ig = (JSON.parse(require("fs").readFileSync("regress.config.json")).pageIgnore || []).map((x) => new RegExp(x.re)); } catch {}
+      r.bad = r.bad.filter((b) => !ig.some((re) => re.test(b)));
       const bad = r.sw > r.cw || r.topAfterReload > 0 || r.bad.length || r.logs.length;
       process.exit(bad ? 1 : 0);' "$OUT/page390.json" 2>/dev/null || echo "PAGECHECK"
   ) >"$OUT/result.txt" 2>&1

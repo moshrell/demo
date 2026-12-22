@@ -3,6 +3,8 @@
 import '../styles/global.css';
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/archivo';
+import fNews from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
+import fArch from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
 import site from '../data/site.json';
 const {
   title = site.name,
@@ -40,6 +42,8 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" as="font" type="font/woff2" href={fNews} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={fArch} crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={index ? 'index, follow' : 'noindex, nofollow'} />
@@ -53,6 +57,7 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     {graph.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+    <script is:inline>try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'&&!location.hash){history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',function(){setTimeout(function(){scrollTo(0,0);history.scrollRestoration='auto'},0)});}}catch(e){console.error('[base] scroll',e)}</script>
   </head>
   <body>
     <slot />

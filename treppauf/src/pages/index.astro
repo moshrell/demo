@@ -1,6 +1,6 @@
 ---
 // Treppauf: eine Kamerafahrt durch die Gemeinschaftsflächen des Hauses. Scroll = Fahrt, an 5 Stopps hält die Kamera
-// und es erscheint ein Interaktiv. Frames: public/fly/{tel,pc}/NNNN.webp (Frame 0..336, Schritt 2).
+// und es erscheint ein Interaktiv. Bilder: public/fly/{tel,pc}/NNNN.webp (0..400, gleichmäßige Bildänderung, siehe _blender/treppauf/zeit.json).
 // Hotspots kommen aus Blender (Projektion der 3D-Objekte): src/data/stops_{tel,pc}.json
 import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
@@ -51,13 +51,13 @@ const etagen = [
       <div class="buehne" id="buehne">
         <canvas id="cv" aria-hidden="true"></canvas>
         <picture>
-          <source media="(min-aspect-ratio: 1/1)" srcset={`${base}fly/pc/0000.webp`} width="768" height="432" />
-          <img class="erst" src={`${base}fly/tel/0000.webp`} alt="Altbau-Fassade am Abend, beleuchtete Haustür" width="360" height="640" />
+          <source media="(min-aspect-ratio: 1/1)" srcset={`${base}fly/pc/0000.webp`} width="1920" height="1080" />
+          <img class="erst" src={`${base}fly/tel/0000.webp`} alt="Altbau-Fassade am Abend, beleuchtete Haustür" width="720" height="1280" />
         </picture>
         <div class="scrim" id="scrim" aria-hidden="true"></div>
 
         <header class="kopf" id="kopf">
-          <p class="marke">Ahlborn<br /><span>Hausverwaltung · Hannover</span></p>
+          <p class="firma">Ahlborn<br /><span>Hausverwaltung · Hannover</span></p>
           <h1>Wir kümmern uns um alles, was allen gehört.</h1>
           <p class="sub">Treppenhaus, Dach, Heizung, Abrechnung. Für Eigentümer und alle, die hier wohnen.</p>
         </header>
@@ -88,7 +88,7 @@ const etagen = [
           </div>
           <div class="stopp" data-stopp="treppe">
             {punkte.map((pt) => (
-              <button type="button" class="punkt hot" data-p={pt.id} data-sheet={`p-${pt.id}`} tabindex="-1"><span class="sr">{pt.titel}</span></button>
+              <button type="button" class="punkt hot" data-p={pt.id} data-sheet={`p-${pt.id}`} aria-label={pt.titel} tabindex="-1"></button>
             ))}
           </div>
         </div>
@@ -244,11 +244,11 @@ const etagen = [
   .erst { transition: opacity .4s; } .erst.weg { opacity: 0; }
   .scrim { position: absolute; inset: 0 0 auto; height: 60%; transition: opacity .4s; background: linear-gradient(rgba(6, 12, 34, .72), rgba(6, 12, 34, 0)); pointer-events: none; }
   .kopf { position: absolute; inset: 0 0 auto; padding: max(1.25rem, env(safe-area-inset-top)) 4.2rem 0 1.4rem; pointer-events: none; }
-  .marke { margin: 0 0 2.2rem; font: 700 1.05rem/1.05 'Archivo Variable', system-ui, sans-serif; color: #f6e7c8; }
-  .marke span { font-weight: 500; font-size: .8rem; color: #b9c2da; }
+  .firma { margin: 0 0 2.2rem; font: 700 1.05rem/1.05 'Archivo Variable', system-ui, sans-serif; color: #f6e7c8; }
+  .firma span { font-weight: 500; font-size: .8rem; color: #b9c2da; }
   h1 { margin: 0; max-width: 15ch; font: 600 clamp(2rem, 9.2vw, 3.6rem)/1.04 'Newsreader Variable', Georgia, serif; color: #fbf3e4; text-wrap: balance; text-shadow: 0 2px 24px rgba(5, 10, 30, .6); }
   .sub { margin: 1rem 0 0; max-width: 30ch; color: #c9d0e2; font-size: 1rem; line-height: 1.45; }
-  .hinweis { position: absolute; left: 50%; bottom: max(1.5rem, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; display: flex; align-items: center; gap: .6rem; color: #f6e7c8; font-size: .9rem; }
+  .hinweis { position: absolute; left: 50%; bottom: max(1.5rem, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; display: flex; align-items: center; gap: .6rem; padding: .3rem 1rem; border-radius: 99px; background: rgba(8, 14, 34, .6); color: #f6e7c8; font-size: .9rem; white-space: nowrap; }
   .hinweis span { width: 1px; height: 28px; background: linear-gradient(#f6e7c8, transparent); animation: tropf 1.6s infinite; }
   @keyframes tropf { from { transform: scaleY(.2); transform-origin: top; } to { transform: scaleY(1); transform-origin: top; } }
 
@@ -263,12 +263,13 @@ const etagen = [
   .stopp.an .hot { pointer-events: auto; }
   .hot { position: absolute; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; padding: 0; }
   .klingel::after { content: ''; position: absolute; right: 2%; top: 50%; height: 80%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; transition: box-shadow .2s, background .2s; }
-  .klingel:hover::after, .klingel:focus-visible::after { box-shadow: 0 0 0 2px rgba(246, 231, 200, .9); }
+  .klingel:focus-visible::after { box-shadow: 0 0 0 2px rgba(246, 231, 200, .9); }
+  @media (hover: hover) { .klingel:hover::after { box-shadow: 0 0 0 2px rgba(246, 231, 200, .9); } .zettel:hover { outline-color: rgba(246, 231, 200, .9); } .legende button:hover strong { color: #f3c98a; } }
   .klingel.druck::after { background: rgba(255, 210, 140, .55); box-shadow: 0 0 22px 6px rgba(255, 190, 110, .7); }
   .klingel.rot::after { animation: puls 2.4s infinite; }
   @keyframes puls { 0%, 100% { box-shadow: 0 0 0 0 rgba(246, 231, 200, 0); } 50% { box-shadow: 0 0 0 3px rgba(246, 231, 200, .75); } }
   .zettel { border-radius: 3px; outline: 2px solid rgba(246, 231, 200, 0); transition: outline-color .2s; animation: zettel 3s infinite; }
-  .zettel:hover, .zettel:focus-visible { outline-color: rgba(246, 231, 200, .9); }
+  .zettel:focus-visible { outline-color: rgba(246, 231, 200, .9); }
   @keyframes zettel { 0%, 100% { box-shadow: 0 0 0 0 rgba(246, 231, 200, 0); } 50% { box-shadow: 0 0 0 3px rgba(246, 231, 200, .55); } }
   .pano { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; background: #070d20; overflow: hidden; }
   .pano.an { opacity: 1; }
@@ -361,6 +362,9 @@ const etagen = [
   .pc .kopf { padding-left: clamp(2rem, 6vw, 6rem); padding-top: 2.4rem; }
   .pc h1 { font-size: clamp(2.6rem, 4.6vw, 4.4rem); }
   .pc .karte[data-karte='klingel'] { display: block; left: clamp(2rem, 6vw, 6rem); top: 50%; transform: translateY(-50%); width: min(30vw, 26rem); }
+  /* helle Wand hinter der Liste abdunkeln, sonst ist der Text nicht lesbar */
+  .pc .karte[data-karte='klingel']::before { content: ''; position: absolute; z-index: -1; inset: -100svh -9rem -100svh -50vw; background: linear-gradient(90deg, rgba(6, 10, 26, .9) 65%, rgba(6, 10, 26, 0)); pointer-events: none; }
+  .pc .scrim { height: 100%; background: linear-gradient(90deg, rgba(6, 12, 34, .82), rgba(6, 12, 34, .5) 38%, rgba(6, 12, 34, 0) 62%); }
   .pc .karte.unten { left: clamp(2rem, 6vw, 6rem); right: auto; bottom: 3rem; width: min(34vw, 30rem); padding: 1.4rem 1.6rem; border-radius: 14px; background: rgba(8, 13, 32, .72); backdrop-filter: blur(8px); }
   .pc .karte.check { left: auto; right: 6rem; top: 50%; bottom: auto; transform: translateY(-50%); width: 25rem; }
   .pc .karte.finale { width: min(40vw, 36rem); }
@@ -370,9 +374,14 @@ const etagen = [
   .legende li { padding-left: .9rem; border-left: 2px solid #c9a46a; }
   .legende li.rot { border-color: #e0452f; }
   .legende button { display: grid; gap: .1rem; text-align: left; background: none; border: 0; padding: .2rem 0; color: inherit; font: inherit; cursor: pointer; text-shadow: 0 1px 10px #000; }
-  .legende button:hover strong { color: #f3c98a; }
   .legende strong { color: #fbf3e4; } .legende span { color: #c9d0e2; font-size: .95rem; }
-  @media (max-height: 520px) { .sub { display: none; } .pc h1 { font-size: clamp(1.8rem, 7vh, 2.6rem); } .marke { margin-bottom: 1rem; }
+  @media (max-height: 520px) { .sub { display: none; } .pc h1 { font-size: clamp(1.8rem, 7vh, 2.6rem); } .firma { margin-bottom: 1rem; }
+    /* Telefon quer: Karten schmal in der Höhe, damit nichts oben abgeschnitten wird */
+    .pc .karte.unten, .pc .karte.finale { bottom: .7rem; width: min(47vw, 26rem); padding: .8rem 1rem; max-height: calc(100% - 1.4rem); box-sizing: border-box; overflow: auto; }
+    .pc .karte h2 { font-size: 1.35rem; margin: .1rem 0 .35rem; } .pc .karte.finale h2 { font-size: 1.6rem; } .pc .karte p { font-size: .9rem; line-height: 1.35; }
+    .kicker-hell { font-size: .72rem !important; } .chips { margin-top: .5rem; } .cta-reihe { margin-top: .6rem; } .cta { min-height: 44px; padding: 0 .9rem; font-size: .92rem; }
+    .pc .karte[data-karte='klingel'] h2 { font-size: 1.3rem; } .legende { gap: 0; } .legende span { display: none; } .legende button { min-height: 40px; align-content: center; padding: 0; } .legende li { margin: 1px 0; }
+    .pc .etagen { gap: 3px; }
     .pc .karte.check { top: .6rem; bottom: .6rem; transform: none; overflow: auto; } }
   @media (prefers-reduced-motion: reduce) { .pano.an .pano-in { animation: none; } .hinweis span, .klingel.rot::after, .zettel, .punkt::before { animation: none; } }
 </style>
@@ -387,17 +396,20 @@ const etagen = [
   const erst = document.querySelector('.erst') as HTMLImageElement;
   const ov = document.getElementById('ov')!;
   const kopf = document.getElementById('kopf')!, hinweis = document.getElementById('hinweis')!, scrim = document.getElementById('scrim')!;
-  const STEP = 2;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const conn = (navigator as any).connection; const spar = !!conn && (conn.saveData || /2g/.test(conn.effectiveType || ''));
+  // Bühnenhöhe (svh) statt innerHeight: die ein- und ausfahrende Adressleiste darf den Film nicht verschieben
+  const BW = () => buehne.clientWidth, BH = () => buehne.clientHeight;
   const ORDER = ['klingel', 'aushang', 'treppe', 'dachboden', 'dach'];
 
   let mode: 'tel' | 'pc' = innerWidth / innerHeight >= 1 ? 'pc' : 'tel';
   let S: Stops = STOPS[mode];
   let IW = 0, IH = 0;
   let imgs: (HTMLImageElement | null)[] = [];
-  let order: number[] = []; let q = 0; let gen = 0;
+  let busy = new Set<number>(); let gen = 0;
 
   // Zeitleiste: Fahrt-Abschnitte + Halte an den Stopps (Einheit: Bildschirmhöhen)
-  const HOLD = 1.1, PER_FRAME = 0.045;
+  const HOLD = 1.1, PER_FRAME = 0.032;
   type Seg = { a: number; b: number; f0: number; f1: number; stop?: string };
   let segs: Seg[] = []; let total = 0;
   function timeline() {
@@ -416,41 +428,57 @@ const etagen = [
   }
   function scrollToStop(id: string) {
     const s = segs.find((x) => x.stop === id); if (!s) return;
-    const y = sec.offsetTop + ((s.a + s.b) / 2) * innerHeight;
+    const y = sec.offsetTop + ((s.a + s.b) / 2) * BH();
     scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   function setup() {
-    gen++; S = STOPS[mode]; IW = mode === 'pc' ? 768 : 360; IH = mode === 'pc' ? 432 : 640;
-    const n = Math.floor(S.frames / STEP) + 1; imgs = new Array(n).fill(null);
-    const pri = [0, ...ORDER.map((id) => S.stops[id] / STEP)];
-    order = [...pri]; for (let i = 0; i < n; i += 4) if (!order.includes(i)) order.push(i);
-    for (let i = 0; i < n; i++) if (!order.includes(i)) order.push(i);
-    q = 0; buehne.classList.toggle('pc', mode === 'pc');
-    for (let k = 0; k < 4; k++) loadNext(gen);
+    gen++; S = STOPS[mode]; IW = mode === 'pc' ? 1920 : 720; IH = mode === 'pc' ? 1080 : 1280;
+    imgs = new Array(S.frames + 1).fill(null); busy = new Set(); buehne.classList.toggle('pc', mode === 'pc');
     timeline(); placeHot();
+    for (let k = 0; k < 5; k++) loadNext(gen);
   }
-  function loadNext(g: number) {
-    if (g !== gen || q >= order.length) return;
-    const i = order[q++]; const im = new Image(); im.decoding = 'async';
-    im.onload = () => { if (g !== gen) return; imgs[i] = im; if (Math.abs(i - want) < 3) draw(true); loadNext(g); };
-    im.onerror = () => loadNext(g);
-    im.src = `${sec.dataset.base}${mode}/${String(i * STEP).padStart(4, '0')}.webp`;
+  // erst Bild 0 und die Stopps, dann ein grobes Raster (jedes 32., 16. ...), darin immer das Bild, das dem Besucher am nächsten ist
+  function naechstes() {
+    for (const i of [0, ...ORDER.map((id) => S.stops[id])]) if (!imgs[i] && !busy.has(i)) return i;
+    if (calm) return -1;
+    for (const st of spar ? [32, 16, 8, 4] : [32, 16, 8, 4, 2, 1]) {
+      let b = -1, bd = 1e9;
+      for (let i = 0; i < imgs.length; i += st) if (!imgs[i] && !busy.has(i) && Math.abs(i - want) < bd) { bd = Math.abs(i - want); b = i; }
+      if (b >= 0) return b;
+    }
+    return -1;
   }
-  function cover() { const w = innerWidth, h = innerHeight; const s = Math.max(w / IW, h / IH); return { s, x: (w - IW * s) / 2, y: (h - IH * s) / 2 }; }
-  let cur = -1, want = 0;
+  async function loadNext(g: number) {
+    for (let i = naechstes(); i >= 0 && g === gen; i = naechstes()) {
+      busy.add(i);
+      const im = new Image(); im.src = `${sec.dataset.base}${mode}/${String(i).padStart(4, '0')}.webp`;
+      try { await im.decode(); } catch { continue; }
+      if (g !== gen) return;
+      imgs[i] = im; kick();
+    }
+  }
+  function cover() { const w = BW(), h = BH(); const s = Math.max(w / IW, h / IH); return { s, x: (w - IW * s) / 2, y: (h - IH * s) / 2 }; }
+  let cur = -1, want = 0, lauf = 0, letzt = 0, raf = 0;
   function nearest(i: number) { for (let d = 0; d < imgs.length; d++) { if (imgs[i - d]) return i - d; if (imgs[i + d]) return i + d; } return -1; }
   function draw(force = false) {
-    const i = nearest(want); if (i < 0 || (i === cur && !force)) return;
+    const i = nearest(Math.round(lauf)); if (i < 0 || (i === cur && !force)) return;
     cur = i; const c = cover(); ctx.drawImage(imgs[i]!, c.x, c.y, IW * c.s, IH * c.s);
     erst.classList.add('weg');
   }
+  // Film läuft dem Finger weich nach (zeitbasiert, gleich bei 60 und 120 Hz); nur ganze Bilder, keine Überblendung
+  function tick(t: number) {
+    raf = 0; const dt = Math.min(0.1, (t - letzt) / 1000 || 0.016); letzt = t;
+    lauf += (want - lauf) * (calm ? 1 : 1 - Math.exp(-dt * 14)); if (Math.abs(want - lauf) < 0.3) lauf = want;
+    draw(); if (lauf !== want) kick();
+  }
+  function kick() { if (raf) return; if (performance.now() - letzt > 200) letzt = performance.now() - 16; raf = requestAnimationFrame(tick); }
   function size() {
     const m = innerWidth / innerHeight >= 1 ? 'pc' : 'tel';
-    const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (m !== mode) { mode = m; setup(); }
+    const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = BW() * dpr; cv.height = BH() * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (m !== mode) { const teil = lauf / S.frames; mode = m; want = lauf = Math.round(teil * STOPS[m].frames); setup(); }
     const c = cover(); Object.assign(ov.style, { left: c.x + 'px', top: c.y + 'px', width: IW * c.s + 'px', height: IH * c.s + 'px' });
-    sizePano(); cur = -1; draw(true); onScroll(); requestAnimationFrame(fitLabels);
+    sizePano(); cur = -1; placeHot(); draw(true); onScroll(); requestAnimationFrame(fitLabels);
   }
   const panoEl = document.getElementById('pano'), panoIn = document.getElementById('pano-in') as HTMLElement | null, panoImg = document.getElementById('pano-img') as HTMLImageElement | null;
   const PINS = (window as any).__PINS as Record<string, Record<string, number[]>>; const BASE = (window as any).__BASE as string;
@@ -458,9 +486,9 @@ const etagen = [
     if (!panoIn || !panoImg) return;
     const AR = mode === 'pc' ? 16 / 9 : 9 / 16;
     const src = `${BASE}img/hannover-nacht-${mode}.jpg`; if (!panoImg.src.endsWith(src.split('/').pop()!)) panoImg.src = src;
-    const w = Math.max(innerWidth, innerHeight * AR), h = w / AR;
-    Object.assign(panoIn.style, { width: w + 'px', height: h + 'px', left: (innerWidth - w) / 2 + 'px', top: (innerHeight - h) / 2 + 'px' });
-    panoIn.style.setProperty('--pan', Math.max(0, (w - innerWidth) / 2 * 0.85) + 'px');
+    const w = Math.max(BW(), BH() * AR), h = w / AR;
+    Object.assign(panoIn.style, { width: w + 'px', height: h + 'px', left: (BW() - w) / 2 + 'px', top: (BH() - h) / 2 + 'px' });
+    panoIn.style.setProperty('--pan', Math.max(0, (w - BW()) / 2 * 0.85) + 'px');
     panoIn.querySelectorAll<HTMLElement>('.marke').forEach((el) => { const p = PINS[mode][el.dataset.o!]; el.style.left = p[0] * 100 + '%'; el.style.top = p[1] * 100 + '%'; });
   }
   function placeHot() {
@@ -472,7 +500,7 @@ const etagen = [
     });
     requestAnimationFrame(fitLabels);
     ov.querySelectorAll<HTMLElement>('.zettel').forEach((el) => { const r = [...H.aushang[el.dataset.z!]]; if (el.dataset.z === 'briefkasten') r[2] = Math.min(r[2], 0.8); box(el, r); });
-    ov.querySelectorAll<HTMLElement>('.punkt').forEach((el) => { const p = H.treppe[el.dataset.p!]; el.style.left = p[0] * 100 + '%'; el.style.top = p[1] * 100 + '%';
+    ov.querySelectorAll<HTMLElement>('.punkt').forEach((el) => { const p = H.treppe[el.dataset.p!]; const [l, r] = sicht(), rand = 26 / (IW * cover().s); el.style.left = Math.min(r - rand, Math.max(l + rand, p[0])) * 100 + '%'; el.style.top = p[1] * 100 + '%';
       el.hidden = p[0] < 0.03 || p[0] > 0.97 || p[1] < 0.03 || p[1] > 0.97; });
   }
   // Schrift so groß wie möglich, aber ohne Abschneiden
@@ -486,16 +514,19 @@ const etagen = [
     });
     if (min < Infinity) ts.forEach((t) => (t.style.fontSize = min + 'px'));
   }
+  // sichtbarer Teil des Bildes (Handys sind schmaler als 9:16, links und rechts fällt etwas weg)
+  function sicht() { const c = cover(), w = IW * c.s; return [Math.max(0, -c.x / w), Math.min(1, (BW() - c.x) / w)]; }
   function box(el: HTMLElement, r: number[]) {
-    const x0 = Math.max(0, r[0]), x1 = Math.min(1, r[2]);
+    const [l, rr] = sicht(); const x0 = Math.max(l, r[0]), x1 = Math.max(x0 + 0.02, Math.min(rr, r[2]));
     Object.assign(el.style, { left: x0 * 100 + '%', top: r[1] * 100 + '%', width: (x1 - x0) * 100 + '%', height: (r[3] - r[1]) * 100 + '%' });
   }
 
   let aktiv = '-';
   function onScroll() {
-    const u = Math.max(0, (scrollY - sec.offsetTop) / innerHeight);
+    const u = Math.max(0, (scrollY - sec.offsetTop) / BH());
     const { f, stop } = frameAt(u);
-    want = Math.round(f / STEP);
+    want = Math.round(f);
+    if (calm) want = [0, ...ORDER.map((id) => S.stops[id])].reduce((a, b) => (Math.abs(b - f) < Math.abs(a - f) ? b : a));
     const fade = Math.max(0, 1 - u / 0.9);
     kopf.style.opacity = hinweis.style.opacity = String(fade);
     scrim.style.opacity = String(stop === 'dach' && !panoEl ? 1 : fade);
@@ -513,7 +544,7 @@ const etagen = [
     let reached = '';
     for (const s of segs) if (s.stop && u >= s.a - 0.6) reached = s.stop;
     document.querySelectorAll<HTMLElement>('.etagen button').forEach((b) => b.classList.toggle('an', b.dataset.goto === reached));
-    requestAnimationFrame(() => draw());
+    kick();
   }
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', size);
   setup(); size();

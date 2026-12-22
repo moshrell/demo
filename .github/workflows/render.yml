@@ -7,7 +7,8 @@ on:
     inputs:
       script: { description: 'путь к build.py от корня', required: true }
       args: { description: 'w=720 h=1280 spp=64 cam=tel', required: true }
-      total: { description: 'сколько всего кадров', required: true }
+      total: { description: 'сколько кадров считать', required: true }
+      von: { description: 'с какого кадра (при досчёте части фильма)', default: '0' }
       teile: { description: 'на сколько серверов делить (до 18)', default: '15' }
       vorher: { description: 'команда до рендера в папке сцены, напр. sh fetch_assets.sh', default: '' }
       bpy: { description: 'версия Blender', default: '5.0.1' }
@@ -19,12 +20,12 @@ jobs:
     outputs: { teile: '${{ steps.p.outputs.teile }}' }
     steps:
       - id: p
-        env: { TOTAL: '${{ inputs.total }}', TEILE: '${{ inputs.teile }}' }
+        env: { TOTAL: '${{ inputs.total }}', TEILE: '${{ inputs.teile }}', VON: '${{ inputs.von }}' }
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'P'
           import json, os
           n, k = int(os.environ['TOTAL']), min(18, int(os.environ['TEILE']), int(os.environ['TOTAL']))
-          e = [round(i * n / k) for i in range(k + 1)]
+          e = [int(os.environ['VON']) + round(i * n / k) for i in range(k + 1)]
           print('teile=' + json.dumps([f'{a}-{b - 1}' for a, b in zip(e, e[1:])]))
           P
   render:

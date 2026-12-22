@@ -1,8 +1,9 @@
 # Treppauf — Blender-Szene (Hausverwaltung-Demo)
-Szene komplett aus Code (`build.py`), Blender 4.2. ТЗ: `_briefs/hausverwaltung/01_TZ_treppauf.txt`.
+Szene komplett aus Code (`build.py`), Blender 5.0.1, `filmkit.py` (скилл `blender-film`). ТЗ: `_briefs/hausverwaltung/01_TZ_treppauf.txt`.
 
-Запуск: `blender -b -P build.py -- --out /tmp/tp --fmt tel|telclose|pc --samples 40`
-(в облаке: Blender 4.2 tar.xz с download.blender.org, CPU, ~1–2 мин на кадр при 40 сэмплах).
+- Черновик: `~/bpy/bin/python build.py out=/tmp/tp/tel w=180 h=320 spp=3 cam=tel frames=0-400:4` (ПК: `w=320 h=180 cam=pc`).
+- Чистовой: `render.yml` на GitHub, `w=720 h=1280 spp=32 cam=tel` и `w=1920 h=1080 spp=32 cam=pc`, total 401. ПК на 14 машинах около 3 ч.
+- Менялась камера (`KEYS`): заново посчитать `zeit.json` (команды в `zeit.py`) и прогнать черновик целиком.
 
 ## Статус 05.12.2026 (вечер)
 Построен весь пролёт: улица → табло звонков (камера ровно напротив) → дверь открывается → Hausflur (плитка «шахматка»,
@@ -10,13 +11,9 @@ Szene komplett aus Code (`build.py`), Blender 4.2. ТЗ: `_briefs/hausverwaltung
 двери квартир) → подъём по пролёту → люк → Dachboden (стропила, лампочка, мансардное окно) → окно открывается → крыша, вид на город
 (улица напротив, кварталы, купол и шпиль).
 Файлы: `build.py` (фасад, камера, экспорт зон), `inside.py` (интерьер, крыша, улица напротив), `deko.py` (украшения), `stadt.py` (панорама Ганновера, река, мосты, луна). Новые детали делать через быстрые `fbox/fcyl/fcone/blob/plight` из `deko.py`: `bpy.ops.*` в большой сцене стоит ~0,1 с на вызов (сборка раньше занимала 11 мин, теперь ~2).
-Пролёт: `--fmt telfly|pcfly --frames 168 --res 360|432 --samples 6` → кадры 0–336 шаг 2 + `<out>_{tel,pc}_stops.json` (зоны для сайта).
 Модификаторы перед рендером запекаются (иначе булевы операции считаются каждый кадр: 50 с вместо 9 с на кадр).
 
-Что улучшить к финалу (GPU Степана):
-- **Сначала перевести на Blender 5.0.1** (ставится и на серверах GitHub, и стоит на его ПК): сейчас `build.py` там падает на `action.fcurves`, дальше по коду ещё `scene.node_tree` (проверено 21.12.2026). Замены и запуск без ПК: `filmkit.py` из скилла `blender-film`.
-- Шаг 1 (337 кадров), разрешение 720×1280 / 1920×1080, 32+ сэмплов.
-- Интерьеры квартир за окнами фасада пустые.
+Известное: интерьеры квартир за окнами фасада пустые.
 
 - `nacht_foto.py`: из CC0-фото (hannover.de, Neues Rathaus) делает ночные `hannover-nacht-tel/pc.jpg` (маска неба, градиент, звёзды, луна, затемнение). Запуск: `python3 -I nacht_foto.py quelle.jpg ausgabe_dir`.
 - Пальма `hf_gummi` стоит в углу у входа (не загораживает лестницу).

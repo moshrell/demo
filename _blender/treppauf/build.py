@@ -438,6 +438,7 @@ for o in [o for o in S.objects if o.type == 'MESH' and o.hide_viewport]: bpy.dat
 # ================= Kamerafahrt (ganzer Weg) =================
 # Keyframes: (Frame, Ort, Ziel, Brennweite, Fokus, Blende[, {fmt: (Ort, Ziel, Brennweite)}])
 KB = (1.35, -0.06 - 0.062 + 0.0, 1.42)   # Klingelbrett-Mitte (inkl. Rustika-Versatz)
+# Beim Blick nach oben muss das Ziel immer etwas VOR der Kamera (kleineres y) liegen: genau senkrecht kippt TRACK_TO das Bild um 180°
 KEYS = [
     (1,   (0.9, -8.8, 1.0),   (0.2, 0, 6.6),     18, 8.8, 8),
     (40,  (0.7, -3.6, 1.35),  (0.6, 0, 2.2),     24, 3.6, 5),
@@ -447,10 +448,10 @@ KEYS = [
     (122, (-0.4, 2.2, 1.7),   (1.6, 3.2, 1.55),  22, 2.2, 5),
     (134, (-0.95, 2.95, 1.62), (HX, 2.95, 1.6),  22, 2.5, 5, {'pc': ((-1.0, 2.75, 1.62), (HX, 2.75, 1.6), 20)}),
     (152, (0.0, 4.8, 1.75),   (0.0, 9.0, 2.0),   22, 4.0, 6),
-    (170, (0.0, 8.7, 1.9),    (0.0, 9.3, 6.0),   18, 4.0, 8),
+    (170, (0.0, 8.7, 1.9),    (-1.3, 8.9, 5.0),   18, 4.0, 8),
     (194, (0.2, 9.6, LV[1] + 1.65), (-1.0, 7.1, LV[1] + 1.25), 20, 3.0, 6, {'pc': ((0.55, 10.3, LV[1] + 2.0), (-0.9, 7.2, LV[1] + 1.1), 15)}),
-    (214, (0.0, 9.3, LV[1] + 3.2), (0.0, 9.3, 14.0), 16, 5.0, 8),
-    (246, (0.0, 9.3, LA - 1.4), (0.0, 9.4, LA + 3.0), 16, 4.0, 8),
+    (214, (0.0, 9.3, LV[1] + 3.2), (0.0, 8.8, 14.0), 16, 5.0, 8),
+    (246, (0.0, 9.3, LA - 1.4), (0.0, 9.0, LA + 3.0), 16, 4.0, 8),
     (264, (0.0, 9.3, LA + 1.5), (0.0, 5.0, LA + 1.8), 18, 4.0, 8),
     (282, (0.4, 7.6, LA + 1.55), (0.0, 2.6, LA + 1.6), 18, 4.5, 6),
     (300, (0.0, 2.75, LA + 1.75), (0.0, -2.0, SKY_Z + 0.9), 20, 2.5, 6),
@@ -468,12 +469,12 @@ for key in KEYS:
     cam.location = loc; tgt.location = t; cam.data.lens = lens; cam.data.dof.focus_distance = foc; cam.data.dof.aperture_fstop = fs
     cam.keyframe_insert('location', frame=f); tgt.keyframe_insert('location', frame=f)
     cam.data.keyframe_insert('lens', frame=f); cam.data.dof.keyframe_insert('focus_distance', frame=f); cam.data.dof.keyframe_insert('aperture_fstop', frame=f)
-# Haustür öffnet sich (nach innen), Dachfenster klappt auf
+# Haustür öffnet sich (nach innen), Dachfenster klappt nach außen auf (nach innen ginge der Flügel durch die Kamera)
 for f, a_ in [(80, 0), (100, 100)]:
     HINGE[-1].rotation_euler = (0, 0, math.radians(a_)); HINGE[1].rotation_euler = (0, 0, math.radians(-a_))
     HINGE[-1].keyframe_insert('rotation_euler', frame=f); HINGE[1].keyframe_insert('rotation_euler', frame=f)
 for f, a_ in [(286, 0), (304, 115)]:
-    SKYH.rotation_euler = (ang_v + math.radians(a_), 0, 0); SKYH.keyframe_insert('rotation_euler', frame=f)
+    SKYH.rotation_euler = (ang_v - math.radians(a_), 0, 0); SKYH.keyframe_insert('rotation_euler', frame=f)
 for ob in (cam, tgt, cam.data, HINGE[-1], HINGE[1], SKYH):
     ad = ob.animation_data
     if ad and ad.action:
@@ -525,6 +526,12 @@ for k_, v_ in {'Type': 'Fog Glow', 'Quality': 'Medium', 'Threshold': 0.8, 'Stren
 ld.inputs['Dispersion'].default_value = 0.004
 ct.links.new(rl.outputs['Image'], gl.inputs['Image']); ct.links.new(gl.outputs['Image'], ld.inputs['Image']); ct.links.new(ld.outputs['Image'], co.inputs[0])
 fk.check_images()
+if os.environ.get('MESSEN'):   # Kamerabewegung je Zeitschritt nach <out>/weg.json, daraus rechnet zeit.py die Bildverteilung
+    weg = []; p0 = q0 = None
+    for k in range(0, NF * 4 + 1):
+        S.frame_set(k // 4, subframe=(k % 4) / 4); m_ = cam.matrix_world; q = m_.to_quaternion(); p_ = m_.translation.copy()
+        weg.append([k / 4, 0 if q0 is None else round(math.degrees(q0.rotation_difference(q).angle), 4), 0 if p0 is None else round((p_ - p0).length, 5)]); p0, q0 = p_, q
+    fk.dump(os.path.join(A.out, 'weg.json'), weg); raise SystemExit
 def pose(i):
     z = ZEIT['t'][i]; S.frame_set(int(z), subframe=z - int(z))
 fk.render(S, A, ZEIT['n'], pose)

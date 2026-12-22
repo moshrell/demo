@@ -1,7 +1,7 @@
 ---
 // Erster Bildschirm und Hauptmechanik «Dach im Schnitt» (Brief: _briefs/dach/01_dachdecker_firstlinie.txt).
-// Beim Öffnen zeichnet sich sofort der Plan des Daches als Strich (Wow ohne Antippen). Ab dann steuert NUR das Scrollen:
-// der Plan füllt sich Schicht für Schicht mit Material, jede Schicht hat etwa einen Bildschirm Scrollweg, mit ab-Preis
+// Beim Öffnen läuft sofort der Film «Sturm» (Wow ohne Antippen), am Ende bleiben die vier Sparren. Ab dann steuert NUR das Scrollen:
+// das Dach füllt sich Schicht für Schicht mit Material, jede Schicht hat etwa einen Bildschirm Scrollweg, mit ab-Preis
 // und laufender Summe. Am Ende: Knopf «Regentest» (Brief: zweiter Effekt, nur auf Knopfdruck).
 // Aufbau (Stepan 21.12.2026): erst Überschrift, dann das Dach. Beim Bauen steht über dem Dach die aktuelle Schicht mit Erklärung,
 // darunter die Preisliste. Der Knopf sitzt im Bild und kommt, sobald First und Rinne sitzen (nicht erst am Ende des Scrollwegs).
@@ -13,7 +13,7 @@ import regen from '../data/regen.json';
 import { N, ranges } from '../scripts/schnitt-daten';
 const base = import.meta.env.BASE_URL;
 // film: vor dem Schichtaufbau läuft einmal der Film «Sturm» (_blender/dachfilm). Sein letztes Bild = erstes Bild der Schichten.
-const { film = false } = Astro.props as { film?: boolean };
+const { film = true } = Astro.props as { film?: boolean };
 const layers = preise.schichten.map((s) => ({ ...s, f: ranges[s.k] }));
 // Texte über dem Dach: 7 Schichten, danach die drei Phasen des Regentests. Alle liegen übereinander, damit nichts springt.
 const texte = [
@@ -428,6 +428,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       const schluss = () => {
         if (fertig) return; fertig = true; cancelAnimationFrame(raf);
         sec.classList.remove('film-an'); filmBox.classList.add('weg'); v.pause();
+        setTimeout(() => filmBox.remove(), 400); // gibt den Videospeicher frei
         removeEventListener('scroll', beimScrollen);
       };
       const beimScrollen = () => { if (scrollY > 24) schluss(); };

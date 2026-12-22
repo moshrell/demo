@@ -9,7 +9,7 @@
 - `schnitt.py`: дождь (рисуется поверх, правится без рендера), растворение, сборка MP4 + стоп-кадр WebP.
 - Чистовой: `gh api -X POST repos/moshrell/demo/actions/workflows/render-dachfilm.yml/dispatches -f ref=main` (для ПК добавить `-f 'inputs[args]=cam=pc w=1600 h=900 spp=32'`), `gh run download <id> -D dl`, сложить `film/` и `leer/`, затем
   `python3 schnitt.py film leer ../../firstlinie/public/film/sturm_tel.mp4 900 27 tel` (ПК: `sturm_pc.mp4 1600 27 pc`).
-- Проба: https://moshrell.github.io/demo/firstlinie/film/ (`firstlinie/src/pages/film/`), главная страница демо не изменена.
+- На сайте: первый экран https://moshrell.github.io/demo/firstlinie/ (`firstlinie/src/components/Schnitt.astro`).
 
 ## Чему научились
 - Дымка в материалах через Emission: обязательно `material.cycles.emission_sampling = 'NONE'`, иначе Cycles считает каждый лист лампой, кадр в 5 раз дольше. Дымка через Mist-проход даёт светлые каймы вокруг летящих предметов.

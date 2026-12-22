@@ -2,3 +2,4 @@ assets/
 out/
 __pycache__/
 *.raw
+*.exr

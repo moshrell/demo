@@ -171,91 +171,81 @@ main { position: relative; z-index: 2; }
 .spec dd { font-size: 0.9rem; text-align: right; white-space: nowrap; }
 
 /* ── листы после потолка ── */
-.sheet { position: relative; max-width: 47rem; margin: 0 auto; padding: 104px var(--gutter) 40px; }
+.sheet { position: relative; max-width: 47rem; margin: 0 auto; padding: 88px var(--gutter) 40px; }
 .eyebrow { margin-bottom: 14px; font: 400 0.75rem/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dawn); }
 .lede { margin-top: 18px; max-width: 38ch; color: var(--muted); }
 
-.profile { margin: 34px 0 6px; }
-.profile svg { width: 100%; height: auto; overflow: visible; }
-.profile__grid { stroke: var(--line); stroke-width: 0.6; }
-.profile__y, .profile__x, .profile__note { font: 400 7.6px var(--mono); fill: var(--muted); }
-.profile__line { fill: none; stroke: var(--dawn); stroke-width: 1.5; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s cubic-bezier(0.3, 0, 0.2, 1); }
-.profile__dot { fill: var(--night); stroke: var(--ink); stroke-width: 1.2; opacity: 0; transition: opacity 0.5s 1.6s; }
-.profile__n { font: 700 8.5px var(--sans); fill: var(--ink); opacity: 0; transition: opacity 0.5s 1.6s; }
-.is-in .profile__line { stroke-dashoffset: 0; }
-.is-in .profile__dot, .is-in .profile__n { opacity: 1; }
-.legs { counter-reset: leg; }
-.legs li { counter-increment: leg; display: grid; grid-template-columns: 5.4rem 1fr; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); }
-.legs__t { font: 400 0.8rem/1.9 var(--mono); }
-.legs b { display: block; font: 400 1.3rem/1.25 var(--serif); }
-.legs b::before { content: counter(leg) '  '; font: 700 0.75rem var(--sans); color: var(--dawn); vertical-align: 0.25em; white-space: pre; }
-.legs p { margin-top: 4px; font-size: 0.92rem; color: var(--muted); }
+/* ── Abstieg: vom Nachtschwarz oben bis zum Mittagsblau über der Wiese ── */
+.abstieg { position: relative; z-index: 2; background: linear-gradient(rgba(6, 10, 20, 0), #060a14 55svh, #070d1b 34%, #0b1a34 58%, #123558 84%, #1a4a78 94%, #2f6da6); }
+.fahrt__titel { max-width: 47rem; margin: 0 auto; padding: 22svh var(--gutter) 34px; }
+.fahrt__lauf { height: 440svh; }
+.fahrt__buehne { position: sticky; top: 0; height: 100svh; max-width: 47rem; margin: 0 auto; padding-top: 72px; display: flex; flex-direction: column; }
+.fahrt__bilder { position: relative; flex: 0 1 auto; aspect-ratio: 4 / 3; max-height: 48svh; width: 100%; overflow: hidden; background: #0a1222; }
+.fahrt__bilder img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.05); transition: opacity 0.6s, transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.fahrt__bilder img.an { opacity: 1; transform: none; }
+.fahrt__stand { display: flex; justify-content: space-between; padding: 12px var(--gutter) 4px; font: 400 0.82rem/1.4 var(--mono); }
+.fahrt__stand b { font-weight: 400; color: var(--dawn); }
+.fahrt__kurve { display: block; flex: none; width: calc(100% - 2 * var(--gutter)); height: auto; max-height: 13svh; margin: 0 var(--gutter); overflow: visible; }
+.fahrt__null { stroke: var(--line); stroke-width: 0.8; }
+.fahrt__weg { fill: none; stroke: rgba(244, 240, 232, 0.34); stroke-width: 1.2; stroke-linejoin: round; }
+.fahrt__weg--an { stroke: var(--dawn); stroke-width: 1.8; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fahrt__halt { fill: #060a14; stroke: var(--ink); stroke-width: 1; }
+.fahrt__punkt { fill: var(--dawn); }
+.fahrt__etappen { display: grid; padding: 20px var(--gutter) 0; }
+.fahrt__etappen li { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); transition: opacity 0.35s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.fahrt__etappen li.an { opacity: 1; transform: none; }
+.fahrt__etappen span { font: 400 0.82rem/1.4 var(--mono); color: var(--dawn); }
+.fahrt__etappen h3 { margin-top: 2px; font-size: 1.75rem; line-height: 1.1; }
+.fahrt__etappen p { margin-top: 8px; max-width: 40ch; color: var(--muted); }
+@media (max-height: 600px) { .fahrt__bilder { max-height: 40svh; } .fahrt__etappen { padding-top: 12px; } .fahrt__etappen h3 { font-size: 1.4rem; } }
 
 /* ── бронирование ── */
 .book { margin-top: 40px; display: grid; gap: 44px; }
 .book[hidden], .pass[hidden], .err[hidden] { display: none; }
 legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-bottom: 16px; font: 400 1.5rem/1.2 var(--serif); }
 .step { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--ink); border-radius: 50%; font: 400 0.75rem/1 var(--mono); }
-.dawn { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; padding: 15px 14px 15px 46px; border-top: 1px solid var(--line); cursor: pointer; }
+.dawn { position: relative; display: grid; grid-template-columns: 96px 1fr; gap: 0 14px; align-content: center; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
 .dawn:last-of-type { border-bottom: 1px solid var(--line); }
 .dawn input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 /* значок восхода: полукруг над линией горизонта */
-.dawn::before { content: ''; position: absolute; left: 12px; top: 24px; width: 20px; height: 10px; border: 1px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; transition: background-color 0.2s; }
-.dawn::after { content: ''; position: absolute; left: 7px; top: 34px; width: 30px; height: 1px; background: var(--ink); }
-.dawn:has(input:checked) { background: rgba(255, 180, 140, 0.1); }
-.dawn:has(input:checked)::before { background: var(--dawn); border-color: var(--dawn); }
+.dawn__bild { grid-row: 1 / 4; width: 96px; height: 72px; object-fit: cover; border-radius: 3px; align-self: center; }
+.dawn:has(input:checked) .dawn__date { color: var(--dawn); }
+.dawn:has(input:checked) .dawn__bild { outline: 2px solid var(--dawn); outline-offset: 2px; }
 .dawn:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
-.dawn__date { font-size: 1.02rem; }
-.dawn__meta { grid-column: 1; font: 400 0.75rem/1.5 var(--mono); color: var(--muted); white-space: nowrap; }
-.dawn__seats { grid-column: 2; grid-row: 1; display: flex; gap: 4px; align-self: center; justify-self: end; }
+.dawn__date { font-size: 1.02rem; line-height: 1.4; }
+.dawn__meta { grid-column: 2; font: 400 0.75rem/1.5 var(--mono); color: var(--muted); white-space: nowrap; }
+.dawn__seats { grid-column: 2; grid-row: 3; display: flex; gap: 5px; align-items: center; justify-self: end; }
 .dawn__seats i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--dawn); }
 .dawn__seats i.on { background: var(--muted); border-color: transparent; opacity: 0.55; }
-.dawn__free { grid-column: 2; grid-row: 2; justify-self: end; font: 400 0.75rem/1.5 var(--mono); color: var(--muted); }
+.dawn__free { grid-column: 2; grid-row: 3; font: 400 0.75rem/1.6 var(--mono); color: var(--ink); }
 .dawn--full { cursor: default; }
-.dawn--full > * { opacity: 0.5; }
-.dawn--full::before, .dawn--full::after { opacity: 0.4; }
+.dawn--full > * { opacity: 0.6; }
+.dawn--full .dawn__bild { filter: grayscale(1) brightness(0.6); }
 .err { margin-top: 8px; font-size: var(--text-sm); color: var(--alert); }
 
 .cabin__help { margin-bottom: 18px; font-size: 0.92rem; color: var(--muted); }
-.cabin__plan { position: relative; width: min(100%, 420px); aspect-ratio: 200 / 214; margin: 0 auto; }
-.cabin__plan > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.cut__floor { fill: rgba(6, 10, 20, 0.72); }
-.cut__grid { fill: none; stroke: var(--line); stroke-width: 0.3; stroke-dasharray: 0.8 1.6; }
-.cut__wall { fill: url(#hatch); stroke: var(--ink); stroke-width: 0.7; }
-.cut__line { stroke: var(--muted); stroke-width: 0.55; }
-.cut__glass { fill: none; stroke: var(--dawn); stroke-width: 0.5; }
-.cut__glass--in { stroke-width: 0.35; opacity: 0.7; }
-.cut__mull { stroke: var(--ink); stroke-width: 1.4; }
-.cut__part { fill: rgba(244, 240, 232, 0.05); stroke: var(--ink); stroke-width: 0.6; }
-.cut__part--soft { fill: none; stroke: var(--muted); stroke-width: 0.35; }
-.cut__lav { fill: url(#hatch); }
-.cut__door { fill: none; stroke: var(--muted); stroke-width: 0.4; stroke-dasharray: 1 1; }
-.cut__hatchlid { fill: none; stroke: var(--muted); stroke-width: 0.5; stroke-dasharray: 1.6 1.2; }
-.cut__dot { fill: var(--muted); }
-.cut__pilot .chair > * { fill: rgba(6, 10, 20, 0.9); stroke: var(--ink); stroke-width: 0.6; }
-.cut__key { font: 700 5.4px var(--sans); fill: var(--dawn); text-anchor: middle; }
-.cut__scale line { stroke: var(--muted); stroke-width: 0.5; }
-.cut__scale text { font: 400 4.6px var(--mono); fill: var(--muted); text-anchor: middle; }
-.cut__cap { margin-top: 6px; text-align: center; font: 400 0.75rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cabin__plan { position: relative; width: min(100%, 460px, max(270px, 40svh)); aspect-ratio: 1; margin: 0 auto; }
+.cabin__plan > img { width: 100%; height: 100%; }
+.cabin__marke { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; display: grid; place-items: center; border-radius: 3px; background: rgba(6, 10, 20, 0.86); font: 700 0.75rem/1 var(--sans); color: var(--dawn); }
+.cut__cap { margin-top: 16px; text-align: center; font: 400 0.75rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .cut__legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .cut__legend div { display: flex; gap: 8px; align-items: baseline; font-size: 0.84rem; color: var(--muted); }
 .cut__legend dt { flex: none; font: 700 0.75rem/1 var(--sans); color: var(--dawn); }
 
-.seat { position: absolute; width: max(44px, 15%); aspect-ratio: 1; transform: translate(-50%, -50%); display: grid; place-items: center; cursor: pointer; }
+.seat { position: absolute; width: max(46px, 19%); aspect-ratio: 1; transform: translate(-50%, -50%); display: grid; place-items: center; cursor: pointer; }
 .seat input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
-.seat__chair { position: absolute; inset: 6%; width: 88%; height: 88%; overflow: visible; transform: rotate(var(--a)); }
-.chair > * { fill: rgba(6, 10, 20, 0.9); stroke: var(--ink); stroke-width: 0.8; transition: fill 0.15s, stroke 0.15s; }
-.seat__n { position: relative; font: 400 0.82rem/1 var(--mono); pointer-events: none; transition: color 0.15s; }
-.seat:hover .chair__seat { fill: rgba(255, 180, 140, 0.18); }
-.seat input:checked ~ .seat__chair .chair > * { stroke: var(--dawn); }
-.seat input:checked ~ .seat__chair .chair__seat { fill: var(--dawn); }
-.seat input:checked ~ .seat__n { color: var(--night); font-weight: 700; }
-.seat input:focus-visible ~ .seat__chair { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 50%; }
-.seat input:disabled { cursor: default; }
-.seat input:disabled ~ * { opacity: 0.4; }
-.seat--taken input:disabled ~ * { opacity: 0.75; }
-.seat--taken .chair__seat, .seat--taken .chair__back { fill: url(#hatch); }
-.seat--taken .seat__n { color: transparent; }
+.seat__n { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--ink); background: rgba(6, 10, 20, 0.8); font: 400 0.92rem/1 var(--mono); pointer-events: none; transition: background-color 0.15s, color 0.15s, box-shadow 0.15s; }
+@media (hover: hover) { .seat:hover .seat__n { border-color: var(--dawn); color: var(--dawn); } }
+.seat input:disabled { pointer-events: none; cursor: default; } /* так нажатие доходит до label и показывает вид и с занятого места */
+.seat:active .seat__n { transform: scale(0.94); }
+.seat input:checked ~ .seat__n { background: var(--dawn); border-color: var(--dawn); color: var(--night); font-weight: 700; box-shadow: 0 0 0 5px rgba(255, 180, 140, 0.35); }
+.seat input:focus-visible ~ .seat__n { outline: 2px solid var(--focus); outline-offset: 3px; }
+.seat--taken .seat__n { border-color: transparent; color: transparent; background: linear-gradient(45deg, transparent 46%, rgba(244, 240, 232, 0.8) 46% 54%, transparent 54%), rgba(6, 10, 20, 0.86); }
+.blick { margin-top: 8px; }
+.blick__bild { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 3px; background: #0a1222; }
+.blick__bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.45s; }
+.blick__bild img.neu { opacity: 0; }
+.blick figcaption { margin-bottom: 6px; font: 400 0.8rem/1.5 var(--mono); color: var(--muted); }
 
 .guest { display: grid; gap: 22px; }
 .guest legend { margin-bottom: 0; padding-bottom: 20px; }
@@ -290,6 +280,11 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
 .pass__again { margin-top: 14px; min-height: 44px; padding: 0; background: none; border: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; font-size: 0.9rem; }
 
 .incl { margin-top: 56px; }
+.incl__bild { width: calc(100% + 2 * var(--gutter)); max-width: none; height: auto; margin: 0 calc(var(--gutter) * -1) 28px; }
+/* gelandet */
+.landung { margin-top: 72px; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+.landung img { width: 100%; height: auto; max-height: 92svh; object-fit: cover; object-position: 50% 100%; }
+main:has(.abstieg) ~ .plate { background: #11180c; }
 .incl li { padding: 13px 0 13px 26px; border-top: 1px solid var(--line); background: linear-gradient(var(--dawn), var(--dawn)) 0 1.5em / 12px 1px no-repeat; }
 
 .faq { margin-top: 30px; border-bottom: 1px solid var(--line); }
@@ -344,6 +339,8 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
   .station--field .station__in::before { inset: 62% -100vw -40svh; background: linear-gradient(rgba(4, 7, 16, 0), rgba(4, 7, 16, 0.5) 80px, rgba(4, 7, 16, 0.74)); }
 }
 @media (max-width: 359px) {
+  .dawn { grid-template-columns: 76px 1fr; }
+  .dawn__bild { width: 76px; height: 64px; }
   .dawn__meta { white-space: normal; }
   .gauges { gap: 6px; }
   .gauges b { font-size: 0.76rem; }
@@ -365,15 +362,21 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
   .station { padding-bottom: 120px; }
   .tape { right: 24px; }
   .gauges { inset: auto auto 0 0; gap: 44px; border-top: 0; padding-bottom: 26px; }
-  #reserve, #hours, #questions { max-width: 66rem; }
-  #hours { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 72px; align-items: start; }
-  #hours h2 { grid-column: 1 / -1; max-width: 16em; }
-  #hours .profile { margin-top: 44px; }
-  #hours .legs { margin-top: 36px; }
+  #reserve, #questions { max-width: 66rem; }
+  .fahrt__titel { max-width: 78rem; padding: 26svh var(--gutter) 40px; }
+  .fahrt__buehne { max-width: 78rem; padding: 96px var(--gutter) 40px; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 72px; background: none; }
+  .fahrt__bilder { grid-row: 1 / 5; align-self: center; max-height: 74svh; border-radius: 4px; }
+  .fahrt__stand { grid-column: 2; grid-row: 2; padding: 0 0 8px; }
+  .fahrt__kurve { grid-column: 2; grid-row: 3; width: 100%; margin: 0; max-height: none; }
+  .fahrt__etappen { grid-column: 2; grid-row: 4; padding: 32px 0 0; }
+  .fahrt__etappen h3 { font-size: 2.3rem; }
   .faq { columns: 2; column-gap: 72px; border-bottom: 0; }
   .faq details { break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--line); }
   .book { grid-template-columns: 1fr 1fr; column-gap: 72px; }
-  .incl { max-width: 47rem; }
+  .incl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 72px; align-content: start; }
+  .incl__bild { grid-row: 1 / 3; width: 100%; margin: 0; border-radius: 4px; }
+  .incl h3 { align-self: end; }
+  .landung img { height: 88svh; object-position: 50% 28%; }
   .guest, .sum { grid-column: 1 / -1; }
   .sum { position: static; grid-template-columns: 1fr auto; align-items: end; margin: 0; padding: 26px 0 0; background: none; }
   .sum > div { flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -391,6 +394,4 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .profile__line { stroke-dashoffset: 0; }
-  .profile__dot, .profile__n { opacity: 1; }
 }

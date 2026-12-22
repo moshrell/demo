@@ -92,31 +92,33 @@
     }
   ],
   "hours": {
-    "eyebrow": "Die Fahrt",
     "title": "Sechs Stunden, die meisten davon zum Schauen.",
     "aria": "Höhe über der Zeit: 83 Minuten Aufstieg, zwei Stunden auf 25.000 Metern, zwei Stunden Abstieg.",
-    "airliners": "Flugzeuge",
-    "hour": "h",
     "legs": [
       {
         "name": "Abheben",
-        "note": "Vor dem ersten Licht, wenn die Luft am Feld noch still ist."
+        "note": "Vor dem ersten Licht, wenn die Luft am Feld noch still ist.",
+        "alt": "Die Kapsel steigt im Morgenrot über dem Südwesten von Hannover, unten leuchten die Straßenlaternen."
       },
       {
         "name": "Schweben",
-        "note": "Aufstieg mit 5 m/s. Der Sonnenaufgang erreicht Sie auf etwa 5.000 m."
+        "note": "Aufstieg mit 5 m/s. Der Sonnenaufgang erreicht Sie auf etwa 5.000 m.",
+        "alt": "Der volle Ballon auf 25.000 Metern über der gekrümmten Erde."
       },
       {
         "name": "Abstieg beginnt",
-        "note": "Zwei Stunden auf Höhe. Dann lässt der Pilot Helium ab."
+        "note": "Zwei Stunden auf Höhe. Dann lässt der Pilot Helium ab.",
+        "alt": "Blick aus der Kabine: gedeckter Tisch, schwarzer Himmel, Wolken weit unten."
       },
       {
         "name": "Fallschirm",
-        "note": "Die Hülle wird gelöst, ein steuerbarer Flächenfallschirm übernimmt."
+        "note": "Die Hülle wird gelöst, ein steuerbarer Flächenfallschirm übernimmt.",
+        "alt": "Die Kapsel gleitet mittags am Flächenfallschirm über Hannover, dahinter Maschsee und Leineteiche."
       },
       {
         "name": "Landung",
-        "note": "Die Bodenmannschaft ist auf der Straße gefolgt. Mittagessen gibt es am Feld."
+        "note": "Die Bodenmannschaft ist auf der Straße gefolgt. Mittagessen gibt es am Feld.",
+        "alt": "Die Kapsel steht auf der Wiese, dahinter liegt der Fallschirm, der Wagen der Bodenmannschaft wartet."
       }
     ]
   },
@@ -125,13 +127,13 @@
     "title": "Wählen Sie Ihren Morgen.",
     "lede": "Eine Kapsel, sechs Plätze, fünf Startfenster in den nächsten Monaten. Ein Platz kostet {seat}, die ganze Kapsel {capsule}.",
     "window": "Startfenster",
-    "meta": "Start {liftoff} · Sonne {sunrise}",
+    "meta": "Start {liftoff} · Sonne {sunrise}",
     "free": "{n} von {all} frei",
     "full": "Ausgebucht",
     "errWindow": "Bitte wählen Sie ein Startfenster.",
     "seats": "Plätze",
-    "help0": "Wählen Sie zuerst ein Startfenster. Alle Sessel schauen nach außen, und die Kapsel dreht sich langsam: Jeder Platz sieht den Sonnenaufgang.",
-    "help1": "{label}. Schraffierte Sessel sind vergeben. Die Kapsel dreht sich langsam, jeder Platz sieht den Sonnenaufgang.",
+    "help0": "Wählen Sie zuerst ein Startfenster. Alle Sessel drehen sich, zum Tisch oder zum Fenster, und die Kapsel dreht sich langsam mit: Jeder Platz sieht den Sonnenaufgang.",
+    "help1": "{label}. Dunkle Plätze sind vergeben. Alle Sessel drehen sich, und jeder Platz sieht den Sonnenaufgang.",
     "errSeat": "Bitte wählen Sie mindestens einen Platz.",
     "guest": "Ihre Angaben",
     "name": "Name",
@@ -184,7 +186,12 @@
         "Bodenluke"
       ]
     ],
-    "section": "Schnitt auf Fensterhöhe · Ø 5,0 m"
+    "section": "Von oben, ohne Dach · Ø 5,0 m",
+    "planAlt": "Kabine von oben: sechs Ledersessel und der Pilot rund um den gedeckten Tisch.",
+    "view": "Blick von Platz {n}, 25.000 m",
+    "view0": "Blick aus der Kabine, 25.000 m. Tippen Sie auf einen Platz.",
+    "viewAlt": "Blick aus dem Fenster auf die gekrümmte Erde und den schwarzen Himmel.",
+    "breakfastAlt": "Gedeckter Frühstückstisch an Bord mit Tee und Croissants, vor dem Fenster das Wolkenmeer."
   },
   "faq": {
     "eyebrow": "Bevor Sie fragen",
@@ -245,7 +252,7 @@
     ],
     [
       "Startfeld",
-      "Soltau"
+      "Hannover"
     ]
   ],
   "legal": {

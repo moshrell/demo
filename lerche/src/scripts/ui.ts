@@ -46,12 +46,18 @@ const leiste = $('.gauges');
 // насколько картинка уезжает вверх на каждой станции, доля высоты таблички: так, чтобы главное в кадре осталось видно целиком
 const SCHUB = [0, 0, 0.8, 0.6, 0.75, 0.5, 0.85];
 function messen() { if (!filmAn) return; root.style.setProperty('--bar', `${leiste.offsetHeight}px`); hoehe = stations.map((s) => s.offsetHeight); }
+const kopf0 = [...stations[0].querySelectorAll<HTMLElement>('.way, h1')], fuss0 = [...stations[0].querySelectorAll<HTMLElement>('.station__body, .station__act')];
 const weichS = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 function tafeln() {
   let schub = 0;
   stations.forEach((s, i) => {
     const d = Math.abs(zt - AT[i]);
-    if (!i) { const o = 1 - weichS((d - 0.08) / 0.24); s.style.opacity = o.toFixed(3); s.style.visibility = o < 0.02 ? 'hidden' : 'visible'; if (!still) (s.firstElementChild as HTMLElement).style.transform = `translate3d(0, ${(-zt * 160).toFixed(1)}px, 0)`; return; }
+    if (!i) { // старт: заголовок гаснет в небе, строка и кнопка уходят вниз вместе с землёй, раньше, чем капсула дойдёт до них
+      const o = 1 - weichS((d - 0.05) / 0.16), u = 1 - weichS(d / 0.09);
+      s.style.visibility = o < 0.02 ? 'hidden' : 'visible'; kopf0.forEach((k) => { k.style.opacity = o.toFixed(3); });
+      fuss0.forEach((k) => { k.style.opacity = u.toFixed(3); k.style.visibility = u < 0.02 ? 'hidden' : 'inherit'; if (!still) k.style.transform = `translate3d(0, ${(zt * 900).toFixed(1)}px, 0)`; });
+      return;
+    }
     let e = 1 - weichS((d - 0.26) / 0.22);
     if (i === N && p >= 0.999) e = 1 - weichS(post * 4.4); // weg, bevor die Überschrift des nächsten Blatts über die Leiste steigt
     s.style.visibility = e < 0.002 ? 'hidden' : 'visible';
@@ -115,6 +121,7 @@ function buehne() {
   const f = filmAn = !!kino && hoch.matches;
   root.classList.toggle('kino-an', f);
   stations.forEach((s) => { s.style.cssText = ''; (s.firstElementChild as HTMLElement).style.transform = ''; });
+  [...kopf0, ...fuss0].forEach((k) => { k.style.cssText = ''; });
   messen();
   if (f) { if (!laeuft) { laeuft = true; import('./kino').then(({ initKino }) => initKino(kino!, () => ({ T: zt, post: Math.min(1, postWeich * 1.9) }), still)).catch((e) => console.error('[kino]', e)); } return; }
   if (live) return; live = true;
@@ -151,9 +158,25 @@ plan.addEventListener('click', (e) => {
   }
 });
 
-// профиль полёта рисуется, когда появляется на экране
-const prof = document.querySelector('.profile');
-if (prof) new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.disconnect(); } }), { threshold: 0.4 }).observe(prof);
+// ── «Sechs Stunden»: сцена стоит на месте, палец ведёт точку по кривой высоты, этапы сменяют друг друга ──
+const lauf = $('.fahrt__lauf'), etappen = [...document.querySelectorAll<HTMLElement>('.fahrt__etappen li')], fBilder = [...document.querySelectorAll<HTMLImageElement>('.fahrt__bilder img')];
+const kurve = $('.fahrt__kurve') as unknown as SVGSVGElement, PUNKTE = JSON.parse(kurve.dataset.punkte!) as { t: number; alt: number }[];
+const fPunkt = document.getElementById('fPunkt')!, fWeg = document.getElementById('fWeg')!, fZeit = $('#fZeit'), fHoehe = $('#fHoehe');
+const px = PUNKTE.map((q) => [6 + q.t / 338 * 328, 66 - q.alt / APEX * 58]), weg = [0]; for (let i = 1; i < px.length; i++) weg[i] = weg[i - 1] + Math.hypot(px[i][0] - px[i - 1][0], px[i][1] - px[i - 1][1]);
+const zahl = new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-GB' : 'de-DE');
+let fq = -1;
+function fahrt() {
+  const r = lauf.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  const q = Math.min(1, Math.max(0, -r.top / (r.height - root.clientHeight))) * (etappen.length - 1);
+  if (Math.abs(q - fq) < 0.001) return; fq = q;
+  const i = Math.min(PUNKTE.length - 2, Math.floor(q)), f = Math.min(1, Math.max(0, (q - i - 0.12) / 0.76)), A = PUNKTE[i], B = PUNKTE[i + 1], zeit = A.t + (B.t - A.t) * f, h = A.alt + (B.alt - A.alt) * f;
+  fPunkt.setAttribute('cx', (px[i][0] + (px[i + 1][0] - px[i][0]) * f).toFixed(1)); fPunkt.setAttribute('cy', (px[i][1] + (px[i + 1][1] - px[i][1]) * f).toFixed(1));
+  fWeg.style.strokeDashoffset = (1 - (weg[i] + (weg[i + 1] - weg[i]) * f) / weg[weg.length - 1]).toFixed(4);
+  setText(fZeit, `T+${Math.floor(zeit / 60)}:${String(Math.floor(zeit % 60)).padStart(2, '0')}`); setText(fHoehe, `${zahl.format(Math.round(h / 50) * 50)} m`);
+  const an = Math.min(etappen.length - 1, Math.floor(q + 0.3)); // картинка этапа приходит чуть раньше его точки на кривой
+  fBilder.forEach((b, k) => { b.classList.toggle('an', k === an); if (Math.abs(k - an) <= 1) b.loading = 'eager'; }); etappen.forEach((e, k) => e.classList.toggle('an', k === an));
+}
+addEventListener('scroll', fahrt, { passive: true }); addEventListener('resize', () => { fq = -1; fahrt(); }); fahrt();
 
 // ── бронирование ─────────────────────────────────────────────────────────────
 const form = $('#book') as unknown as HTMLFormElement;
@@ -162,7 +185,7 @@ const KEY = `form:${location.pathname}:book`;
 const windows = [...form.querySelectorAll<HTMLInputElement>('input[name=window]')];
 const seats = [...form.querySelectorAll<HTMLInputElement>('input[name=seat]')];
 const T = JSON.parse(form.dataset.t!) as Record<string, string>;
-const eur = (n: number) => (T.lang === 'en' ? `€${n.toLocaleString(T.locale)}` : `${n.toLocaleString(T.locale)} €`);
+const eur = (n: number) => (T.lang === 'en' ? `€${n.toLocaleString(T.locale)}` : `${n.toLocaleString(T.locale)}\u00a0€`);
 const seatsText = (n: number) => (n === seats.length ? T.whole : n === 1 ? T.seat1 : T.seatN.replace('{n}', String(n)));
 const picked = () => windows.find((w) => w.checked);
 const chosen = () => seats.filter((s) => s.checked).map((s) => s.value);
@@ -248,4 +271,16 @@ form.addEventListener('submit', (e) => {
 });
 $('#again').addEventListener('click', () => { form.reset(); applyWindow(); summary(); $('#pass').hidden = true; form.hidden = false; form.scrollIntoView({ block: 'start' }); });
 
-restore(); applyWindow(); summary();
+// вид из окна выбранного кресла, прямо под планом: страница не двигается
+const blick = $('#blick'), blickBox = $('.blick__bild'), blickText = $('#blickText'); let blickN = 0;
+async function zeigeBlick(n: number) {
+  if (n === blickN) return; blickN = n; setText(blickText, blick.dataset.text!.replace('{n}', String(n)));
+  const im = new Image(); im.src = `${blick.dataset.base}${n}.webp`; im.alt = blickBox.querySelector('img')!.alt; im.width = 1080; im.height = 720;
+  try { await im.decode(); } catch (e) { console.error('[blick]', n, e); return; }
+  if (n !== blickN) return;
+  im.className = 'neu'; blickBox.append(im); requestAnimationFrame(() => requestAnimationFrame(() => im.classList.remove('neu')));
+  setTimeout(() => { while (blickBox.children.length > 1 && blickBox.lastElementChild === im) blickBox.firstElementChild!.remove(); }, 500);
+}
+document.querySelectorAll<HTMLElement>('.seat').forEach((l) => l.addEventListener('click', () => zeigeBlick(Number(l.dataset.blick))));
+
+restore(); applyWindow(); summary(); { const e = chosen()[0]; if (e) zeigeBlick(Number(e)); }

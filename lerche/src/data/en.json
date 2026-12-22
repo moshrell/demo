@@ -92,31 +92,33 @@
     }
   ],
   "hours": {
-    "eyebrow": "The flight",
     "title": "Six hours, most of them spent looking.",
     "aria": "Altitude over time: 83 minutes up, two hours level at 25,000 metres, two hours down.",
-    "airliners": "airliners",
-    "hour": "h",
     "legs": [
       {
         "name": "Lift-off",
-        "note": "Before first light, when the air on the field is still."
+        "note": "Before first light, when the air on the field is still.",
+        "alt": "The capsule climbs at dawn over the south-west of Hannover, street lamps glowing below."
       },
       {
         "name": "Float",
-        "note": "Ascent at 5 m/s. Sunrise meets you at about 5,000 m."
+        "note": "Ascent at 5 m/s. Sunrise meets you at about 5,000 m.",
+        "alt": "The full balloon at 25,000 metres above the curved Earth."
       },
       {
         "name": "Descent begins",
-        "note": "Two hours level. The pilot valves helium to start down."
+        "note": "Two hours level. The pilot valves helium to start down.",
+        "alt": "View from the cabin: table laid, black sky, clouds far below."
       },
       {
         "name": "Parafoil",
-        "note": "The envelope is released and a steerable wing takes over."
+        "note": "The envelope is released and a steerable wing takes over.",
+        "alt": "At noon the capsule glides under its parafoil over Hannover, the Maschsee lake behind it."
       },
       {
         "name": "Touchdown",
-        "note": "Ground crew has followed by road. Lunch is at the field."
+        "note": "Ground crew has followed by road. Lunch is at the field.",
+        "alt": "The capsule stands in the meadow, the parafoil lies behind it, the ground crew's truck is waiting."
       }
     ]
   },
@@ -125,13 +127,13 @@
     "title": "Choose your dawn.",
     "lede": "One capsule, six seats, five launch windows in the coming months. A seat is {seat}; the whole capsule is {capsule}.",
     "window": "Launch window",
-    "meta": "Lift-off {liftoff} · sun {sunrise}",
+    "meta": "Lift-off {liftoff} · sun {sunrise}",
     "free": "{n} of {all} free",
     "full": "Fully booked",
     "errWindow": "Please choose a launch window.",
     "seats": "Seats",
-    "help0": "Choose a launch window first. Every chair faces outwards, and the capsule turns slowly: every seat sees the sunrise.",
-    "help1": "{label}. Hatched chairs are taken. The capsule turns slowly, so every seat sees the sunrise.",
+    "help0": "Choose a launch window first. Every chair swivels, to the table or to the window, and the capsule turns slowly too: every seat sees the sunrise.",
+    "help1": "{label}. Dark seats are taken. Every chair swivels, and every seat sees the sunrise.",
     "errSeat": "Please choose at least one seat.",
     "guest": "Lead guest",
     "name": "Full name",
@@ -184,7 +186,12 @@
         "Floor hatch"
       ]
     ],
-    "section": "Section at window height · Ø 5.0 m"
+    "section": "From above, roof removed · Ø 5.0 m",
+    "planAlt": "The cabin from above: six leather chairs and the pilot around the laid table.",
+    "view": "View from seat {n}, 25,000 m",
+    "view0": "View from the cabin, 25,000 m. Tap a seat.",
+    "viewAlt": "View through the window of the curved Earth and the black sky.",
+    "breakfastAlt": "Breakfast table on board with tea and croissants, a sea of clouds outside the window."
   },
   "faq": {
     "eyebrow": "Before you ask",
@@ -245,7 +252,7 @@
     ],
     [
       "Field",
-      "Soltau"
+      "Hannover"
     ]
   ],
   "legal": {

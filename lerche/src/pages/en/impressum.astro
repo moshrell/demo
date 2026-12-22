@@ -8,11 +8,13 @@ const base = import.meta.env.BASE_URL;
 <Base title="Imprint · Lerche Aerostat" plain lang="en" t={en}>
   <main>
     <h1>Imprint (Impressum)</h1>
-    <p><strong>Sample site by Kravets Webdesign:</strong> the operator and all persons are fictional. The visuals (sky, balloon, capsule) are drawn by code in the browser; there are no photos and no AI images.</p>
+    <p><strong>Sample site by Kravets Webdesign:</strong> the operator and all persons are fictional. Sky, balloon, capsule and every view are our own 3D graphics, computed by a program; there are no AI images.</p>
     <h2>Information pursuant to § 5 DDG</h2>
     <p>{site.legalName}<br />{site.address.street}<br />{site.address.zip} {site.address.city}</p>
     <p>Phone: {site.phone} (fictional number)<br />E-mail: {site.email}</p>
     <p>The German version (<a href={`${base}impressum/`} lang="de">Impressum</a>) is authoritative.</p>
+    <h2>Image sources</h2>
+    <p>Landscape around Hannover: geodata of the State Office for Geoinformation and Land Survey of Lower Saxony, © LGLN 2026 (DOP20, DOM1, DGM1, ALKIS), licence <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>, modified: relit and placed into the 3D scene.</p>
     <p><a class="back" href={`${base}en/`}>← Back to the start page</a></p>
   </main>
 </Base>

@@ -13,7 +13,7 @@ const base = import.meta.env.BASE_URL;
 const other = lang === 'en' ? base : `${base}en/`;
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
 const num = (n: number) => n.toLocaleString(t.locale);
-const eur = (n: number) => (lang === 'en' ? `€${num(n)}` : `${num(n)} €`);
+const eur = (n: number) => (lang === 'en' ? `€${num(n)}` : `${num(n)}\u00a0€`);
 const stations = flight.stations.map((s, i) => ({ ...s, ...t.stations[i] }));
 const dateFmt = new Intl.DateTimeFormat(t.locale, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const liftoff = (sunrise: string) => {
@@ -23,21 +23,13 @@ const liftoff = (sunrise: string) => {
 const dates = windowDates(new Date(), flight.windows.length); // плавающие даты: всегда в будущем (браузер пересчитывает ещё раз, ui.ts)
 const windows = flight.windows.map((w0, i) => ({ ...w0, ...dates[i] })).map((w) => ({ ...w, label: dateFmt.format(new Date(w.date + 'T00:00:00Z')), liftoff: liftoff(w.sunrise), free: flight.seats - w.taken.length }));
 // профиль полёта: минуты → x, высота → y
-const PX = (m: number) => 34 + m / 338 * 296, PY = (a: number) => 160 - a / flight.apex * 132;
-const line = flight.profile.map((p) => `${PX(p.t).toFixed(1)},${PY(p.alt).toFixed(1)}`).join(' ');
+const FX = (m: number) => +(6 + m / 338 * 328).toFixed(1), FY = (a: number) => +(66 - a / flight.apex * 58).toFixed(1);
 const hm = (m: number) => `T+${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 const km = Array.from({ length: 26 }, (_, i) => i);
 const b = t.book;
-// разрез кабины: угол по часовой от верха, радиус в единицах чертежа (капсула Ø 5 м = 194 ед.)
-const P = (deg: number, r: number) => { const q = deg * Math.PI / 180; return [+(100 + Math.sin(q) * r).toFixed(2), +(100 - Math.cos(q) * r).toFixed(2)]; };
-const arc = (a0: number, a1: number, r: number, sweep = 1) => `A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${sweep} ${P(a1, r).join(' ')}`;
-const ring = (R: number, r: number) => `M${P(0, R).join(' ')}${arc(0, 180, R)}${arc(180, 359.99, R)}Z M${P(0, r).join(' ')}${arc(0, 180, r)}${arc(180, 359.99, r)}Z`;
-const band = (a0: number, a1: number, r0: number, r1: number) => `M${P(a0, r1).join(' ')}${arc(a0, a1, r1)}L${P(a1, r0).join(' ')}${arc(a1, a0, r0, 0)}Z`;
-const wedge = (a0: number, a1: number, r0: number, r1: number) => band(a0, a1, r0, r1);
-const door = () => { const [hx, hy] = P(160, 58), [ex, ey] = P(174, 58), [ox, oy] = P(160, 72); return `M${hx} ${hy}L${ox} ${oy}A14 14 0 0 0 ${ex} ${ey}`; };
+// kabine.webp von oben: Winkel ab Pilot im Uhrzeigersinn, Radius in % der Bildbreite
+const platz = (deg: number, r: number) => { const q = deg * Math.PI / 180; return `left:${(50 + Math.sin(q) * r).toFixed(2)}%;top:${(50 - Math.cos(q) * r).toFixed(2)}%`; };
 const seatAngles = [52, 96, 140, 220, 264, 308];
-const SR = 64;
-const CHAIR = '<g class="chair"><rect class="chair__foot" x="-6" y="-13.5" width="12" height="3.4" rx="1.4" /><rect class="chair__arm" x="-11" y="-8" width="3" height="16" rx="1.4" /><rect class="chair__arm" x="8" y="-8" width="3" height="16" rx="1.4" /><rect class="chair__seat" x="-8" y="-8.5" width="16" height="14" rx="3" /><path class="chair__back" d="M-11 6.5h22v3.2a3 3 0 0 1-3 3h-16a3 3 0 0 1-3-3Z" /></g>';
 // строки, которые подставляет скрипт
 const strings = { locale: t.locale, lang, meta: b.meta, help0: b.help0, help1: b.help1, noWindow: b.noWindow, noSeats: b.noSeats, seat1: b.seat1, seatN: b.seatN, whole: b.whole };
 ---
@@ -122,27 +114,30 @@ const strings = { locale: t.locale, lang, meta: b.meta, help0: b.help0, help1: b
       ))}
     </section>
 
-    <section class="sheet" id="hours">
-      <h2>{t.hours.title}</h2>
-      <figure class="profile">
-        <svg viewBox="0 0 340 186" role="img" aria-label={t.hours.aria}>
-          {[0, 5000, 11000, 25000].map((a) => (
-            <g><line class="profile__grid" x1="34" x2="330" y1={PY(a)} y2={PY(a)} /><text class="profile__y" x="28" y={PY(a) + 3} text-anchor="end">{a / 1000}</text></g>
-          ))}
-          <text class="profile__y" x="28" y="12" text-anchor="end">km</text>
-          <text class="profile__note" x="330" y={PY(11000) - 4} text-anchor="end">{t.hours.airliners}</text>
-          <polyline class="profile__line" points={line} pathLength="1" />
-          {flight.profile.map((p, i) => (
-            <g><circle class="profile__dot" cx={PX(p.t)} cy={PY(p.alt)} r="3.2" /><text class="profile__n" x={PX(p.t) + (i === 1 ? -7 : i === 3 ? -9 : 7)} y={PY(p.alt) - 7} text-anchor="middle">{i + 1}</text></g>
-          ))}
-          {[0, 1, 2, 3, 4, 5].map((h) => <text class="profile__x" x={PX(h * 60)} y="180" text-anchor="middle">{h} {t.hours.hour}</text>)}
-        </svg>
-      </figure>
-      <ol class="legs">
-        {flight.profile.map((p, i) => (
-          <li><span class="legs__t">{hm(p.t)}</span><div><b>{t.hours.legs[i].name}</b><p>{t.hours.legs[i].note}</p></div></li>
-        ))}
-      </ol>
+    {/* unter dem Film geht es wieder hinunter: Grund von Nachtschwarz bis Mittagsblau, unten die gelandete Kapsel */}
+    <div class="abstieg">
+    <section class="fahrt" id="hours">
+      <h2 class="fahrt__titel">{t.hours.title}</h2>
+      <div class="fahrt__lauf">
+        <div class="fahrt__buehne">
+          <figure class="fahrt__bilder">
+            {t.hours.legs.map((l, i) => <img class={i ? '' : 'an'} src={`${base}bilder/fahrt-${i + 1}.webp`} alt={l.alt} width="1200" height="900" loading="lazy" decoding="async" />)}
+          </figure>
+          <p class="fahrt__stand" aria-hidden="true"><span id="fZeit">{hm(0)}</span><b id="fHoehe">0 m</b></p>
+          <svg class="fahrt__kurve" viewBox="0 0 340 74" role="img" aria-label={t.hours.aria} data-punkte={JSON.stringify(flight.profile)}>
+            <line class="fahrt__null" x1="6" x2="334" y1="66" y2="66" />
+            <polyline class="fahrt__weg" points={flight.profile.map((q) => `${FX(q.t)},${FY(q.alt)}`).join(' ')} />
+            <polyline class="fahrt__weg fahrt__weg--an" id="fWeg" points={flight.profile.map((q) => `${FX(q.t)},${FY(q.alt)}`).join(' ')} pathLength="1" />
+            {flight.profile.map((q) => <circle class="fahrt__halt" cx={FX(q.t)} cy={FY(q.alt)} r="2.4" />)}
+            <circle class="fahrt__punkt" id="fPunkt" cx={FX(0)} cy={FY(0)} r="4.6" />
+          </svg>
+          <ol class="fahrt__etappen">
+            {flight.profile.map((q, i) => (
+              <li><span>{hm(q.t)}</span><h3>{t.hours.legs[i].name}</h3><p>{t.hours.legs[i].note}</p></li>
+            ))}
+          </ol>
+        </div>
+      </div>
     </section>
 
     <section class="sheet" id="reserve">
@@ -152,9 +147,10 @@ const strings = { locale: t.locale, lang, meta: b.meta, help0: b.help0, help1: b
       <form class="book" id="book" novalidate data-seat={flight.seatPrice} data-capsule={flight.capsulePrice} data-t={JSON.stringify(strings)}>
         <fieldset class="dawns">
           <legend><span class="step">1</span>{b.window}</legend>
-          {windows.map((w) => (
+          {windows.map((w, i) => (
             <label class={`dawn${w.free ? '' : ' dawn--full'}`}>
               <input type="radio" name="window" value={w.id} disabled={!w.free} data-label={w.label} data-liftoff={w.liftoff} data-taken={w.taken.join(',')} />
+              <img class="dawn__bild" src={`${base}bilder/morgen-${i + 1}.webp`} alt="" width="288" height="192" loading="lazy" decoding="async" />
               <span class="dawn__date">{w.label}</span>
               <span class="dawn__meta">{fill(b.meta, { liftoff: w.liftoff, sunrise: w.sunrise })}</span>
               <span class="dawn__seats" aria-hidden="true">{Array.from({ length: flight.seats }, (_, i) => <i class={w.taken.includes(i + 1) ? 'on' : ''}></i>)}</span>
@@ -168,41 +164,22 @@ const strings = { locale: t.locale, lang, meta: b.meta, help0: b.help0, help1: b
           <legend><span class="step">2</span>{b.seats}</legend>
           <p class="cabin__help" id="cabinHelp">{b.help0}</p>
           <figure class="cabin__plan">
-            <svg viewBox="0 0 200 214" aria-hidden="true">
-              <defs>
-                <pattern id="hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3.2" class="cut__line" /></pattern>
-              </defs>
-              <circle cx="100" cy="100" r="88" class="cut__floor" />
-              {[30, 52, 74].map((r) => <circle cx="100" cy="100" r={r} class="cut__grid" />)}
-              {Array.from({ length: 12 }, (_, i) => { const [x1, y1] = P(i * 30, 18), [x2, y2] = P(i * 30, 86); return <line class="cut__grid" x1={x1} y1={y1} x2={x2} y2={y2} />; })}
-              <path class="cut__wall" fill-rule="evenodd" d={ring(97, 91)} />
-              <circle cx="100" cy="100" r="89.6" class="cut__glass" /><circle cx="100" cy="100" r="88" class="cut__glass cut__glass--in" />
-              {Array.from({ length: 12 }, (_, i) => { const [x1, y1] = P(i * 30 + 15, 87.5), [x2, y2] = P(i * 30 + 15, 92); return <line class="cut__mull" x1={x1} y1={y1} x2={x2} y2={y2} />; })}
-              <path class="cut__part" d={band(-24, 24, 74, 86)} />
-              <path class="cut__part cut__part--soft" d={band(-17, 17, 77, 83)} />
-              <g class="cut__pilot" transform={`translate(${P(0, 63).join(' ')}) scale(0.9)`} set:html={CHAIR} />
-              <circle cx="100" cy="100" r="15" class="cut__part" /><circle cx="100" cy="100" r="11.5" class="cut__part cut__part--soft" />
-              {[0, 60, 120, 180, 240, 300].map((a) => { const [x, y] = P(a, 7); return <circle cx={x} cy={y} r="1.1" class="cut__dot" />; })}
-              <path class="cut__part cut__lav" d={wedge(160, 200, 58, 88)} />
-              <path class="cut__door" d={door()} />
-              <circle cx="100" cy="134" r="7.5" class="cut__hatchlid" />
-              <text x={P(0, 50)[0]} y={P(0, 50)[1] + 2.4} class="cut__key">A</text>
-              <text x="100" y="102.4" class="cut__key">B</text>
-              <text x={P(180, 76)[0]} y={P(180, 76)[1] + 2.4} class="cut__key">C</text>
-              <text x="100" y="136.4" class="cut__key">D</text>
-              <g class="cut__scale"><line x1="61.2" x2="138.8" y1="206" y2="206" />{[0, 1, 2].map((m) => <line x1={61.2 + m * 38.8} x2={61.2 + m * 38.8} y1="203" y2="209" />)}<text x="61.2" y="201">0</text><text x="100" y="201">1</text><text x="138.8" y="201">2 m</text></g>
-            </svg>
+            <img src={`${base}bilder/kabine.webp`} alt={b.planAlt} width="1080" height="1080" loading="lazy" decoding="async" />
+            {([['A', 0, 41], ['B', 0, 0], ['C', 180, 36], ['D', 180, 18.8]] as [string, number, number][]).map(([k, a, r]) => <i class="cabin__marke" style={platz(a, r)} aria-hidden="true">{k}</i>)}
             {seatAngles.map((a, i) => (
-              <label class={`seat seat--${i + 1}`} style={`left:${(P(a, SR)[0] / 2).toFixed(2)}%;top:${(P(a, SR)[1] / 2.14).toFixed(2)}%;--a:${a}deg`}>
+              <label class="seat" style={platz(a, 28.6)} data-blick={i + 1}>
                 <input type="checkbox" name="seat" value={i + 1} disabled />
-                <svg class="seat__chair" viewBox="-14 -14 28 28" aria-hidden="true" set:html={CHAIR} />
                 <b class="seat__n">{i + 1}</b>
               </label>
             ))}
           </figure>
+          <p class="err" id="errSeat" hidden>{b.errSeat}</p>
+          <figure class="blick" id="blick" data-base={`${base}bilder/platz-`} data-text={b.view}>
+            <figcaption id="blickText">{b.view0}</figcaption>
+            <div class="blick__bild"><img src={`${base}bilder/platz-2.webp`} alt={b.viewAlt} width="1080" height="720" loading="lazy" decoding="async" /></div>
+          </figure>
           <p class="cut__cap">{b.section}</p>
           <dl class="cut__legend">{b.key.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          <p class="err" id="errSeat" hidden>{b.errSeat}</p>
         </fieldset>
 
         <fieldset class="guest">
@@ -249,6 +226,7 @@ const strings = { locale: t.locale, lang, meta: b.meta, help0: b.help0, help1: b
       </div>
 
       <div class="incl">
+        <img class="incl__bild" src={`${base}bilder/fruehstueck.webp`} alt={b.breakfastAlt} width="1080" height="810" loading="lazy" decoding="async" />
         <h3>{b.inclTitle}</h3>
         <ul>{b.included.map((x) => <li>{x}</li>)}</ul>
       </div>
@@ -263,6 +241,8 @@ const strings = { locale: t.locale, lang, meta: b.meta, help0: b.help0, help1: b
       </div>
       <p class="talk">{t.faq.talk} <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></p>
     </section>
+      <figure class="landung"><img src={`${base}bilder/landung.webp`} alt={t.hours.legs[4].alt} width="1440" height="1200" loading="lazy" decoding="async" /></figure>
+    </div>
   </main>
 
   <dialog class="plan" id="plan" aria-label={t.ui.plan}>

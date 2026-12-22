@@ -19,7 +19,9 @@ nt.links.new(ck.outputs['Color'], p.inputs['Base Color']); nt.links.new(p.output
 simple('kachel', (0.06, 0.18, 0.15), 0.12, **{'Coat Weight': 0.7})        # glasierte Wandfliesen, Flaschengrün
 surface('wandhell', (0.72, 0.66, 0.55), (0.76, 0.70, 0.59), 0.85, 120, 0.03)
 m, nt, o = newmat('holz'); p = P(nt, (0.2, 0.1, 0.05), 0.35, **{'Coat Weight': 0.4})
-w = nt.nodes.new('ShaderNodeTexWave'); w.inputs['Scale'].default_value = 6; w.inputs['Distortion'].default_value = 3
+tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.2, 1.2, 14)
+w = nt.nodes.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value = 2.2; w.inputs['Detail'].default_value = 8   # liegende Maserung; die alte Wellentextur sah aus wie Wellpappe
+nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], w.inputs['Vector'])
 r = ramp(nt, w.outputs['Fac'], (0.13, 0.065, 0.03), (0.25, 0.13, 0.06)); nt.links.new(r.outputs['Color'], p.inputs['Base Color'])
 nt.links.new(p.outputs[0], o.inputs[0]); M['holz'] = m
 simple('handlauf', (0.06, 0.03, 0.015), 0.25, **{'Coat Weight': 0.8})
@@ -27,7 +29,10 @@ surface('balken', (0.16, 0.10, 0.06), (0.24, 0.16, 0.09), 0.8, 30, 0.3, 8)
 surface('dielen', (0.20, 0.13, 0.08), (0.28, 0.19, 0.12), 0.7, 40, 0.15, 12)
 surface('kork', (0.42, 0.28, 0.15), (0.50, 0.35, 0.20), 0.9, 300, 0.2)
 simple('papier', (0.86, 0.85, 0.80), 0.7); simple('papiergelb', (0.92, 0.82, 0.45), 0.7); simple('papierrot', (0.80, 0.18, 0.12), 0.6)
-emit('birne', (1.0, 0.72, 0.42), 30); emit('nachtfenster', (0.18, 0.28, 0.62), 1.6); emit('mond', (0.6, 0.7, 1.0), 3)
+emit('birne', (1.0, 0.72, 0.42), 30); emit('nachtfenster', (0.07, 0.10, 0.20), 0.3); emit('mond', (0.6, 0.7, 1.0), 3)
+simple('putzglatt', (0.74, 0.68, 0.57), 0.85)
+simple('laeufer', (0.30, 0.04, 0.06), 0.9)
+simple('zink', (0.30, 0.33, 0.36), 0.4, 0.8)
 glass('bleiglas', (0.75, 0.85, 1.0), 0.12)
 
 # Stadtfenster: Raster aus Ziegel-Textur -> Emission nur auf einem Teil der Fenster
@@ -76,7 +81,7 @@ def lamp_pendant(name, x, y, z, energy=60, drop=0.6):
 box('hf_boden', (2*HX, HY1 - 0.7, 0.2), (0, (0.7 + HY1)/2, L0 - 0.1), 'fliese')
 box('hf_decke', (2*HX + 0.4, HY1 - 0.7, 0.2), (0, (0.7 + HY1)/2, 4.0), 'wandhell')
 for sx in (-1, 1):
-    box(f'hf_wand{sx}', (0.2, HY1 - 0.7, 3.8), (sx * (HX + 0.1), (0.7 + HY1)/2, L0 + 1.8), 'wandhell')
+    box(f'hf_wand{sx}', (0.2, HY1 - 0.75, 3.8), (sx * (HX + 0.1), (0.65 + HY1)/2, L0 + 1.8), 'wandhell')
     # Fliesensockel + Abschlussleiste
     box(f'hf_kach{sx}', (0.03, HY1 - 0.7, 1.35), (sx * (HX - 0.015), (0.7 + HY1)/2, L0 + 0.675), 'kachel', 0.004)
     box(f'hf_leiste{sx}', (0.05, HY1 - 0.7, 0.06), (sx * (HX - 0.03), (0.7 + HY1)/2, L0 + 1.37), 'holz', 0.01)
@@ -85,6 +90,9 @@ for sx in (-1, 1):
     for k in range(1, 9):
         box(f'hf_fuge{sx}{k}', (0.032, HY1 - 0.7, 0.006), (sx * (HX - 0.017), (0.7 + HY1)/2, L0 + k * 0.15), 'tinte')
 box('hf_innen_sturz', (2*HX + 0.4, 0.3, 0.6), (0, 0.85, 3.7), 'wandhell')
+for sx in (-1, 1):    # senkrechte Fugen: erst damit sind es Fliesen und keine Bretter
+    for k in range(1, 21):
+        box(f'hf_fuges{sx}{k}', (0.032, 0.005, 1.35), (sx * (HX - 0.017), 0.7 + k * 0.3, L0 + 0.675), 'tinte')
 lamp_pendant('hf_l1', 0, 2.3, 3.9, 55); lamp_pendant('hf_l2', 0, 5.2, 3.9, 55)
 
 # Briefkastenanlage (rechte Wand, x = +HX)
@@ -137,7 +145,7 @@ def onpath(sv):
             t = min(1, sv / seglen[i]); (ax_, ay_), (bx_, by_) = path[i], path[i+1]
             return ax_ + (bx_ - ax_) * t, ay_ + (by_ - ay_) * t, math.atan2(by_ - ay_, bx_ - ax_)
         sv -= seglen[i]
-inner = [(-0.75, 8.0), (-0.75, 10.6), (0.75, 10.6), (0.75, 8.0)]
+inner = [(-0.775, 8.0), (-0.775, 10.625), (0.775, 10.625), (0.775, 8.0)]     # Mitte der Wange, darauf steht das Geländer
 ilen = [math.dist(inner[i], inner[i+1]) for i in range(3)]; IL = sum(ilen)
 def oninner(sv):
     for i in range(3):
@@ -153,40 +161,93 @@ def handrail(name, pts):
     ob = bpy.data.objects.new(name, cd); bpy.context.collection.objects.link(ob); cd.materials.append(M['handlauf']); return ob
 
 NST = 22
+def ecken(pts):
+    ls = [math.dist(pts[i], pts[i+1]) for i in range(len(pts) - 1)]; g = sum(ls); acc = 0; out = [0]
+    for l_ in ls: acc += l_; out.append(acc / g)
+    return out
+def auf(pts, s):
+    e = ecken(pts); s = min(1, max(-0.02, s))    # leicht vor dem Anfang erlaubt: Überstand der ersten Stufe
+    for i in range(len(pts) - 1):
+        if s <= e[i+1] or i == len(pts) - 2:
+            t = (s - e[i]) / (e[i+1] - e[i]); return pts[i][0] + (pts[i+1][0] - pts[i][0]) * t, pts[i][1] + (pts[i+1][1] - pts[i][1]) * t
+wandweg = [(-TX, 8.0), (-TX, TY1), (TX, TY1), (TX, 8.0)]
+BRUCH = sorted(set(ecken(inner)[1:-1] + ecken(wandweg)[1:-1]))
+def quer(s, f):     # Punkt auf der Treppe: s = Weg 0..1, f = 0 am Auge, 1 an der Wand
+    a, b = auf(inner, s), auf(wandweg, s); return a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
+def netz(name, v, f, mat):
+    me = bpy.data.meshes.new(name); me.from_pydata(v, [], f); me.materials.append(M[mat]); me.validate(); me.update()
+    ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob); return ob
+def platte(v, f, s0, s1, f0, f1, zu, zo):   # Stück Treppenbreite zwischen zwei Wegpunkten als geschlossener Körper
+    ss = [s0] + [b for b in BRUCH if s0 + 1e-4 < b < s1 - 1e-4] + [s1]
+    b0 = len(v)
+    for s in ss:
+        for ff in (f0, f1):
+            x, y = quer(s, ff); v += [(x, y, zu), (x, y, zo)]
+    n = len(ss)
+    for i in range(n - 1):
+        a = b0 + i * 4; b = a + 4
+        f += [(a+1, a+3, b+3, b+1), (a, b, b+2, a+2), (a, a+1, b+1, b), (a+2, b+2, b+3, a+3)]
+    a = b0; f += [(a, a+2, a+3, a+1)]; a = b0 + (n-1) * 4; f += [(a, a+1, a+3, a+2)]
+def treppenlauf(n, za, zb_):
+    """Ein Lauf als richtige Treppe: Trittstufen, Setzstufen, glatte verputzte Unterseite, Wange am Auge, Läufer."""
+    H_ = zb_ - za; rise = H_ / NST
+    v, f = [], []; lv, lf = [], []
+    for k in range(NST):
+        s0, s1 = k / NST, (k + 1) / NST; top = za + (k + 1) * rise
+        platte(v, f, s0 - 0.004, s1 + 0.002, 0, 1, top - 0.035, top)            # Tritt mit Überstand
+        platte(v, f, s0, s0 + 0.003, 0, 1, top - rise - 0.01, top - 0.03)               # Setzstufe
+        platte(lv, lf, s0 - 0.0052, s1, 0.22, 0.78, top, top + 0.01)            # Läufer: Tritt
+        platte(lv, lf, s0 - 0.0052, s0 + 0.001, 0.22, 0.78, top - rise + 0.008, top + 0.004)
+    netz(f'stufen_{n}', v, f, 'holz'); netz(f'lauf_{n}', lv, lf, 'laeufer')
+    # Unterseite
+    ss = sorted(set([i / 88 for i in range(89)] + BRUCH)); v = []; f = []
+    for s in ss:
+        z = za + s * H_ - 0.15
+        for ff in (0.02, 1.0): x, y = quer(s, ff); v.append((x, y, z))
+    for i in range(len(ss) - 1): f.append((2*i, 2*i+1, 2*i+3, 2*i+2))
+    us = netz(f'unterseite_{n}', v, f, 'putzglatt')
+    for p_ in us.data.polygons: p_.use_smooth = True     # sonst Rippen im Streiflicht
+    # Wange (Brett am Auge): deckt die Stirnseiten der Stufen
+    aussen = [(-0.75, 8.0), (-0.75, 10.6), (0.75, 10.6), (0.75, 8.0)]; innen_ = [(-0.80, 8.0), (-0.80, 10.65), (0.80, 10.65), (0.80, 8.0)]
+    e = ecken(aussen); v = []; f = []
+    for (xa, ya), (xi, yi), s in zip(aussen, innen_, e):
+        z = za + s * H_; v += [(xa, ya, z - 0.2), (xa, ya, z + 0.2), (xi, yi, z + 0.2), (xi, yi, z - 0.2)]
+    for i in range(3):
+        a = 4 * i; b = a + 4; f += [(a, b, b+1, a+1), (a+1, b+1, b+2, a+2), (a+2, b+2, b+3, a+3), (a+3, b+3, b, a)]
+    f += [(0, 1, 2, 3), (12, 15, 14, 13)]
+    wg = netz(f'wange_{n}', v, f, 'holz')
+def pfosten(name, x, y, z, h=1.12):
+    box(name, (0.075, 0.075, h), (x, y, z + h/2), 'handlauf', 0.008)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.052, segments=20, ring_count=12, location=(x, y, z + h + 0.035)); bpy.context.object.data.materials.append(M['messing']); bpy.ops.object.shade_smooth()
 for n in range(3):
     za, zb_ = LV[n], LV[n + 1]; rise = (zb_ - za) / NST
-    for k in range(NST):
-        x, y, ang = onpath((k + 0.5) / NST * PL)
-        top = za + (k + 1) * rise
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, top - 0.22), rotation=(0, 0, ang))
-        st = bpy.context.object; st.name = f'stufe_{n}_{k}'; st.scale = (PL / NST + 0.02, 1.42, 0.44)
-        st.data.materials.append(M['holz'])
-        md = st.modifiers.new('b', 'BEVEL'); md.width = 0.01; md.segments = 2
+    treppenlauf(n, za, zb_)
+    pfosten(f'pf{n}a', -0.775, 7.97, za); pfosten(f'pf{n}b', 0.775, 7.97, zb_)
     # Podest oben (Vorderseite) mit Geländerkante
     box(f'podest{n+1}', (2*TX, 1.0, 0.3), (0, 7.5, zb_ - 0.15), 'dielen')
+    box(f'podestputz{n+1}', (2*TX, 1.0, 0.02), (0, 7.5, zb_ - 0.311), 'wandhell')
+    for sx in (-1, 1): box(f'podeststirn{n+1}{sx}', (TX - 0.8, 0.02, 0.32), (sx * (0.8 + (TX - 0.8)/2), 8.006, zb_ - 0.165), 'wandhell')
+    box(f'podestkante{n+1}', (1.5, 0.03, 0.36), (0, 8.012, zb_ - 0.15), 'holz')
     # Geländer: Handlauf entlang Treppenauge
     pts = []; NB = 34
     for k in range(NB + 1):
         sv = k / NB * IL; x, y = oninner(sv); z = za + (sv / IL) * (zb_ - za) + 0.95
         pts.append((x, y, z))
         if k % 1 == 0:
-            cyl(f'bal_{n}_{k}', 0.011, 0.95, (x, y, z - 0.95/2), 'eisen', rot=(0, 0, 0), verts=6)
+            cyl(f'bal_{n}_{k}', 0.011, 0.77, (x, y, z - 0.77/2), 'eisen', rot=(0, 0, 0), verts=6)
     handrail(f'hl_{n}', pts)
     # Podestgeländer (gerade, vorne am Auge)
     handrail(f'hlp_{n}', [(0.75, 8.0, zb_ + 0.95), (-0.75, 8.0, zb_ + 0.95)])
     for k in range(10):
         cyl(f'balp_{n}_{k}', 0.011, 0.95, (-0.75 + k * 0.1667, 8.0, zb_ + 0.475), 'eisen', rot=(0, 0, 0), verts=6)
     # Treppenhausfenster (Rückwand) zwischen den Geschossen
-    wz = za + (zb_ - za) * 0.62
-    box(f'thf_{n}', (1.0, 0.04, 1.7), (0, TY1 - 0.02, wz), 'bleiglas')
-    box(f'thf_nacht_{n}', (1.4, 0.05, 2.0), (0, TY1 + 0.25, wz), 'nachtfenster')
-    box(f'thf_rahmen_{n}', (1.12, 0.06, 1.82), (0, TY1 - 0.05, wz), 'fenster', 0.01)
-    box(f'thf_cut_{n}', (1.0, 0.1, 1.7), (0, TY1 - 0.05, wz), 'fenster')  # Platzhalter, wird unten ausgeschnitten
+    wz = za + 3.15      # über den Stufen und unter dem nächsten Lauf
+    box(f'thf_nacht_{n}', (1.0, 0.02, 1.44), (0, TY1 - 0.008, wz), 'nachtfenster')
+    for sx in (-1, 1): box(f'thf_rs{n}{sx}', (0.08, 0.06, 1.56), (sx * 0.52, TY1 - 0.03, wz), 'fenster', 0.008)   # echter Rahmen, früher eine volle Platte vor dem Glas
+    for sz in (-1, 1): box(f'thf_rq{n}{sz}', (0.96, 0.058, 0.08), (0, TY1 - 0.03, wz + sz * 0.74), 'fenster', 0.008)
     for k in range(1, 4):
-        box(f'thf_spr_{n}{k}', (1.0, 0.03, 0.02), (0, TY1 - 0.06, wz - 0.85 + k * 0.425), 'eisen')
-    box(f'thf_sprv_{n}', (0.02, 0.03, 1.7), (0, TY1 - 0.06, wz), 'eisen')
-    bpy.ops.object.light_add(type='AREA', location=(0, TY1 + 0.6, wz)); al = bpy.context.object
-    al.data.energy = 25; al.data.size = 1.2; al.data.color = (0.5, 0.62, 1.0); al.rotation_euler = (math.radians(90), 0, 0)
+        box(f'thf_spr_{n}{k}', (1.0, 0.03, 0.02), (0, TY1 - 0.05, wz - 0.7 + k * 0.35), 'fenster')
+    box(f'thf_sprv_{n}', (0.025, 0.028, 1.4), (0, TY1 - 0.05, wz), 'fenster')
     # Wohnungstüren am Podest (Vorderwand, Blick vom Auge)
     for sx in (-1, 1):
         dx = sx * 1.3
@@ -196,22 +257,19 @@ for n in range(3):
         box(f'wt_schild_{n}{sx}', (0.16, 0.01, 0.05), (dx, TY0 + 0.065, zb_ + 1.55), 'messing', 0.004)
         box(f'wt_matte_{n}{sx}', (0.8, 0.5, 0.012), (dx, TY0 + 0.32, zb_ + 0.006), 'tinte')
     lamp = lamp_pendant(f'th_l{n+1}', 0, 7.6, zb_ + 3.0, 110, 0.4)
-# Fensterausschnitte in der Rückwand
-for n in range(3):
-    c = bpy.data.objects[f'thf_cut_{n}']; c.scale = (1, 6, 1); bpy.context.view_layer.update()
-    md = bpy.data.objects['th_rueck'].modifiers.new(f'f{n}', 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'
-    c.hide_render = True; c.hide_viewport = True
 # letzter Lauf L3 -> Dachboden als einfache Treppe ohne Fenster
 za, zb_ = LV[3], LA; rise = (zb_ - za) / NST
-for k in range(NST):
-    x, y, ang = onpath((k + 0.5) / NST * PL); top = za + (k + 1) * rise
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, top - 0.22), rotation=(0, 0, ang))
-    st = bpy.context.object; st.scale = (PL / NST + 0.02, 1.42, 0.44); st.data.materials.append(M['holz'])
+treppenlauf(3, za, zb_); pfosten('pf3a', -0.775, 7.97, za); pfosten('pf3b', 0.775, 7.97, zb_)
 pts = []
 for k in range(35):
     sv = k / 34 * IL; x, y = oninner(sv); pts.append((x, y, za + (sv / IL) * (zb_ - za) + 0.95))
-    cyl(f'bal_3_{k}', 0.011, 0.95, (x, y, pts[-1][2] - 0.475), 'eisen', rot=(0, 0, 0), verts=6)
+    cyl(f'bal_3_{k}', 0.011, 0.77, (x, y, pts[-1][2] - 0.385), 'eisen', rot=(0, 0, 0), verts=6)
 handrail('hl_3', pts)
+# Geländer oben rund um die Öffnung (vorn bis zum Austritt, links, rechts)
+for nm_, a_, b_ in [('v', (-0.75, 7.97), (0.75, 7.97)), ('l', (-0.79, 8.0), (-0.79, 11.95))]:
+    handrail(f'hlo_{nm_}', [(*a_, LA + 0.95), (*b_, LA + 0.95)]); nb_ = int(math.dist(a_, b_) / 0.16)
+    for k in range(nb_ + 1):
+        t_ = k / nb_; cyl(f'balo_{nm_}{k}', 0.011, 0.95, (a_[0] + (b_[0] - a_[0]) * t_, a_[1] + (b_[1] - a_[1]) * t_, LA + 0.475), 'eisen', rot=(0, 0, 0), verts=6)
 lamp_pendant('th_l4', 0, 7.6, LA - 0.4, 90, 0.3)
 bpy.ops.object.light_add(type='POINT', location=(0, 9.3, 1.4)); _l = bpy.context.object; _l.data.energy = 60; _l.data.color = (1.0, 0.7, 0.45)
 # Stopp-3-Punkt: Treppenhauslampe am 1. OG
@@ -226,13 +284,15 @@ EY = -0.35
 slope = (RIDGE_Z - EAVE_Z) / (RIDGE_Y - EY)
 def roof_z(y): return EAVE_Z + (y - EY) * slope if y <= RIDGE_Y else RIDGE_Z - (y - RIDGE_Y) * slope
 # Dachboden-Boden mit Luke über dem Treppenauge
-x0_, x1_, y0_, y1_ = EYE
-for nm, sz, lc in [('db_bv', (2*TX + 6, (y0_ - 0.7), 0.2), (0, (0.7 + y0_)/2, LA - 0.1)),
-                   ('db_bh', (2*TX + 6, (TY1 + 0.5 - y1_), 0.2), (0, (y1_ + TY1 + 0.5)/2, LA - 0.1)),
-                   ('db_bl', ((x0_ + TX + 3), (y1_ - y0_), 0.2), ((x0_ - TX - 3)/2, (y0_ + y1_)/2, LA - 0.1)),
-                   ('db_br', ((TX + 3 - x1_), (y1_ - y0_), 0.2), ((x1_ + TX + 3)/2, (y0_ + y1_)/2, LA - 0.1))]:
+x0_, x1_, y0_, y1_ = EYE[0], TX, 8.0, TY1      # offen über dem ganzen letzten Lauf: vorher lief die Treppe gegen die Decke
+WB = W/2 - 0.1
+for nm, sz, lc in [('db_bv', (2*WB, (y0_ - 0.7), 0.2), (0, (0.7 + y0_)/2, LA - 0.1)),
+                   ('db_bh', (2*WB, (TY1 + 0.5 - y1_), 0.2), (0, (y1_ + TY1 + 0.5)/2, LA - 0.1)),
+                   ('db_bl', ((x0_ + WB), (y1_ - y0_), 0.2), ((x0_ - WB)/2, (y0_ + y1_)/2, LA - 0.1)),
+                   ('db_br', ((WB - x1_), (y1_ - y0_), 0.2), ((x1_ + WB)/2, (y0_ + y1_)/2, LA - 0.1))]:
     box(nm, sz, lc, 'dielen')
-box('luke_rand', (1.6, 0.08, 0.1), (0, y0_ - 0.04, LA + 0.05), 'balken')
+box('luke_putz_v', (2*TX, 1.0, 0.02), (0, 7.5, LA - 0.211), 'wandhell'); box('luke_putz_l', (TX + x0_, TY1 - 8.0, 0.02), ((x0_ - TX)/2, 10.0, LA - 0.211), 'wandhell')
+box('luke_kante_v', (1.5, 0.03, 0.26), (0, 8.012, LA - 0.1), 'holz'); box('luke_kante_l', (0.03, TY1 - 8.0, 0.26), (x0_ + 0.012, 10.0, LA - 0.1), 'holz')
 # Dachflächen (Schiefer, mit Dicke)
 def roofplane(name, ya, yb):
     za_, zb2 = roof_z(ya), roof_z(yb)
@@ -257,6 +317,13 @@ md = sash.modifiers.new('g', 'BOOLEAN'); md.object = gc; md.operation = 'DIFFERE
 bpy.context.view_layer.update()
 for ob in (sash, sg, gc):
     ob.parent = SKYH; ob.matrix_parent_inverse = SKYH.matrix_world.inverted()
+# Futter (weiße Laibung) + Zinkblech außen: ohne sie fliegt die Kamera an nackten schwarzen Schnittflächen vorbei
+def dfb(name, u, v, sx, sy, h0, h1, mat):    # u quer, v entlang der Dachneigung (0 = Fenstermitte), h senkrecht zum Dach
+    ca, sa = math.cos(ang_v), math.sin(ang_v); hm = (h0 + h1) / 2
+    ob = box(name, (sx, sy, h1 - h0), (0, 0, 0), mat, 0.008); ob.location = (u, SKY_Y + v * ca - hm * sa, SKY_Z + 0.12 + v * sa + hm * ca); ob.rotation_euler = (ang_v, 0, 0)
+for s_ in (-1, 1):
+    dfb(f'df_l{s_}', s_ * 0.665, 0, 0.03, 1.6, -0.33, 0.13, 'fenster'); dfb(f'df_q{s_}', 0, s_ * 0.79, 1.36, 0.03, -0.33, 0.128, 'fenster')
+    dfb(f'df_zl{s_}', s_ * 0.78, 0, 0.2, 1.98, 0.085, 0.11, 'zink'); dfb(f'df_zq{s_}', 0, s_ * 0.90, 1.36, 0.2, 0.085, 0.108, 'zink')
 # Sparren, Kehlbalken, Pfetten
 SKY_H = 0.86 * math.cos(ang_v)   # halbe Fensterlänge entlang y
 for s_ in (-1, 1):
@@ -271,7 +338,7 @@ for i in range(-6, 7):
         L_ = math.hypot(yb - ya, zb2 - za_); ang = math.atan2(zb2 - za_, yb - ya)
         bpy.ops.mesh.primitive_cube_add(size=1, location=(x, (ya + yb)/2, (za_ + zb2)/2), rotation=(ang, 0, 0))
         sp_ = bpy.context.object; sp_.scale = (0.12, L_, 0.18); sp_.data.materials.append(M['balken'])
-    if i % 2 == 0:
+    if i % 2 == 0 and i:      # kein Kehlbalken in der Mitte: er hing quer im Bild und ragte ins offene Dachfenster
         kz = LA + 2.3; yk0 = EY + (kz - EAVE_Z) / slope; yk1 = 2*RIDGE_Y - yk0
         box(f'kehl{i}', (0.1, yk1 - yk0, 0.16), (x, (yk0 + yk1)/2, kz), 'balken')
 for py, pz in [(3.2, LA + 2.3 - 0.13), (8.8, LA + 2.3 - 0.13)]:
@@ -329,4 +396,4 @@ for lx in (-15, 0, 15):
         bpy.context.object.data.materials.append(M['lampe'])
         bpy.ops.object.light_add(type='POINT', location=(px, ly, 4.4)); l_ = bpy.context.object
         l_.data.energy = 350; l_.data.color = (1.0, 0.72, 0.45); l_.data.shadow_soft_size = 0.2
-# Stadt dahinter + Wahrzeichen: siehe stadt.py
+

@@ -33,7 +33,7 @@ def plight(loc, energy, color=(1.0, 0.72, 0.45), size=0.1, kind='POINT'):
     ob = bpy.data.objects.new('l', ld); bpy.context.collection.objects.link(ob); ob.location = loc; return ob
 
 # ---------- Materialien ----------
-simple('laeufer', (0.30, 0.04, 0.06), 0.9); simple('laeufer_rand', (0.70, 0.50, 0.20), 0.5)
+simple('laeufer_rand', (0.70, 0.50, 0.20), 0.5)
 simple('teppich', (0.20, 0.045, 0.045), 0.95); simple('teppich2', (0.05, 0.08, 0.17), 0.95); simple('teppich3', (0.36, 0.22, 0.10), 0.95)
 simple('topf', (0.36, 0.16, 0.08), 0.7); simple('erde', (0.03, 0.02, 0.015), 0.9)
 simple('blatt2', (0.04, 0.13, 0.04), 0.5); simple('blatt3', (0.08, 0.22, 0.05), 0.45); simple('blatt4', (0.02, 0.09, 0.05), 0.5)
@@ -47,7 +47,7 @@ simple('auto1', (0.03, 0.05, 0.15), 0.22, 0.4, **{'Coat Weight': 1.0}); simple('
 simple('autoglas', (0.01, 0.012, 0.02), 0.05); simple('wasche1', (0.9, 0.9, 0.88), 0.9); simple('wasche2', (0.7, 0.25, 0.2), 0.9)
 simple('wasche3', (0.2, 0.35, 0.6), 0.9); simple('rinde', (0.04, 0.03, 0.025), 0.9)
 emit('kette', (1.0, 0.78, 0.45), 11); emit('kette2', (1.0, 0.55, 0.28), 9); emit('kette3', (0.75, 0.88, 1.0), 8)
-emit('schirm', (1.0, 0.75, 0.45), 5); emit('augen', (0.55, 1.0, 0.3), 6); emit('rotlicht', (1.0, 0.04, 0.02), 14)
+emit('schirm', (1.0, 0.75, 0.45), 5); emit('augen', (0.55, 0.9, 0.3), 1.6); emit('rotlicht', (1.0, 0.04, 0.02), 14)
 emit('scheinw', (1.0, 0.95, 0.8), 25); emit('schlusslicht', (1.0, 0.04, 0.03), 12); emit('quai', (1.0, 0.7, 0.4), 14)
 emit('gold', (1.0, 0.75, 0.3), 3)
 
@@ -210,15 +210,12 @@ blob('katze_k', (cx, cy, cz + 0.16), 0.15, 'katze', (0.85, 0.95, 1.25), sub=2)
 blob('katze_h', (cx, cy - 0.04, cz + 0.37), 0.085, 'katze', (1, 0.95, 0.9), sub=2)
 for ex in (-1, 1):
     cone_ops(vertices=4, radius1=0.032, radius2=0.004, depth=0.07, location=(cx + ex * 0.05, cy - 0.03, cz + 0.455), mat='katze')
-    blob(f'katze_a{ex}', (cx + ex * 0.034, cy - 0.118, cz + 0.385), 0.012, 'augen', sub=1)
+    blob(f'katze_a{ex}', (cx + ex * 0.034, cy - 0.118, cz + 0.385), 0.012, 'augen', sub=2).visible_glossy = False   # sonst zwei grüne Punkte in den Fliesen
 wire('katze_tail', [(cx + 0.1, cy + 0.05, cz + 0.02), (cx + 0.25, cy + 0.04, cz + 0.015), (cx + 0.3, cy - 0.1, cz + 0.02), (cx + 0.26, cy - 0.2, cz + 0.03)], 0.022, 'katze')
 
 # =============== INNEN: TREPPENHAUS ===============
 for n in range(4):
     za = LV[n]; zb_ = LV[n + 1] if n < 3 else LA; rise = (zb_ - za) / NST
-    for k in range(NST):    # Läufer auf den Stufen
-        x, y, ang = onpath((k + 0.5) / NST * PL); top = za + (k + 1) * rise
-        o_ = fbox(f'lauf{n}_{k}', (PL / NST * 0.985, 0.82, 0.012), (x, y, top + 0.006), 'laeufer'); o_.rotation_euler = (0, 0, ang)
     # Bilder an beiden Seitenwänden, folgen der Treppe
     for side, ys in ((-1, (8.9, 10.5)), (1, (9.3, 10.9))):
         for j, y in enumerate(ys):
@@ -251,7 +248,8 @@ for n in range(4):
 # =============== DACHBODEN ===============
 for py in (3.2, 8.8):
     for i in range(-3, 3):
-        kette(f'dbk{py}{i}', (i * 1.9 + 0.1, py, LA + 2.12), ((i + 1) * 1.9 + 0.1, py, LA + 2.12), 0.38, 0.3, ('kette', 'kette2'), 0.032, 14)
+        mitte = i in (-1, 0)      # in der Mitte straff an der Pfette, sonst hängt sie der Kamera vor der Linse
+        kette(f'dbk{py}{i}', (i * 1.9, py + (0.1 if mitte else 0.02), LA + 2.12), ((i + 1) * 1.9, py + (0.1 if mitte else 0.02), LA + 2.12), 0.02 if mitte else 0.34, 0.3, ('kette', 'kette2'), 0.028 if mitte else 0.032, 14)
 fbox('db_teppich', (2.4, 3.4, 0.018), (0, 4.3, LA + 0.009), 'teppich')
 fbox('db_teppich_i', (2.0, 3.0, 0.02), (0, 4.3, LA + 0.01), 'teppich2')
 fbox('db_teppich_m', (1.5, 2.5, 0.022), (0, 4.3, LA + 0.011), 'teppich3')
@@ -270,7 +268,7 @@ for i, (kx, ky, kz, ks) in enumerate([(2.7, 2.2, 0, 1.0), (2.75, 2.25, 0.2, 0.8)
     fbox(f'koffer{i}', (0.7 * ks, 0.45 * ks, 0.2 * ks), (kx, ky, LA + 0.1 * ks + kz), 'leder', 0.03)
     for cs in (-1, 1): fbox(f'kofferc{i}{cs}', (0.04, 0.02, 0.04), (kx + cs * 0.2 * ks, ky - 0.23 * ks, LA + 0.12 * ks + kz), 'messing')
 # Wäscheleine (links)
-kette('wasch', (-5.7, 6.2, LA + 2.18), (-1.9, 6.2, LA + 2.18), 0.22, 9.9, ('kette',), 0.001, 0)
+kette('wasch', (-5.7, 6.2, LA + 2.18), (-1.9, 6.2, LA + 2.18), 0.22, 0.38, ('eisen',), 0.004, 0, 0.007)
 for i, (wx, wm, ww, wh) in enumerate([(-5.2, 'wasche1', 0.5, 0.65), (-4.6, 'wasche2', 0.42, 0.55), (-3.95, 'wasche3', 0.9, 0.85), (-3.0, 'wasche1', 0.45, 0.6), (-2.45, 'wasche2', 0.4, 0.5)]):
     t_ = (wx + 5.7) / 3.8; zz_ = LA + 2.18 - 0.22 * 4 * t_ * (1 - t_)
     o_ = fbox(f'wasche{i}', (ww, 0.025, wh), (wx, 6.2, zz_ - wh / 2 - 0.02), wm, 0.008); o_.rotation_euler = (0, 0, R.uniform(-0.1, 0.1))
@@ -278,3 +276,11 @@ for i, (wx, wm, ww, wh) in enumerate([(-5.2, 'wasche1', 0.5, 0.65), (-4.6, 'wasc
 for i, (bx_, by_, bw_, bh_) in enumerate([(4.7, 8.3, 0.7, 0.9), (5.2, 8.0, 0.55, 0.7), (-5.0, 8.4, 0.8, 1.0)]):
     o_ = fbox(f'lehn{i}', (bw_, 0.04, bh_), (bx_, by_, LA + bh_ / 2), 'holz', 0.01); o_.rotation_euler = (math.radians(-12), 0, math.radians(R.uniform(-6, 6)))
     o_ = fbox(f'lehnb{i}', (bw_ - 0.1, 0.03, bh_ - 0.1), (bx_, by_ + 0.01, LA + bh_ / 2 + 0.01), ['bild_a', 'bild_b', 'bild_c'][i]); o_.rotation_euler = (math.radians(-12), 0, math.radians(R.uniform(-6, 6)))
+# kleine Lichterkette am unteren Futter des Dachfensters: die Kamera fliegt dicht darüber, eine leere weiße Fläche wäre langweilig
+_ca, _sa = math.cos(ang_v), math.sin(ang_v)
+def _df(u, v, h): return (u, SKY_Y + v * _ca - h * _sa, SKY_Z + 0.12 + v * _sa + h * _ca)
+_p = [_df(-0.62 + k * 0.1033, -0.755, -0.05 - 0.05 * abs(math.sin(k * math.pi / 4))) for k in range(13)]
+wire('df_kette_w', _p, 0.003); bulbs('df_kette', _p, 0.013, 'kette')
+for k in range(46):
+    a_ = Vector(_p[k % 12]).lerp(Vector(_p[k % 12 + 1]), R.random())
+    blob(f'df_z{k}', a_, 0.03, R.choice(['blatt2', 'blatt4']), (1.5, 0.35, 0.12), (R.uniform(-1, 1), R.uniform(-1, 1), R.uniform(0, 6)), 1)

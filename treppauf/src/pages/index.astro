@@ -276,7 +276,8 @@ const etagen = [
   .pano-in { position: absolute; }
   .pano-in img { display: block; width: 100%; height: 100%; }
   .pano.an .pano-in { animation: pan 70s ease-in-out infinite alternate; }
-  @keyframes pan { from { transform: translateX(var(--pan, 0px)) scale(1.04); } to { transform: translateX(calc(var(--pan, 0px) * -1)) scale(1.04); } }
+  /* startet genau dort, wo das letzte Filmbild steht: Film und Foto gehen ohne Sprung ineinander über */
+  @keyframes pan { 0%, 4% { transform: none; } 45% { transform: translateX(var(--pan, 0px)) scale(1.04); } 100% { transform: translateX(calc(var(--pan, 0px) * -1)) scale(1.04); } }
   .marke { position: absolute; transform: translate(-50%, -100%); padding-bottom: 16px; font: 600 .8rem/1.1 'Archivo Variable', system-ui, sans-serif; letter-spacing: .05em; color: #f6e3bd; text-shadow: 0 1px 6px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.95); white-space: nowrap; }
   .marke::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1px; height: 12px; background: rgba(246, 227, 189, .85); }
   .marke::before { content: ''; position: absolute; left: calc(50% - 2.5px); bottom: -2px; width: 5px; height: 5px; border-radius: 50%; background: #f6e3bd; box-shadow: 0 0 8px rgba(246, 227, 189, .9); }

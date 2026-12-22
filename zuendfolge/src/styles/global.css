@@ -244,6 +244,7 @@ h2 { font: 800 var(--fs-h2)/0.98 var(--font-display); letter-spacing: 0; text-wr
 .befund-col:modal .sheet-close { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--c-rim); color: var(--c-scale); background: var(--c-panel-2); pointer-events: auto; }
 .befund-col:modal .befund { border: 0; border-radius: 0; background: transparent; padding: 0 20px 24px; margin-top: -30px; }
 .befund-col:modal .ampel { max-width: calc(100% - 56px); }
+@keyframes card-in { from { transform: translateX(-28px); opacity: 0; } }
 @keyframes sheet-in { from { transform: translateY(32px); opacity: 0; } }
 
 .befund {
@@ -518,6 +519,15 @@ html:not(.js) .befund { margin-bottom: 16px; }
   .befund h3 { font-size: clamp(1.9rem, 2.4vw + 0.8rem, 2.75rem); }
   .befund-cta { grid-template-columns: minmax(0, 1fr); }
   .befund-col:not(:modal) { position: static; }
+  /* Karte neben dem Instrument, Lampen darunter bleiben erreichbar */
+  .befund-col:modal {
+    inset: auto; left: max(var(--gutter), (100vw - 1320px) / 2 + var(--gutter)); top: 24px; bottom: auto; margin: 0;
+    width: min(38vw, 500px); max-width: none; max-height: calc(100svh - 190px); border: 1px solid var(--c-rim); border-radius: 24px;
+    animation-name: card-in;
+  }
+  .befund-col:modal .befund h3 { font-size: 2.25rem; margin: 14px 0 8px; }
+  .befund-col:modal .befund-cta { grid-template-columns: minmax(0, 1fr); }
+  .befund-col::backdrop { background: linear-gradient(90deg, color-mix(in srgb, var(--c-night) 88%, transparent) 30%, transparent 62%); mask-image: linear-gradient(#000 calc(100% - 180px), transparent calc(100% - 150px)); }
 }
 @media (min-width: 1100px) and (min-height: 861px) {
   .befund-col:not(:modal) { position: sticky; top: 24px; }

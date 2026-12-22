@@ -35,7 +35,7 @@ lampBtns.forEach((b) => {
   b.addEventListener('focus', () => holdOn(b));
   b.addEventListener('click', () => holdOn(b));
 });
-readout.addEventListener('click', () => live && pick(live.dataset.pick, { open: true, scroll: true }));
+readout.addEventListener('click', () => live && pick(live.dataset.pick, { card: true }));
 
 function onPhase(p) {
   hero.classList.toggle('is-test', p === 'test');
@@ -79,14 +79,30 @@ const ITEMS = Object.fromEntries(syms.map((s) => [s.dataset.id, {
   id: s.dataset.id, label: s.dataset.label, ab: Number(s.dataset.ab) || 0, preis: s.dataset.preis, extra: !!s.dataset.extra,
 }]));
 
+// Am Rechner steht der Befund fest neben der Liste. Von den Lampen oben öffnet er als Karte neben dem Instrument: die Seite bleibt stehen.
+const isCard = () => dlg.matches(':modal');
+function openCard() {
+  if (isCard()) return;
+  dlg.removeAttribute('open');
+  dlg.showModal();
+}
 function syncDialog() {
-  if (inline.matches) { if (dlg.matches(':modal')) dlg.close(); if (!dlg.open) dlg.show(); }
-  else if (dlg.open && !dlg.matches(':modal')) dlg.close();
+  if (isCard()) dlg.close();
+  dlg.toggleAttribute('open', inline.matches); // ohne show(): das würde Fokus und Seite verschieben
 }
 inline.addEventListener('change', syncDialog);
+dlg.addEventListener('close', () => { if (inline.matches) dlg.setAttribute('open', ''); });
 syncDialog();
 $('.sheet-close').addEventListener('click', () => dlg.close());
-dlg.addEventListener('click', (e) => { if (e.target === dlg && dlg.matches(':modal')) dlg.close(); });
+dlg.addEventListener('click', (e) => {
+  if (e.target !== dlg || !isCard()) return;
+  const r = dlg.getBoundingClientRect();
+  const hit = (q) => e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom;
+  if (hit(r)) return;
+  // andere Lampe neben der offenen Karte angetippt: direkt wechseln
+  const lamp = lampBtns.find((l) => hit(l.getBoundingClientRect()));
+  if (lamp) { holdOn(lamp); pick(lamp.dataset.pick, { card: true }); } else dlg.close();
+});
 
 function setMode(id) {
   tabs.forEach((t) => {
@@ -96,16 +112,13 @@ function setMode(id) {
   });
   lists.forEach((l) => (l.hidden = l.dataset.mode !== id));
 }
-function pick(id, { open = false, scroll = false } = {}) {
+function pick(id, { open = false, card = false } = {}) {
   const sym = syms.find((s) => s.dataset.id === id);
   if (!sym) return;
   setMode(sym.dataset.mode);
   syms.forEach((s) => s.setAttribute('aria-pressed', String(s === sym)));
   befunde.forEach((b) => (b.hidden = b.id !== `b-${id}`));
-  if (!inline.matches) {
-    if (open && !dlg.open) dlg.showModal();
-    if (open) dlg.scrollTop = 0;
-  } else if (scroll) $('#diagnose').scrollIntoView({ behavior: smooth, block: 'start' });
+  if (card || (open && !inline.matches)) { openCard(); dlg.scrollTop = 0; }
 }
 tabs.forEach((t, i) => {
   t.addEventListener('click', () => {
@@ -124,7 +137,7 @@ tabs.forEach((t, i) => {
   });
 });
 syms.forEach((s) => s.addEventListener('click', () => pick(s.dataset.id, { open: true })));
-$$('[data-pick]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.pick, { open: true, scroll: true })));
+$$('[data-pick]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.pick, { card: true })));
 pick('motor');
 
 /* ---------- Auftrag: Liste, Zwischensumme, Entwurf ---------- */

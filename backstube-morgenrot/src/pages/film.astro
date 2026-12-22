@@ -1,7 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Pic from '../components/Pic.astro';
-import bakery from '../data/bakery.json';
+import data from '../data/bakery.json';
+import film from '../data/film.json';
+
+// Texte, die zu den echten Aufnahmen passen, liegen über denen der alten Fassung
+const over = film.slots as Record<string, Partial<(typeof data.slots)[number]>>;
+const bakery = { ...data, slots: data.slots.map((s) => ({ ...s, ...over[s.id] })) };
+const scenes = ['hero', ...bakery.slots.map((s) => s.id)];
 
 const base = import.meta.env.BASE_URL;
 const toMin = (hhmm: string) => {
@@ -14,7 +20,7 @@ const hoursText = bakery.hours.map((h) => `${h.label} ${h.open}–${h.close} Uhr
 const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(c / 100);
 ---
 <Base>
-  {/* Test: derselbe Tag als Blender-Film (_blender/backstube2), sonst wie index.astro */}
+  {/* Test: derselbe Tag mit echten Aufnahmen (film-src/build.py), sonst wie index.astro */}
   <a class="skip" href="#inhalt">Zum Inhalt</a>
 
   <header class="mast">
@@ -41,13 +47,14 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
 
   <main id="inhalt">
     <section class="day" id="top" aria-label="Ein Tag in der Backstube">
-      <div class="stage" role="img" aria-label="Ein Tag in der Backstube Morgenrot: Brot im Ofen, frische Laibe auf der Theke, Frühstück, Mittagstisch, Kuchen und am Abend die Tüte für morgen">
+      <div class="film-ctl"><button type="button" data-film-pause aria-label="Film anhalten"><span aria-hidden="true"></span></button></div>
+      <div class="stage" role="img" aria-label={film.alt} data-base={`${base}film/`}>
         <div class="layer is-on film" data-phase="1">
           <picture>
-            <source media="(max-aspect-ratio: 115/100)" srcset={`${base}film/v/000.webp`} />
-            <img class="film__poster" src={`${base}film/h/000.webp`} alt="" width="1280" height="720" fetchpriority="high" />
+            <source media="(max-aspect-ratio: 115/100)" srcset={`${base}film/hero-v.webp`} />
+            <img src={`${base}film/hero-h.webp`} alt="" width="1600" height="900" fetchpriority="high" />
           </picture>
-          <canvas data-film data-base={`${base}film/`} data-n="180"></canvas>
+          {scenes.map((id) => <video data-scene={id} muted playsinline loop preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>)}
         </div>
       </div>
 
@@ -116,7 +123,7 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
           <h2 class="tuete__title" id="h-tuete">{bakery.tuete.title}</h2>
           <p class="tuete__text">{bakery.tuete.text}</p>
           <figure class="bag">
-            <Pic name="tuete" pos="50% 60%" alt={bakery.tuete.bagAlt} widths={[480, 720, 960, 1280]} sizes="(min-width: 60rem) 34rem, 100vw" />
+            <Pic name="laib" pos="45% 60%" alt={film.bagAlt} widths={[480, 720, 960, 1280]} sizes="(min-width: 60rem) 34rem, 100vw" />
           </figure>
         </div>
 
@@ -217,18 +224,28 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
         <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Datenschutz</a>
         <a href="https://kravets-webdesign.de/arbeiten/">← Portfolio</a>
       </nav>
-      <p class="foot__demo">Demo-Website für eine fiktive Bäckerei. Name, Adresse, Preise und Stimmen sind erfunden, die Bilder sind in 3D gerendert. Brot- und Kuchenmodelle: ambientCG und Poly Haven (CC0).</p>
+      <p class="foot__demo">Demo-Website für eine fiktive Bäckerei. Name, Adresse, Preise und Stimmen sind erfunden, die Aufnahmen stammen aus dem Archiv von Coverr. Die gezeigten Personen haben mit der Bäckerei nichts zu tun.</p>
     </div>
   </footer>
   <style is:global>
-    .film canvas, .film__poster { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    .film__poster { object-fit: cover; }
+    .stage .film { top: var(--mast-h); } /* das Bild beginnt unter der Kopfleiste, sonst fehlen die Köpfe */
+    .film video, .film picture img { object-position: 50% 12%; }
+    .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; background: var(--color-oven); }
+    .film video.is-cut { visibility: visible; }
+    /* Film anhalten: Pflicht für Bewegung, die von selbst läuft und länger als 5 Sekunden dauert */
+    .film-ctl { position: sticky; top: var(--mast-h); z-index: calc(var(--z-track) + 1); height: 0; }
+    .film-ctl button { position: absolute; top: 0.25rem; left: calc(var(--gutter) - 0.5rem); width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; color: var(--color-flour); cursor: pointer; display: grid; place-items: center; }
+    .film-ctl span { width: 1.75rem; height: 1.75rem; border-radius: 50%; background: oklch(13% 0.03 45 / 0.6); display: grid; place-items: center; }
+    .film-ctl span::before { content: ''; width: 0.6rem; height: 0.65rem; background: linear-gradient(to right, currentColor 35%, transparent 35% 65%, currentColor 65%); }
+    .film-ctl .is-held span::before { background: currentColor; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
+    .film-ctl button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+    .no-js .film-ctl { display: none; }
     .stage { background: var(--color-oven); }
     .order__row > div:first-child { min-width: 0; }
     .order__name { hyphens: auto; overflow-wrap: anywhere; }
     .day { --scrim: oklch(13% 0.03 45 / 0.9); }
     @media (max-width: 47.99rem) {
-      /* erster Bildschirm: die Brote im Ofen bleiben frei, der Text steht darunter */
+      /* erster Bildschirm: die Hände des Bäckers bleiben frei, der Text steht darunter */
       .hero { padding-bottom: 1.5rem; }
       .hero__title { font-size: min(2.6rem, 11vw); }
       .hero__lead { font-size: 1.2rem; margin-top: var(--space-smd); }
@@ -243,7 +260,7 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
       .stage .layer { bottom: calc(var(--card-h, 30svh) + var(--space-lg)); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 4rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 4rem), transparent); }
       .slot { min-height: 130svh; }
     }
-    /* Querformat: Karte rechts, das Stillleben bleibt links frei */
+    /* Querformat: Karte rechts, das Geschehen bleibt links frei */
     @media (min-width: 48rem) and (orientation: landscape) {
       .slot__in { justify-content: flex-end; align-items: center; padding: var(--mast-h) clamp(1rem, 3.5vw, 4rem) var(--space-md); }
       .card { width: min(33vw, 25rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); padding: clamp(0.9rem, 2.4svh, 1.6rem) clamp(1rem, 1.8vw, 1.75rem); }
@@ -254,7 +271,9 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
       .card .menu__row:last-child { border-bottom: 0; }
       .card__text { font-size: clamp(0.9rem, 1.15vw, 1.05rem); }
       .hero__lead { max-width: 27ch; }
-      #slot-nacht .slot__in { justify-content: flex-start; } /* am Ofen steht rechts das Brot */
+      /* am Anfang steht der Text links: die Hände rücken nach rechts, die linke Kante ist im Bild ohnehin schwarz */
+      .film video[data-scene='feierabend'] { transform: translateX(-9%) scale(1.18); transform-origin: 50% 0; } /* sonst liegt die Karte auf dem Gesicht */
+      .film video[data-scene='hero'], .film picture img { transform: translateX(14%); -webkit-mask-image: linear-gradient(to right, transparent, #000 14%); mask-image: linear-gradient(to right, transparent, #000 14%); }
       .stage::after { background: linear-gradient(to right, var(--scrim) 0%, transparent 62%); }
     }
     @media (min-width: 48rem) and (orientation: landscape) and (max-height: 32rem) {

@@ -99,8 +99,8 @@ function* geht(b: Bagger): Lauf {
   yield* dauer(1.0, (u) => { const v = weich(u); b.stelle(p.x, lerp(p.z, 3.9, v), lerp(k0, k1, v), lerp(p.y, -0.07, v)); b.setze(b.ruhe(lerp(k0, k1, v))); });
   yield* dauer(1.8, (u) => { b.stelle(lerp(p.x, 7.4, u * u), 3.9, 0, -0.07); b.setze(b.ruhe(0)); }); b.wurzel.visible = false;
 }
-function* lkwKommt(l: Lkw, x: number, T = 1.8): Lauf { l.g.visible = true; l.stelle(9, 3.9, PI, -0.07); yield* dauer(T, (u) => l.stelle(lerp(8.2, x, 1 - (1 - u) ** 2), 3.9, PI, -0.07)); }
-function* lkwGeht(l: Lkw, T = 1.8): Lauf { const x = l.x; yield* dauer(T, (u) => l.stelle(lerp(x, -8.4, u * u), 3.9, PI, -0.07)); l.g.visible = false; }
+function* lkwKommt(l: Lkw, x: number, T = 1.8, z = 3.9): Lauf { l.g.visible = true; l.stelle(9, z, PI, -0.07); yield* dauer(T, (u) => l.stelle(lerp(8.2, x, 1 - (1 - u) ** 2), z, PI, -0.07)); }
+function* lkwGeht(l: Lkw, T = 1.8): Lauf { const x = l.x, z = l.z; yield* dauer(T, (u) => l.stelle(lerp(x, -8.4, u * u), z, PI, -0.07)); l.g.visible = false; }
 
 export function rohr(w: Welt, p: THREE.Vector3[], r: number, farbe: number, u0 = 0) {
   const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), Math.max(24, p.length * 8), r, 14), n = g.index!.count, m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: farbe, roughness: 0.36, side: THREE.DoubleSide }));
@@ -123,7 +123,7 @@ const hausanschluss: Arbeit = {
   haus: true,
   aufbau(w) {
     const p = weg(glatt(w.wahl.weg ?? PFAD)), art = w.wahl.leitungen.length ? w.wahl.leitungen : (['wasser'] as Leitung[]), t = Math.max(...art.map((a) => LEITUNG[a].tiefe)), mx = Math.max(...p.pts.map((a) => a.x));
-    const hf = new Haufen(w.boden, { x: Math.min(mx + (t > 1.3 ? 1.75 : 1.45), 1.2), z: 0.15 }, { x: Math.min(mx + (t > 1.3 ? 1.75 : 1.45), 1.2), z: 1.75 });
+    const hx = mx + (t > 1.3 ? 0.6 : 0.3) + 0.6 + 1.0, hf = new Haufen(w.boden, { x: hx, z: 0.2 }, { x: hx, z: 1.55 }); // 60 cm neben dem Graben bleiben frei (DIN 4124)
     w.merk = { p, t, hf, art, breite: art.length > 2 || t > 1.3 ? 0.62 : 0.48, band: null };
     const gas = dose(w, new THREE.CylinderGeometry(0.055, 0.055, 10.08, 18).rotateZ(PI / 2), 0xf5c400, 0.4); gas.position.set(0, GAS.y, GAS.z);
     // Anschlussstutzen unter der Straße
@@ -131,19 +131,19 @@ const hausanschluss: Arbeit = {
   },
   schritte: (o) => [
     {
-      titel: 'Leitungen orten', text: 'Pläne der Netzbetreiber liegen vor. Wir markieren den Weg und jede alte Leitung.', kam: { az: 0.5, el: 0.62, x: -1.5, y: 0, z: 0.8, b: 8.4, h: 7.6 },
+      titel: 'Leitungen orten', text: 'Mit den Plänen der Netzbetreiber markieren wir den Weg und alte Leitungen.', kam: { az: 0.5, el: 0.62, x: -1.5, y: 0, z: 0.8, b: 8.4, h: 7.6 },
       *lauf(w) {
         const p = w.merk.p as ReturnType<typeof weg>, m = w.mann; m.g.visible = true; let vor = p.an(p.L);
         yield* dauer(4.6, (u) => { const s = p.L * (1 - Math.min(1, u * 1.12)), a = p.an(s); m.stelle(a.x + 0.42, a.z + 0.25, Math.atan2(-a.dz, -a.dx)); m.arme(0.55); w.boden.sprayen(vor, a); vor = a; if (a.z < GAS.z) { const k = clamp((GAS.z - a.z) * 1.6, 0, 1); w.boden.sprayen({ x: a.x - 0.3 - k * 1.3, z: GAS.z }, { x: a.x + 0.3 + k * 1.3, z: GAS.z }, -1); } });
       },
     },
     {
-      titel: 'Graben ausheben', text: `Der Minibagger passt durch ein Tor von 1,40 m. Tiefe: ${Math.max(...(o.leitungen.length ? o.leitungen : ['wasser' as Leitung]).map((a) => LEITUNG[a].tiefe)).toLocaleString('de-DE')} m.`, kam: { az: 0.42, el: 0.66, x: -1.5, y: 0, z: 1.2, b: 7.8, h: 8 },
+      titel: 'Graben ausheben', text: `Der Minibagger passt durch 1,40 m. Tiefe: ${Math.max(...(o.leitungen.length ? o.leitungen : ['wasser' as Leitung]).map((a) => LEITUNG[a].tiefe)).toLocaleString('de-DE')} m.`, kam: { az: 0.42, el: 0.66, x: -1.5, y: 0, z: 1.2, b: 7.8, h: 8 },
       *lauf(w) {
         const p = w.merk.p as ReturnType<typeof weg>, t = w.merk.t as number, hf = w.merk.hf as Haufen, br = w.merk.breite as number, b = w.bagger('mini'), m = w.mann;
         m.stelle(p.an(1).x - 1.3, 0.1, 0.4); m.steh();
         for (let i = 1; i < p.pts.length; i++) w.boden.planSegment(p.pts[i - 1], { x: p.pts[i].x, z: Math.min(p.pts[i].z, STRASSE) }, t, br);
-        let vol = 0; for (let i = 0; i < w.boden.T.length; i++) vol -= w.boden.T[i]; vol *= 0.0025; const ziel = Math.min(2.5, vol * 1.05); w.merk.vol = ziel;
+        let vol = 0; for (let i = 0; i < w.boden.T.length; i++) vol -= w.boden.T[i]; vol *= 0.0025; const ziel = Math.min(1.8, vol * 1.05); w.merk.vol = ziel;
         yield* kommt(b, p.an(p.L).x, 3.9, RUNTER);
         const n = Math.ceil((p.L - 0.2) / 0.62), lagen = Math.ceil(t / 0.62), gesamt = n * lagen; let k = 0;
         for (let i = 0; i < n; i++) {
@@ -157,7 +157,7 @@ const hausanschluss: Arbeit = {
       },
     },
     {
-      titel: 'Leitungen verlegen', text: `${(o.leitungen.length ? o.leitungen : ['wasser' as Leitung]).map((a) => LEITUNG[a].name).join(', ')}: im Sandbett, damit kein Stein drückt.`, kam: { az: 0.16, el: 0.86, x: -2.0, y: -0.5, z: 0.9, b: 4.7, h: 5.0 },
+      titel: 'Leitungen verlegen', text: `${(o.leitungen.length ? o.leitungen : ['wasser' as Leitung]).map((a) => LEITUNG[a].name).join(', ')}: im Sandbett, kein Stein drückt.`, kam: { az: 0.16, el: 0.86, x: -2.0, y: -0.5, z: 0.9, b: 4.7, h: 5.0 },
       *lauf(w) {
         const p = w.merk.p as ReturnType<typeof weg>, t = w.merk.t as number, art = [...(w.merk.art as Leitung[])].sort((a, b) => LEITUNG[b].tiefe - LEITUNG[a].tiefe), xs = p.pts.map((a) => a.x), x0 = Math.min(...xs) - 1.2, x1 = Math.max(...xs) + 1.2;
         const sand = (bis: number, T: number) => dauer(T, (u) => w.boden.fuellen(x0, HAUS.z1, x1, STRASSE, (x, z) => Math.min(bis, -t + (u * (p.L + 1.2) - p.s(x, z)) * 0.9), STOFF.sand, true));
@@ -175,7 +175,7 @@ const hausanschluss: Arbeit = {
       },
     },
     {
-      titel: 'Verfüllen, verdichten', text: 'Warnband darüber, Erde lagenweise zurück und festgestampft. So sackt später nichts ab.', kam: { az: 0.46, el: 0.62, x: -1.4, y: 0, z: 1.1, b: 7.6, h: 7.4 },
+      titel: 'Verfüllen', text: 'Warnband, dann Erde in Lagen zurück und festgestampft. So sackt nichts ab.', kam: { az: 0.46, el: 0.62, x: -1.4, y: 0, z: 1.1, b: 7.6, h: 7.4 },
       *lauf(w) {
         const p = w.merk.p as ReturnType<typeof weg>, hf = w.merk.hf as Haufen, b = w.bagger('mini'), xs = p.pts.map((a) => a.x), x0 = Math.min(...xs) - 1.3, x1 = Math.max(...xs) + 1.3, sand = w.merk.sand as number;
         const pos: number[] = []; for (const [i, q] of p.pts.entries()) { const d = p.an((p.L * i) / (p.pts.length - 1)); for (const e of [-0.07, 0.07]) pos.push(q.x + e * d.dz, sand + 0.05, q.z - e * d.dx); }
@@ -212,7 +212,7 @@ const einfahrt: Arbeit = {
   aufbau(w) { w.merk = {}; },
   schritte: (o) => [
     {
-      titel: 'Boden abtragen', text: 'Rund 45 cm kommen raus: Mutterboden trägt kein Auto. Der Kipper fährt den Aushub gleich ab.', kam: { az: 0.36, el: 0.62, x: 0.9, y: 0, z: 0.9, b: 10.2, h: 9 },
+      titel: 'Boden abtragen', text: '45 cm kommen raus, Mutterboden trägt kein Auto. Der Kipper fährt alles ab.', kam: { az: 0.36, el: 0.62, x: 0.9, y: 0, z: 0.9, b: 10.2, h: 9 },
       *lauf(w) {
         const E = EINFAHRT, b = w.bagger('breit'), l = w.kipper, x = (E.x0 + E.x1) / 2;
         w.boden.planRechteck(E.x0, E.z0, E.x1, STRASSE, 0.45, { l: true, r: true, h: true, v: true });
@@ -229,7 +229,7 @@ const einfahrt: Arbeit = {
       },
     },
     {
-      titel: 'Schotter einbauen', text: 'Der Kipper setzt rückwärts rein und legt die Tragschicht. Hier hinein versickert auch das Wasser.', kam: { az: 0.3, el: 0.58, x: 1.6, y: 0, z: 0.6, b: 8.6, h: 8.2 },
+      titel: 'Schotter einbauen', text: 'Der Kipper legt rückwärts die Tragschicht. Darin versickert auch Regenwasser.', kam: { az: 0.3, el: 0.58, x: 1.6, y: 0, z: 0.6, b: 8.6, h: 8.2 },
       *lauf(w) {
         const E = EINFAHRT, l = w.kipper, x = (E.x0 + E.x1) / 2, alt = w.los.color.clone(); l.laden(0.95); l.kippen(0); w.los.color.set(0x9a9791);
         yield* lkwKommt(l, 0.0, 1.8);
@@ -244,7 +244,7 @@ const einfahrt: Arbeit = {
       },
     },
     {
-      titel: 'Walzen', text: 'Die Tandemwalze verdichtet Lage für Lage. Sonst hätten Sie in zwei Jahren Fahrspuren.', kam: { az: 0.5, el: 0.55, x: 2.2, y: 0, z: 0.4, b: 6.6, h: 6.4 },
+      titel: 'Walzen', text: 'Die Tandemwalze verdichtet Lage für Lage, sonst gibt es bald Fahrspuren.', kam: { az: 0.5, el: 0.55, x: 2.2, y: 0, z: 0.4, b: 6.6, h: 6.4 },
       *lauf(w) {
         const E = EINFAHRT, g = w.walze; g.g.visible = true; const bahnen = [E.x0 + 0.62, (E.x0 + E.x1) / 2, E.x1 - 0.62], y = (z: number) => lerp(-0.12, -0.07, smoothstep(z, 2.5, 3.1));
         for (const [i, x] of bahnen.entries()) { const xa = i ? bahnen[i - 1] : x; yield* dauer(1.9, (u) => { const v = 0.5 - 0.5 * Math.cos(u * 2 * PI), z = lerp(3.6, E.z0 + 1.0, v), xx = lerp(xa, x, smoothstep(u, 0, 0.12)); g.stelle(xx, z, RUNTER, y(z)); w.boden.druecken(xx, z, 0.75, -0.13); }); }
@@ -252,7 +252,7 @@ const einfahrt: Arbeit = {
       },
     },
     {
-      titel: 'Randsteine und Pflaster', text: { grau: 'Betonpflaster in Grau', anthrazit: 'Betonpflaster in Anthrazit', natur: 'Naturstein' }[o.stein] + ' im Splittbett, eingefasst von Randsteinen in Beton.', kam: { az: 0.34, el: 0.7, x: 2.4, y: 0, z: 0.1, b: 5.8, h: 6.6 },
+      titel: 'Pflastern', text: { grau: 'Betonpflaster in Grau', anthrazit: 'Betonpflaster in Anthrazit', natur: 'Naturstein' }[o.stein] + ' im Splittbett, eingefasst von Randsteinen in Beton.', kam: { az: 0.34, el: 0.7, x: 2.4, y: 0, z: 0.1, b: 5.8, h: 6.6 },
       *lauf(w) {
         const E = EINFAHRT, P = PFLASTER[w.wahl.stein], rand: THREE.Mesh[] = [], stein = new THREE.MeshStandardMaterial({ color: 0xb4b2ab, roughness: 0.85 });
         for (const x of [E.x0 + 0.05, E.x1 - 0.05]) for (let i = 0; i < 6; i++) { const L = (STRASSE - E.z0) / 6, m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, L - 0.012), stein); m.position.set(x, 0, E.z0 + L * (i + 0.5)); rand.push(m); }
@@ -273,7 +273,7 @@ const einfahrt: Arbeit = {
       },
     },
     {
-      titel: 'Fertig: Platz fürs Auto', text: 'Trocken vom Auto ins Haus. Die Kanten sind mit Erde angefüllt, der Rasen schließt an.', kam: { ...TOTAL, x: 0.4 },
+      titel: 'Fertig: Auto rein', text: 'Kanten mit Erde angefüllt, der Rasen schließt an, das Auto steht trocken.', kam: { ...TOTAL, x: 0.4 },
       *lauf(w) {
         const E = EINFAHRT, a = w.auto, x = (E.x0 + E.x1) / 2, r = 2.0; a.g.visible = true; w.boden.sprayWeg();
         const L1 = 3.6, L2 = r * RAUF, L3 = 3.5, L = L1 + L2 + L3;
@@ -297,11 +297,11 @@ const keller: Arbeit = {
   },
   schritte: (o) => [
     {
-      titel: 'Woher kommt das Wasser?', text: 'Nässe drückt von außen durch die Kellerwand. Farbe von innen hält das nicht auf.', kam: { az: -0.86, el: 0.3, x: -4.2, y: -0.75, z: -0.6, b: 5.6, h: 5.4 },
+      titel: 'Nässe von außen', text: 'Nässe drückt von außen durch die Wand. Farbe von innen hält das nicht auf.', kam: { az: -0.86, el: 0.3, x: -4.2, y: -0.75, z: -0.6, b: 5.6, h: 5.4 },
       *lauf(w) { w.haus.licht(0.35); yield* dauer(4.2, () => {}); },
     },
     {
-      titel: 'Wand freilegen', text: 'Bis zur Sohle, aber nie darunter und immer nur abschnittsweise. So bleibt das Haus sicher stehen.', kam: { az: -0.5, el: 0.52, x: -1.6, y: -0.2, z: 0.7, b: 8.8, h: 8.2 },
+      titel: 'Wand freilegen', text: 'Bis zur Sohle, nie tiefer. In echt in Abschnitten, hier am Stück gezeigt.', kam: { az: -0.5, el: 0.52, x: -1.6, y: -0.2, z: 0.7, b: 8.8, h: 8.2 },
       *lauf(w) {
         const b = w.bagger('mittel'), hf = w.merk.hf as Haufen; w.boden.planRechteck(-5.2, HAUS.z1, KT.x1, KT.z, KT.t, { l: true, r: true, h: true, v: false });
         yield* kommt(b, -0.6, 3.9, RUNTER); yield* fahre(b, -0.7, 2.35, RUNTER, 0.8);
@@ -324,7 +324,7 @@ const keller: Arbeit = {
       },
     },
     {
-      titel: 'Drainage und Kies', text: 'Das Rohr am Wandfuß nimmt das Wasser auf und führt es weg, bevor es an die Wand kommt.', kam: { az: -0.95, el: 0.36, x: -4.3, y: -1.3, z: -0.4, b: 4.4, h: 4.2 },
+      titel: 'Drainage und Kies', text: 'Das Rohr am Wandfuß führt das Wasser weg, bevor es an die Wand kommt.', kam: { az: -0.95, el: 0.36, x: -4.3, y: -1.3, z: -0.4, b: 4.4, h: 4.2 },
       *lauf(w) {
         w.mann.g.visible = false; const f = (bis: number, T: number) => dauer(T, (u) => w.boden.fuellen(-5, HAUS.z1, 1, 1.2, (x, z) => (z < KT.z + 0.35 ? Math.min(bis, -KT.t + (u * 7 - (x + 5)) * 0.6) : -9), STOFF.schotter, true));
         yield* f(-KT.t + 0.1, 0.9); const pts: THREE.Vector3[] = []; for (let x = -5.04; x <= 0.2; x += 0.35) pts.push(new THREE.Vector3(x, -KT.t + 0.19, HAUS.z1 + 0.42));
@@ -347,12 +347,12 @@ const keller: Arbeit = {
 };
 
 // ── 4. Baugrube und Bodenplatte ──
-const grube = (k: boolean) => (k ? { t: 2.4, x1: 1.35, z1: -0.75, box: { l: true, r: false, h: true, v: false } } : { t: 0.8, x1: 2.2, z1: 0.75, box: { l: true, r: true, h: true, v: true } });
+const grube = (k: boolean) => (k ? { t: 2.4, x1: 0.7, z1: -0.9, box: { l: true, r: false, h: true, v: false } } : { t: 0.8, x1: 2.2, z1: 0.4, box: { l: true, r: true, h: true, v: true } });
 const baugrube: Arbeit = {
   haus: false,
   aufbau(w) {
-    const G = grube(w.wahl.keller), hf = new Haufen(w.boden, { x: 3.75, z: -1.7 }, { x: 3.75, z: 0.2 }, STOFF.mutter); w.merk = { hf };
-    const e = { x: w.wahl.keller ? 2.95 : 2.55, z: w.wahl.keller ? 0.95 : 1.1 }, holz = 0xb98d57, g: THREE.BufferGeometry[] = [];
+    const G = grube(w.wahl.keller), hf = new Haufen(w.boden, { x: 3.88, z: -1.8 }, { x: 3.88, z: 0.3 }, STOFF.mutter); w.merk = { hf };
+    const e = { x: w.wahl.keller ? 2.45 : 2.55, z: w.wahl.keller ? 0.7 : 0.75 }, holz = 0xb98d57, g: THREE.BufferGeometry[] = [];
     void G; for (const [dx, dz] of [[0, 0], [-0.55, 0], [0, -0.55]]) g.push(new THREE.BoxGeometry(0.05, 0.62, 0.05).translate(e.x + dx, 0.31, e.z + dz)); g.push(new THREE.BoxGeometry(0.6, 0.09, 0.025).translate(e.x - 0.27, 0.5, e.z + 0.03), new THREE.BoxGeometry(0.025, 0.09, 0.6).translate(e.x + 0.03, 0.5, e.z - 0.27));
     for (const q of g) dose(w, q, holz);
     const s = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-5, 0.54, G.z1 - 0.25), new THREE.Vector3(e.x + 0.03, 0.54, G.z1 - 0.25), new THREE.Vector3(G.x1 - 0.25, 0.54, -4), new THREE.Vector3(G.x1 - 0.25, 0.54, e.z + 0.03)]), new THREE.LineBasicMaterial({ color: 0xff4b12 })); w.tmp.add(s);
@@ -360,32 +360,32 @@ const baugrube: Arbeit = {
   schritte: (o) => {
     const k = o.keller, T = grube(k).t, l: Schritt[] = [
       {
-        titel: 'Mutterboden sichern', text: 'Die oberen 30 cm bleiben auf Ihrem Grundstück. Guten Boden müssen Sie später nicht kaufen.', kam: { az: 0.4, el: 0.6, x: -0.2, y: 0, z: 0.3, b: 11.4, h: 9.6 },
+        titel: 'Mutterboden sichern', text: 'Die oberen 30 cm bleiben bei Ihnen, für den Garten nach dem Bau.', kam: { az: 0.4, el: 0.6, x: -0.2, y: 0, z: 0.3, b: 11.4, h: 9.6 },
         *lauf(w) {
           const b = w.bagger('gross'), hf = w.merk.hf as Haufen, G = grube(w.wahl.keller), rx = w.wahl.keller ? 1.0 : 0; w.merk.plan = () => w.boden.planRechteck(-5.2, -4.2, G.x1, G.z1, G.t, G.box);
           w.boden.planRechteck(-5.2, -4.2, G.x1 + rx * 1.4, G.z1 + rx * 1.4, 0.3, { l: true, r: true, h: true, v: true });
-          yield* kommt(b, 0.6, 3.9, PI); yield* fahre(b, 0.6, 2.0, PI, 0.8);
+          yield* kommt(b, 0.6, 3.9, PI); yield* fahre(b, 0.6, 1.62, PI, 0.8);
           const xs = [1.5, -0.5, -2.5, -4.3], n = xs.length * 2; let i = 0;
-          for (const x of xs) for (const z of [0, -2.4]) { i++; yield* spiel(w, b, { x: clamp(x + 1.0, -1.4, 1.2), z: 2.05, k: PI }, { x, z: Math.min(z, G.z1 + rx * 1.2 - 0.3), tief: -0.3, r: 1.85, breit: 1.2 }, { x: hf.p.x, z: -0.7, y: () => hf.hoehe(), geben: (du) => hf.setze(hf.v + (2.7 / n) * du, STOFF.mutter) }, 1.95); }
+          for (const x of xs) for (const z of [0, -2.4]) { i++; yield* spiel(w, b, { x: clamp(x + 1.0, -1.4, 1.2), z: 1.62, k: PI }, { x, z: Math.min(z, G.z1 + rx * 1.2 - 0.3), tief: -0.3, r: 1.85, breit: 1.2 }, { x: hf.p.x, z: -0.7, y: () => hf.hoehe(), geben: (du) => hf.setze(hf.v + (2.3 / n) * du, STOFF.mutter) }, 1.95); }
           yield* dauer(0.5, (_, dt) => w.boden.allesPutzen(1 - Math.exp(-dt * 9)));
         },
       },
       {
-        titel: 'Baugrube ausheben', text: k ? 'Rund 2,40 m tief, die Wände schräg, damit nichts nachrutscht. Kipper fahren im Wechsel.' : 'Rund 80 cm bis auf tragfähigen Boden. Kipper fahren den Aushub im Wechsel ab.', kam: { az: k ? -0.3 : 0.2, el: 0.6, x: -0.7, y: -0.2, z: 0.6, b: 11.6, h: 9.6 },
+        titel: 'Baugrube ausheben', text: k ? 'Rund 2,40 m tief, Wände schräg gegen Nachrutschen. Kipper fahren im Wechsel.' : 'Rund 80 cm bis auf tragfähigen Boden. Kipper fahren im Wechsel.', kam: { az: k ? -0.3 : 0.2, el: 0.6, x: -0.7, y: -0.2, z: 0.6, b: 11.6, h: 9.6 },
         *lauf(w) {
           const b = w.bagger('gross'), t = w.kipper, G = grube(w.wahl.keller); (w.merk.plan as () => void)(); t.laden(0); t.kippen(0);
-          const lagen = w.wahl.keller ? 2 : 1, xs = w.wahl.keller ? [0.7, -1.3, -3.2, -4.6] : [1.2, -0.7, -2.6, -4.4], zs = w.wahl.keller ? [-1.3, -3.1] : [-0.3, -2.7], n = lagen * xs.length * zs.length; let i = 0, f = 0;
-          yield* lkwKommt(t, -2.4, 1.6);
+          const lagen = w.wahl.keller ? 2 : 1, xs = w.wahl.keller ? [0.2, -1.5, -3.2, -4.6] : [1.2, -0.7, -2.6, -4.4], zs = w.wahl.keller ? [-1.3, -3.1] : [-0.3, -2.7], n = lagen * xs.length * zs.length; let i = 0, f = 0;
+          yield* lkwKommt(t, -2.4, 1.6, 4.12);
           for (let j = 0; j < lagen; j++) for (const x of xs) for (const z of zs) {
-            if (i === Math.floor(n / 2)) { yield* zugleich(lkwGeht(t, 1.3), ruhe(b, 0.8, b.h.th)); t.laden(0); f = 0; yield* lkwKommt(t, -2.4, 1.3); }
+            if (i === Math.floor(n / 2)) { yield* zugleich(lkwGeht(t, 1.3), ruhe(b, 0.8, RUNTER)); t.laden(0); f = 0; yield* lkwKommt(t, -2.4, 1.3, 4.12); }
             i++; const tief = -0.3 - ((G.t - 0.3) * (j + 1)) / lagen;
-            yield* spiel(w, b, { x: clamp(x + 1.2, -1.9, 1.2), z: 2.05, k: PI }, { x, z, tief, r: 2.0, breit: 1.2 }, { x: -1.15, z: 3.9, y: () => 1.6, geben: (du) => { f += du / (n / 2); t.laden(Math.min(1, f)); } }, w.wahl.keller ? 2.1 : 1.9);
+            yield* spiel(w, b, { x: clamp(x + 1.2, -1.9, 1.2), z: 1.62, k: PI }, { x, z, tief, r: 2.0, breit: 1.2 }, { x: -1.15, z: 4.0, y: () => 1.6, geben: (du) => { f += du / (n / 2); t.laden(Math.min(1, f)); } }, w.wahl.keller ? 2.1 : 1.9);
           }
           yield* zugleich(lkwGeht(t, 1.5), geht(b), dauer(0.9, (_, dt) => w.boden.allesPutzen(1 - Math.exp(-dt * 7))));
         },
       },
       {
-        titel: 'Tragschicht', text: 'Schotter als frostsichere Lage, abgezogen und verdichtet. Darauf steht Ihr Haus.', kam: { az: -0.34, el: 0.56, x: -2.0, y: -0.7, z: -0.7, b: 9, h: 8 },
+        titel: 'Tragschicht', text: 'Schotter als frostsichere Lage, verdichtet. Darauf steht Ihr Haus.', kam: { az: -0.34, el: 0.56, x: -2.0, y: -0.7, z: -0.7, b: 9, h: 8 },
         *lauf(w) {
           const G = grube(w.wahl.keller), p = w.platte, y1 = -G.t + 0.3;
           yield* dauer(2.4, (u) => w.boden.fuellen(-5, -4, G.x1 + 0.1, G.z1 + 0.1, (x) => Math.min(y1, -G.t + (u * 9.2 - (x + 5)) * 0.5), STOFF.schotter, true));
@@ -394,7 +394,7 @@ const baugrube: Arbeit = {
       },
     ];
     if (o.platte) l.push({
-      titel: 'Bodenplatte gießen', text: 'Schalung, Folie, Stahlmatten, dann kommt der Fahrmischer mit dem Beton.', kam: { az: k ? -0.36 : 0.34, el: 0.58, x: -1.6, y: -0.3, z: 0.4, b: 10, h: 8.6 },
+      titel: 'Bodenplatte gießen', text: 'Schalung, Folie, Stahlmatten, dann pumpt der Fahrmischer den Beton hinein.', kam: { az: k ? -0.36 : 0.34, el: 0.58, x: -1.3, y: 0.5, z: 0.6, b: 12, h: 10.6 },
       *lauf(w) {
         const G = grube(w.wahl.keller), y0 = -G.t + 0.3, h = 0.25, x1 = G.x1 - 0.55, z1 = G.z1 - 0.55, bretter: THREE.Mesh[] = [];
         bretter.push(dose(w, new THREE.BoxGeometry(x1 + 5, h + 0.06, 0.035), 0xc79b62), dose(w, new THREE.BoxGeometry(0.035, h + 0.06, z1 + 4), 0xc79b62)); bretter[0].position.set((x1 - 5) / 2, y0 + h / 2, z1 + 0.02); bretter[1].position.set(x1 + 0.02, y0 + h / 2, (z1 - 4) / 2);
@@ -402,17 +402,22 @@ const baugrube: Arbeit = {
         const st = new THREE.Group(); w.tmp.add(st); const sm = new THREE.MeshStandardMaterial({ color: 0x8a5c46, roughness: 0.6, metalness: 0.5 }); for (const g of gitter) { const m = new THREE.Mesh(g, sm); m.castShadow = true; st.add(m); }
         const t = w.mischer; t.schwenken(0); st.visible = false;
         yield* zugleich(lkwKommt(t, -2.2, 2.2), dauer(1.0, (u) => bretter.forEach((b, i) => { b.position.y = y0 + h / 2 + (1 - weich(u)) * (0.6 + i * 0.3); })), nach(0.8, dauer(1.0, (u) => { st.visible = true; st.position.y = y0 + 0.11 + (1 - weich(u)) * 1.1; })));
-        yield* dauer(0.9, (u) => t.schwenken(weich(u)));
+        // Pumpenmast des Fahrmischers: drei Glieder, am Ende der Schlauch
+        const qx = -1.7, qz = (z1 - 4) / 2 + 0.7, A = new THREE.Vector3(-2.95, 1.5, 3.9), V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+        const auf = [A, V3(-2.9, 4.1, 3.3), V3(-2.2, 4.5, lerp(3.3, qz, 0.6)), V3(qx, y0 + h + 1.5, qz), V3(qx, y0 + h + 0.55, qz)], zu = [A, V3(-1.3, 2.25, 3.9), V3(-2.7, 2.45, 3.9), V3(-1.4, 2.65, 3.9), V3(-1.4, 2.5, 3.9)];
+        const mastMat = new THREE.MeshStandardMaterial({ color: 0xd8562a, roughness: 0.5 }), gummi = new THREE.MeshStandardMaterial({ color: 0x222426, roughness: 0.8 }), glied = [0.085, 0.07, 0.058, 0.05].map((rr, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, 1, 12), i < 3 ? mastMat : gummi); m.castShadow = true; w.tmp.add(m); return m; }), hoch = V3(0, 1, 0), d = V3(0, 0, 0);
+        const mast = (u: number) => { const p = auf.map((q, i) => zu[i].clone().lerp(q, weich(u))); glied.forEach((m, i) => { d.subVectors(p[i + 1], p[i]); const len = Math.max(0.05, d.length()); m.position.addVectors(p[i], p[i + 1]).multiplyScalar(0.5); m.scale.y = len; m.quaternion.setFromUnitVectors(hoch, d.divideScalar(len)); m.visible = u > 0.001; }); };
+        yield* dauer(1.4, mast);
         // Beton fließt als flacher Fladen auseinander
         const nx = 64, nz = 34, g = new THREE.PlaneGeometry(x1 + 5, z1 + 4, nx, nz).rotateX(-PI / 2).translate((x1 - 5) / 2, 0, (z1 - 4) / 2), p = g.attributes.position as THREE.BufferAttribute, bt = new THREE.MeshPhysicalMaterial({ color: 0x9b9a94, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 }), be = new THREE.Mesh(g, bt); be.receiveShadow = be.castShadow = true; w.tmp.add(be);
         const kante = dose(w, new THREE.BoxGeometry(0.01, h, z1 + 4), 0x8f8e88); kante.position.set(-5.0, y0 + h / 2, (z1 - 4) / 2); kante.scale.y = 0.001;
-        const qx = 0.05, qz = z1 - 0.3, guss = dose(w, new THREE.CylinderGeometry(0.07, 0.12, 1, 10), 0x9b9a94, 0.4), oben = 1.1 - 0.2; guss.position.set(qx, (oben + y0 + h) / 2, qz); guss.scale.y = oben - y0 - h; const setze = (u: number) => { let links = 0; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x - qx, (z - qz) * 1.25) + 0.16 * Math.sin(x * 3.1 + z * 4.3), y = clamp((u * 8.4 - d) * 0.5, -0.05, h); p.setY(i, y0 + y); if (x < -4.95) links = Math.max(links, y); } kante.scale.y = Math.max(0.001, links / h); kante.position.y = y0 + links / 2; p.needsUpdate = true; };
+        const guss = dose(w, new THREE.CylinderGeometry(0.045, 0.1, 1, 10), 0x9b9a94, 0.4), oben = y0 + h + 0.56; guss.position.set(qx, (oben + y0 + 0.05) / 2, qz); guss.scale.y = oben - y0 - 0.05; const setze = (u: number) => { let links = 0; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x - qx, (z - qz) * 1.25) + 0.16 * Math.sin(x * 3.1 + z * 4.3), y = clamp((u * 6.2 - d) * 0.5, -0.05, h); p.setY(i, y0 + y); if (x < -4.95) links = Math.max(links, y); } kante.scale.y = Math.max(0.001, links / h); kante.position.y = y0 + links / 2; p.needsUpdate = true; };
         yield* dauer(4.4, (u, dt) => { setze(u); t.drehen(dt); guss.visible = u < 0.94; g.computeVertexNormals(); });
-        setze(1.2); g.computeVertexNormals(); guss.visible = false; yield* zugleich(dauer(0.8, (u) => t.schwenken(1 - weich(u))), dauer(2.2, (u) => { bt.roughness = lerp(0.42, 0.8, u); bt.clearcoat = 0.35 * (1 - u); bt.color.lerp(new THREE.Color(0xb5b3ab), 0.03); })); yield* lkwGeht(t, 1.5);
+        setze(1.2); g.computeVertexNormals(); guss.visible = false; yield* zugleich(dauer(1.2, (u) => mast(1 - u)), dauer(2.2, (u) => { bt.roughness = lerp(0.42, 0.8, u); bt.clearcoat = 0.35 * (1 - u); bt.color.lerp(new THREE.Color(0xb5b3ab), 0.03); })); yield* lkwGeht(t, 1.5);
       },
     });
     l.push({
-      titel: 'Fertig: Ihr Haus kann kommen', text: o.platte ? 'Eben, tragfähig, eingemessen. Sobald der Beton trägt, kann der Rohbau anfangen.' : 'Eben, tragfähig, eingemessen. Übergabe an die Firma, die Ihre Bodenplatte baut.', kam: { ...TOTAL, az: k ? -0.42 : 0.36, el: 0.46, x: -0.6, y: 1.1 },
+      titel: 'Bereit fürs Haus', text: o.platte ? 'Eben, tragfähig, eingemessen. Sobald der Beton trägt, kann der Rohbau anfangen.' : 'Eben, tragfähig, eingemessen. Übergabe an die Firma, die Ihre Bodenplatte baut.', kam: { ...TOTAL, az: k ? -0.42 : 0.36, el: 0.46, x: -0.6, y: 1.1 },
       *lauf(w) {
         const G = grube(w.wahl.keller), y0 = -G.t + (w.wahl.platte ? 0.55 : 0.3), x1 = G.x1 - 0.55, z1 = G.z1 - 0.55, m = new THREE.MeshBasicMaterial({ color: 0x12659c, transparent: true, opacity: 0 });
         const eg = 0.3, tr = 3.0, fi = tr + (z1 + 4) * 0.8, P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), L: THREE.Vector3[] = [], li = (...a: THREE.Vector3[]) => { for (let i = 1; i < a.length; i++) L.push(a[i - 1], a[i]); };

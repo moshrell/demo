@@ -13,8 +13,8 @@
     },
     {
       "id": "keller", "name": "Nasser Keller", "kurz": "Von außen abdichten",
-      "drin": ["Wand abschnittsweise bis zur Sohle freigelegt", "Reinigung, Bitumen in zwei Lagen, Noppenbahn", "Drainagerohr in Kies", "Verfüllen, verdichten, Rasen"],
-      "extra": ["Erlaubnis zum Ableiten des Drainagewassers", "Terrasse oder Treppe vor der Wand abbauen", "Prüfung der Ursache vorab: nicht jeder nasse Keller braucht einen Bagger"]
+      "drin": ["Wand in Abschnitten bis zur Sohle freigelegt", "Reinigung, Bitumen in zwei Lagen, Noppenbahn", "Drainagerohr in Kies", "Verfüllen, verdichten, Rasen"],
+      "extra": ["Erlaubnis zum Ableiten des Drainagewassers", "Terrasse oder Treppe vor der Wand abbauen", "Gutachten, falls die Ursache unklar bleibt: nicht jeder nasse Keller braucht einen Bagger"]
     },
     {
       "id": "baugrube", "name": "Baugrube", "kurz": "Fürs neue Haus",

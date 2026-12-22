@@ -42,7 +42,7 @@ const faq = [
         <div class="ablauf">
           <div class="takte" id="takte" role="group" aria-label="Schritte ansehen"></div>
           <div class="zeile"><p class="schritt" id="schritt">Graben ausheben</p><p class="ab" id="ab" aria-live="polite">ab {euro(e0.summe)}</p></div>
-          <p class="was" id="was">Der Minibagger passt durch ein Tor von 1,40 m. Tiefe: 1,2 m.</p>
+          <p class="was" id="was">Der Minibagger passt durch 1,40 m. Tiefe: 1,2 m.</p>
         </div>
       </div>
 
@@ -78,7 +78,7 @@ const faq = [
         </div>
 
         <div class="fragen">
-          <fieldset><legend>Wie breit ist die engste Stelle bis zur Baustelle?</legend><div class="chips">{[['schmal', 'Unter 1,40 m'], ['mittel', '1,40 bis 2,50 m'], ['breit', 'Breiter'], ['offen', 'Weiß ich nicht']].map(([v, n]) => <label><input type="radio" name="zugang" value={v} checked={v === 'offen'} /><span>{n}</span></label>)}</div><p class="folge" id="folge"></p></fieldset>
+          <fieldset><legend>Wie breit ist die engste Stelle bis zur Baustelle?</legend><div class="chips">{[['schmal', 'Unter 1,40 m'], ['mittel', '1,40 bis 2,60 m'], ['breit', 'Breiter'], ['offen', 'Weiß ich nicht']].map(([v, n]) => <label><input type="radio" name="zugang" value={v} checked={v === 'offen'} /><span>{n}</span></label>)}</div><p class="folge" id="folge"></p></fieldset>
         </div>
 
         <section class="ergebnis" aria-labelledby="erg-t">
@@ -87,7 +87,7 @@ const faq = [
           <p class="annahme" id="annahme" hidden></p>
           <dl id="posten">{e0.posten.map((p) => <div><dt>{p.name}</dt><dd>{euro(p.euro)}</dd></div>)}</dl>
           <p class="klein">Startpreis inkl. MwSt. Verbindlich erst nach der Besichtigung, die kostet Sie nichts.</p>
-          {daten.arbeiten.map((a) => <div class="drin" data-drin={a.id} hidden={a.id !== START.arbeit}><div><h3>Schon drin</h3><ul>{a.drin.map((d) => <li>{d}</li>)}</ul></div><div class="extra"><h3>Kommt eventuell dazu</h3><ul>{a.extra.map((d) => <li>{d}</li>)}</ul></div></div>)}
+          {daten.arbeiten.map((a) => <div class="drin" data-drin={a.id} hidden={a.id !== START.arbeit}><div><h3>Schon drin</h3><ul>{a.drin.map((d) => <li>{d}</li>)}{a.id === 'keller' && <li data-wenn="daemmung">Dämmplatten vor der Abdichtung</li>}{a.id === 'baugrube' && <li data-wenn="platte">Bodenplatte mit Schalung und Bewehrung</li>}</ul></div><div class="extra"><h3>Kommt eventuell dazu</h3><ul>{a.extra.map((d) => <li>{d}</li>)}</ul></div></div>)}
         </section>
       </form>
     </section>
@@ -140,7 +140,7 @@ const faq = [
 <style>
   .kopf { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding-top: max(6px, env(safe-area-inset-top)); position: relative; z-index: 3; }
   .marke { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; white-space: nowrap; font-size: 1.125rem; font-stretch: 88%; font-weight: 600; } .marke b { font-weight: 760; } .marke svg { border-radius: 4px; }
-  .ruf { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .ruf { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; text-decoration: none; font-weight: 600; white-space: nowrap; } .ruf svg { flex: none; }
   :global(body:not(.knapp)) { background: linear-gradient(#c6d5db 0, #dfe5e2 420px, var(--boden) 900px); }
 
   .vorn { padding: 6px var(--gutter) 10px; }
@@ -159,7 +159,7 @@ const faq = [
   .takte :global(button) { flex: 1; min-width: 0; height: 44px; margin-top: -14px; padding: 0; border: 0; background: none; display: grid; align-items: center; cursor: pointer; position: relative; z-index: 1; }
   .takte :global(i) { display: block; height: 5px; border-radius: 3px; background: #b9b4aa; } .takte :global(button.war i) { background: var(--ink); } .takte :global(button.ist i) { background: var(--spray); }
   .zeile { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .schritt { font-weight: 720; font-stretch: 88%; font-size: 1.125rem; line-height: 1.2; } .ab { font-weight: 720; font-stretch: 84%; font-size: 1.25rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .schritt { font-weight: 720; font-stretch: 88%; font-size: 1.125rem; line-height: 1.2; } .ab { font-weight: 720; font-stretch: 84%; font-size: 1.25rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; } .ab:global(.lang) { font-size: 1rem; }
   .was { font-size: .9375rem; line-height: 1.35; color: #37332d; min-height: 2.7em; margin-top: 2px; }
 
   .inhalt { padding: 20px var(--gutter) 40px; display: grid; gap: 28px; }
@@ -189,6 +189,7 @@ const faq = [
 
   .ergebnis { padding: 22px 20px; border-radius: 16px; background: var(--ink); color: #fff; } .ergebnis h2 { font-size: 1.5rem; }
   .gross { display: grid; margin-top: 12px; } .gross strong { font-size: clamp(2.5rem, 13vw, 3.4rem); line-height: 1; font-weight: 760; font-stretch: 80%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .gross span { margin-top: 6px; color: #ded7cb; }
+  .gross strong:global(.lang) { font-size: clamp(1.9rem, 9vw, 2.5rem); }
   .annahme { margin-top: 10px; color: var(--gelb); }
   .ergebnis dl { margin-top: 18px; } .ergebnis dl :global(div) { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; } .ergebnis dl :global(div + div) { border-top: 1px solid #57514a; } .ergebnis dl :global(dd) { white-space: nowrap; font-variant-numeric: tabular-nums; } .ergebnis dl :global(dt) { color: #ded7cb; }
   .klein { margin-top: 12px; font-size: var(--text-sm); color: #ded7cb; }
@@ -210,7 +211,7 @@ const faq = [
 
   @media (hover: hover) and (pointer: fine) { .arbeiten label:hover span, .chips label:hover span, .offen:hover span { background: #d8d0c1; } .zeichnen button:hover { background: rgba(28, 26, 23, .07); } .faq summary:hover { text-decoration: underline; text-underline-offset: 4px; } }
   .arbeiten label:active span, .chips label:active span { background: #cfc5b4; }
-  @media (max-width: 359px) { .ruf span { display: none; } .arbeiten span { padding-inline: 10px; } }
+  @media (max-width: 359px) { .was { min-height: 4.05em; } .ruf span { display: none; } .arbeiten span { padding-inline: 10px; } }
 
   /* Telefon quer und alles ab Tablet quer: links Fragen, rechts die Bühne über die ganze Höhe */
   @media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {

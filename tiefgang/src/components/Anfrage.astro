@@ -168,7 +168,8 @@ const live = endpoint !== '';
         }));
         form.hidden = true;
         done.hidden = false;
-        done.focus();
+        done.focus({ preventScroll: true }); scrollTo(0, Math.max(0, done.getBoundingClientRect().top + scrollY - 76)); // das Formular darüber ist weg: Bestätigung von oben zeigen
+        try { sessionStorage.removeItem('tiefgang:plan'); } catch (error) { console.error('[Anfrage]', error); }
         try { sessionStorage.removeItem(KEY); } catch (error) { console.error('[Anfrage]', error); }
       };
       if (!live) { show(); return; }
@@ -194,6 +195,8 @@ const live = endpoint !== '';
           form.submit();
         });
     });
+
+    document.addEventListener('plan-neu', () => { if (!done.hidden) { done.hidden = true; form.hidden = false; } }); // neue Planung: Formular wieder da, Angaben stehen noch
 
     // Eingaben nie verlieren: Zwischenspeicher in sessionStorage (nur dieser Tab, wird nicht gesendet).
     // Das Einwilligungs-Häkchen und die technischen Felder werden bewusst nicht gespeichert.

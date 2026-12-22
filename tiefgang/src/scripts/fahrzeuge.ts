@@ -42,7 +42,7 @@ function rad(r: number, b: number) {
 export class Lkw extends Fahrzeug {
   private mulde = new THREE.Group(); private klappe = new THREE.Group(); private last: THREE.Mesh | null = null;
   private trommel = new THREE.Group(); private rutsche = new THREE.Group();
-  constructor(public art: 'kipper' | 'mischer', erde: THREE.Material) {
+  constructor(public art: 'kipper' | 'mischer', private erde: THREE.Material) {
     super(); this.rad = 0.5; const t = new Teil(), lack = mat.blau;
     for (const z of [-0.42, 0.42]) t.box(mat.dunkel, 6.0, 0.22, 0.12, -0.1, 0.86, z, 0.02);
     for (const x of [-1.9, -0.9, 2.0]) t.box(mat.dunkel, 0.16, 0.16, 1.9, x, 0.52, 0, 0.03);
@@ -73,7 +73,7 @@ export class Lkw extends Fahrzeug {
       kl.bau(this.klappe); this.klappe.position.set(0.02, 0.1 + H, 0); this.mulde.add(this.klappe);
       const lg = new THREE.SphereGeometry(1, 36, 18), p = lg.attributes.position;
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = (v: number, e: number) => Math.sign(v) * Math.abs(v) ** e, n = 1 + 0.08 * Math.sin(x * 11 + z * 6) * Math.sin(z * 9 + x * 4); p.setXYZ(i, q(x, 0.55) * (L / 2 - 0.12), Math.max(y, 0) * n, q(z, 0.55) * (B / 2 - 0.1)); }
-      lg.computeVertexNormals(); this.last = new THREE.Mesh(lg, erde); this.last.castShadow = this.last.receiveShadow = true; this.last.position.set(L / 2, 0.12, 0); this.mulde.add(this.last);
+      lg.computeVertexNormals(); this.last = new THREE.Mesh(lg, erde.clone()); this.last.castShadow = this.last.receiveShadow = true; this.last.position.set(L / 2, 0.12, 0); this.mulde.add(this.last);
       this.laden(0);
     } else {
       const b = new Teil(); b.box(mat.dunkel, 0.5, 0.7, 1.6, 0.95, 1.3, 0, 0.06).box(mat.dunkel, 0.4, 0.9, 1.3, -2.55, 1.35, 0, 0.06);
@@ -86,9 +86,9 @@ export class Lkw extends Fahrzeug {
       const ru = new Teil(); ru.ext(mat.stahl, [[-0.24, 0.16], [-0.2, 0], [0.2, 0], [0.24, 0.16], [0.2, 0.16], [0.17, 0.04], [-0.17, 0.04], [-0.2, 0.16]], 3.1, 1.5, 0.004); ru.bau(this.rutsche); this.rutsche.position.set(-3.0, 2.1, 0); this.g.add(this.rutsche);
     }
     this.g.scale.setScalar(0.78); geschnitten(this.g);
-    if (this.last) { const m = (erde as THREE.MeshStandardMaterial); this.last.material = m; }
   }
-  laden(v: number) { if (this.last) { this.last.visible = v > 0.02; this.last.scale.y = 0.2 + v * 1.15; } }
+  /** Ladung: eigene, an der Modellkante geschnittene Farbe, folgt dem Material im Löffel */
+  laden(v: number) { if (this.last) { (this.last.material as THREE.MeshStandardMaterial).color.copy((this.erde as THREE.MeshStandardMaterial).color); this.last.visible = v > 0.02; this.last.scale.y = 0.2 + v * 1.15; } }
   /** Winkel der Mulde */
   kippen(a: number) { this.mulde.rotation.z = a; this.klappe.rotation.z = -Math.min(1.1, a * 1.7); }
   drehen(dt: number) { this.trommel.children[0].rotation.y += dt * 1.6; }

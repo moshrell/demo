@@ -7,9 +7,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import bpy, cv2, numpy as np
 import filmkit as fk
 import compose
-A = fk.args(teil='film', out='out', w=216, h=384, spp=6, frames='all', gpu=0, bild='feld', q=.3, dreh=96., innen=1., lampe=1., x=1.2, y=-15.5, pano='', nur=0)
+A = fk.args(teil='film', out='out', w=216, h=384, spp=6, frames='all', gpu=0, bild='feld', q=.3, dreh=96., innen=1., lampe=1., x=1.2, y=-15.5, pano='', nur=0, dicht=1)
 STAT = [0, 1.1, 3.4, 4.5, 5.6, 7.3, 8.3]                       # Stationen der Seite (flight.json → at)
-FPS_T, POST = 34, 22                                         # Bilder je Schritt, Bilder für den Blick nach oben
+FPS_T, POST = 34 * A.dicht, 22 * A.dicht                      # Bilder je Schritt, Bilder für den Blick nach oben; die Seite braucht dicht=4 (ein Bild je ~9 px Scrollweg, sonst ruckelt es)
 ANZAHL = {'auf': 96, 'film': round(8.3 * FPS_T) + 1 + POST}[A.teil]
 def zeit(f): return -1 + f / 96 if A.teil == 'auf' else (f / FPS_T if f <= round(8.3 * FPS_T) else 8.3 + .7 * (f - round(8.3 * FPS_T)) / POST)
 
@@ -30,7 +30,7 @@ ALT = Kurve([(-1, 0), (0, 0), (.13, 5), (.27, 42), (.5, 230), (1.1, 1500), (1.23
 KAM = [(-1,    8,    -47,   26,    -9,   33,    56),
        (-.62,  6,    -39,   21,    -8,   19,    57),
        (-.28,  2.8,  -23,   7,     -6,   8,     60),
-       (0,     1.2,  -15.5, -.35,  -3,   14,    64),
+       (0,     1.2,  -15.5, -.35,  -3,   11,    64),
        (.13,   1.3,  -15.8, -5.0,  -3.5, 27,    64),
        (.27,   2.6,  -18,   -11,   -7,   40,    64),
        (.52,   4.5,  -20,   1.5,   -11,  6,     64),

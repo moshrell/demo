@@ -82,6 +82,8 @@ def emit(name, col, strength, grad=False):
     nt.links.new(e.outputs[0], o.inputs[0]); M[name] = m
 emit('raum_warm', (1.0, 0.64, 0.33), 14, True); emit('raum_kalt', (0.75, 0.82, 1.0), 2.5, True)
 emit('raum_tv', (0.5, 0.65, 1.0), 7, True); emit('raum_dunkel', (0.15, 0.17, 0.25), 0.25)
+emit('decke_warm', (1.0, 0.62, 0.32), 0.95); emit('decke_kalt', (0.72, 0.8, 1.0), 0.35); emit('decke_tv', (0.35, 0.5, 1.0), 0.45); emit('decke_aus', (0.10, 0.12, 0.2), 0.12)
+emit('zlampe', (1.0, 0.74, 0.45), 5)
 emit('lampe', (1.0, 0.70, 0.40), 25); emit('led_rot', (1.0, 0.10, 0.06), 8)
 
 m, nt, o = newmat('pflaster'); p = P(nt, (0.12, 0.115, 0.11), 0.2)
@@ -192,7 +194,7 @@ ac = box('arc_cut', (3, 1, 1.5), (0, -0.05, DH - 0.75), 'stuck')
 md = arc.modifiers.new('c', 'BOOLEAN'); md.object = ac; md.operation = 'DIFFERENCE'; ac.hide_render = True; ac.hide_viewport = True
 box('schluss', (0.24, 0.2, 0.36), (0, -0.1, DH + DW/2 + 0.1), 'stuck', 0.015)
 for s in (-1, 1):
-    box(f'laib{s}', (0.04, REC, DH + DW/2), (s * (DW/2 - 0.02), REC/2, (DH + DW/2)/2), 'putz')
+    box(f'laib{s}', (0.04, REC - 0.03, DH), (s * (DW/2 - 0.02), REC/2 + 0.015, DH/2), 'putz')   # nur bis zum Bogenansatz, sonst schwarze Zacken neben dem Bogen
 _pre_door = set(bpy.data.objects.keys())
 for s in (-1, 1):
     x0 = s * DW/4
@@ -209,6 +211,7 @@ for s in (-1, 1):
     for zc in (0.45, 0.95):
         box(f'kas{s}{zc}', (DW/2 - 0.3, 0.03, 0.36), (x0, REC - 0.045, zc), 'lack', 0.015, 3)
     cyl(f'knauf{s}', 0.024, 0.07, (s * 0.1, REC - 0.07, 1.12), 'messing', verts=32)
+box('schlagleiste', (0.055, 0.03, DH - 0.06), (0.006, REC - 0.05, DH/2), 'lack', 0.006)   # deckt den Spalt zwischen den Flügeln
 box('briefschlitz', (0.28, 0.02, 0.055), (DW/4, REC - 0.04, 1.3), 'messing', 0.004)
 HINGE = {}
 for s_ in (-1, 1):
@@ -238,12 +241,19 @@ def window(name, x, zb, w, h, room, recess=0.24, frame_mat='stuck', hood=None, s
     yb = recess
     box(f'{name}_ro', (w, 0.06, 0.06), (x, yb, zb + h - 0.03), 'fenster', 0.006)
     for side in (-1, 1):
-        box(f'{name}_rs{side}', (0.06, 0.06, h), (x + side*(w/2 - 0.03), yb, zb + h/2), 'fenster', 0.006)
+        box(f'{name}_rs{side}', (0.06, 0.058, h), (x + side*(w/2 - 0.03), yb, zb + h/2), 'fenster', 0.006)
     box(f'{name}_ru', (w, 0.07, 0.07), (x, yb, zb + 0.035), 'fenster', 0.006)
     box(f'{name}_mv', (0.05, 0.055, h), (x, yb, zb + h/2), 'fenster')
-    box(f'{name}_mh', (w, 0.055, 0.05), (x, yb, zb + h * 0.72), 'fenster')
+    box(f'{name}_mh', (w - 0.06, 0.049, 0.05), (x, yb, zb + h * 0.72), 'fenster')
     box(f'{name}_glas', (w - 0.08, 0.008, h - 0.08), (x, yb + 0.02, zb + h/2), 'glas')
     box(f'{name}_raum', (w + 0.4, 0.05, h + 0.6), (x, yb + 1.6, zb + h/2), room)
+    # Decke und Seiten: von der Straße schaut man steil nach oben, ohne sie ist das Zimmer ein schwarzes Loch
+    dk = {'raum_warm': 'decke_warm', 'raum_kalt': 'decke_kalt', 'raum_tv': 'decke_tv'}.get(room, 'decke_aus')
+    box(f'{name}_zd', (w + 0.4, 1.62, 0.03), (x, yb + 0.86, zb + h + 0.12), dk)
+    for side in (-1, 1): box(f'{name}_zs{side}', (0.03, 1.62, h + 0.6), (x + side * (w/2 + 0.19), yb + 0.86, zb + h/2), dk)
+    if room == 'raum_warm':
+        cyl(f'{name}_zk', 0.006, 0.34, (x + 0.12, yb + 0.95, zb + h - 0.05), 'eisen', rot=(0, 0, 0), verts=6)
+        bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=0.17, radius2=0.07, depth=0.16, location=(x + 0.12, yb + 0.95, zb + h - 0.28)); bpy.context.object.data.materials.append(M['zlampe'])
     if room != 'raum_dunkel':
         for side in (-1, 1):
             bpy.ops.mesh.primitive_plane_add(size=1, location=(x + side * (w/2 - 0.12), yb + 0.25, zb + h/2), rotation=(math.pi/2, 0, 0))
@@ -273,13 +283,13 @@ def window(name, x, zb, w, h, room, recess=0.24, frame_mat='stuck', hood=None, s
         bpy.context.collection.objects.link(ob); ob.location = (x, 0.0, top); me.materials.append(M['stuck'])
         ob.modifiers.new('b', 'BEVEL').width = 0.01
 
-for ax, rm in {-5.0: 'raum_warm', -2.5: 'raum_dunkel', 2.5: 'raum_warm', 5.0: 'raum_tv'}.items():
+for ax, rm in {-5.0: 'raum_warm', -2.5: 'raum_warm', 2.5: 'raum_warm', 5.0: 'raum_tv'}.items():
     window(f'eg{ax}', ax, WZ, WW, WH, rm, hood='gerade', frame_mat='sand')
 
 plan = {
-    Z1: dict(h=2.25, hood='giebel', rooms=['raum_warm', 'raum_dunkel', 'raum_warm', 'raum_warm', 'raum_dunkel']),
-    Z2: dict(h=2.1, hood='gerade', rooms=['raum_dunkel', 'raum_warm', 'raum_kalt', 'raum_dunkel', 'raum_warm']),
-    Z3: dict(h=1.95, hood=None, rooms=['raum_warm', 'raum_dunkel', 'raum_dunkel', 'raum_tv', 'raum_dunkel']),
+    Z1: dict(h=2.25, hood='giebel', rooms=['raum_warm', 'raum_warm', 'raum_tv', 'raum_warm', 'raum_dunkel']),
+    Z2: dict(h=2.1, hood='gerade', rooms=['raum_dunkel', 'raum_warm', 'raum_warm', 'raum_dunkel', 'raum_warm']),
+    Z3: dict(h=1.95, hood=None, rooms=['raum_warm', 'raum_dunkel', 'raum_warm', 'raum_tv', 'raum_warm']),
 }
 for zf, cfg in plan.items():
     zb = zf + 0.85
@@ -341,7 +351,7 @@ for s in (-1, 1):
     bx = bpy.context.object; bpy.ops.object.shade_smooth()
     dm = bx.modifiers.new('d', 'DISPLACE'); tx = bpy.data.textures.new(f't{s}', 'CLOUDS'); tx.noise_scale = 0.025; dm.texture = tx; dm.strength = 0.06
     bx.data.materials.append(M['blatt'])
-box('matte', (1.1, 0.6, 0.012), (0, REC - 0.38, 0.4), 'tinte')
+box('matte', (1.0, 0.27, 0.014), (0, REC - 0.21, 0.397), 'tinte')   # liegt ganz auf der obersten Stufe
 
 _before = set(bpy.data.objects.keys())
 def laterne(x):
@@ -382,7 +392,7 @@ for nm in set(bpy.data.objects.keys()) - _before:
 _d = os.path.dirname(os.path.abspath(__file__))
 import time
 _t0 = time.time(); print('T build-start', len(bpy.data.objects), flush=True)
-for _f in ('inside.py', 'deko.py', 'stadt.py'):
+for _f in ('inside.py', 'deko.py'):
     exec(open(os.path.join(_d, _f)).read()); print('T', _f, round(time.time() - _t0), 's', len(bpy.data.objects), 'obj', flush=True)
 world = bpy.data.worlds.new('w'); S.world = world; world.use_nodes = True
 wn = world.node_tree; bg = wn.nodes['Background']
@@ -443,7 +453,8 @@ KEYS = [
     (1,   (0.9, -8.8, 1.0),   (0.2, 0, 6.6),     18, 8.8, 8),
     (40,  (0.7, -3.6, 1.35),  (0.6, 0, 2.2),     24, 3.6, 5),
     (72,  (KB[0], KB[1] - 0.53, KB[2]), KB,        30, 0.53, 2.8, {'pc': ((KB[0] - 0.2, KB[1] - 1.05, KB[2]), (KB[0] - 0.2, KB[1], KB[2]), 30)}),
-    (90,  (0.55, -1.7, 1.65), (0.0, 1.0, 1.6),   24, 2.4, 5),
+    (81,  (0.95, -1.55, 1.55), (0.62, 0.3, 1.58), 24, 1.9, 5),   # erst zurück, dann zur Tür: sonst füllt der leere Pilaster das Telefonbild
+    (91,  (0.35, -1.95, 1.65), (0.0, 1.0, 1.6),   24, 2.4, 5),
     (106, (0.0, 0.25, 1.75),  (0.0, 4.0, 1.6),   22, 3.0, 6),
     (122, (-0.4, 2.2, 1.7),   (1.6, 3.2, 1.55),  22, 2.2, 5),
     (134, (-0.95, 2.95, 1.62), (HX, 2.95, 1.6),  22, 2.5, 5, {'pc': ((-1.0, 2.75, 1.62), (HX, 2.75, 1.6), 20)}),
@@ -454,8 +465,10 @@ KEYS = [
     (246, (0.0, 9.3, LA - 1.4), (0.0, 9.0, LA + 3.0), 16, 4.0, 8),
     (264, (0.0, 9.3, LA + 1.5), (0.0, 5.0, LA + 1.8), 18, 4.0, 8),
     (282, (0.4, 7.6, LA + 1.55), (0.0, 2.6, LA + 1.6), 18, 4.5, 6),
-    (300, (0.0, 2.75, LA + 1.75), (0.0, -2.0, SKY_Z + 0.9), 20, 2.5, 6),
-    (316, (0.0, 1.0, SKY_Z + 0.25), (0.0, -20.0, SKY_Z - 2.0), 22, 8.0, 8),
+    (300, (0.0, 2.15, LA + 1.85), (0.0, -2.0, SKY_Z + 2.0), 20, 4.0, 6),
+    (304, (0.0, 2.0, SKY_Z + 0.16), (0.0, -8.0, SKY_Z + 5.4), 20.5, 5.0, 6),   # senkrecht durch die Öffnung, Blick hoch: sonst füllt das Fensterbrett das halbe Bild
+    (309, (0.0, 1.8, SKY_Z + 0.55), (0.0, -20.0, SKY_Z + 4.6), 21, 6.0, 8),   # mitten durch den Rahmen, Blick noch leicht nach oben
+    (318, (0.0, 0.7, SKY_Z + 1.45), (0.0, -40.0, SKY_Z + 0.5), 22, 40.0, 8),
     (336, (0.0, -1.3, SKY_Z + 3.2), (0.0, -60.0, 14.4), 22, 300.0, 8),
 ]
 STOPS = {'klingel': 72, 'aushang': 134, 'treppe': 194, 'dachboden': 282, 'dach': 336}
@@ -473,7 +486,7 @@ for key in KEYS:
 for f, a_ in [(80, 0), (100, 100)]:
     HINGE[-1].rotation_euler = (0, 0, math.radians(a_)); HINGE[1].rotation_euler = (0, 0, math.radians(-a_))
     HINGE[-1].keyframe_insert('rotation_euler', frame=f); HINGE[1].keyframe_insert('rotation_euler', frame=f)
-for f, a_ in [(286, 0), (304, 115)]:
+for f, a_ in [(284, 0), (300, 115)]:
     SKYH.rotation_euler = (ang_v - math.radians(a_), 0, 0); SKYH.keyframe_insert('rotation_euler', frame=f)
 for ob in (cam, tgt, cam.data, HINGE[-1], HINGE[1], SKYH):
     ad = ob.animation_data
@@ -513,11 +526,10 @@ out['hot']['aushang']['briefkasten'] = rect(bpy.data.objects['bk_rahmen'])
 S.frame_set(STOPS['treppe']); bpy.context.view_layer.update()
 out['hot']['treppe'] = {n: proj(bpy.data.objects[f'hs_{n}'].matrix_world.translation) for n in ('lampe', 'gelaender', 'tuer', 'treppe')}
 S.frame_set(STOPS['dach']); bpy.context.view_layer.update()
-out['hot']['dach'] = {'rathaus': proj((-62, -235, 98)), 'kirche': proj((36, -290, 104)), 'leine': proj((20, -100, 0.5))}
 os.makedirs(A.out, exist_ok=True)
 json.dump(out, open(os.path.join(A.out, 'stops.json'), 'w'), indent=1)
 
-fk.setup(S, A, exposure=0.2)
+fk.setup(S, A, transparent=True, exposure=0.2)
 # Schein um Lampen + leichter Linsenfehler
 ct = bpy.data.node_groups.new('post', 'CompositorNodeTree'); S.compositing_node_group = ct
 ct.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
@@ -526,12 +538,35 @@ for k_, v_ in {'Type': 'Fog Glow', 'Quality': 'Medium', 'Threshold': 0.8, 'Stren
 ld.inputs['Dispersion'].default_value = 0.004
 ct.links.new(rl.outputs['Image'], gl.inputs['Image']); ct.links.new(gl.outputs['Image'], ld.inputs['Image']); ct.links.new(ld.outputs['Image'], co.inputs[0])
 fk.check_images()
+for q_ in filter(None, os.environ.get('PROBE', '').split(';')):     # PROBE="226:0.2:0.95;..." -> welches Objekt liegt an dieser Bildstelle
+    i_, px, py = (float(v) for v in q_.split(':')); z_ = ZEIT['t'][int(i_)]; S.frame_set(int(z_), subframe=z_ - int(z_)); bpy.context.view_layer.update()
+    tr, br_, bl, tl = cam.data.view_frame(scene=S); d_ = cam.matrix_world.to_3x3() @ (tl + (tr - tl) * px + (bl - tl) * py)
+    r_ = S.ray_cast(bpy.context.evaluated_depsgraph_get(), cam.matrix_world.translation, d_.normalized()); print('PROBE', q_, r_[4].name if r_[0] else None, [round(v, 3) for v in r_[1]], flush=True)
 if os.environ.get('MESSEN'):   # Kamerabewegung je Zeitschritt nach <out>/weg.json, daraus rechnet zeit.py die Bildverteilung
     weg = []; p0 = q0 = None
     for k in range(0, NF * 4 + 1):
         S.frame_set(k // 4, subframe=(k % 4) / 4); m_ = cam.matrix_world; q = m_.to_quaternion(); p_ = m_.translation.copy()
         weg.append([k / 4, 0 if q0 is None else round(math.degrees(q0.rotation_difference(q).angle), 4), 0 if p0 is None else round((p_ - p0).length, 5)]); p0, q0 = p_, q
     fk.dump(os.path.join(A.out, 'weg.json'), weg); raise SystemExit
+# ---- Hintergrund ab dem Dachboden: Film mit durchsichtigem Himmel, dahinter kommt das Nachtfoto (himmel.py). ----
+# Das Foto steht 60 m vor dem Haus und füllt im letzten Bild genau das Format: dadurch geht der Film ohne Sprung in das Foto der Seite über.
+AB_FOTO = 250.0
+S.frame_set(NF); bpy.context.view_layer.update()
+_mw = cam.matrix_world.copy(); WAND = []
+for c_ in cam.data.view_frame(scene=S):
+    a_ = _mw.translation; r_ = (_mw @ c_) - a_; k_ = (-60.0 - a_.y) / r_.y; WAND.append(a_ + r_ * k_)
+WAND.sort(key=lambda v: (-round(v.z, 2), -v.x))      # links oben, rechts oben, links unten, rechts unten (Blick nach -y: links = +x)
+hg = {}
+for i_, z_ in enumerate(ZEIT['t']):
+    if z_ < AB_FOTO: continue
+    S.frame_set(int(z_), subframe=z_ - int(z_)); bpy.context.view_layer.update()
+    e_ = [world_to_camera_view(S, cam, v) for v in WAND]
+    hg[i_] = [[round(v.x, 5), round(1 - v.y, 5)] for v in e_] if min(v.z for v in e_) > 0 else None
+json.dump(hg, open(os.path.join(A.out, 'himmel.json'), 'w'))
+DRAUSSEN = [o for o in S.objects if o.name.startswith(('geg', 'gw', 'lp', 'nb', 'boden_fern', 'strasse', 'bord', 'stadt', 'str1', 'str2', 'str3', 'str4', 'baum')) or (o.type in ('MESH', 'CURVE') and o.matrix_world.translation.y < -3.0)]
 def pose(i):
     z = ZEIT['t'][i]; S.frame_set(int(z), subframe=z - int(z))
+    foto = z >= AB_FOTO; S.render.film_transparent = foto; S.cycles.film_transparent_glass = foto
+    if foto != DRAUSSEN[0].hide_render:
+        for o in DRAUSSEN: o.hide_render = foto
 fk.render(S, A, ZEIT['n'], pose)

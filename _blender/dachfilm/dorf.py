@@ -1,10 +1,10 @@
 # Wird von build.py ausgeführt: Haus, Dorf, Bäume, Himmel, Dunst.
 BELICHTUNG = -.05
-WOLKEN = 70
+WOLKEN = -201
 HOLZALT = holz('HolzAlt', (.34, .25, .17), (.17, .115, .075), (1.6, 30, 30))
 HOLZALT2 = holz('HolzAlt2', (.40, .29, .19), (.22, .15, .09), (26, 1.2, 26))
 def rasen(name, a, b_, furchen=0):
-    m = fk.material(name, a, .95); nt, b = nodes(m); N, K = nt.nodes, nt.links
+    m = fk.material(name, a, .28 if name == 'Asphalt' else .95); nt, b = nodes(m); N, K = nt.nodes, nt.links
     co = N.new('ShaderNodeTexCoord'); f1, f2 = N.new('ShaderNodeTexNoise'), N.new('ShaderNodeTexNoise')
     f1.inputs['Scale'].default_value = .11; f1.inputs['Detail'].default_value = 8; f2.inputs['Scale'].default_value = 9; f2.inputs['Detail'].default_value = 8
     for q in (f1, f2): K.new(co.outputs['Object'], q.inputs['Vector'])
@@ -60,7 +60,7 @@ for r in range(10):
         xx = XR - .13 - c * TW
         o = neu(f'Z{r}_{c}', Z_ALT, roof, (xx, -.1 + r * BATTEN, ZH), ZROT)
         # Welle vom First nach unten und von rechts nach links, mit Unruhe
-        flieger.append((o, 82 + (9 - r) * 3.0 + c * 1.15 + R.uniform(-5, 5), 'ziegel'))
+        flieger.append((o, 27 + (9 - r) * 1.9 + c * 1.0 + R.uniform(-4, 4), 'ziegel'))
         neu('ZH', Z_ALT, hinten, (-xx, -.1 + r * BATTEN, ZH), ZROT)
 for r in range(11):
     y = -.07 if r == 0 else -.1 + (r - 1) * BATTEN + .35
@@ -68,7 +68,7 @@ for r in range(11):
     for k in range(n):
         a, b = XL + (XR - XL) * k / n, XL + (XR - XL) * (k + 1) / n
         o = balken(f'Latte{r}{k}', a + .004, b - .004, y, y + .05, .157, .187, HOLZALT)
-        flieger.append((o, 122 + (10 - r) * 2.1 + (n - 1 - k) * 4 + R.uniform(-3, 3), 'latte'))
+        flieger.append((o, 62 + (10 - r) * 1.5 + (n - 1 - k) * 3 + R.uniform(-2, 2), 'latte'))
     balken('LatteH', -XR, -XL, y, y + .05, .157, .187, HOLZALT, hinten)
 import bmesh
 T = 2 * L * math.cos(PITCH)            # Haustiefe Traufe bis Traufe
@@ -81,7 +81,7 @@ def kappe(xf, m, l=.36):
     o = neu('First', me, None, (xf, T / 2, T / 2 * math.tan(PITCH) + .19)); o.modifiers.new('s', 'SOLIDIFY').thickness = .016; return o
 i = 0; x = XL + .17
 while x < XR - .1:
-    flieger.append((kappe(x, ALT), 78 + (XR - x) * 4.4 + R.uniform(-2, 2), 'ziegel')); x += .32
+    flieger.append((kappe(x, ALT), 24 + (XR - x) * 3.6 + R.uniform(-2, 2), 'ziegel')); x += .32
 def rinne(a, b, parent):
     bm = bmesh.new(); n = 20; P = []
     for xx in (a, b): P.append([bm.verts.new((xx, .075 * math.cos(math.pi + math.pi * j / n), .075 * math.sin(math.pi + math.pi * j / n))) for j in range(n + 1)])
@@ -89,7 +89,7 @@ def rinne(a, b, parent):
     me = bpy.data.meshes.new('Rinne'); bm.to_mesh(me); bm.free(); me.materials.append(ZINK)
     for p in me.polygons: p.use_smooth = True
     o = neu('Rinne', me, parent, (0, -.17, .1), Euler((-PITCH, 0, 0))); o.modifiers.new('s', 'SOLIDIFY').thickness = .006; return o
-flieger.append((rinne(XL - .05, XR + .05, roof), 134, 'rinne')); rinne(-XR - .05, -XL + .05, hinten)
+flieger.append((rinne(XL - .05, XR + .05, roof), 70, 'rinne')); rinne(-XR - .05, -XL + .05, hinten)
 
 WY0, WY1, WX0, WX1 = .30, T - .30, XL + .22, XR - .10
 WH = WY0 * math.tan(PITCH) - .035      # Wandhöhe unter den Sparren
@@ -130,7 +130,7 @@ def schornstein(loc):
 schornstein(Vector((-3.6, T / 2 + .75, 2.0)))
 for s, par in ((XR + .015, roof), (XL - .015, roof), (-XR - .015, hinten), (-XL + .015, hinten)):   # Ortgangbretter
     o = balken('Ortgang', s - .012, s + .012, -.12, L + .05, -.03, .24, WEISS, par)
-    if par is roof: flieger.append((o, 128 if s > 0 else 150, 'latte'))
+    if par is roof: flieger.append((o, 64 if s > 0 else 80, 'latte'))
 fk.box('Fallrohr', (.08, .08, 2.6), (XL + .12, .22, G + 1.4), ZINK, .02)
 
 # ---------- Nachbarhäuser: Sammlungen mit ganzem Dach, als Instanzen verteilt
@@ -209,8 +209,10 @@ def gruen(g, val, sat, hue=.5):
             q = l[0].from_socket; nt.links.new(q, h.inputs['Color']); nt.links.new(h.outputs['Color'], b.inputs['Base Color'])
 gruen(BAUM, 1.7, 1.1, .515); gruen(TANNE, 1.5, 1.05); gruen(BUSCH, 2.6, 1.25, .53); gruen(GRAS, 2.4, 1.1, .5)
 print('PFLANZEN', [[round(h, 2) for _, h in g] for g in (BAUM, TANNE, BUSCH, GRAS)], flush=True)
+biegsam = []
 def pflanze(g, a, b, h, z=None):
-    c, h0 = R.choice(g); s = h / max(h0, .01); instanz(c, (a, b, hoehe(a, b) if z is None else z), R.uniform(0, 6.28), (s * R.uniform(.9, 1.15), s * R.uniform(.9, 1.15), s))
+    c, h0 = R.choice(g); s = h / max(h0, .01); o = instanz(c, (a, b, hoehe(a, b) if z is None else z), R.uniform(0, 6.28), (s * R.uniform(.9, 1.15), s * R.uniform(.9, 1.15), s))
+    if h > .8 and math.hypot(a, b) < 75: biegsam.append((o, a * .22 + b * .13, o.rotation_euler.z, .19 if g is BAUM else .11))
 frei = lambda a, b, r=6.0: all(math.hypot(a - x_, b - y_) > r for x_, y_ in haeuser + [(-2, 2.6)]) and not (STR_Y - 4.5 < b < STR_Y + 4.5) and not (18 < b < 23.5)
 sicht = lambda a, b: math.hypot(a - 1, b + 8) > 9      # Flugweg der Kamera frei halten
 n = 0
@@ -235,19 +237,34 @@ while n < 15000:                          # Halme nur dort, wo die Kamera nah ko
 w = bpy.data.worlds.new('Himmel'); w.use_nodes = True; sc.world = w; nt = w.node_tree
 bg = next(n_ for n_ in nt.nodes if n_.type == 'BACKGROUND')
 co = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, math.radians(10.9 + 165)); en = nt.nodes.new('ShaderNodeTexEnvironment'); en.image = bpy.data.images.load(f'{AS}/himmel.hdr')
-nt.links.new(co.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], en.inputs['Vector']); nt.links.new(en.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = .62
-s_ = bpy.data.lights.new('Sonne', 'SUN'); s_.energy = 7.5; s_.angle = math.radians(1.2); s_.color = (1, .80, .58)
+nt.links.new(co.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], en.inputs['Vector']); kl = nt.nodes.new('ShaderNodeMix'); kl.data_type = 'RGBA'; kl.blend_type = 'MULTIPLY'; kl.inputs[0].default_value = 1; kl.inputs[7].default_value = (.72, .86, 1.25, 1); nt.links.new(en.outputs['Color'], kl.inputs[6]); nt.links.new(kl.outputs[2], bg.inputs['Color']); bg.inputs['Strength'].default_value = .5
+# Wolkenschatten: eine Lücke in den Wolken lässt die Sonne auf unser Haus, das Dorf liegt fleckig im Schatten
+qs = Euler((math.radians(64), 0, math.radians(-75))).to_quaternion(); mitte = Vector((-1.5, 0, -1)); V, F = [], []; z_ = 7.0
+for i in range(-70, 71):
+    for j in range(-70, 71):
+        a, b = i * z_, j * z_; d = math.hypot(a * .8, b * 1.7)
+        if d < 17 or noise.noise(Vector((a * .021, b * .034, 5.3))) > .13: continue
+        k = len(V); V += [(a, b, 0), (a + z_, b, 0), (a + z_, b + z_, 0), (a, b + z_, 0)]; F.append((k, k + 1, k + 2, k + 3))
+me = bpy.data.meshes.new('Wolkenschatten'); me.from_pydata(V, [], F); me.materials.append(DUNKEL); ws = neu('Wolkenschatten', me, None, mitte + qs @ Vector((-z_ / 2, -z_ / 2, 420)), qs.to_euler())
+ws.visible_camera = ws.visible_diffuse = ws.visible_glossy = ws.visible_transmission = False
+s_ = bpy.data.lights.new('Sonne', 'SUN'); s_.energy = 9.5; s_.angle = math.radians(1.2); s_.color = (1, .74, .46)
 so = bpy.data.objects.new('Sonne', s_); so.rotation_euler = Euler((math.radians(64), 0, math.radians(-75))); sc.collection.objects.link(so)
 
 # Kamera sieht einen Himmel mit Wolken, zum Horizont in Dunst übergehend; das Licht kommt weiter vom ersten Himmel
-DUNST = (.90, .66, .46, 1)
+DUNST = (.30, .27, .42, 1)            # Gewitterdunst: violett statt grau
 N, K = nt.nodes, nt.links
 e2 = N.new('ShaderNodeTexEnvironment'); e2.image = bpy.data.images.load(f'{AS}/wolken.hdr')
 m2 = N.new('ShaderNodeMapping'); m2.inputs['Rotation'].default_value = (0, 0, math.radians(WOLKEN)); K.new(co.outputs['Generated'], m2.inputs['Vector']); K.new(m2.outputs['Vector'], e2.inputs['Vector'])
 se = N.new('ShaderNodeSeparateXYZ'); K.new(co.outputs['Generated'], se.inputs[0])
-mr = N.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHERSTEP'; mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = .0, .20; K.new(se.outputs['Z'], mr.inputs['Value'])
-gr = N.new('ShaderNodeMix'); gr.data_type = 'RGBA'; gr.blend_type = 'MULTIPLY'; gr.inputs[0].default_value = 1; gr.inputs[7].default_value = (.95, .80, .70, 1); K.new(e2.outputs['Color'], gr.inputs[6])
-hm = N.new('ShaderNodeMix'); hm.data_type = 'RGBA'; hm.inputs[6].default_value = DUNST; K.new(mr.outputs[0], hm.inputs[0]); K.new(gr.outputs[2], hm.inputs[7])
+mr = N.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHERSTEP'; mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = -.02, .13; K.new(se.outputs['Z'], mr.inputs['Value'])
+# Helligkeit der Wolken neu eingefärbt: Schatten tief indigo, Mitte violettblau, Lücken golden. Gewitter ohne Grau
+bw = N.new('ShaderNodeRGBToBW'); K.new(e2.outputs['Color'], bw.inputs[0])
+lg = N.new('ShaderNodeMath'); lg.operation = 'LOGARITHM'; lg.inputs[1].default_value = 2; K.new(bw.outputs[0], lg.inputs[0])
+m4 = N.new('ShaderNodeMapRange'); m4.inputs['From Min'].default_value, m4.inputs['From Max'].default_value = -.75, 2.3; K.new(lg.outputs[0], m4.inputs['Value'])
+gr = N.new('ShaderNodeValToRGB'); e = gr.color_ramp.elements; e[0].position, e[0].color = 0, (.045, .055, .125, 1); e[1].position, e[1].color = 1, (1.9, 1.15, .62, 1)
+for po, fa in ((.28, (.085, .092, .185, 1)), (.52, (.26, .23, .40, 1)), (.74, (.80, .55, .50, 1))): q = e.new(po); q.color = fa
+K.new(m4.outputs[0], gr.inputs['Fac'])
+hm = N.new('ShaderNodeMix'); hm.data_type = 'RGBA'; hm.inputs[6].default_value = DUNST; K.new(mr.outputs[0], hm.inputs[0]); K.new(gr.outputs[0], hm.inputs[7])
 b2 = N.new('ShaderNodeBackground'); K.new(hm.outputs[2], b2.inputs['Color'])
 lp, ms = N.new('ShaderNodeLightPath'), N.new('ShaderNodeMixShader'); aus_ = next(n_ for n_ in N if n_.type == 'OUTPUT_WORLD')
 K.new(lp.outputs['Is Camera Ray'], ms.inputs[0]); K.new(bg.outputs[0], ms.inputs[1]); K.new(b2.outputs[0], ms.inputs[2]); K.new(ms.outputs[0], aus_.inputs['Surface'])
@@ -268,3 +285,17 @@ def dunst():
         em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = DUNST
         mi = N.new('ShaderNodeMixShader'); K.new(mu.outputs[0], mi.inputs[0]); K.new(alt, mi.inputs[1]); K.new(em.outputs[0], mi.inputs[2]); K.new(mi.outputs[0], o.inputs['Surface'])
     fk.glow(sc, .16, 1.2, .5)
+
+# ---------- Wind: Bäume neigen sich nach rechts und schwingen, Blätter jagen durchs Bild
+BLATT = fk.material('Blatt', (.42, .26, .05), .7); BLATT2 = fk.material('Blatt2', (.20, .26, .05), .7)
+blaetter = []
+for i in range(480):
+    s = R.uniform(.035, .08); me = bpy.data.meshes.new('B'); me.from_pydata([(-s, 0, 0), (0, -s * .45, s * .2), (s, 0, 0), (0, s * .45, s * .2)], [], [(0, 1, 2, 3)]); me.materials.append(R.choice((BLATT, BLATT, BLATT2)))
+    o = neu('Blatt', me, None, (0, 0, 0)); blaetter.append((o, R.uniform(0, 26), R.uniform(-9, 6), R.uniform(-2.4, 4.5), R.uniform(7, 13), R.uniform(0, 6.3), R.uniform(6, 14)))
+def wind(f):
+    t = f / 30; m2.inputs['Rotation'].default_value[2] = math.radians(WOLKEN + 54 * (1 - fk.ease(f / ANKUNFT)) - 2 * t)   # Wolken ziehen, die dunkle Front bleibt im Bild
+    for o, ph, rz, k in biegsam:
+        n_ = k * (1 + .55 * math.sin(t * 7 - ph) + .3 * math.sin(t * 17 - ph * 3))
+        o.rotation_euler = (Euler((0, n_, 0)).to_matrix() @ Euler((0, 0, rz)).to_matrix()).to_euler()
+    for o, x0, y0, z0, v, ph, w_ in blaetter:
+        o.location = ((x0 + v * t) % 26 - 14, y0 + .5 * math.sin(t * 3 + ph), z0 + .45 * math.sin(t * 5 + ph)); o.rotation_euler = (ph + w_ * t, w_ * .7 * t, ph)

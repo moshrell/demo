@@ -17,4 +17,4 @@ for t, r in (('red_brick', '2k'), ('grass_ground', '2k'), ('asphalt_02', '2k'), 
     for k, n in (('Diffuse', 'diff'), ('nor_gl', 'nor'), ('Rough', 'rough')):
         if k in d: curl(d[k][r]['jpg']['url'], f'{H}/{t}_{n}.jpg')
 curl(f('kloofendal_28d_misty_puresky')['hdri']['2k']['hdr']['url'], f'{H}/himmel.hdr')
-curl(f('kloofendal_48d_partly_cloudy_puresky')['hdri']['4k']['hdr']['url'], f'{H}/wolken.hdr')
+curl(f('farm_field_puresky')['hdri']['4k']['hdr']['url'], f'{H}/wolken.hdr')

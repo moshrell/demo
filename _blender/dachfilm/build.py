@@ -1,10 +1,11 @@
-"""Film «Abriss» für den ersten Bildschirm von firstlinie (Hollweg Bedachungen).
-Luftbild Dorf → Kamera sinkt zum Haus → alte Ziegel und Latten fliegen ab → es bleiben genau die vier Sparren,
+"""Film «Sturm» für den ersten Bildschirm von firstlinie (Hollweg Bedachungen).
+Luftbild Dorf im Gewitterlicht → Kamera sinkt zum Haus → der Sturm reißt alte Ziegel und Latten ab → es bleiben genau die vier Sparren,
 mit denen «Dach im Schnitt» auf der Website beginnt (gleiche Kamera, gleiche Balken wie ../firstlinie/build.py).
   python3 fetch_assets.py
-  python3 build.py out=/tmp/x w=270 h=480 spp=8 frames=0-205:15            # Film
-  python3 build.py teil=leer out=/tmp/y w=270 h=480 spp=16 frames=150-180  # nur die Sparren, transparent
-Danach schnitt.py: überblendet Welt → Seitenfarbe, setzt das MP4 zusammen."""
+  python3 build.py out=/tmp/x w=270 h=480 spp=8 frames=0-149:12            # Film
+  python3 build.py teil=leer out=/tmp/y w=270 h=480 spp=16 frames=100-118  # nur die Sparren, transparent
+cam=tel Hochformat 9:16, cam=pc Querformat 16:9 (Haus links, rechts Platz für Text).
+Danach schnitt.py: Regen, überblendet Welt → Seitenfarbe, setzt das MP4 zusammen."""
 import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
@@ -13,9 +14,9 @@ import filmkit as fk
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 AS = os.path.join(HERE, 'assets')
-A = fk.args(out='out', w=270, h=480, spp=8, frames='all', gpu=0, teil='film', blur=1)
-TOTAL = 206
-ANKUNFT = 180                   # ab hier steht die Kamera
+A = fk.args(out='out', w=270, h=480, spp=8, frames='all', gpu=0, teil='film', blur=1, cam='tel')
+TOTAL = 140
+ANKUNFT = 118                   # ab hier steht die Kamera
 sc = fk.reset(seed=11)
 R = random.Random(11)
 PITCH = math.radians(40)
@@ -66,7 +67,7 @@ def foto(name, tex, meter, tint=(1, 1, 1), gross=0.0, box=True, bump=.6):
 
 def altton(name, a, b_, moos):
     """alter Ziegel: Farbe je Ziegel gestreut, Moos in Weltflecken und an der Unterkante"""
-    m = fk.material(name, a, .85); nt, b = nodes(m); N, K = nt.nodes, nt.links
+    m = fk.material(name, a, .38); nt, b = nodes(m); N, K = nt.nodes, nt.links            # regennass
     oi = N.new('ShaderNodeObjectInfo'); ra = N.new('ShaderNodeValToRGB'); ra.color_ramp.elements[0].color, ra.color_ramp.elements[1].color = (*a, 1), (*b_, 1)
     K.new(oi.outputs['Random'], ra.inputs['Fac'])
     ge = N.new('ShaderNodeNewGeometry'); n1 = N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 1.3; n1.inputs['Detail'].default_value = 9; n1.inputs['Roughness'].default_value = .72
@@ -93,15 +94,17 @@ for i, x in enumerate([-.95, -.2, .55, 1.3]):
 END, ZIEL = Vector((2.95, -2.6, 1.35)), Vector((-.06, 1.08, .72))
 cam = bpy.data.objects.new('Kamera', bpy.data.cameras.new('Kamera')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.sensor_fit = 'HORIZONTAL'; cam.data.sensor_width = 36
-cam.data.lens = 35.5 * 1440 / 1300; cam.data.shift_x = -5 / 1300; cam.data.shift_y = 25 / 1300
+# Breite des Bildes in Website-Punkten und wo darin der Ausschnitt der Schichtbilder sitzt (Mitte, Anteil der Breite)
+BR, MX = (1300, .5) if A.cam == 'tel' else (2400, .29)
+cam.data.lens = 35.5 * 1440 / BR; cam.data.shift_x = -5 / BR + (.5 - MX); cam.data.shift_y = 25 / BR
 cam.data.clip_end = 3000
 
 def kamera(f):
     t = min(1, max(0, f / ANKUNFT)); s = t * t * t * (t * (6 * t - 15) + 10) * .55 + (1 - (1 - t) ** 3) * .45   # sofort Bewegung, weiche Landung
     d1 = END - ZIEL; a1, h1 = math.atan2(d1.y, d1.x), d1.z; r1 = math.hypot(d1.x, d1.y)
     a = math.radians(-112) * (1 - s) + a1 * s
-    r = math.exp(math.log(34) * (1 - s) + math.log(r1) * s)
-    h = 17 * (1 - s) ** 1.7 + h1 * (1 - (1 - s) ** 1.7) + 1.2 * math.sin(math.pi * s) * (1 - s)
+    r = math.exp(math.log(31) * (1 - s) + math.log(r1) * s)
+    h = 15 * (1 - s) ** 1.7 + h1 * (1 - (1 - s) ** 1.7) + 1.2 * math.sin(math.pi * s) * (1 - s)
     ziel = Vector((-2.2, 3.0, -.5)) * (1 - s) + ZIEL * s
     p = ziel + Vector((r * math.cos(a), r * math.sin(a), h))
     q = (ziel - p).to_track_quat('-Z', 'Y')
@@ -134,7 +137,7 @@ WURF = [(r.uniform(-.8, .8), r.uniform(.6, 1.6), r.uniform(.8, 1.35), Vector((r.
 def flug(i, f):
     """Lage eines Teils zum Bild f: ruckelt, hebt ab, wird vom Wind über den First getragen"""
     o, heim, f0, art, _ = HEIM[i]; vx, vy, vz, ax, w = WURF[i]
-    t = (f - f0) / 30
+    t = (f - f0) / 30 * 1.35
     if t <= -.25: return heim, True
     if t < 0:
         return Matrix.Translation((0, 0, .02 * (t / .25 + 1) ** 2)) @ heim, True
@@ -144,11 +147,12 @@ def flug(i, f):
         return Matrix.Translation(weg + heim.to_translation()) @ heim.to_3x3().to_4x4() @ Matrix.Rotation(.1 * math.sin(tb / .74 * math.pi), 4, 'Y'), True
     k = {'ziegel': 1, 'latte': .8}[art]
     # in Dachkoordinaten: z = von der Dachfläche weg, y = hangaufwärts
-    weg = Vector((vx * t * (.4 + 1.2 * t), vy * 2.6 * t * t * k, .02 + (1.0 * t + 3.4 * t * t) * vz * k))
+    weg = Vector((vx * t * (.4 + 1.2 * t) + 1.5 * t * t, vy * 2.6 * t * t * k, .02 + (1.0 * t + 3.4 * t * t) * vz * k))
     lage = Matrix.Translation(weg + heim.to_translation()) @ Matrix.Rotation(w * k * t * min(1, t * 2.2), 4, ax) @ heim.to_3x3().to_4x4()
     return lage, t < 2.6
 
 def pose(f):
+    if A.teil != 'leer': wind(f)
     def setze(g):
         cam.location, cam.rotation_quaternion = kamera(g)
         for i, (o, heim, f0, art, _) in enumerate(HEIM):
@@ -156,7 +160,7 @@ def pose(f):
                 m, da = flug(i, g); o.matrix_basis = m; o.hide_render = not da
             else: o.matrix_basis = heim; o.hide_render = False
     if not sc.render.use_motion_blur: setze(f); return
-    aktiv = [cam] + [h[0] for h in HEIM if f - 82 <= h[2] <= f + 10]
+    aktiv = [cam] + [h[0] for h in HEIM if f - 62 <= h[2] <= f + 10]
     for o in [cam] + [h[0] for h in HEIM]:
         if o.animation_data: o.animation_data_clear()
     for g in (f - .5, f + .5):

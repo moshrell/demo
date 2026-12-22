@@ -21,20 +21,14 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
   <header class="kopf">
     <a class="marke" href={base} aria-label={`${site.name}, Startseite`}><b>{site.kurz}</b><span>{site.zusatz}</span></a>
     <span class="status" data-status>{hours}</span>
-    <a class="kopf__tel mono" href={`tel:${site.phoneHref}`}>{site.phone}</a>
+    <a class="kopf__tel" href={`tel:${site.phoneHref}`} aria-label={`Anrufen: ${site.phone}`}><span class="kopf__ruf">Anrufen</span><span class="kopf__nr mono">{site.phone}</span></a>
   </header>
 
   <main id="inhalt">
     <div class="buehne" id="buehne">
-      <section class="held" aria-labelledby="h1">
-        <h1 id="h1">{site.hero.titel}</h1>
-        <p class="held__nutzen">{site.hero.nutzen}</p>
-        <div class="held__cta">
-          <a class="btn btn--amber" href="#service">{site.hero.cta}</a>
-          <a class="btn" href={`tel:${site.phoneHref}`}>{site.hero.anruf}</a>
-        </div>
-        <p class="held__fein">{site.markenhinweis}</p>
-      </section>
+      <div class="held held--titel">
+        <h1 id="h1">{site.hero.titel} <span>{site.hero.zusatz}</span></h1>
+      </div>
 
       <div class="szene" id="szene" data-config={JSON.stringify(config)}>
         <img class="szene__bild" src={`${base}img/szene/poster.webp`} width="1280" height="800" alt="Silberner Sportwagen im dunklen Schauraum, Ansicht schräg von vorn" fetchpriority="high" decoding="async" data-bild-a />
@@ -42,15 +36,19 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
         <canvas aria-hidden="true"></canvas>
         <div class="szene__lade" aria-hidden="true"><i data-lade></i></div>
         <div class="szene__text">
-          <p class="szene__hinweis">Tippen Sie auf einen Bereich: wir zeigen, wo wir arbeiten.</p>
           <p class="szene__schema">Schematische Darstellung<br /><span data-schema>Beispiel: 911 Turbo S (992)</span></p>
         </div>
+      </div>
+
+      <div class="held held--weiter">
+        <a class="btn btn--amber held__cta" href="#service">{site.hero.cta}</a>
+        <p class="held__nutzen">{site.hero.nutzen}</p>
+        <p class="held__eilig">Warnleuchte an? <a href="#termin" data-ziel>Diagnose anfragen</a></p>
       </div>
 
       <section class="blatt" id="service" aria-labelledby="h-service">
         <div class="blatt__kopf">
           <h2 id="h-service">Service am Fahrzeug</h2>
-          <p>Modell wählen, Bereich antippen, Leistungen ankreuzen. Die Summe läuft unten mit.</p>
         </div>
 
         <fieldset class="schritt">
@@ -63,8 +61,8 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
           <noscript><p class="held__fein">Ohne JavaScript sehen Sie die Preise für Boxster 986/987. Alle Modelle stehen in der Tabelle unten.</p></noscript>
         </fieldset>
 
+        <p class="schritt__titel" id="l-zonen"><b>2</b> · Bereich am Fahrzeug</p>
         <div class="zonen" role="group" aria-labelledby="l-zonen">
-          <p class="schritt__titel" id="l-zonen"><b>2</b> · Bereich am Fahrzeug</p>
           <div class="zonen__reihe">
             {preise.zonen.map((z) => (
               <a class="zchip" href={`#zone-${z.id}`} role="button" aria-pressed="false" data-zone={z.id}>{z.label}<i data-anzahl></i></a>
@@ -74,12 +72,12 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
 
         {preise.zonen.map((z) => (
           <section class="zone" id={`zone-${z.id}`} data-zone-block={z.id} aria-labelledby={`hz-${z.id}`}>
-            <h3 id={`hz-${z.id}`}>{z.label}<small>ab-Preise, {preise.mwst}</small></h3>
+            <h3 id={`hz-${z.id}`}>{z.label}</h3>
             <ul>
               {preise.leistungen.filter((l) => l.zone === z.id).map((l: any) => (
                 <li class="pos" data-id={l.id} data-zone={l.zone} data-teile={JSON.stringify(l.teile)} data-preise={JSON.stringify(l.preise)} data-nur={l.nur ? l.nur.join(',') : null} data-scan={l.scan ? '1' : null} data-befund={l.nachBefund ? '1' : null} data-baureihe={l.baureihe ?? null} hidden={l.nur && !l.nur.includes(std)}>
                   <label class="pos__kopf">
-                    <span class="pos__box"><input type="checkbox" name="leistung" value={l.id} form="termin" disabled={l.nur && !l.nur.includes(std)} /><span class="pos__nr">Pos. {l.pos}</span></span>
+                    <span class="pos__box"><input type="checkbox" name="leistung" value={l.id} form="termin" disabled={l.nur && !l.nur.includes(std)} /></span>
                     <span class="pos__name" data-name>{l.name}</span>
                     <span class="pos__preis" data-preis>{preisText(l, std)}{l.einheit && <small>{l.einheit}</small>}</span>
                     <span class="pos__kurz">{l.kurz}</span>
@@ -109,9 +107,9 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
           </details>
           <p>Alle Preise sind ab-Preise in Euro, {preise.mwst} Der genaue Preis steht nach der Fahrzeugannahme fest. Beispielpreise dieser Demo-Seite.</p>
         </div>
-        <div class="blatt__ende">
-          <p>Auswahl fertig? Ein Meister ruft Sie zurück.</p>
-          <a class="btn btn--amber" href="#termin" data-zum-termin>Termin anfragen</a>
+        <div class="blatt__ende" data-ohne-wahl>
+          <p>Nicht sicher, was es ist? Wir finden es heraus.</p>
+          <a class="btn" href="#termin" data-ziel>Diagnose anfragen</a>
         </div>
       </section>
     </div>
@@ -191,12 +189,7 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
           <h2 id="h-kontakt">Kontakt und Termin</h2>
           <p><a class="kontakt__tel" href={`tel:${site.phoneHref}`}>{site.phone}</a></p>
           <p class="status" data-status>{hours}</p>
-          <dl>
-            <div><dt>Adresse</dt><dd>{site.address.street}<br />{site.address.zip} {site.address.city}<br /><a href={site.mapUrl} target="_blank" rel="noopener">Auf der Karte öffnen</a></dd></div>
-            <div><dt>Öffnungszeiten</dt><dd>{hours}<br />{site.hoursNote}</dd></div>
-            <div><dt>E-Mail</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
-            <div><dt>Inhaber</dt><dd>{site.inhaber}, {site.titel}</dd></div>
-          </dl>
+          <p class="kontakt__wer">Sie sprechen direkt mit {site.inhaber}, {site.titel}. Oder Sie schreiben uns kurz, was ansteht: wir rufen {site.rueckruf} zurück.</p>
           {foto('haende.jpg') && <figure class="foto foto--breit"><img src={`${base}img/haende.jpg`} width="1200" height="900" loading="lazy" decoding="async" alt="Hände eines Mechanikers mit Drehmomentschlüssel an einem Radträger" /></figure>}
         </div>
         <Terminanfrage />

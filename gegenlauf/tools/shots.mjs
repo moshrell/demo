@@ -57,7 +57,14 @@ if (mode === 'sheet') {
     ...['motor', 'getriebe', 'bremsen', 'fahrwerk', 'abgas', 'elektrik'].map((z) => [z, {t: 1, zone: z}, 720, 70]),
     ...JSON.parse(fs.readFileSync('src/data/betrieb.json', 'utf8')).faelle.map((f) => ['fall-' + f.id, {t: 1, zone: f.zone, teile: f.teile}, 640, 70])];
   for (const [name, s, w, q] of list) {
-    const {buf} = await png(page, s);
+    let {buf} = await png(page, s);
+    // Kader, die eingepasst werden (contain), laufen an den Rändern weich aus: sonst sieht man die Bildkante im Schauraum
+    if (['poster', 'xray', 'bremsen', 'fahrwerk', 'elektrik'].includes(name)) {
+      const maske = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"><defs><linearGradient id="q"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".05" stop-color="#fff"/><stop offset=".95" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="h" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".05" stop-color="#fff"/><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="1280" height="800" fill="url(#h)"/></svg>`);
+      const quer = Buffer.from(maske.toString().replace('fill="url(#h)"', 'fill="url(#q)"'));
+      buf = await sharp(buf).composite([{input: maske, blend: 'dest-in'}]).png().toBuffer();
+      buf = await sharp(buf).composite([{input: quer, blend: 'dest-in'}]).png().toBuffer();
+    }
     let quality = q, out;
     do { out = await sharp(buf).resize(w).webp({quality, alphaQuality: 80, effort: 6}).toBuffer(); quality -= 6; } while (out.length > (name === 'poster' ? 90 : 70) * 1024 && quality > 30);
     fs.writeFileSync(`${dir}/${name}.webp`, out); console.log(name, (out.length / 1024).toFixed(1) + ' KB', 'q', quality + 6);

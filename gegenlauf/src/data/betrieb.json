@@ -41,10 +41,10 @@
   "rueckruf": "innerhalb eines Werktags",
   "markenhinweis": "Freie Werkstatt. Keine Porsche-Vertragswerkstatt, keine Verbindung zur Dr. Ing. h.c. F. Porsche AG.",
   "hero": {
-    "titel": "Freie Porsche-Werkstatt in Hannover. Erst der Preis, dann die Arbeit.",
+    "titel": "Freie Porsche-Werkstatt in Hannover.",
+    "zusatz": "Erst der Preis, dann die Arbeit.",
     "nutzen": "Wartung, Bremsen und Kupplung für 911, Boxster und Cayman. Sie sehen am Fahrzeug, wo wir arbeiten und was es kostet, bevor Sie anrufen.",
-    "cta": "Preis berechnen",
-    "anruf": "Anrufen"
+    "cta": "Preis berechnen"
   },
   "fakten": [
     {

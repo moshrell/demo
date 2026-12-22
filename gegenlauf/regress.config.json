@@ -10,6 +10,10 @@
     {
       "re": "^clipped:DIV\\.tabelle__rahmen ",
       "why": "таблица цен 7 колонок листается вбок внутри рамки, первая колонка закреплена, есть role=region и tabindex"
+    },
+    {
+      "re": "^clipped:H3\\. (Motor|Kupplung & Getriebe|Bremsen|Fahrwerk|Abgasanlage|Elektrik & Diagnose|Ganzes Fahrzeug)$",
+      "why": "заголовок зоны только для программ чтения: название уже видно на выбранном чипе над списком"
     }
   ]
 }

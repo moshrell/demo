@@ -82,7 +82,7 @@ function refresh() {
   const wahl = $('[data-wahl]')!;
   wahl.replaceChildren(...sel.map((li) => {
     const row = document.createElement('li'), p = priceOf(li);
-    const n = document.createElement('span'); n.textContent = `${$('.pos__nr', li)!.textContent} · ${$('[data-name]', li)!.textContent}`;
+    const n = document.createElement('span'); n.textContent = $('[data-name]', li)!.textContent;
     const pr = document.createElement('span'); pr.textContent = li.dataset.befund ? 'nach Befund' : p == null ? 'auf Anfrage' : 'ab ' + euro(p);
     const b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', `${$('[data-name]', li)!.textContent} entfernen`);
     b.addEventListener('click', () => { boxOf(li).checked = false; refresh(); focusScene(); });
@@ -91,10 +91,12 @@ function refresh() {
   $('[data-wahl-leer]')!.hidden = sel.length > 0;
   const zeile = $('[data-summe-zeile]')!; zeile.hidden = sel.length === 0;
   const fmt = (n: number) => (sum === 0 && offene ? 'nach Rückruf' : 'ab ' + euro(n) + (offene ? ' +' : ''));
-  // Leiste unten
-  const lSum = $('[data-leiste-summe]')!, lText = $('[data-leiste-text]')!;
-  if (sel.length) { lText.innerHTML = '<span class="leiste__lang">Termin </span>anfragen'; animateSum(sum, [lSum, $('[data-summe]')!], fmt); }
-  else { shownSum = 0; lSum.textContent = ''; lText.textContent = 'Diagnose-Termin'; }
+  // Leiste unten: erst sichtbar, wenn etwas gewählt ist
+  const lSum = $('[data-leiste-summe]')!;
+  document.documentElement.toggleAttribute('data-wahl-da', sel.length > 0);
+  $('[data-ohne-wahl]')!.hidden = sel.length > 0;
+  if (sel.length) { $('[data-leiste-zahl]')!.textContent = sel.length === 1 ? '1 Leistung' : `${sel.length} Leistungen`; animateSum(sum, [lSum, $('[data-summe]')!], fmt); }
+  else { shownSum = 0; lSum.textContent = ''; }
 }
 
 $$<HTMLInputElement>('input[name=modell_chip]').forEach((r) => r.addEventListener('change', () => { if (r.checked) setModell(r.value); }));
@@ -109,13 +111,22 @@ function setZone(z: string | null, scroll = false) {
   aktivZone = z; store.set('gl:zone', z);
   for (const c of zchips) c.setAttribute('aria-pressed', String(c.dataset.zone === z));
   for (const b of zoneBlocks) b.hidden = z !== null && b.dataset.zoneBlock !== z;
-  if (z) szene.dataset.gewaehlt = '1';
   const chip = zchips.find((c) => c.dataset.zone === z);
   // Лента чипов едет только по горизонтали: scrollIntoView сдвинул бы всю страницу вниз (так страница открывалась «посередине»).
   const row = chip?.parentElement;
   if (chip && row && row.scrollWidth > row.clientWidth) row.scrollTo({left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth'});
-  if (scroll) $('#service')!.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+  if (scroll && z) zurListe(z);
   focusScene();
+}
+// Neuer Bereich: die Liste beginnt immer bei der ersten Leistung, direkt unter der klebenden Leiste mit den Bereichen.
+// Nach oben ohne Fahrt (der Inhalt ist ohnehin neu), nach unten gleitend.
+const zonenLeiste = $('.zonen')!;
+function zurListe(z: string) {
+  const block = zoneBlocks.find((b) => b.dataset.zoneBlock === z)!;
+  const klebt = parseFloat(getComputedStyle(zonenLeiste).top) || 0;
+  const y = Math.round(block.getBoundingClientRect().top + scrollY - klebt - zonenLeiste.offsetHeight);
+  if (Math.abs(y - scrollY) < 2) return;
+  scrollTo({top: y, behavior: reduced || y < scrollY ? 'instant' : 'smooth'});
 }
 // Показанный узел из другой Baureihe (серии), чем машина в кадре: честная строка у сцены.
 const schema = $('[data-schema]')!, schemaText = schema.textContent!;
@@ -132,10 +143,10 @@ function focusScene(scanNow = false) {
   if (stage) { if (roentgen) stage.setFocus({zone: zone3d, teile, scan: scan || (z === 'ganz' && scanNow)}); }
   else kader(zone3d);
 }
-zchips.forEach((c) => c.addEventListener('click', (e) => { e.preventDefault(); letzte = null; const z = c.dataset.zone!; setZone(z); if (z === 'ganz') focusScene(true); }));
+zchips.forEach((c) => c.addEventListener('click', (e) => { e.preventDefault(); letzte = null; const z = c.dataset.zone!; setZone(z, true); if (z === 'ganz') focusScene(true); }));
 for (const li of posList) boxOf(li).addEventListener('change', () => {
   const on = boxOf(li).checked;
-  letzte = on ? li : null; szene.dataset.gewaehlt = '1';
+  letzte = on ? li : null;
   if (on && aktivZone !== li.dataset.zone) setZone(li.dataset.zone!); else focusScene(on);
   if (on && li.dataset.scan) focusScene(true);
   refresh();
@@ -150,7 +161,7 @@ $$<HTMLAnchorElement>('[data-zeige-zone]').forEach((a) => a.addEventListener('cl
 }));
 
 // ───────── Скролл → прогресс «рентгена» (родной скролл, без перехвата) ─────────
-const blatt = $('#service')!, buehne = $('#buehne')!;
+const blatt = $('#service')!, buehne = $('#buehne')!, kontakt = $('#kontakt')!;
 let roentgen = false, ticking = false;
 function progress() {
   const vh = innerHeight, sr = szene.getBoundingClientRect(), br = blatt.getBoundingClientRect(), wr = buehne.getBoundingClientRect();
@@ -165,6 +176,7 @@ function onScroll() {
   ticking = false;
   const t = progress();
   document.documentElement.toggleAttribute('data-nach-buehne', buehne.getBoundingClientRect().bottom < innerHeight * 0.55);
+  document.documentElement.toggleAttribute('data-beim-formular', kontakt.getBoundingClientRect().top < innerHeight * 0.7); // dort hat das Formular seinen eigenen Knopf
   stage?.setScroll(t);
   const r = t > 0.6;
   if (r !== roentgen) { roentgen = r; szene.dataset.roentgen = r ? '1' : '0'; if (!stage) kader(aktivZone && aktivZone !== 'ganz' ? aktivZone : null); else if (r) focusScene(); else stage.setFocus({}); }
@@ -227,14 +239,14 @@ const start = () => ('requestIdleCallback' in window ? (window as any).requestId
 if (new URLSearchParams(location.search).has('ohne3d')) { fallback = true; szene.dataset.live = '0'; (window as any).__szeneFertig = true; }
 else if (document.readyState === 'complete') start(); else addEventListener('load', start, {once: true});
 
-// ───────── Diagnose-Termin (schneller Weg) und Leiste ─────────
-$('[data-ziel]')!.addEventListener('click', (e) => {
+// ───────── Diagnose (schneller Weg) und Leiste ─────────
+// Kein Textfeld fokussieren: das öffnet die Tastatur und hält in Chrome (Android) die Adressleiste fest.
+$$('[data-ziel]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
   if (!gewaehlt().length) { const d = posList.find((li) => li.dataset.id === 'fehlerdiagnose'); if (d && !d.hidden) { boxOf(d).checked = true; refresh(); } }
   $('#termin')!.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
-  const ziel = gewaehlt().some((li) => li.dataset.id === 'fehlerdiagnose') && gewaehlt().length === 1 ? $('#f-problem')! : $('#f-jahr')!;
-  setTimeout(() => ziel.focus({preventScroll: true}), reduced ? 0 : 450);
-});
+  $('.ta__titel')!.focus({preventScroll: true});
+}));
 
 // ───────── Wunschwoche: nächste vier Wochen ─────────
 (() => {
@@ -299,7 +311,7 @@ form.addEventListener('submit', (e) => {
 $('[data-neu]')!.addEventListener('click', () => {
   form.reset(); posList.forEach((li) => (boxOf(li).checked = false)); letzte = null;
   fertig.hidden = true; form.hidden = false; setModell(modell); focusScene();
-  $('#f-jahr')!.focus();
+  $('.ta__titel')!.focus();
 });
 
 // ───────── Start: gespeicherte Auswahl wiederherstellen ─────────
@@ -310,5 +322,4 @@ const fotoIn = $<HTMLInputElement>('#f-foto'), fotoName = $('[data-foto-name]');
 const fotoText = () => { if (fotoName) fotoName.textContent = fotoIn?.files?.[0]?.name || 'Keine Datei gewählt'; };
 fotoIn?.addEventListener('change', fotoText); form.addEventListener('reset', () => setTimeout(fotoText, 0));
 setZone(store.get<string | null>('gl:zone', null) ?? 'motor');
-szene.dataset.gewaehlt = gemerkt.length ? '1' : '0';
 onScroll();

@@ -311,7 +311,7 @@
    "id": "belaege-vorn",
    "zone": "bremsen",
    "name": "Bremsbeläge vorn",
-   "kurz": "je Achse, mit Verschleißanzeigern",
+   "kurz": "mit Verschleißanzeigern",
    "teile": [
     "bremse_vorn"
    ],
@@ -336,7 +336,7 @@
    "id": "belaege-hinten",
    "zone": "bremsen",
    "name": "Bremsbeläge hinten",
-   "kurz": "je Achse, mit Verschleißanzeigern",
+   "kurz": "mit Verschleißanzeigern",
    "teile": [
     "bremse_hinten"
    ],
@@ -361,7 +361,7 @@
    "id": "scheiben-vorn",
    "zone": "bremsen",
    "name": "Bremsscheiben und Beläge vorn",
-   "kurz": "je Achse, Scheiben und Beläge",
+   "kurz": "Scheiben und Beläge im Satz",
    "teile": [
     "bremse_vorn"
    ],
@@ -386,7 +386,7 @@
    "id": "scheiben-hinten",
    "zone": "bremsen",
    "name": "Bremsscheiben und Beläge hinten",
-   "kurz": "je Achse, Scheiben und Beläge",
+   "kurz": "Scheiben und Beläge im Satz",
    "teile": [
     "bremse_hinten"
    ],

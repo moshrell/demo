@@ -22,13 +22,21 @@ async function run(name, {W, H, reduced = false, query = ''}) {
   ok(await page.evaluate(() => document.querySelector('.pos[data-id=ims-lager]').hidden), '987: IMS-Lager скрыт');
   await tick('kleine-wartung'); await page.waitForTimeout(1800); ok((await sum()) === 'ab 590 €', 'Kleine Wartung → ' + await sum());
   await tick('zuendkerzen'); await page.waitForTimeout(1800); ok((await sum()) === 'ab 830 €', '+ Zündkerzen → ' + await sum());
-  await page.evaluate(() => document.querySelector('.zchip[data-zone=bremsen]').click()); await tick("bremsfluessigkeit"); await page.waitForTimeout(1800);
+  // долистал вниз, выбрал следующую зону: список начинается с первой услуги сразу под лентой зон
+  await page.evaluate(() => scrollBy({top: 500, behavior: 'instant'})); await page.waitForTimeout(200);
+  await page.evaluate(() => document.querySelector('.zchip[data-zone=bremsen]').click()); await page.waitForTimeout(700);
+  const lage = await page.evaluate(() => { const erste = [...document.querySelectorAll('#zone-bremsen .pos')].find((e) => !e.hidden).getBoundingClientRect().top, unten = document.querySelector('.zonen').getBoundingClientRect().bottom; return Math.round(erste - unten); });
+  ok(Math.abs(lage) <= 2, `новая зона начинается с первой услуги (зазор ${lage}px)`);
+  await tick("bremsfluessigkeit"); await page.waitForTimeout(1800);
   ok((await sum()) === 'ab 950 €', '+ Bremsflüssigkeit → ' + await sum());
   await page.evaluate(() => document.querySelector('input[name=modell_chip][value="996"]').click()); await page.waitForTimeout(3500);
   ok((await sum()) === 'ab 1.040 €', 'модель 996 → ' + await sum());
   await page.reload(); await page.waitForFunction('window.__szeneFertig === true', null, {timeout: 180000}); await page.waitForTimeout(600);
   ok((await sum()) === 'ab 1.040 €', 'после перезагрузки выбор сохранён → ' + await sum());
   await page.evaluate(() => document.querySelector('[data-ziel]').click()); await page.waitForTimeout(900);
+  ok(await page.evaluate(() => !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)), 'переход к форме не открывает клавиатуру');
+  const weg = await page.waitForFunction(() => getComputedStyle(document.querySelector('.leiste')).visibility === 'hidden', null, {timeout: 6000}).then(() => true, () => false);
+  ok(weg, 'у формы нижней кнопки нет');
   ok(await page.evaluate(() => document.querySelectorAll('[data-wahl] li').length === 3 && document.querySelector('#f-modell').value === '996'), 'форма: модель и 3 услуги подставлены');
   await page.evaluate(() => document.querySelector('.ta__senden').click());
   ok(await page.evaluate(() => !document.querySelector('#e-name').hidden && !document.querySelector('#e-privacy').hidden && document.activeElement.id === 'f-name'), 'пустая отправка: ошибки у имени и согласия, фокус на имени');
@@ -36,7 +44,7 @@ async function run(name, {W, H, reduced = false, query = ''}) {
   await page.evaluate(() => { document.querySelector('input[name=privacy]').click(); document.querySelector('.ta__senden').click(); });
   ok(await page.evaluate(() => !document.querySelector('[data-fertig]').hidden && /1\.040/.test(document.querySelector('[data-fertig]').textContent) && /Werktag/.test(document.querySelector('[data-fertig] h3').textContent)), 'подтверждение: список, сумма, срок звонка');
   for (const sel of ['#warum', '#werkstatt', '#kontakt']) { await page.evaluate((s) => document.querySelector(s).scrollIntoView({behavior: 'instant'}), sel); await page.waitForTimeout(150); }
-  const m = await page.evaluate(() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, small: [...document.querySelectorAll('a.btn, button, .zchip, .chip span, summary, .pos__kopf')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height < 43.5; }).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().height))}));
+  const m = await page.evaluate(() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, small: [...document.querySelectorAll('a.btn, .kopf__tel, button, .zchip, .chip span, summary, .pos__kopf')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height < 43.5; }).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().height))}));
   ok(m.sw <= m.cw, `нет горизонтальной прокрутки (${m.sw}/${m.cw})`);
   ok(m.small.length === 0, 'зоны нажатия ≥ 44 px' + (m.small.length ? ' — малы: ' + [...new Set(m.small)].join(', ') : ''));
   ok(errs.length === 0, 'консоль без ошибок' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

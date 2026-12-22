@@ -77,7 +77,7 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
           </svg>
         </div>
         <dl class="heft__zeilen">
-          <div><dt>Werkstatt</dt><dd>{site.name}<br />{site.address.street}, {site.address.zip} {site.address.city}</dd></div>
+          <div><dt>Werkstatt</dt><dd>{site.name}<br />{site.address.street}, {site.address.zip} {site.address.city}<br /><a href={site.mapUrl} target="_blank" rel="noopener">Auf der Karte öffnen</a></dd></div>
           <div><dt>Telefon</dt><dd><a href={`tel:${site.phoneHref}`}>{site.phone}</a></dd></div>
           <div><dt>Annahme</dt><dd>{site.hours.map((h) => `${h.label} ${h.open}–${h.close} Uhr`).join(', ')}<br />{site.hoursNote}</dd></div>
           <div><dt>E-Mail</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
@@ -92,9 +92,8 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
       {!index && <p>Demo-Seite: Betrieb, Personen, Adresse und Preise sind erfunden. <a href="https://kravets-webdesign.de/kontakt/">Eine solche Website für Ihre Werkstatt? Jetzt anfragen</a></p>}
     </footer>
     {leiste && (
-      <div class="leiste" role="region" aria-label="Schnellkontakt">
-        <a class="btn leiste__tel" href={`tel:${site.phoneHref}`}>Anrufen</a>
-        <a class="btn btn--amber leiste__ziel" href={`${base}#termin`} data-ziel><span class="leiste__summe" data-leiste-summe></span><span class="leiste__text" data-leiste-text>Diagnose-Termin</span></a>
+      <div class="leiste" role="region" aria-label="Ihre Auswahl" data-leiste>
+        <a class="btn btn--amber leiste__ziel" href={`${base}#termin`} data-ziel><span class="leiste__wahl"><small data-leiste-zahl></small><span class="leiste__summe" data-leiste-summe></span></span><span class="leiste__text">Termin anfragen</span></a>
       </div>
     )}
   </body>

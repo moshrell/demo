@@ -10,8 +10,8 @@
     "publish": "npm run build && node scripts/publish.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
-    "@fontsource-variable/newsreader": "^5.2.0",
+    "@fontsource-variable/albert-sans": "^5.3.1",
+    "@fontsource/caprasimo": "^5.3.1",
     "astro": "^7.3.5"
   }
 }

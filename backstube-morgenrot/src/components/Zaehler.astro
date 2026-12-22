@@ -1,0 +1,10 @@
+---
+// Mengenwähler im Film: steuert das gleichnamige Feld im Formular (tag.js)
+interface Props { id: string; name: string }
+const { id, name } = Astro.props;
+---
+<div class="qty qty--film" data-for={id} role="group" aria-label={`${name} in die Tüte`}>
+  <button type="button" data-d="-1" aria-label={`${name}: eins weniger`}>−</button>
+  <output aria-live="polite">0</output>
+  <button type="button" data-d="1" aria-label={`${name}: eins in die Tüte`}>+</button>
+</div>

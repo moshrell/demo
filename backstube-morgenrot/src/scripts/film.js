@@ -1,32 +1,25 @@
 // Der Tag als echter Film: je Uhrzeit eine kurze Szene, beim Scrollen harte Schnitte, nie Überblendung.
-// v = Telefon und Hochformat (3:4), h = Querformat (16:9). Das Standbild jeder Szene ist ihr erstes Bild,
-// deshalb ist der Schnitt sofort da, auch wenn das Video noch lädt.
-const stage = document.querySelector('.stage');
+// Das Standbild jeder Szene ist ihr erstes Bild, deshalb ist der Schnitt sofort da, auch wenn das Video noch lädt.
+const film = document.querySelector('.film');
 const vids = [...document.querySelectorAll('[data-scene]')];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m) % 60).padStart(2, '0')}`;
 
-if (stage && vids.length) {
-  const base = stage.dataset.base;
-  const slots = [...document.querySelectorAll('.slot')];
+if (film && vids.length) {
+  const base = film.dataset.base;
+  const stunden = [...document.querySelectorAll('.stunde[data-min]')];
+  const min = stunden.map((s) => Number(s.dataset.min));
+  const uhr = document.querySelector('[data-uhr]');
+  const zeiten = [...document.querySelectorAll('.kopf__zeiten a')];
   const btn = document.querySelector('[data-film-pause]');
   const net = navigator.connection;
   const save = !!net && (net.saveData || /2g/.test(net.effectiveType || ''));
-  let key = '', cur = -1, want = 0, lastCut = -1000, timer = 0, on = true, held = calm || save, tops = [];
+  let cur = -1, want = 0, lastCut = -1000, timer = 0, on = true, held = calm || save, tops = [], line = 0, raf = 0;
 
-  function format() {
-    const r = stage.querySelector('.film').getBoundingClientRect();
-    const k = r.width / r.height < 1.15 ? 'v' : 'h';
-    if (k === key) return;
-    key = k;
-    vids.forEach((v) => {
-      v.poster = `${base}${v.dataset.scene}-${k}.webp`;
-      if (v.hasAttribute('src')) { v.removeAttribute('src'); v.load(); }
-    });
-    if (cur >= 0) play(cur);
-  }
+  vids.forEach((v) => { v.poster = `${base}${v.dataset.scene}.webp`; });
   function load(v) {
     if (!v || v.hasAttribute('src')) return;
-    v.src = `${base}${v.dataset.scene}-${key}.mp4`;
+    v.src = `${base}${v.dataset.scene}.mp4`;
     v.preload = 'auto';
     v.load();
   }
@@ -54,18 +47,32 @@ if (stage && vids.length) {
     if (rest <= 0) cut(i);
     else if (!timer) timer = setTimeout(() => { timer = 0; cut(want); }, rest);
   }
+  // Leselinie: unter dem Bild (Telefon) oder in der Bildschirmmitte (Bild links). Dort wechselt die Szene.
   function measure() {
-    tops = slots.map((s) => s.getBoundingClientRect().top + scrollY);
-    format(); scroll();
+    const f = film.getBoundingClientRect(), vh = innerHeight;
+    const below = f.width > innerWidth * 0.9;
+    const top = parseFloat(getComputedStyle(film).top) || 0;
+    line = below ? top + f.height + (vh - top - f.height) * 0.4 : vh * 0.5;
+    tops = stunden.map((s) => s.getBoundingClientRect().top + scrollY);
+    tops.push(document.querySelector('.tag').getBoundingClientRect().bottom + scrollY);
+    scroll();
   }
   function scroll() {
-    const vh = stage.offsetHeight, y = scrollY + vh / 2;
-    let i = tops.filter((t) => y >= t).length;            // 0 = Auftakt
-    if (cur >= 0 && Math.abs(i - cur) === 1) {            // an der Grenze nicht hin und her springen
-      const edge = tops[Math.max(i, cur) - 1];
-      if (Math.abs(y - edge) < vh * 0.03) i = cur;
-    }
+    raf = 0;
+    const y = scrollY + line, n = stunden.length;
+    let i = tops.slice(0, n).filter((t) => y >= t).length;   // 0 = Auftakt
+    if (cur >= 0 && Math.abs(i - cur) === 1 && Math.abs(y - tops[Math.max(i, cur) - 1]) < 14) i = cur; // an der Grenze nicht flackern
     request(i);
+    // Die Uhr steht, solange man liest, und läuft dann bis zur nächsten Szene vor
+    let m = min[0];
+    if (i > 0) {
+      const u = Math.max(0, Math.min(1, (y - tops[i - 1]) / (tops[i] - tops[i - 1])));
+      m = min[i - 1] + ((min[i] ?? min[i - 1]) - min[i - 1]) * Math.max(0, (u - 0.55) / 0.45);
+      if (i < n) m = Math.min(m, min[i] - 1);
+    }
+    const t = fmt(m);
+    if (uhr.textContent !== t) uhr.textContent = t;
+    zeiten.forEach((a, k) => (k === i - 1 && y < tops[n] ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   }
   // Nächste Szene laden, sobald die laufende sicher spielt
   vids.forEach((v, i) => v.addEventListener('canplaythrough', () => {
@@ -80,10 +87,40 @@ if (stage && vids.length) {
   // Stromsparmodus am iPhone verbietet den Selbststart: bei der ersten Berührung nachholen
   addEventListener('touchend', () => { if (!held && vids[cur]?.paused) play(cur); }, { passive: true });
 
-  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) play(cur); else vids[cur]?.pause(); }).observe(stage);
-  new ResizeObserver(measure).observe(stage.querySelector('.film'));
-  new ResizeObserver(measure).observe(document.querySelector('.track'));
-  addEventListener('scroll', scroll, { passive: true });
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) play(cur); else vids[cur]?.pause(); }).observe(film);
+  new ResizeObserver(measure).observe(document.querySelector('.tag'));
+  addEventListener('resize', measure);
+  addEventListener('scroll', () => { raf ||= requestAnimationFrame(scroll); }, { passive: true });
   label(); measure();
-  window.__film = () => ({ key, scene: vids[cur]?.dataset.scene, t: vids[cur]?.currentTime, paused: vids[cur]?.paused, held, loaded: vids.filter((v) => v.readyState > 2).length });
+  window.__film = () => ({ scene: vids[cur]?.dataset.scene, t: vids[cur]?.currentTime, paused: vids[cur]?.paused, held, uhr: uhr.textContent });
+}
+
+/* Zähler im Film: dieselbe Tüte wie im Formular */
+const form = document.querySelector('#tuete-form');
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.qty--film [data-d]');
+  if (!b || !form) return;
+  const input = form.elements[b.closest('.qty--film').dataset.for];
+  input.value = String(Math.max(0, Math.min(20, (parseInt(input.value, 10) || 0) + Number(b.dataset.d))));
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+});
+document.addEventListener('tuete', ({ detail }) => {
+  document.querySelector('[data-kopf-summe]').textContent = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(detail.cents / 100);
+  document.querySelectorAll('.qty--film').forEach((q) => {
+    const n = detail.items[q.dataset.for] || 0;
+    q.querySelector('output').textContent = n;
+    q.classList.toggle('ist-leer', n === 0);
+    q.closest('li').classList.toggle('is-picked', n > 0);
+  });
+});
+
+/* Öffnungsstatus nach Berliner Zeit */
+const status = document.querySelector('[data-status]');
+if (status) {
+  const hours = JSON.parse(status.dataset.hours);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Berlin', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), now = Number(p.hour) * 60 + Number(p.minute);
+  const heute = hours.find((h) => h.days.includes(day)), morgen = hours.find((h) => h.days.includes((day + 1) % 7));
+  status.textContent = now >= heute.open && now < heute.close ? `Jetzt geöffnet, bis ${fmt(heute.close)} Uhr`
+    : now < heute.open ? `Noch zu, wir öffnen um ${fmt(heute.open)} Uhr` : `Für heute zu, morgen ab ${fmt(morgen.open)} Uhr`;
 }

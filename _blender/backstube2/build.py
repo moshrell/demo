@@ -294,9 +294,9 @@ for j in range(gy):
         v.append((x + .006 * math.sin(y * 31), y + .005 * math.sin(x * 23), .004 + .010 * max(0, math.sin(x * 34 + 1.2)) ** 3 + .003 * math.sin(y * 40 + x * 9)))
 for j in range(gy - 1):
     for i in range(gx - 1): a = j * gx + i; f.append((a, a + 1, a + gx + 1, a + gx))
-TUCH = mesh('tuch', v, f, linen, True); TUCH.location = (0.06, -0.06, 0.0); TUCH.rotation_euler.z = 0.12; on(TUCH, 0, H(6, 26))
+TUCH = mesh('tuch', v, f, linen, True); TUCH.location = (0.06, -0.06, 0.0); TUCH.rotation_euler.z = 0.12; on(TUCH, 0, H(7, 4))
 for k, (i, x, y, r) in enumerate(((7, -0.10, -0.05, 1.5), (7, 0.055, -0.02, 1.6), (7, 0.21, 0.0, 1.45))):
-    on(brot(i, (x, y, 0.012), 1.18, r, back=0.0), 0, H(6, 4) + k * 6)
+    on(brot(i, (x, y, 0.012), 1.18, r, back=0.0), 0, H(6, 44) + k * 6)
 # 3) Holzkiste mit Brötchen (links), leert sich über den Tag
 KX, KY = -0.355, 0.43
 

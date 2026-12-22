@@ -34,6 +34,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: 8 # из 20 бесплатных: два рендера сразу оставляют место публикации сайтов и проверкам
       matrix: { teil: '${{ fromJSON(needs.plan.outputs.teile) }}' }
     steps:
       - uses: actions/checkout@v4

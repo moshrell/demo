@@ -2,6 +2,7 @@
 # Проверка демо одной командой: сборка + polish + weg (путь посетителя: прокрутка и нажатия) + аудит regress + pagecheck на телефоне.
 #   bash _tools/check.sh firstlinie [другая-папка ...]
 #   bash _tools/check.sh --changed [база]   — только папки, изменённые относительно базы (по умолчанию origin/main)
+#   bash _tools/check.sh --list [база]      — только назвать эти папки, ничего не проверяя (для GitHub Actions)
 # Выход 0 = всё чисто, 1 = есть находки (список в конце). Отчёты: /tmp/check-<папка>/.
 # Скрипты всегда свежие из _template/tools (копия в <папка>/.check-tools, не коммитится).
 # Осознанные исключения: regress.config.json в папке проекта: "ignore" (regress) "polishIgnore" (polish) и "pageIgnore" (pagecheck), "wegIgnore" (weg), у каждого "why".
@@ -11,10 +12,11 @@ set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-if [ "${1:-}" = "--changed" ]; then
-  BASE="${2:-origin/main}"
+if [ "${1:-}" = "--changed" ] || [ "${1:-}" = "--list" ]; then
+  MODE="$1"; BASE="${2:-origin/main}"
   set -- $( { git diff --name-only "$BASE" -- . 2>/dev/null; git diff --name-only HEAD; git ls-files --others --exclude-standard; } \
     | cut -d/ -f1 | sort -u | while read -r d; do [ -f "$d/astro.config.mjs" ] && echo "$d"; done )
+  [ "$MODE" = "--list" ] && { [ $# -eq 0 ] || printf '%s\n' "$@"; exit 0; }
   [ $# -eq 0 ] && { echo "Изменённых демо нет."; exit 0; }
 fi
 [ $# -eq 0 ] && { echo "Укажи папку демо или --changed"; exit 2; }

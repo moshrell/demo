@@ -1,8 +1,11 @@
 name: Checks
 
-# Проверяет только демо, изменённые в пуше: сборка, polish, аудит regress, pagecheck 390.
-# Публикацию (pages.yml) не блокирует: красный крестик на коммите = есть находки,
-# подробности в логе шага и в артефакте check-reports.
+# Проверяет демо, изменённые в пуше: сборка, polish, weg, аудит regress, pagecheck на телефоне.
+# У каждой папки своя проверка на своём сервере. Push в другие папки её не трогает; push в ту же папку
+# отменяет старую и начинает заново на свежей версии. Раньше очередь была одна на всех: чужой push отменял
+# проверку, а новая смотрела только свои папки, и демо оставалось непроверенным (22.12.2026).
+# Публикацию (pages.yml) не блокирует: красный крестик = есть находки, подробности в логе папки
+# и в артефакте check-<папка>.
 on:
   push:
     branches: [main]
@@ -16,41 +19,66 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  check:
+  list:
+    name: Что изменилось
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 5
+    outputs:
+      projects: ${{ steps.l.outputs.projects }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 50
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Проверка изменённых демо
+      - id: l
         env:
           BEFORE: ${{ github.event.before }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PROJECTS: ${{ github.event.inputs.projects }}
         run: |
           if [ -n "$PROJECTS" ]; then
-            bash _tools/check.sh $PROJECTS
+            list="$(printf '%s\n' $PROJECTS | sed 's|/$||' | sort -u)"
+            for p in $list; do [ -f "$p/astro.config.mjs" ] || { echo "::error::$p: такой папки с демо нет"; exit 1; }; done
           else
             base="${PR_BASE:-$BEFORE}"
             if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then base=HEAD~1; fi
-            bash _tools/check.sh --changed "$base"
+            list="$(bash _tools/check.sh --list "$base")"
           fi
+          echo "Папки: ${list:-нет}"
+          echo "projects=$(printf '%s' "$list" | jq -Rsc 'split("\n") | map(select(. != ""))')" >> "$GITHUB_OUTPUT"
 
-      - name: Отчёты
+  check:
+    name: ${{ matrix.project }}
+    needs: list
+    if: needs.list.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.list.outputs.projects) }}
+    concurrency:
+      group: check-${{ github.event.pull_request.number || 'main' }}-${{ matrix.project }}
+      cancel-in-progress: true
+    steps:
+      # всегда вершина ветки: если проверка ждала очереди, смотрим уже свежую версию, а не устаревшую
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name != 'pull_request' && github.ref_name || '' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Проверка
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: bash _tools/check.sh "$PROJECT"
+
+      - name: Отчёт
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: check-reports
+          name: check-${{ matrix.project }}
           path: /tmp/check-*/
           if-no-files-found: ignore
           retention-days: 14

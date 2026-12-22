@@ -47,7 +47,10 @@ const browser = await chromium.launch({executablePath: process.env.CHROME || '/u
 const ctx = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 1, hasTouch: true, isMobile: true});
 const found = [];
 const add = (page, kind, what) => { if (!PIGN.some((re) => re.test(`${page} ${kind}: ${what}`))) found.push({page, kind, what}); };
-let cssDone = false;
+// Стили смотрим на каждой странице: Astro подключает к ней только её CSS. Одно и то же правило
+// с общей таблицы стилей попадает в отчёт один раз, с первой страницей, где встретилось.
+const CSS_KINDS = new Set(['автозаполнение', 'hover', 'transition', '100vh', 'анимация', 'тап']);
+const cssSeen = new Set();
 
 // UI-проверки страницы (выполняются в браузере). dark = прогон в тёмной теме: там же контраст текста,
 // потому что regress меряет контраст только в светлой.
@@ -132,7 +135,7 @@ for (const p of pages) {
   await page.goto(`http://127.0.0.1:${port}${p}`, {waitUntil: 'load'}).catch(() => {});
   await page.waitForTimeout(800);
 
-  const r = await page.evaluate((checkCss) => {
+  const r = await page.evaluate(() => {
     const out = [];
     // 1. Длинные тире в тексте: на телефоне плохо переносятся (правило Степана, 20.11.2026).
     const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -144,8 +147,7 @@ for (const p of pages) {
     // 2. Подсветка нажатия (серая/синяя вспышка при тапе)
     const tapEl = document.querySelector('a[href],button') || document.documentElement;
     const th = getComputedStyle(tapEl).webkitTapHighlightColor || '';
-    if (checkCss && document.querySelector('a,button') && !/rgba\(0, 0, 0, 0\)|transparent/.test(th)) out.push(['тап', 'у ссылок и кнопок нет -webkit-tap-highlight-color: transparent (серая вспышка при тапе)']);
-    if (!checkCss) return out;
+    if (document.querySelector('a,button') && !/rgba\(0, 0, 0, 0\)|transparent/.test(th)) out.push(['тап', 'у ссылок и кнопок нет -webkit-tap-highlight-color: transparent (серая вспышка при тапе)']);
     // 3. CSS: автозаполнение, залипающий hover, transition: all, 100vh, анимация свойств вёрстки
     const layoutProps = /(^|;|\s)(width|height|top|left|right|bottom|margin[a-z-]*|padding[a-z-]*)\s*:/;
     const walk = (rules, inHover) => {
@@ -157,7 +159,7 @@ for (const p of pages) {
           continue;
         }
         const sel = rule.selectorText || ''; const st = rule.style; if (!st) continue;
-        if (/autofill/.test(sel) && /background|box-shadow|color|border/.test(st.cssText) && !/transparent|inherit|#0000\b|#00000000|rgba\(0, 0, 0, 0\)/.test(st.cssText) && !(/inset/.test(st.cssText) && /text-fill-color/.test(st.cssText))) /* Neutralisieren (inset-Schatten in Feldfarbe + text-fill-color) ist erlaubt */ out.push(['автозаполнение', `${sel.slice(0, 60)} красит поле (правило: не подсвечиваем)`]);
+        if (/autofill/.test(sel) && /background|box-shadow|border/.test(st.cssText) && !/transparent|inherit|#0000\b|#00000000|rgba\(0, 0, 0, 0\)/.test(st.cssText) && !(/inset/.test(st.cssText) && /text-fill-color/.test(st.cssText))) /* Neutralisieren (inset-Schatten in Feldfarbe + text-fill-color) ist erlaubt */ out.push(['автозаполнение', `${sel.slice(0, 60)} красит поле (правило: не подсвечиваем)`]);
         if (/:hover/.test(sel) && !/autofill/.test(sel) && !inHover && /transform|scale|translate|box-shadow|background/.test(st.cssText)) out.push(['hover', `${sel.slice(0, 60)} без @media (hover: hover): на телефоне залипает после тапа`]);
         if (/(^|\s)all(\s|,|$)/.test(st.transitionProperty || '') && (st.transition || st.transitionProperty)) out.push(['transition', `${sel.slice(0, 60)}: transition all`]);
         if (/100vh/.test(st.cssText) && !/svh|dvh/.test(st.cssText)) out.push(['100vh', `${sel.slice(0, 60)}: 100vh без svh/dvh (на телефоне режется под адресной строкой)`]);
@@ -165,10 +167,9 @@ for (const p of pages) {
     };
     for (const sh of document.styleSheets) { try { walk(sh.cssRules, false); } catch (e) { console.error('[polish] css', e.message); } }
     return out;
-  }, !cssDone);
-  cssDone = true; // таблицы стилей общие: проверяем один раз, кроме того, что зависит от страницы
+  });
   const seen = new Set();
-  for (const [k, w] of r) { const key = k + w; if (!seen.has(key)) { seen.add(key); add(p, k, w); } }
+  for (const [k, w] of r) { const key = k + w; const s = CSS_KINDS.has(k) ? cssSeen : seen; if (!s.has(key)) { s.add(key); add(p, k, w); } }
 
   // 3b. UI: линии и рамки, ритм секций, надписи кнопок в 2 строки (скилл site-polish, references/layout.md)
   for (const [k, w] of await page.evaluate(UI, false)) add(p, k, w);

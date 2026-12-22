@@ -38,8 +38,11 @@ if (canvas && stage) {
     for (let i = next(); i >= 0 && g === gen; i = next()) {
       busy.add(i);
       const im = new Image();
-      im.src = `${base}${key}/${String(i).padStart(3, '0')}.webp`;
-      try { await im.decode(); } catch (e) { console.error('[film] Bild', i, e); continue; }
+      try {
+        // __filmSrc: Vorschau-Artefakt liefert die Bilder in Paketen statt einzeln
+        im.src = window.__filmSrc ? await window.__filmSrc(key, i) : `${base}${key}/${String(i).padStart(3, '0')}.webp`;
+        await im.decode();
+      } catch (e) { console.error('[film] Bild', i, e); continue; }
       if (g !== gen) return;
       img[i] = im; busy.delete(i); kick();
     }

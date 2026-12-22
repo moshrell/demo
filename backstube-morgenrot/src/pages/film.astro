@@ -224,6 +224,8 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
     .film canvas, .film__poster { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .film__poster { object-fit: cover; }
     .stage { background: var(--color-oven); }
+    .order__row > div:first-child { min-width: 0; }
+    .order__name { hyphens: auto; overflow-wrap: anywhere; }
     .day { --scrim: oklch(13% 0.03 45 / 0.9); }
     @media (max-width: 47.99rem) {
       /* erster Bildschirm: die Brote im Ofen bleiben frei, der Text steht darunter */

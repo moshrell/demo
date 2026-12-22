@@ -1,0 +1,34 @@
+# Film «Abriss» für firstlinie (siehe _blender/dachfilm/README.md) auf GitHub-Servern.
+# gh api -X POST repos/moshrell/demo/actions/workflows/render-dachfilm.yml/dispatches -f ref=main
+name: Rendern dachfilm
+on:
+  workflow_dispatch:
+    inputs:
+      args: { description: 'Größe und Samples', default: 'w=900 h=1600 spp=32' }
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: { teil: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: _blender/dachfilm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0
+      - run: pip install -q bpy==5.3.1
+      - working-directory: _blender/dachfilm
+        env: { TEIL: '${{ matrix.teil }}', ARGS: '${{ inputs.args }}' }
+        run: |
+          set -o pipefail
+          python fetch_assets.py
+          # verschränkt verteilt (jedes 18. Bild), damit alle Server gleich lange brauchen
+          python build.py $ARGS out="$RUNNER_TEMP/film" frames="$TEIL-197:18" 2>&1 | grep -E "FRAME|DONE|Error:|Traceback|File|fehlt"
+          python build.py teil=leer ${ARGS/spp=32/spp=64} out="$RUNNER_TEMP/leer" frames="$((150 + TEIL))-180:18" 2>&1 | grep -E "FRAME|DONE|Error:"
+          rm -f "$RUNNER_TEMP"/*/status.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: 'teil-${{ matrix.teil }}', path: "${{ runner.temp }}/film\n${{ runner.temp }}/leer", retention-days: 5, compression-level: 0 }

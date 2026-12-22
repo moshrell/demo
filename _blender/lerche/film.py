@@ -25,7 +25,7 @@ class Kurve:
         x = min(max(x, s.x[0]), s.x[-1]); i = min(int(np.searchsorted(s.x, x, 'right')) - 1, len(s.h) - 1); t = (x - s.x[i]) / s.h[i]
         v = (2 * t ** 3 - 3 * t * t + 1) * s.y[i] + (t ** 3 - 2 * t * t + t) * s.h[i] * s.m[i] + (3 * t * t - 2 * t ** 3) * s.y[i + 1] + (t ** 3 - t * t) * s.h[i] * s.m[i + 1]
         return float(math.exp(v) if s.log else v)
-ALT = Kurve([(-1, 0), (0, 0), (.13, 5), (.27, 42), (.5, 230), (1.1, 1500), (1.32, 1960), (1.56, 2560), (1.95, 3120), (2.25, 3750), (3.4, 5000), (4.5, 11000), (5.6, 18000), (7.3, 22000), (8.3, 25000), (9, 25000)])
+ALT = Kurve([(-1, 0), (0, 0), (.13, 5), (.27, 42), (.5, 230), (1.1, 1500), (1.235, 1815), (1.36, 1895), (1.48, 2420), (1.6, 2800), (1.79, 2985), (1.95, 3120), (2.25, 3750), (3.4, 5000), (4.5, 11000), (5.6, 18000), (7.3, 22000), (8.3, 25000), (9, 25000)])
 #        T      x      y      z     yaw   pitch  fov
 KAM = [(-1,    8,    -47,   26,    -9,   33,    56),
        (-.62,  6,    -39,   21,    -8,   19,    57),
@@ -62,7 +62,7 @@ KAM = [(-1,    8,    -47,   26,    -9,   33,    56),
 if A.w > A.h: KAM = eval(open(HERE + '/kamera_pc.py').read())
 BAHN = [Kurve([(k[0], k[i]) for k in KAM]) for i in range(1, 7)]
 lin = lambda *p: Kurve(p)
-SONNE = lin((-1, -7), (0, -5.6), (1.1, -3.8), (1.5, -1.7), (1.8, .5), (2.3, 1.7), (3.4, 2.7), (4.5, 6), (5.6, 10), (7.3, 13), (8.3, 14)); SAZ = lin((-1, 7), (0, 7), (2, 13), (3.4, 9), (4.5, -14), (5.6, -30), (7.3, -86), (8.3, -98))
+SONNE = lin((-1, -7), (0, -5.6), (1.1, -3.8), (1.42, -3.1), (1.8, .5), (2.3, 1.7), (3.4, 2.7), (4.5, 6), (5.6, 10), (7.3, 13), (8.3, 14)); SAZ = lin((-1, 7), (0, 7), (2, 13), (3.4, 9), (4.5, -14), (5.6, -30), (7.3, -86), (8.3, -98))
 COV = lin((0, -.25), (.45, -.2), (1.0, .88), (4.2, .86), (7.3, .60)); CIR = lin((0, .55), (2, .42)); GROSS = lin((4.0, .35), (7.0, 1.5)); RP = Kurve([(4.5, 2200), (7.6, 480)], 1)
 EV = Kurve([(-1, 8), (0, 6.2), (.7, 6.0), (1.1, 7.5), (1.4, 4.0), (1.66, 1.9), (1.9, .95), (2.25, .66), (3.0, .70), (3.4, .76), (4.5, .50), (5.6, .48), (6.1, .34), (7.3, .28), (8.3, .27)], 1)
 LAMPE = lin((-1, .62), (0, .62), (3, .8), (5.6, .6), (8.3, .4)); STERN = lin((4.5, 0), (6.5, 1), (9, 1))
@@ -166,6 +166,7 @@ def bild(f, ziel):
     if voll:                                                     # wo nichts davor ist, den ungefilterten Himmel nehmen (Wolkendetail)
         ab_ = np.abs(fg - him).max(-1) / (him.max(-1) + .004); g_ = cv2.GaussianBlur((cv2.dilate(ab_, np.ones((5, 5))) < .10).astype('f4'), (0, 0), 1.2)[..., None]; x_ = fg if feld else fg * (1 - g_) + him * g_
     elif nah:
+        a = cv2.bilateralFilter(a.astype("f4").squeeze(), 7, .45, 2.5)[..., None]   # Hülle ist durchscheinend: die Deckung kommt ungefiltert und punktiert
         n4 = cv2.resize(np.fromfile(TMP + '.raw.nah', 'f4').reshape(H_ // 4, W_ // 4, 4), (W_, H_), interpolation=cv2.INTER_CUBIC); x_ = him * (1 - a) + fg * n4[..., 3:4] + n4[..., :3] * a
     else: x_ = fg + him * (1 - a)
     cv2.imwrite(ziel, compose.ton(x_, EV(T))[..., ::-1])

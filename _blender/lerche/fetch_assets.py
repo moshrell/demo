@@ -2,7 +2,7 @@
 import json, os, subprocess
 H = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets'); os.makedirs(H, exist_ok=True)
 def curl(u, p=None):
-    c = ['curl', '-sSfL', '--retry', '4', '-A', 'Mozilla/5.0', u]
+    c = ['curl', '-sSfL', '--retry', '6', '--retry-all-errors', '-A', 'Mozilla/5.0', u]
     if p:
         if os.path.exists(p) and os.path.getsize(p): return
         os.makedirs(os.path.dirname(p), exist_ok=True); subprocess.run(c + ['-o', p], check=True)

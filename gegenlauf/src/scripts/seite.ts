@@ -174,7 +174,11 @@ for (const li of posList) boxOf(li).addEventListener('change', () => {
   letzte = on ? li : null; fall = null;
   if (on && aktivZone !== li.dataset.zone) setZone(li.dataset.zone!); else focusScene(on);
   if (on && li.dataset.scan) focusScene(true);
+  // klappt darüber eine enthaltene Leistung zu, bleibt die angetippte Zeile trotzdem unter dem Finger
+  const vorher = li.getBoundingClientRect().top;
   refresh();
+  const weg = li.getBoundingClientRect().top - vorher;
+  if (Math.abs(weg) > 1) scrollBy({top: weg, behavior: 'instant'});
 });
 // «Aus der Werkstatt»: случай показывает узел на машине
 $$<HTMLAnchorElement>('[data-zeige-zone]').forEach((a) => a.addEventListener('click', (e) => {

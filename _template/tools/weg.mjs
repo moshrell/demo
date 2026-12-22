@@ -13,7 +13,7 @@ const { chromium } = createRequire(join(process.cwd(), 'package.json'))('playwri
 let cfg = {}; try { cfg = JSON.parse(readFileSync('regress.config.json', 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw e; }
 const DIST = cfg.dist || 'dist';
 const ignore = (cfg.wegIgnore || []).map((x) => new RegExp(x.re));
-const exclude = (cfg.exclude || []).map((x) => new RegExp(typeof x === 'string' ? x : x.re));
+const exclude = [].concat(cfg.exclude || []).map((x) => new RegExp(typeof x === 'string' ? x : x.re));
 const seiten = (d, u = '/') => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? seiten(join(d, e.name), `${u}${e.name}/`) : e.name === 'index.html' ? [u] : []));
 const alle = process.argv.slice(2).length ? process.argv.slice(2) : seiten(DIST).filter((s) => !exclude.some((r) => r.test(s)));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.mp4': 'video/mp4' };
@@ -70,7 +70,8 @@ const imBrowser = () => {
     linien() {
       const l = [];
       for (const e of document.body.querySelectorAll('*')) {
-        const c = getComputedStyle(e); if (c.position === 'fixed') continue;
+        const c = getComputedStyle(e); if (c.position === 'fixed' || c.position === 'sticky') continue; // unter einer klebenden Leiste zieht jede Linie einmal vorbei
+        if (e.closest('details:not([open])') && !e.closest('summary')) continue; // zugeklappt: hat Maße, ist aber nicht zu sehen
         const q = e.getBoundingClientRect(); if (q.width < 80 || !sichtbar(e)) continue;
         const seite = (s) => parseFloat(c[`border${s}Width`]) > 0 && c[`border${s}Style`] !== 'none' && !/rgba\(.*, 0\)|transparent/.test(c[`border${s}Color`]);
         if (seite('Left') && seite('Right')) continue; // Rahmen

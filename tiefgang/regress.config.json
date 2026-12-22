@@ -1,0 +1,6 @@
+{
+  "build": "npm run build",
+  "pageIgnore": [
+    { "re": "KHR_parallel_shader_compile|GPU stall due to ReadPixels", "why": "сообщения программного WebGL в проверке без видеокарты, на устройстве посетителя их нет" }
+  ]
+}

@@ -1,0 +1,144 @@
+---
+// Probe-Szene: Graben zeichnen, der Bagger gräbt. Noch keine fertige Website (siehe README).
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import leitungen from '../data/leitungen.json';
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tiefgang: Graben zeichnen (Probe)</title>
+    <meta name="description" content="Probe-Szene: Linie auf den Rasen zeichnen, der Bagger gräbt, das Rohr wird verlegt." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#d5dedf" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  </head>
+  <body data-base={base}>
+    <main>
+      <canvas id="grube" aria-label="Grundstück im Schnitt mit Bagger. Mit dem Finger eine Linie auf den Rasen ziehen, der Bagger gräbt den Graben."></canvas>
+      <div id="gas" aria-hidden="true"><span>Gasleitung</span></div>
+
+      <header>
+        <h1>Ziehen Sie Ihren Graben.</h1>
+        <p id="sage" aria-live="polite">Linie auf den Rasen ziehen, der Bagger gräbt.</p>
+      </header>
+
+      <section aria-label="Ihr Graben" id="tafel">
+        <fieldset>
+          <legend>Was kommt hinein?</legend>
+          {leitungen.map((l) => (
+            <label style={`--rohr:${l.farbe}`}>
+              <input type="radio" name="art" value={l.id} checked={l.id === 'wasser'} />
+              <span><b>{l.name}</b><small>{l.tiefe.toLocaleString('de-DE')} m tief</small></span>
+            </label>
+          ))}
+        </fieldset>
+        <dl>
+          <div><dt>Länge</dt><dd id="d-l">0 m</dd></div>
+          <div><dt>Aushub</dt><dd id="d-v">0 m³</dd></div>
+          <div class="preis"><dt>Preis</dt><dd id="d-p">noch offen</dd></div>
+        </dl>
+        <div class="fuss">
+          <p>Beispielpreise. Verbindlich erst nach Besichtigung.</p>
+          <button type="button" id="zu">Zuschütten</button>
+        </div>
+      </section>
+    </main>
+    <footer>Demo-Seite, alle Angaben fiktiv.</footer>
+    <script>
+      import daten from '../data/leitungen.json';
+      import type { Stand } from '../scripts/szene';
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+      const canvas = $<HTMLCanvasElement>('grube'), sage = $('sage'), kopf = document.querySelector('header')!, tafel = $('tafel');
+      const arten = daten.map((d) => ({ ...d, farbe: parseInt(d.farbe.slice(1), 16) }));
+      const wahl = () => arten.find((a) => a.id === (document.querySelector('input[name=art]:checked') as HTMLInputElement)?.value) ?? arten[1];
+      const zahl = (n: number, k: number) => n.toLocaleString('de-DE', { minimumFractionDigits: k, maximumFractionDigits: k });
+      const start = sage.textContent!;
+      const melden = (s: Stand) => {
+        const a = wahl();
+        $('d-l').textContent = `${zahl(s.laenge, 1)} m`;
+        $('d-v').textContent = `${zahl(s.volumen, 1)} m³`;
+        // Beispielformel: Anfahrt + Meter + Aushub, auf volle 10 € gerundet
+        $('d-p').textContent = s.volumen > 0.02 ? `ab ${zahl(Math.ceil((290 + s.laenge * a.meter + s.volumen * 48) / 10) * 10, 0)} €` : 'noch offen';
+        sage.textContent = s.beispiel || !s.laenge ? start : s.arbeitet ? (s.gas ? 'Achtung, Gasleitung: hier graben wir von Hand.' : 'Der Bagger gräbt entlang Ihrer Linie.') : `Fertig: ${a.name} liegt. Noch eine Linie?`;
+      };
+      const softwareGL = () => { // Messroboter und sehr alte Geräte ohne Grafikchip
+        const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return null;
+        const i = gl.getExtension('WEBGL_debug_renderer_info'), n = i ? String(gl.getParameter(i.UNMASKED_RENDERER_WEBGL)) : ''; gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n);
+      };
+      (async () => {
+        const software = softwareGL();
+        if (software === null) { sage.textContent = 'Ihr Browser kann die 3D-Ansicht leider nicht zeigen.'; return; }
+        await document.fonts.load('700 52px "Archivo Variable"').catch(() => 0);
+        const { starte } = await import('../scripts/szene');
+        const api = await starte(canvas, document.body.dataset.base!, {
+          art: wahl(), software, ruhig: matchMedia('(prefers-reduced-motion: reduce)').matches, melden, hinweis: $('gas'),
+          frei: () => {
+            const c = canvas.getBoundingClientRect(), k = kopf.getBoundingClientRect(), t = tafel.getBoundingClientRect(), seite = t.right < c.width * 0.62;
+            return seite ? { x: t.right + 24, y: 24, w: c.width - t.right - 56, h: c.height - 56 } : { x: 6, y: k.bottom + 4, w: c.width - 12, h: t.top - k.bottom - 14 };
+          },
+        });
+        document.querySelectorAll('input[name=art]').forEach((i) => i.addEventListener('change', () => api.art(wahl())));
+        $('zu').addEventListener('click', api.zuschuetten);
+        canvas.classList.add('da');
+        (window as unknown as { __grube: unknown }).__grube = api;
+        if (!new URLSearchParams(location.search).has('halt')) api.los();
+      })().catch((e) => { console.error('[tiefgang]', e); sage.textContent = 'Die 3D-Ansicht konnte nicht geladen werden.'; });
+    </script>
+  </body>
+</html>
+
+<style>
+  main { position: relative; height: 100svh; min-height: 520px; overflow: hidden; background: linear-gradient(#c3d3da 0%, #e2e6e2 46%, #ebe5da 100%); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; opacity: 0; transition: opacity .7s ease; cursor: crosshair; }
+  canvas.da { opacity: 1; }
+  header { position: absolute; inset: 0 0 auto; padding: max(18px, env(safe-area-inset-top)) 20px 0; pointer-events: none; }
+  h1 { margin: 0; font-size: clamp(1.7rem, 9.2vw, 2.6rem); line-height: 1; font-weight: 750; font-stretch: 80%; letter-spacing: -.015em; text-wrap: balance; }
+  header p { margin: 6px 0 0; font-size: clamp(.875rem, 4.1vw, 1.0625rem); color: #37332d; min-height: 1.4em; }
+  #tafel { position: absolute; inset: auto 0 0; padding: 14px 20px max(12px, env(safe-area-inset-bottom)); background: var(--boden); border-radius: 18px 18px 0 0; }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  label { position: relative; cursor: pointer; }
+  input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; }
+  label span { display: block; padding: 9px 10px 9px 22px; border-radius: 10px; background: #e4ddd1; min-height: 54px; transition: background .2s, color .2s; }
+  label span::before { content: ''; position: absolute; left: 9px; top: 10px; bottom: 10px; width: 5px; border-radius: 3px; background: var(--rohr); }
+  label b { display: block; font-weight: 680; font-stretch: 90%; line-height: 1.2; }
+  label small { display: block; font-size: .8125rem; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+  input:checked + span { background: var(--ink); color: #fff; }
+  input:checked + span small { color: #d8d1c6; }
+  input:focus-visible + span, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  dl { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 8px; margin: 14px 0 0; }
+  dt { font-size: .875rem; color: var(--muted); line-height: 1.2; }
+  dd { margin: 2px 0 0; font-size: 1.5rem; line-height: 1.1; font-weight: 720; font-stretch: 82%; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fuss { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 8px; }
+  .fuss p { margin: 0; font-size: .8125rem; line-height: 1.3; color: var(--muted); }
+  button { flex: none; font: inherit; font-weight: 650; min-height: 46px; padding: 0 18px; border: 0; border-radius: 10px; color: var(--ink); background: #ddd3c4; cursor: pointer; }
+  #gas { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .35s; }
+  #gas.an { opacity: 1; }
+  #gas::before { content: ''; position: absolute; left: 0; bottom: 0; width: 2px; height: 26px; background: var(--ink); transform-origin: bottom; }
+  #gas span { position: absolute; left: 0; bottom: 26px; padding: 3px 8px; border-radius: 6px 6px 6px 0; background: #ffd21a; color: #1c1a17; font-size: .8125rem; line-height: 1.2; font-weight: 650; white-space: nowrap; }
+  @media (max-width: 350px) { #tafel, header { padding-inline: 14px; } fieldset { gap: 6px; } label span { padding-inline: 18px 4px; } label span::before { left: 7px; } label b { font-size: .9375rem; } .fuss p { font-size: .75rem; } }
+  footer { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (hover: hover) and (pointer: fine) { button:hover { background: #d0c4b1; } label:hover input:not(:checked) + span { background: #d9d0c1; } }
+  /* quer auf dem Telefon, Tablet quer, Rechner: Text und Tafel links, Szene rechts */
+  @media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
+    main { min-height: 330px; }
+    header { inset: 0 auto auto 0; width: min(38vw, 460px); padding: clamp(16px, 6vh, 64px) 0 0 clamp(20px, 4vw, 64px); }
+    h1 { font-size: clamp(1.8rem, 4.6vw, 4.2rem); }
+    header p { font-size: 1.125rem; margin-top: 14px; }
+    #tafel { inset: auto auto clamp(12px, 5vh, 52px) clamp(20px, 4vw, 64px); width: min(36vw, 420px); border-radius: 18px; padding: 18px; }
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    header p { font-size: .9375rem; margin-top: 6px; }
+    #tafel { width: 42vw; padding: 10px 12px; } header { width: 44vw; }
+    label span { min-height: 46px; padding-block: 5px; } dl { margin-top: 8px; } dd { font-size: 1.25rem; } .fuss { margin-top: 4px; }
+  }
+  @media (min-width: 600px) and (max-width: 899px) and (orientation: portrait) {
+    header { padding: 36px 36px 0; } h1 { font-size: 3.4rem; } header p { font-size: 1.25rem; }
+    #tafel { inset: auto 36px 32px; border-radius: 18px; padding: 20px; } dd { font-size: 1.9rem; }
+  }
+</style>

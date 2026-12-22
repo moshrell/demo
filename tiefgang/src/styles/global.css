@@ -1,0 +1,5 @@
+:root { --ink: #1c1a17; --muted: #4f4a43; --sky: #d5dedf; --boden: #f3efe8; --spray: #ff4b12; --rule: #cbbfb0; --focus: #1b5fd1; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; }
+body { margin: 0; color: var(--ink); background: var(--sky); font: 500 17px/1.4 'Archivo Variable', system-ui, sans-serif; }
+button, label, a { touch-action: manipulation; }

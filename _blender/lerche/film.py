@@ -165,7 +165,8 @@ def bild(f, ziel):
     da = 3.85 < T < 6.6                                          # Flugzeug kommt links außerhalb des Bildes, zieht bei T 4,5 vorbei, rechts hinaus; der Streifen bleibt stehen und sinkt unter uns weg
     for o in FLUG: o.hide_render = not da
     u = 340 * (T - 4.5); z_ = -50 + 60 * max(0, 4.5 - T) - 110 * max(0, T - 4.6) ** 1.15; flug.location = (80 + .990 * u, 247 - .139 * u, z_); flug.rotation_euler = (0, 0, rad(-98)); spur.location = (80, 247, z_); spur.rotation_euler = (0, 0, rad(-98))
-    SPIEGEL.outputs[0].default_value = 1 - .72 * (fk.ease((T - 2.9) / .2) - fk.ease((T - 5.82) / .2))   # innen entspiegelt, sonst liegt die Decke als Fleck auf dem Himmel
+    # innen entspiegelt, sonst liegt die Decke als Fleck auf dem Himmel; beim Hinausfliegen (Scheibe bei T 5,96) wächst der Spiegel erst draußen, sonst springt er ins Bild
+    SPIEGEL.outputs[0].default_value = 1 - .72 * fk.ease((T - 2.9) / .2) if T < 5.75 else .28 * (1 - fk.ease((T - 5.75) / .19)) if T < 5.97 else fk.ease((T - 5.97) / .38)
     voll = not nah                                               # Himmel gleich mitrendern: über die Deckung würde Glas und Nebel rauschen
     sc.render.film_transparent = not voll; mx.inputs[0].default_value = 0
     if voll:

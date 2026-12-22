@@ -317,8 +317,9 @@ html[data-wahl-da] .blatt__fuss { padding-bottom: calc(var(--leiste-h) + var(--s
 @media (min-width: 62rem) {
   .gruende { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl); }
   .grund { border-bottom: 0; border-top: 1px solid var(--color-line-2); align-content: start; }
-  .schritte { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xl); }
-  .schritte li { border-top: 1px solid var(--color-line-2); grid-template-columns: minmax(0, 1fr); }
+  .schritte { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--space-xl); }
+  /* общие строки на все четыре шага: номера, заголовки и тексты начинаются на одной высоте */
+  .schritte li { border-top: 1px solid var(--color-line-2); grid-template-columns: minmax(0, 1fr); align-content: start; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
   .schritte li::before { margin-bottom: var(--space-sm); }
   .schritte p { grid-column: 1; }
 }

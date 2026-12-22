@@ -21,10 +21,12 @@ function order() {
   for (let i = 0; i < 28 && opts.length < 4; i++) {
     const d = new Date(Date.UTC(Number(bp.year), Number(bp.month) - 1, Number(bp.day) + i, 12));
     if (d.getUTCDay() !== 6 && d.getUTCDay() !== 0) continue;
+    if (['12-25', '12-26', '01-01'].includes(d.toISOString().slice(5, 10))) continue; // Feiertage: geschlossen
     if (i === 0 || (i === 1 && nowMin >= 18 * 60)) continue; // Bestellschluss 18:00 Uhr am Vortag
     opts.push({
       wd: d.toLocaleDateString('de-DE', { weekday: 'long', timeZone: 'UTC' }),
       date: d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
+      short: d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'UTC' }),
     });
   }
   dayBox.innerHTML = opts.map((o, i) =>
@@ -71,8 +73,24 @@ function order() {
     sumEl.textContent = eur(total());
     errEl.textContent = '';
     cartRender();
+    buyRender();
     save();
   };
+
+  // Schnellbestellung im Hero: gleiche Menge wie in der Liste unten, die Seite bleibt beim Tippen stehen
+  const buy = document.querySelector('[data-buy]');
+  const buyRow = buy && rows.find((r) => r.dataset.id === buy.dataset.buy);
+  function buyRender() {
+    if (!buyRow) return;
+    buy.querySelector('[data-buy-qty]').textContent = String(qty.get(buyRow.dataset.id) || 0);
+    const day = form.querySelector('input[name=day]:checked')?.value, o = opts.find((x) => `${x.wd}, ${x.date}` === day) || opts[0];
+    buy.querySelector('[data-buy-day]').textContent = o ? `Abholung ${o.short}` : '';
+    buy.querySelector('[data-buy-go]').textContent = total() > 0 ? `Weiter zur Abholung, ${eur(total())}` : 'Fürs Wochenende vorbestellen';
+  }
+  if (buyRow) {
+    buy.querySelector('[data-buy-inc]').addEventListener('click', () => buyRow.querySelector('[data-inc]').click());
+    buy.querySelector('[data-buy-dec]').addEventListener('click', () => buyRow.querySelector('[data-dec]').click());
+  }
 
   // Sticky Summe unten (Handy): wächst mit der Auswahl, verschwindet, solange die Zusammenfassung sichtbar ist
   const bar = document.querySelector('[data-cartbar]');

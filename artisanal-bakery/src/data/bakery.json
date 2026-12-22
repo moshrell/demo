@@ -13,19 +13,24 @@
   "sub": "Handwerk ohne Fertigteiglinge und ohne Zusatzstoffe, gebacken in Hannover.",
   "stages": [
     {
+      "t": "48 Stunden vorher",
+      "title": "Von vorn",
+      "text": "So beginnt jedes Croissant: mit Mehl, Butter, Milch und viel Zeit."
+    },
+    {
       "t": "Tag 1",
       "title": "Teig",
-      "text": "Der Teig wird angesetzt, die Butter eingeschlagen und in Handarbeit tourieren gelassen. Tourieren heißt: Teig und Butter wechselnd falten und ausrollen."
+      "text": "Wir setzen den Teig an, schlagen die Butter ein und tourieren von Hand. Das heißt: falten, ausrollen, wieder falten."
     },
     {
       "t": "Tag 2",
       "title": "Reife",
-      "text": "48 Stunden ruht der Teig. In dieser Zeit schichtet sich die Butter perfekt, und das Gebäck wird später extrem bekömmlich."
+      "text": "Tag und Nacht ruht der Teig in der Kälte. Er geht langsam auf und bekommt sein Aroma."
     },
     {
       "t": "Tag 3",
       "title": "Ofen",
-      "text": "Goldbraun, dampfend, knusprig. Jedes Croissant kommt frisch aus dem Ofen in Ihre Hand."
+      "text": "Jetzt erst kommt die Hitze: Das Wasser in der Butter verdampft und hebt die Schichten, die Kruste wird goldbraun."
     }
   ],
   "items": [
@@ -39,7 +44,7 @@
     {
       "id": "choc",
       "name": "Pain au Chocolat",
-      "tag": "mit Valrhona-Schokolade",
+      "tag": "mit zwei Stangen Zartbitter",
       "price": 3.4,
       "order": true
     },

@@ -8,6 +8,14 @@
     {
       "re": "мутной на экранах 2×.*/photos/",
       "why": "Originale 1376–1408 px, größer gibt es nicht"
+    },
+    {
+      "re": "обрезан текст: div\\.hero__fb",
+      "why": "Standbild des Croissants läuft absichtlich über den Rand der Bühne, Text ist dort keiner"
+    },
+    {
+      "re": "мутной на экранах 2×.*croissant-baked",
+      "why": "Original 1376 px, größer gibt es nicht; mit WebGL liegt die Szene darüber"
     }
   ]
 }

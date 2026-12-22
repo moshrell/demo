@@ -8,6 +8,7 @@ const eur = (n: number) => n.toLocaleString('de-DE', { style: 'currency', curren
 const { address: a } = data;
 const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${data.legalName} ${a.street} ${a.zip} ${a.city}`)}`;
 const orderable = data.items.filter((i) => i.order);
+const hero = data.items[0]; // Schnellbestellung im ersten Bild
 const cater = `mailto:${data.email}?subject=${encodeURIComponent('Anfrage Firmen-Catering')}&body=${encodeURIComponent('Guten Tag,\n\nwir interessieren uns für eine Frühstücks-Platte für unser Büro.\n\nTermin:\nPersonenzahl:\nAdresse:\n\nVielen Dank!')}`;
 // Produktfotos: public/products/<id>.webp. Ohne Datei zeigt die Kachel nur den Namen auf warmem Licht.
 const find = (dir: string, id: string) => {
@@ -49,20 +50,31 @@ const crops = [
     <!-- Hero: Teigling -> Croissant, gesteuert vom Scrollen -->
     <section class="hero" data-bake data-hours="48" aria-label="Vom Teigling zum Croissant">
       <div class="hero__stick">
-        <canvas data-bake-canvas data-a={`${base}img/croissant-raw.webp`} data-b={`${base}img/croissant-baked.webp`} role="img" aria-label="Ein Croissant verwandelt sich beim Scrollen vom rohen Teigling zum goldbraun gebackenen Gebäck"></canvas>
-        <div class="hero__fb" data-bake-fallback hidden>
-          <img src={`${base}img/croissant-raw.webp`} alt="Roher, geschichteter Croissant-Teigling" />
-          <img data-fb-baked src={`${base}img/croissant-baked.webp`} alt="Goldbraun gebackenes Croissant" />
-        </div>
+        <figure class="hero__fb" data-bake-fallback>
+          <img src={`${base}img/croissant-baked.webp`} alt="Goldbraun gebackenes, dampfendes Croissant" width="1376" height="768" fetchpriority="high" />
+          <img data-fb-raw src={`${base}img/croissant-raw.webp`} alt="" width="1376" height="768" />
+        </figure>
+        <canvas data-bake-canvas data-img={`${base}img/`} aria-hidden="true"></canvas>
 
         <div class="hero__intro">
-          <h1>{data.headline}</h1>
-          <p>{data.sub}</p>
-          <div class="hero__cta"><a class="btn" href="#vorbestellen">Wochenende vorbestellen</a><a class="link" href="#sortiment">Sortiment ansehen</a></div>
+          <div class="hero__text">
+            <h1>{data.headline.split(/(?<=\.) /).map((l: string) => <span>{l} </span>)}</h1>
+            <p>{data.sub}</p>
+          </div>
+          <div class="buy" data-buy={hero.id}>
+            <div class="buy__item">
+              <div class="buy__name"><b>{hero.name}</b><small><span class="price">{eur(hero.price as number)}</span><span data-buy-day></span></small></div>
+              <div class="step" role="group" aria-label={`Menge ${hero.name}`}>
+                <button type="button" data-buy-dec aria-label={`${hero.name}: eins weniger`}>−</button>
+                <output data-buy-qty>0</output>
+                <button type="button" data-buy-inc aria-label={`${hero.name}: eins mehr`}>+</button>
+              </div>
+            </div>
+            <a class="btn" href="#vorbestellen" data-buy-go>Fürs Wochenende vorbestellen</a>
+          </div>
         </div>
 
         <div class="hero__clock" aria-hidden="true"><b data-clock>00</b><span>von 48 Stunden Teigführung</span></div>
-        <div class="hero__progress" aria-hidden="true"><i></i></div>
 
         <div class="hero__stages">
           {data.stages.map((s, i) => (

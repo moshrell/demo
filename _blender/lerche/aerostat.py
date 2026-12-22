@@ -43,7 +43,7 @@ def folie():
     uv = N('ShaderNodeUVMap'); se = N('ShaderNodeSeparateXYZ'); K(uv.outputs[0], se.inputs[0]); mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 44; fr = N('ShaderNodeMath'); fr.operation = 'PINGPONG'; fr.inputs[1].default_value = .5; K(se.outputs[0], mu.inputs[0]); K(mu.outputs[0], fr.inputs[0])
     na = N('ShaderNodeMapRange'); na.inputs['From Max'].default_value = .035; na.inputs['To Min'].default_value, na.inputs['To Max'].default_value = .5, 0; K(fr.outputs[0], na.inputs[0]); ad = N('ShaderNodeMath'); ad.use_clamp = True; K(mr.outputs[0], ad.inputs[0]); K(na.outputs[0], ad.inputs[1])
     K(ad.outputs[0], b.inputs[0]); K(tr.outputs[0], b.inputs[1]); K(a.outputs[0], b.inputs[2])
-    f2 = N('ShaderNodeFresnel'); f2.inputs[0].default_value = 1.16; K(f2.outputs[0], c.inputs[0]); K(b.outputs[0], c.inputs[1]); K(gl.outputs[0], c.inputs[2])
+    f2 = N('ShaderNodeFresnel'); f2.inputs[0].default_value = 1.16; hb = N('ShaderNodeMath'); hb.operation = 'MULTIPLY'; hb.inputs[1].default_value = .42; K(f2.outputs[0], hb.inputs[0]); K(hb.outputs[0], c.inputs[0]); K(b.outputs[0], c.inputs[1]); K(gl.outputs[0], c.inputs[2])
     w = N('ShaderNodeTexNoise'); w.inputs['Scale'].default_value = 1; w.inputs['Detail'].default_value = 6; mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (150, 9, 1); K(uv.outputs[0], mp.inputs[0]); K(mp.outputs[0], w.inputs[0]); bu = N('ShaderNodeBump'); bu.inputs['Strength'].default_value = .5; bu.inputs['Distance'].default_value = .25; K(w.outputs[0], bu.inputs['Height'])
     for q in (tl, df, gl): K(bu.outputs[0], q.inputs['Normal'])
     K(c.outputs[0], o.inputs[0]); return m
@@ -75,7 +75,10 @@ dreh('Glas', [(RG(.28 + 1.9 * i / 16), .28 + 1.9 * i / 16) for i in range(17)], 
 for z in (.28, 2.18): torus('Rahmen', 2.50, z, .045, METALL)
 for i in range(12):
     a = rad(15 + 30 * i); pts = [(RG(.28 + 1.9 * k / 10), .28 + 1.9 * k / 10) for k in range(11)]
-    for (r0, z0), (r1, z1) in zip(pts, pts[1:]): stab((r0 * math.sin(a), r0 * math.cos(a), z0), (r1 * math.sin(a), r1 * math.cos(a), z1), .024, METALL)
+    me = bpy.data.meshes.new('Pfosten'); n_ = 12; s_, c_ = math.sin(a), math.cos(a)      # ein Rohr in einem Stück, sonst Ringelmuster an den Stößen
+    me.from_pydata([((r + .024 * math.cos(q)) * s_ + .024 * math.sin(q) * c_, (r + .024 * math.cos(q)) * c_ - .024 * math.sin(q) * s_, z) for r, z in pts for q in [2 * math.pi * k / n_ for k in range(n_)]], [], [(j * n_ + k, j * n_ + (k + 1) % n_, (j + 1) * n_ + (k + 1) % n_, (j + 1) * n_ + k) for j in range(len(pts) - 1) for k in range(n_)]); me.materials.append(METALL)
+    for p in me.polygons: p.use_smooth = True
+    neu('Pfosten', me, kapsel)
 torus('Landering', 1.55, -1.42, .06, METALL)
 for i in range(8): a = rad(22.5 + 45 * i); s, c = math.sin(a), math.cos(a); stab((1.7 * s, 1.7 * c, -.8), (1.55 * s, 1.55 * c, -1.42), .035, METALL)
 torus('Tragring', .55, 3.35, .05, METALL)

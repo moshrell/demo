@@ -7,7 +7,7 @@ import bpy, bmesh
 from mathutils import Euler, Matrix, Vector
 import filmkit as fk
 HERE = os.path.dirname(os.path.abspath(__file__)); AS = HERE + '/assets'
-A = fk.args(bild='kabine', out='x.exr', pano='', sonne='1,.8,.6', w=360, h=640, spp=32, q=1.0, yaw=0., pitch=0., fov=60., x=0., y=0., z=0., sun=3., saz=20., dreh=0., esun=20., gpu=0, innen=1., lampe=1., frames='all')
+A = globals().get('A') or fk.args(bild='kabine', out='x.exr', pano='', sonne='1,.8,.6', w=360, h=640, spp=32, q=1.0, yaw=0., pitch=0., fov=60., x=0., y=0., z=0., sun=3., saz=20., dreh=0., esun=20., gpu=0, innen=1., lampe=1., frames='all')
 sc = fk.reset(5); R = random.Random(5); rad = math.radians
 def nodes(m): return m.node_tree, next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
 def neu(name, me, parent=None, loc=(0, 0, 0), rot=(0, 0, 0)):

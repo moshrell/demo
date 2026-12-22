@@ -1,0 +1,12 @@
+/* studio-kamm — правки 30.11.2026 (ревизия /arbeiten), WCAG 2.2.2: Deko-Animationen nicht endlos */
+.status.open i,.pulse{animation-iteration-count:3!important}
+blockquote footer,.quote footer,li footer{font-size:.78rem!important}
+
+/* 22.12.2026: телефон — отзыв на фото целиком и на тёмной подложке, раньше обрезался и терялся на руках */
+@media (width<=900px){
+  .stage[data-astro-cid-f2jc3dwf]{height:46svh;min-height:350px}
+  .shade[data-astro-cid-f2jc3dwf]{background:linear-gradient(#0000007a,#0000 24%,#0000 34%,#000000b8 62%,#000000d9)}
+  .quote[data-astro-cid-f2jc3dwf] p[data-astro-cid-f2jc3dwf]{-webkit-line-clamp:unset;display:block;overflow:visible;text-wrap:pretty}
+  .quote[data-astro-cid-f2jc3dwf] blockquote[data-astro-cid-f2jc3dwf]{align-self:end}
+  .quote[data-astro-cid-f2jc3dwf] footer[data-astro-cid-f2jc3dwf]{opacity:.9}
+}

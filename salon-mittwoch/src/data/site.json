@@ -88,35 +88,35 @@
         "label": "Schnitt",
         "items": [
           {
-            "name": "Schnitt & Föhnen",
-            "desc": "Beratung, Waschen, Schnitt, Styling",
+            "name": "Haarschnitt mit Zeit",
+            "desc": "Gespräch, Wäsche, Schnitt, Föhnen",
             "price": [
-              39,
-              49,
-              59
+              46,
+              58,
+              72
             ],
             "min": [
-              45,
               60,
-              75
+              75,
+              90
             ]
           },
           {
-            "name": "Maschinenschnitt",
-            "desc": "Konturen und Übergänge mit der Maschine",
-            "price": 24,
-            "min": 30
+            "name": "Kurzhaar klassisch",
+            "desc": "Mit Schere und Kamm, Nacken ausrasiert",
+            "price": 38,
+            "min": 45
           },
           {
-            "name": "Pony nachschneiden",
-            "desc": "Zwischen zwei Terminen",
-            "price": 10,
-            "min": 10
+            "name": "Fade",
+            "desc": "Weicher Übergang mit der Maschine",
+            "price": 34,
+            "min": 40
           },
           {
-            "name": "Kinderschnitt",
-            "desc": "Bis 12 Jahre",
-            "price": 22,
+            "name": "Schnitt für Kinder",
+            "desc": "Bis 12 Jahre, mit Pause wenn nötig",
+            "price": 26,
             "min": 30
           }
         ]
@@ -126,54 +126,46 @@
         "label": "Farbe",
         "items": [
           {
-            "name": "Ansatzfarbe",
-            "desc": "Nachfärben bis 3 cm",
-            "price": 55,
-            "min": 60
+            "name": "Ansatz auffrischen",
+            "desc": "Bis 3 cm, passend zu Ihrem Ton",
+            "price": 64,
+            "min": 75
           },
           {
-            "name": "Komplettfarbe",
-            "desc": "Eine Farbe vom Ansatz bis in die Spitzen",
+            "name": "Farbe komplett",
+            "desc": "Ein Ton vom Ansatz bis in die Spitzen",
             "price": [
-              65,
-              79,
-              95
+              78,
+              96,
+              118
             ],
             "min": [
-              75,
               90,
-              105
+              105,
+              120
             ],
             "consult": true
           },
           {
-            "name": "Balayage",
-            "desc": "Freihand-Technik für weiche Verläufe",
+            "name": "Balayage von Hand",
+            "desc": "Freihändig gemalt, wächst weich heraus",
             "price": [
-              120,
-              150,
-              180
-            ],
-            "min": [
-              150,
-              180,
+              145,
+              175,
               210
             ],
+            "min": [
+              165,
+              195,
+              225
+            ],
             "consult": true
           },
           {
-            "name": "Glossing",
-            "desc": "Glanz und Farbauffrischung",
-            "price": [
-              35,
-              42,
-              49
-            ],
-            "min": [
-              30,
-              30,
-              40
-            ]
+            "name": "Grau kaschieren",
+            "desc": "Dezent, ohne harte Kante",
+            "price": 44,
+            "min": 40
           }
         ]
       },
@@ -182,12 +174,12 @@
         "label": "Styling & Pflege",
         "items": [
           {
-            "name": "Waschen & Föhnen",
-            "desc": "Glatt, mit Volumen oder Wellen",
+            "name": "Föhnfrisur",
+            "desc": "Glatt, mit Volumen oder in Wellen",
             "price": [
-              25,
-              32,
-              39
+              29,
+              36,
+              44
             ],
             "min": [
               30,
@@ -196,23 +188,23 @@
             ]
           },
           {
-            "name": "Hochsteckfrisur",
-            "desc": "Für Hochzeit, Abiball, Feier",
-            "price": 69,
-            "min": 60,
+            "name": "Festfrisur",
+            "desc": "Hochzeit, Ball, großer Abend",
+            "price": 85,
+            "min": 75,
             "consult": true
           },
           {
-            "name": "Intensivpflege",
-            "desc": "Maske mit Wärme, für trockenes Haar",
-            "price": 18,
-            "min": 15
+            "name": "Ölkur",
+            "desc": "Warmes Öl für trockene Längen",
+            "price": 24,
+            "min": 20
           },
           {
-            "name": "Kopfmassage",
-            "desc": "Zehn Minuten nur für Sie",
-            "price": 12,
-            "min": 10
+            "name": "Kopfhautmassage",
+            "desc": "Eine Viertelstunde Ruhe",
+            "price": 19,
+            "min": 15
           }
         ]
       },
@@ -221,22 +213,22 @@
         "label": "Bart",
         "items": [
           {
-            "name": "Bart trimmen",
-            "desc": "Form, Kontur, Pflegeöl",
-            "price": 18,
-            "min": 20
+            "name": "Bart in Form",
+            "desc": "Schere, Kontur, Öl",
+            "price": 23,
+            "min": 25
           },
           {
-            "name": "Rasur mit heißem Tuch",
-            "desc": "Klassische Nassrasur",
-            "price": 28,
-            "min": 30
+            "name": "Nassrasur",
+            "desc": "Heißes Tuch, Pinsel, Messer",
+            "price": 35,
+            "min": 40
           },
           {
-            "name": "Schnitt & Bart",
-            "desc": "Kurzhaarschnitt plus Bartpflege",
-            "price": 55,
-            "min": 60
+            "name": "Kopf & Bart",
+            "desc": "Kurzhaarschnitt und Bart in einem Termin",
+            "price": 57,
+            "min": 70
           }
         ]
       }
@@ -277,26 +269,26 @@
     "title": "Drei Menschen, ein Anspruch.",
     "people": [
       {
-        "name": "Lena Hartmann",
+        "name": "Friederike Ostermann",
         "role": "Inhaberin",
         "focus": "Farbe & Balayage",
-        "quote": "Gute Farbe sieht man nicht. Man sieht nur, dass es passt.",
+        "quote": "Ich male lieber zwei Töne zu wenig als einen zu viel.",
         "tone": "#a52a24",
         "photo": "team-1.jpg"
       },
       {
-        "name": "Jonas Weber",
-        "role": "Stylist",
+        "name": "Henning Rautmann",
+        "role": "Barbier",
         "focus": "Kurzhaar & Bart",
-        "quote": "Ein klarer Schnitt spart jeden Morgen zehn Minuten.",
+        "quote": "Eine Rasur dauert vierzig Minuten. Kürzer mache ich sie nicht.",
         "tone": "#3a2a22",
         "photo": "team-2.jpg"
       },
       {
-        "name": "Mira Yilmaz",
+        "name": "Samira Belkadi",
         "role": "Stylistin",
-        "focus": "Locken & Hochsteck",
-        "quote": "Locken wollen verstanden werden, nicht gebändigt.",
+        "focus": "Locken & Festfrisuren",
+        "quote": "Locken schneide ich trocken. Nur so sehe ich, wohin sie fallen.",
         "tone": "#6b4a3e",
         "photo": "team-3.jpg"
       }
@@ -308,24 +300,24 @@
     "note": "Beispieltexte für die Demo-Website.",
     "items": [
       {
-        "text": "Endlich ein Salon, in dem niemand auf die Uhr schaut. Die Beratung war ehrlicher als alles, was ich vorher kannte.",
-        "name": "Anna K."
+        "text": "Ich bin im Stuhl fast eingeschlafen. Der Schnitt sitzt trotzdem auf den Millimeter.",
+        "name": "Bernd W."
       },
       {
-        "text": "Meine Locken sehen zum ersten Mal so aus, wie ich sie mir immer vorgestellt habe.",
-        "name": "Selin T."
+        "text": "Frau Ostermann hat mir von Blond abgeraten und recht behalten. Der warme Braunton steht mir viel besser.",
+        "name": "Carolin S."
       },
       {
-        "text": "Schnitt und Bart in einer Stunde, und der Kaffee war auch gut.",
-        "name": "Markus B."
+        "text": "Die Nassrasur mit heißem Tuch schenke ich mir jetzt jeden Monat.",
+        "name": "Emre D."
       },
       {
-        "text": "Die Balayage wächst so weich heraus, dass ich erst nach drei Monaten wiederkommen musste.",
-        "name": "Julia R."
+        "text": "Kein Radio, kein Gedränge. Für mich der ruhigste Termin der Woche.",
+        "name": "Ute F."
       },
       {
-        "text": "Online angefragt, pünktlich drangekommen, mit gutem Gefühl gegangen.",
-        "name": "Tobias L."
+        "text": "Mein Sohn mag Friseure nicht. Hier wollte er sitzen bleiben.",
+        "name": "Paula N."
       }
     ]
   },

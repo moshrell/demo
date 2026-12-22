@@ -13,9 +13,9 @@ export function lookItems(services: Record<string, any>, look: Look): Item[] {
     const price = Array.isArray(s.price) ? s.price[idx] : s.price, min = Array.isArray(s.min) ? s.min[idx] : s.min;
     out.push({ name, price, min, consult: consult || !!s.consult });
   };
-  if (look.hair === 'glatze') pick('Maschinenschnitt', 0); else pick('Schnitt & Föhnen', li);
-  if (!NATURAL.has(look.color)) pick('Komplettfarbe', Math.max(li, 0), true);
-  if (look.beard !== 'none') pick('Bart trimmen', 0);
+  if (look.hair === 'glatze') pick('Ratzekurz', 0); else pick('Schneiden & Föhnen', li);
+  if (!NATURAL.has(look.color)) pick('Volle Farbe', Math.max(li, 0), true);
+  if (look.beard !== 'none') pick('Bart stutzen', 0);
   return out;
 }
 

@@ -7,3 +7,6 @@
 .bg-pause[aria-pressed="true"] .i-play{display:block}
 .bg-pause[aria-pressed="true"] .i-pause{display:none}
 .bg-pause:focus-visible{outline:2px solid var(--rose-ink);outline-offset:2px}
+
+/* 22.12.2026: телефон — первый экран целиком, плашка «Portfolio» не ложится на заголовок следующего блока */
+@media (max-width:600px) and (orientation:portrait){.hero[data-astro-cid-lcdefpme]{min-height:calc(100svh - 84px);padding-bottom:84px}}

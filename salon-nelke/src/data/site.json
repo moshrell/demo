@@ -71,36 +71,36 @@
         "label": "Schnitt",
         "items": [
           {
-            "name": "Schnitt & Föhnen",
-            "desc": "Beratung, Waschen, Schnitt, Styling",
+            "name": "Schneiden & Föhnen",
+            "desc": "Quatschen, waschen, schneiden, föhnen",
             "price": [
-              39,
-              49,
-              59
+              33,
+              43,
+              52
             ],
             "min": [
               45,
-              60,
-              75
+              55,
+              70
             ]
           },
           {
-            "name": "Maschinenschnitt",
-            "desc": "Konturen und Übergänge mit der Maschine",
-            "price": 24,
-            "min": 30
+            "name": "Ratzekurz",
+            "desc": "Mit der Maschine, eine oder zwei Längen",
+            "price": 19,
+            "min": 20
           },
           {
-            "name": "Pony nachschneiden",
-            "desc": "Zwischen zwei Terminen",
-            "price": 10,
+            "name": "Pony-Pause",
+            "desc": "Der schnelle Schnitt dazwischen",
+            "price": 7,
             "min": 10
           },
           {
-            "name": "Kinderschnitt",
-            "desc": "Bis 12 Jahre",
-            "price": 22,
-            "min": 30
+            "name": "Zwergenschnitt",
+            "desc": "Bis 10 Jahre, Sticker inklusive",
+            "price": 16,
+            "min": 25
           }
         ]
       },
@@ -109,18 +109,18 @@
         "label": "Farbe",
         "items": [
           {
-            "name": "Ansatzfarbe",
+            "name": "Ansatz-Retter",
             "desc": "Nachfärben bis 3 cm",
-            "price": 55,
+            "price": 47,
             "min": 60
           },
           {
-            "name": "Komplettfarbe",
-            "desc": "Eine Farbe vom Ansatz bis in die Spitzen",
+            "name": "Volle Farbe",
+            "desc": "Ein Ton, von Kupfer bis Blau",
             "price": [
-              65,
-              79,
-              95
+              59,
+              72,
+              88
             ],
             "min": [
               75,
@@ -130,32 +130,32 @@
             "consult": true
           },
           {
-            "name": "Balayage",
-            "desc": "Freihand-Technik für weiche Verläufe",
+            "name": "Sonnensträhnen",
+            "desc": "Feine helle Strähnen rund ums Gesicht",
             "price": [
-              120,
-              150,
-              180
+              68,
+              82,
+              98
             ],
             "min": [
-              150,
-              180,
-              210
+              80,
+              95,
+              110
             ],
             "consult": true
           },
           {
-            "name": "Glossing",
-            "desc": "Glanz und Farbauffrischung",
+            "name": "Farb-Dusche",
+            "desc": "Tönung, die sich nach und nach auswäscht",
             "price": [
-              35,
-              42,
-              49
+              27,
+              33,
+              39
             ],
             "min": [
+              25,
               30,
-              30,
-              40
+              35
             ]
           }
         ]
@@ -165,37 +165,37 @@
         "label": "Styling & Pflege",
         "items": [
           {
-            "name": "Waschen & Föhnen",
-            "desc": "Glatt, mit Volumen oder Wellen",
+            "name": "Nur Föhnen",
+            "desc": "Glatt, wellig oder mit Schwung",
             "price": [
-              25,
-              32,
-              39
+              21,
+              27,
+              34
             ],
             "min": [
-              30,
-              40,
-              50
+              25,
+              35,
+              45
             ]
           },
           {
-            "name": "Hochsteckfrisur",
-            "desc": "Für Hochzeit, Abiball, Feier",
-            "price": 69,
+            "name": "Flechtwerk",
+            "desc": "Zöpfe für Fest, Festival oder Alltag",
+            "price": 31,
+            "min": 40
+          },
+          {
+            "name": "Hochgesteckt",
+            "desc": "Für Hochzeit und Abiball",
+            "price": 62,
             "min": 60,
             "consult": true
           },
           {
-            "name": "Intensivpflege",
-            "desc": "Maske mit Wärme, für trockenes Haar",
-            "price": 18,
+            "name": "Haarkur",
+            "desc": "Einwirken, Kaffee trinken, fertig",
+            "price": 14,
             "min": 15
-          },
-          {
-            "name": "Kopfmassage",
-            "desc": "Zehn Minuten nur für Sie",
-            "price": 12,
-            "min": 10
           }
         ]
       },
@@ -204,22 +204,22 @@
         "label": "Bart",
         "items": [
           {
-            "name": "Bart trimmen",
-            "desc": "Form, Kontur, Pflegeöl",
-            "price": 18,
-            "min": 20
+            "name": "Bart stutzen",
+            "desc": "Form, Kontur, ein Tropfen Öl",
+            "price": 15,
+            "min": 15
           },
           {
-            "name": "Rasur mit heißem Tuch",
-            "desc": "Klassische Nassrasur",
-            "price": 28,
-            "min": 30
+            "name": "Bart färben",
+            "desc": "Gleichmäßiger Ton, natürlich",
+            "price": 22,
+            "min": 25
           },
           {
-            "name": "Schnitt & Bart",
-            "desc": "Kurzhaarschnitt plus Bartpflege",
-            "price": 55,
-            "min": 60
+            "name": "Oben & unten",
+            "desc": "Haare und Bart in einem Rutsch",
+            "price": 45,
+            "min": 50
           }
         ]
       }
@@ -235,10 +235,10 @@
     "title": "Drei Handschriften.",
     "people": [
       {
-        "name": "Lena Hartmann",
+        "name": "Tilda Brömmer",
         "role": "Inhaberin",
-        "focus": "Farbe & Balayage",
-        "quote": "Gute Farbe sieht man nicht. Man sieht nur, dass es passt.",
+        "focus": "Bobs & Ponys",
+        "quote": "Ein guter Bob darf wippen.",
         "hair": "bob",
         "color": "#1f1d24",
         "beard": "none",
@@ -246,10 +246,10 @@
         "bg": "#efcf7a"
       },
       {
-        "name": "Jonas Weber",
+        "name": "Piet Lüdecke",
         "role": "Stylist",
-        "focus": "Kurzhaar & Bart",
-        "quote": "Ein klarer Schnitt spart jeden Morgen zehn Minuten.",
+        "focus": "Tollen & Bärte",
+        "quote": "Föhnen ist mein Krafttraining.",
         "hair": "tolle",
         "color": "#5a3a28",
         "beard": "voll",
@@ -257,10 +257,10 @@
         "bg": "#b7c8aa"
       },
       {
-        "name": "Mira Yilmaz",
+        "name": "Dunja Marsch",
         "role": "Stylistin",
-        "focus": "Locken & Hochsteck",
-        "quote": "Locken wollen verstanden werden, nicht gebändigt.",
+        "focus": "Locken & bunte Farben",
+        "quote": "Blau geht immer. Fragen Sie meine Kundinnen.",
         "hair": "locken",
         "color": "#3b2a22",
         "beard": "none",
@@ -275,24 +275,24 @@
     "note": "Beispieltexte für die Demo-Website.",
     "items": [
       {
-        "text": "Endlich ein Salon, in dem niemand auf die Uhr schaut. Die Beratung war ehrlicher als alles, was ich vorher kannte.",
-        "name": "Anna K."
+        "text": "Am Handy den rosa Bob gebaut, zwei Tage später saß er auf meinem Kopf.",
+        "name": "Lotte M."
       },
       {
-        "text": "Meine Locken sehen zum ersten Mal so aus, wie ich sie mir immer vorgestellt habe.",
-        "name": "Selin T."
+        "text": "Meine Tochter will jetzt alle vier Wochen zum Zwergenschnitt. Wegen der Sticker.",
+        "name": "Daniel H."
       },
       {
-        "text": "Schnitt und Bart in einer Stunde, und der Kaffee war auch gut.",
-        "name": "Markus B."
+        "text": "Kupferlocken! Meine Kollegen haben mich erst auf den zweiten Blick erkannt.",
+        "name": "Nadja P."
       },
       {
-        "text": "Die Balayage wächst so weich heraus, dass ich erst nach drei Monaten wiederkommen musste.",
-        "name": "Julia R."
+        "text": "Preis vorher gesehen, Preis nachher bezahlt. Genau so.",
+        "name": "Oskar J."
       },
       {
-        "text": "Online angefragt, pünktlich drangekommen, mit gutem Gefühl gegangen.",
-        "name": "Tobias L."
+        "text": "Piet hat meinen Bart gerettet. Ich hatte es selbst versucht.",
+        "name": "Timo V."
       }
     ]
   },
@@ -309,7 +309,7 @@
     "street": "Nelkenweg 9",
     "zip": "30177",
     "city": "Hannover",
-    "phone": "0511 765 43 21",
+    "phone": "030 23125 410",
     "email": "hallo@salon-nelke.de",
     "arrival": "List, 4 Minuten vom Lister Platz. Fahrradbügel direkt vor dem Schaufenster."
   },

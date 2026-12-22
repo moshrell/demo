@@ -62,7 +62,7 @@ const faq = [
 
         <div data-fuer="einfahrt" class="fragen" hidden>
           <div class="regler"><label for="e-breite">Breite</label><output data-aus="e-breite">3 m</output><input id="e-breite" name="e-breite" type="range" min="2.5" max="6" step="0.5" value="3" /></div>
-          <div class="regler"><label for="e-laenge">Länge, von der Straße bis hinten</label><output data-aus="e-laenge">8 m</output><input id="e-laenge" name="e-laenge" type="range" min="3" max="30" step="1" value="8" /></div>
+          <div class="regler"><label for="e-laenge">Länge, von der Straße bis hinten</label><output data-aus="e-laenge">8 m</output><input id="e-laenge" name="e-laenge" type="range" min="3" max="30" step="1" value="8" /><p class="tipp">Geschätzt reicht. Ein Auto braucht etwa 3 × 5 m.</p></div>
           <fieldset><legend>Welcher Stein?</legend><div class="chips steine">{[['grau', 'Beton grau'], ['anthrazit', 'Beton anthrazit'], ['natur', 'Naturstein']].map(([v, n]) => <label class={v}><input type="radio" name="stein" value={v} checked={v === 'grau'} /><span>{n}</span></label>)}</div></fieldset>
         </div>
 
@@ -72,7 +72,7 @@ const faq = [
         </div>
 
         <div data-fuer="baugrube" class="fragen" hidden>
-          <div class="regler"><label for="b-flaeche">Grundfläche des Hauses</label><output data-aus="b-flaeche">90 m²</output><input id="b-flaeche" name="b-flaeche" type="range" min="40" max="220" step="5" value="90" /></div>
+          <div class="regler"><label for="b-flaeche">Grundfläche des Hauses</label><output data-aus="b-flaeche">90 m²</output><input id="b-flaeche" name="b-flaeche" type="range" min="40" max="220" step="5" value="90" /><p class="tipp">Geschätzt reicht. Ein Einfamilienhaus hat meist 80 bis 120 m².</p></div>
           <fieldset><legend>Mit Keller?</legend><div class="chips">{[['nein', 'Ohne Keller'], ['ja', 'Mit Keller'], ['offen', 'Steht noch nicht fest']].map(([v, n]) => <label><input type="radio" name="keller" value={v} checked={v === 'nein'} /><span>{n}</span></label>)}</div></fieldset>
           <fieldset><legend>Bodenplatte gleich mit?</legend><div class="chips">{[['ja', 'Ja, alles aus einer Hand'], ['nein', 'Nein, nur die Grube']].map(([v, n]) => <label><input type="radio" name="platte" value={v} checked={v === 'ja'} /><span>{n}</span></label>)}</div></fieldset>
         </div>
@@ -181,6 +181,7 @@ const faq = [
   .regler input[type=range] { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: pan-y; }
   .regler input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ink) var(--p, 20%), #c5baa9 var(--p, 20%)); } .regler input::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ink) var(--p, 20%), #c5baa9 var(--p, 20%)); }
   .regler input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--spray); border: 4px solid #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .35); } .regler input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--spray); border: 4px solid #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .35); }
+  .tipp { grid-column: 1 / -1; color: var(--muted); font-size: .9375rem; }
   .offen { position: relative; justify-self: start; grid-column: 1 / -1; cursor: pointer; } .offen span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--radius); background: var(--feld); }
   .regler:global(.unklar) input[type=range], .regler:global(.unklar) output { opacity: .4; }
   .zeichnen { display: flex; flex-wrap: wrap; gap: 8px; } .zeichnen button { min-height: 48px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--radius); background: transparent; color: var(--ink); font-weight: 650; cursor: pointer; } #malen-weg { border-color: transparent; text-decoration: underline; padding-inline: 8px; }

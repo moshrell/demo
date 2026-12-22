@@ -27,7 +27,7 @@ function anzeigen() {
   $('annahme').hidden = !e.annahme; $('annahme').textContent = e.annahme ?? '';
   $('plan-zeilen').replaceChildren(...zeilen(p).map(([k, v]) => reihe(k, v, k === 'Preis')));
   document.querySelector('[data-preis]')!.textContent = preis; document.querySelector('[data-arbeit]')!.textContent = zeilen(p)[0][1];
-  for (const d of alle('[data-fuer]')) d.hidden = d.dataset.fuer !== p.arbeit; for (const d of alle('[data-drin]')) d.hidden = d.dataset.drin !== p.arbeit;
+  for (const d of alle('[data-fuer]')) d.hidden = d.dataset.fuer !== p.arbeit; for (const d of alle('[data-mehr]')) d.hidden = d.dataset.mehr === p.arbeit; for (const d of alle('[data-drin]')) d.hidden = d.dataset.drin !== p.arbeit;
   const aus: Record<string, string> = { 'h-laenge': `${p.h.laenge} m`, 'e-breite': `${zahl(p.e.breite)} m`, 'e-laenge': `${p.e.laenge} m`, 'k-laenge': `${p.k.laenge} m`, 'b-flaeche': `${p.b.flaeche} m²` };
   for (const o of alle('[data-aus]')) o.textContent = aus[o.dataset.aus!];
   for (const r of alle<HTMLInputElement>('input[type=range]')) r.style.setProperty('--p', `${((+r.value - +r.min) / (+r.max - +r.min)) * 100}%`);

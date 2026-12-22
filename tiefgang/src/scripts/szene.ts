@@ -119,7 +119,7 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   };
 
   // ── Schleife: läuft nur, wenn sichtbar und etwas passiert ──
-  let vorher = 0, mittel = 16, an = false, sichtbar = true, wartend = 0, ruhend = 0, beruehrt = false, halt = false;
+  let vorher = 0, mittel = 16, an = false, sichtbar = true, wartend = 0, ruhend = 0, halt = false;
   const bild = (t: number) => {
     wartend = 0; if (!an || !sichtbar || document.hidden || halt) { an = false; return; }
     const roh = t - vorher; vorher = t; const dt = Math.min(Math.max(roh, 0) / 1000, 0.05);
@@ -130,7 +130,7 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
     if (ruhend > 5) { an = false; return; }
     wartend = requestAnimationFrame(bild);
   };
-  const wecken = () => { if (opt.software && !beruehrt) { if (breite > 1) { kamera(1); zeichne(); } return; } ruhend = 0; if (an || !sichtbar || halt) return; an = true; vorher = performance.now(); if (!wartend) wartend = requestAnimationFrame(bild); };
+  const wecken = () => { if (opt.software) { if (!wartend) wartend = requestAnimationFrame(() => { wartend = 0; if (breite > 1 && sichtbar) { kamera(1); zeichne(); } }); return; } ruhend = 0; if (an || !sichtbar || halt) return; an = true; vorher = performance.now(); if (!wartend) wartend = requestAnimationFrame(bild); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wecken(); });
   new IntersectionObserver((e) => { sichtbar = e[e.length - 1].isIntersecting; if (sichtbar) wecken(); }, { rootMargin: '80px' }).observe(canvas);
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); an = false; }); canvas.addEventListener('webglcontextrestored', () => { boden.dirty = boden.dirtyF = true; wecken(); });
@@ -145,7 +145,7 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   });
   canvas.addEventListener('pointermove', (e) => {
     if (zeichnet) { const p = treffer(e), l = zeichnet[zeichnet.length - 1]; if (!p) return; const n = { x: lerp(l.x, p.x, 0.7), z: lerp(l.z, p.z, 0.7) }; if (Math.hypot(n.x - l.x, n.z - l.z) > 0.12 && zeichnet.length < 90) { zeichnet.push(n); boden.sprayen(l, n); wecken(); } return; }
-    if (wisch && e.pointerId === wisch.id) { const d = e.clientX - wisch.x; if (Math.abs(d) > 6) { dreh = clamp(wisch.d - d * 0.0055, -1.3 - ziel.az, 1.2 - ziel.az); beruehrt = true; wecken(); } }
+    if (wisch && e.pointerId === wisch.id) { const d = e.clientX - wisch.x; if (Math.abs(d) > 6) { dreh = clamp(wisch.d - d * 0.0055, -1.3 - ziel.az, 1.2 - ziel.az); wecken(); } }
   });
   const los2 = () => {
     wisch = null; if (!zeichnet) return; const p = zeichnet; zeichnet = null;
@@ -158,8 +158,8 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   canvas.addEventListener('pointerup', los2); canvas.addEventListener('pointercancel', () => { wisch = null; if (zeichnet) los2(); });
 
   const api = {
-    zeige(a: ArbeitId, wahl: Partial<Wahl>, i = 0, bisEnde = false) { beruehrt = beruehrt || i >= 0; id = a; Object.assign(w.wahl, wahl); dreh = 0; springe(i, bisEnde || opt.ruhig || opt.software); wecken(); },
-    schritt(i: number) { beruehrt = true; springe(i, opt.ruhig || opt.software); dreh = 0; wecken(); },
+    zeige(a: ArbeitId, wahl: Partial<Wahl>, i = 0, bisEnde = false) { id = a; Object.assign(w.wahl, wahl); dreh = 0; springe(i, bisEnde || opt.ruhig || opt.software); wecken(); },
+    schritt(i: number) { springe(i, opt.ruhig || opt.software); dreh = 0; wecken(); },
     zeichnen(anAus: boolean) { modus = anAus; canvas.classList.toggle('zeichnen', anAus); if (anAus) { springe(0); durch(); boden.sprayWeg(); w.mann.g.visible = false; lauf = null; fertig = false; ziel = { az: 0.16, el: 0.95, x: -2.2, y: 0, z: 0.7, b: 5.6, h: 6.2 }; dreh = 0; wecken(); } },
     /** vorspulen, damit beim Öffnen schon gearbeitet wird */
     vor(s: number) { for (let i = 0; i < s * 20; i++) schritt(1 / 20); Object.assign(ist, ziel); wecken(); },

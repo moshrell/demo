@@ -2,6 +2,7 @@
 /** Anfrage: Formular-Standard (_template/OrderForm) ohne Positionsliste, dafür mit der Planung aus dem Rechner (#plan-zeilen) und Ort der Baustelle.
  *  Ohne endpoint wird nichts gesendet (Demo). Echter Kunde: server/form.php aus _template, endpoint setzen. */
 import site from '../data/site.json';
+import daten from '../data/arbeiten.json';
 const { title = 'Anfrage', submitLabel = 'Anfrage senden', purpose = 'meiner Anfrage', id = 'anfrage-form', endpoint = '' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const live = endpoint !== '';
@@ -10,6 +11,12 @@ const live = endpoint !== '';
   <h2 class="of__title" id={`${id}-h`}>{title}</h2>
   <slot />
   <form class="of__form" id={id} novalidate data-of action={live ? `${base}${endpoint}` : undefined} method={live ? 'post' : undefined}>
+    <fieldset class="of__group">
+      <legend>Brauchen Sie noch etwas? <span class="of__opt">(mehreres möglich)</span></legend>
+      <div class="mehr">{daten.arbeiten.map((a) => <label data-mehr={a.id}><input type="checkbox" name="dazu" value={a.name} /><span>{a.name}</span></label>)}</div>
+      <p class="of__opt mehr__info">Das sehen wir uns bei derselben Besichtigung an. Im Preis oben ist es noch nicht enthalten.</p>
+    </fieldset>
+
     <fieldset class="of__group">
       <legend>Ihre Angaben</legend>
       <div class="of__field">
@@ -68,6 +75,9 @@ const live = endpoint !== '';
 </section>
 
 <style>
+  .mehr { display: flex; flex-wrap: wrap; gap: 8px; } .mehr label { position: relative; cursor: pointer; } .mehr input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .mehr span { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 14px; border-radius: var(--radius); background: var(--feld); line-height: 1.2; } .mehr span::before { content: ''; flex: none; width: 18px; height: 18px; border-radius: 5px; border: 2px solid #6d675e; } .mehr input:checked + span { background: var(--ink); color: #fff; } .mehr input:checked + span::before { border-color: #fff; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.500 5.500 11 12 3.500' fill='none' stroke='%231c1a17' stroke-width='2.400'/%3E%3C/svg%3E") center / 13px no-repeat; } .mehr input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .mehr__info { margin: 0; font-size: var(--text-sm); }
   .of { max-width: 40rem; }
   .of__title { margin: 0 0 var(--space-lg); }
   .of__group { border: 0; padding: 0; margin: 0 0 var(--space-lg); min-width: 0; display: grid; gap: var(--space-md); }
@@ -142,6 +152,8 @@ const live = endpoint !== '';
 
       const rows: [string, string, boolean?][] = [];
       document.querySelectorAll('#plan-zeilen > div').forEach((d) => rows.push([d.querySelector('dt')!.textContent!, d.querySelector('dd')!.textContent!, d.hasAttribute('data-summe')]));
+      const dazu = [...form.querySelectorAll<HTMLInputElement>('input[name=dazu]:checked')].filter((i) => !i.closest('label')!.hidden).map((i) => i.value);
+      if (dazu.length) rows.push(['Außerdem', dazu.join(', ')]);
       rows.push(['Name', name.value.trim()], ['Telefon', tel.value.trim()], ['Ort', ort.value.trim()]);
       if (mail.value.trim()) rows.push(['E-Mail', mail.value.trim()]);
       if (field('note').value.trim()) rows.push(['Nachricht', field('note').value.trim()]);

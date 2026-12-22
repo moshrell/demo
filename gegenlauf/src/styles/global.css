@@ -7,7 +7,7 @@
   --color-bg-2: oklch(20.5% 0.005 80);
   --color-bg-3: oklch(24.5% 0.006 80);
   --color-line: oklch(33% 0.006 80);
-  --color-line-2: oklch(45% 0.008 80);
+  --color-line-2: oklch(53% 0.008 80);
   --color-ink: oklch(95% 0.012 85);
   --color-muted: oklch(76% 0.012 85);
   --color-accent: oklch(79% 0.16 70);
@@ -61,12 +61,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .skip { position: absolute; left: var(--gutter); top: -4rem; z-index: 100; background: var(--color-accent); color: var(--color-accent-ink); padding: 0.6rem 1rem; border-radius: var(--radius); font-weight: 650; }
 .skip:focus { top: 0.5rem; }
 
+a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+
 /* Knöpfe */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0 1.25rem; border-radius: var(--radius); border: 1px solid var(--color-line-2); background: transparent; color: var(--color-ink); font-weight: 600; font-stretch: 108%; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
-.btn:hover { border-color: var(--color-ink); background: var(--color-bg-3); }
+@media (hover: hover) { .btn:hover { border-color: var(--color-ink); background: var(--color-bg-3); } }
 .btn:active { transform: translateY(1px); }
 .btn--amber { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-.btn--amber:hover { background: oklch(84% 0.15 72); border-color: oklch(84% 0.15 72); }
+@media (hover: hover) { .btn--amber:hover { background: oklch(84% 0.15 72); border-color: oklch(84% 0.15 72); } }
 .btn[disabled] { opacity: 0.55; cursor: wait; }
 
 /* Kopf */
@@ -104,6 +106,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .szene__hinweis { color: var(--color-ink); max-width: 20rem; }
 .szene[data-gewaehlt='1'] .szene__hinweis { visibility: hidden; }
 .szene__schema { text-align: right; margin-left: auto; }
+.szene__schema, .szene__hinweis { padding: 0.2rem 0.4rem; margin-inline: -0.4rem; border-radius: var(--radius); background: oklch(17% 0.005 80 / 0.72); }
+.szene__schema { margin-left: auto; }
 
 /* Serviceblatt */
 .blatt { padding: var(--space-lg) var(--gutter) 0; max-width: 46rem; }
@@ -116,7 +120,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chip { position: relative; }
 .chip input { position: absolute; opacity: 0; inset: 0; }
 .chip span, .zchip { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.9rem; border: 1px solid var(--color-line-2); border-radius: 999px; background: var(--color-bg-2); font-size: var(--text-sm); font-weight: 550; white-space: nowrap; cursor: pointer; text-decoration: none; color: var(--color-ink); transition: background var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out); }
-.chip span:hover, .zchip:hover { border-color: var(--color-ink); }
+@media (hover: hover) { .chip span:hover, .zchip:hover { border-color: var(--color-ink); } }
 .chip input:checked + span { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-bg); }
 .chip input:focus-visible + span { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .zonen { position: sticky; top: var(--szene-h); z-index: 15; margin: 0 calc(-1 * var(--gutter)) var(--space-md); padding: var(--space-sm) var(--gutter); background: var(--color-bg); border-bottom: 1px solid var(--color-line); }

@@ -1,0 +1,13 @@
+partdown 2
+part "Пыльники рейки" {
+  material "PA12"
+  color "#5a5d63"
+  made by injection_mold
+
+  // Гофра рейки
+  sketch boot_plan on xy(-32) { half = polygon([[258, 2605.5], [258, 2629.5], [262.7, 2632.8], [272.1, 2621.2], [281.5, 2629.8], [290.9, 2618.2], [300.3, 2626.8], [309.7, 2615.2], [319.1, 2623.8], [328.5, 2612.2], [337.9, 2620.8], [347.3, 2609.2], [352, 2614.5], [352, 2605.5]]) }
+  boot = revolve(boot_plan, axis: x, at: 2601.5)
+  other = mirror(boot, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

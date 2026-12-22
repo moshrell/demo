@@ -1,0 +1,21 @@
+partdown 2
+part "Диск сцепления" {
+  material "304 stainless"
+  color "#c9cdd2"
+  made by machine
+
+  // Нажимной диск с диафрагменной пружиной
+  sketch plate_plan on xz(66) { ring = circle(d: 286) - circle(d: 200) }
+  plate = extrude(plate_plan, 22, down: true)
+  sketch finger_plan on xz(62) { fingers = spin(slot(from: [38, 0], to: [108, 0], width: 9, end_width: 24), count: 16) }
+  fingers = extrude(finger_plan, 6, down: true)
+  // Ведомый диск со ступицей
+  sketch disc_plan on xz(92) { ring = circle(d: 252) - circle(d: 160) }
+  disc = extrude(disc_plan, 9, down: true)
+  sketch web_plan on xz(90) { web = circle(d: 170) - spin(circle(d: 26, center: [58, 0]), count: 6) }
+  web = extrude(web_plan, 32, down: true)
+  sketch hub_plan on xz(104) { hub = circle(d: 62) - circle(d: 26) }
+  hub = extrude(hub_plan, 70, down: true)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

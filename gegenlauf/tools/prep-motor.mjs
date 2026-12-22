@@ -1,8 +1,10 @@
-// Мотор из 3D-проекта (STL по узлам и материалам) → public/models/motor.glb
-// node tools/prep-motor.mjs <папка со STL>     имена файлов: <узел>_<материал>.stl, материал = ключ KIND в chassis.js
+// Узлы из 3D-проекта (STL по узлам и материалам) → public/models/*.glb
+// node tools/prep-motor.mjs <папка со STL> public/models/motor.glb        (мотор, исходники tools/motor-cad/)
+// node tools/prep-motor.mjs <папка со STL> public/models/fahrwerk.glb     (выпуск, коробка, подвеска, tools/fahrwerk-cad/)
+// Имена файлов: <узел>_<материал>.stl, материал = ключ KIND в chassis.js
 // Что делает: мм → м, оси проекта (Z вверх, корма -Y) → оси сцены (Y вверх, нос +Z), сварка вершин, облегчение
 // с допуском в миллиметрах, нормали с порогом излома (плоскости ровные, скругления гладкие), сжатие meshopt.
-// Начало координат остаётся на оси коленвала по центру мотора: место в машине задаёт chassis.js.
+// Начало координат модели сохраняется, место в машине задаёт chassis.js.
 import {NodeIO, Document} from '@gltf-transform/core';
 import {EXTMeshoptCompression} from '@gltf-transform/extensions';
 import {meshopt} from '@gltf-transform/functions';
@@ -11,7 +13,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SRC = process.argv[2], OUT = process.argv[3] || 'public/models/motor.glb';
-const TOL = {default: 0.35, ansaugung_alu: 0.5, motor_block_anod: 0.3, luftfilter_alu: 0.2};   // мм
+const TOL = {default: 0.6, ansaugung_alu: 0.8, motor_block_anod: 0.6, luftfilter_alu: 0.3,
+  federbeine_feder: 1.2, federbeine_steel: 1.0, federbeine_black: 1.0, kruemmer_titan: 1.3, endschalldaempfer_steel: 0.9, kat_steel: 1.0, kupplung_alu: 0.7,
+  kupplungsscheibe_steel: 1.0, getriebe_alu: 0.7, antriebswellen_black: 1.0, antriebswellen_steel: 0.8, spurstangen_steel: 1.0, spurstangen_black: 1.2,
+  hilfsrahmen_guss: 0.9, hilfsrahmen_alu: 0.9, querlenker_alu: 0.8, querlenker_black: 1.0};   // мм
 const CREASE = Math.cos(38 * Math.PI / 180);
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready; await MeshoptDecoder.ready;
 
@@ -46,7 +51,7 @@ function creased(pos, idx) {                                     // нормал
   return {P: new Float32Array(P), N: new Float32Array(N), I: new Uint32Array(I)};
 }
 
-const doc = new Document(), buf = doc.createBuffer(), scene = doc.createScene('motor'); let total = 0;
+const doc = new Document(), buf = doc.createBuffer(), scene = doc.createScene('teile'); let total = 0;
 for (const f of fs.readdirSync(SRC).filter((f) => f.endsWith('.stl')).sort()) {
   const name = f.slice(0, -4), {pos, idx} = readStl(path.join(SRC, f));
   const err = (TOL[name] ?? TOL.default) / 1000;

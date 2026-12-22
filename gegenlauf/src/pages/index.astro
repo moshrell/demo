@@ -13,7 +13,7 @@ const preisText = (l: any, m: string) => (l.nachBefund ? 'nach Befund' : l.preis
 // Fotos kommen aus PROMPTS.txt (Степан генерирует). Пока файла нет, блок не выводится: битых картинок не бывает.
 const foto = (name: string) => fs.existsSync(`public/img/${name}`);
 const hours = site.hours.map((h) => `${h.label} ${h.open}–${h.close} Uhr`).join(', ');
-const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, motorUrl: base + 'models/motor.glb', dims: car.masse, kader: base + 'img/szene/', rueckruf: site.rueckruf };
+const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, motorUrl: base + 'models/motor.glb', fahrwerkUrl: base + 'models/fahrwerk.glb', dims: car.masse, kader: base + 'img/szene/', rueckruf: site.rueckruf };
 ---
 <Base title={`${site.name} · Freie Porsche-Werkstatt in Hannover`} description="Freie Werkstatt für Porsche 911, Boxster und Cayman in Hannover: Wartung nach Herstellervorgabe zu Festpreisen, Preis je Modell online berechnen, Termin anfragen." faq={site.faq} image="img/szene/og.jpg">
   <link slot="head" rel="preload" as="image" href={`${base}img/szene/poster.webp`} fetchpriority="high" />
@@ -42,7 +42,7 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
         <canvas aria-hidden="true"></canvas>
         <div class="szene__lade" aria-hidden="true"><i data-lade></i></div>
         <div class="szene__text">
-          <p class="szene__hinweis">Tippen Sie auf einen Bereich – wir zeigen, wo wir arbeiten.</p>
+          <p class="szene__hinweis">Tippen Sie auf einen Bereich: wir zeigen, wo wir arbeiten.</p>
           <p class="szene__schema">Schematische Darstellung<br />Beispielfahrzeug</p>
         </div>
       </div>

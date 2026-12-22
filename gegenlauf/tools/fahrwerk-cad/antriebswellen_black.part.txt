@@ -1,0 +1,15 @@
+partdown 2
+part "Пыльники валов" {
+  material "PA12"
+  color "#5a5d63"
+  made by injection_mold
+
+  // Гофры внутреннего и наружного шарниров
+  sketch in_plan on xy(16) { half = polygon([[242, 12], [242, 46], [248.12, 48.5], [260.38, 35.5], [272.62, 42.5], [284.88, 29.5], [297.12, 36.5], [309.38, 23.5], [321.62, 30.5], [333.88, 17.5], [340, 22], [340, 12]]) }
+  inner = revolve(in_plan, axis: x)
+  sketch out_plan on xy(16) { half = polygon([[690, 12], [690, 46], [684.12, 48.5], [672.38, 35.5], [660.62, 42.5], [648.88, 29.5], [637.12, 36.5], [625.38, 23.5], [613.62, 30.5], [601.88, 17.5], [596, 22], [596, 12]]) }
+  outer = revolve(out_plan, axis: x)
+  other = mirror(inner + outer, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

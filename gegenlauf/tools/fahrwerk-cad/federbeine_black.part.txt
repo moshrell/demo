@@ -1,0 +1,17 @@
+partdown 2
+part "Опоры и отбойники" {
+  material "PA12"
+  color "#5a5d63"
+  made by injection_mold
+  frame strut_f = place(origin: [676, 2451.5, 48], z: [0, -1, 0], x: [0.97208221, 0, 0.23464053])
+  // Резиновая опора и отбойник
+  sketch mount_f_plan on strut_f { half = polygon([[11, 301.83], [19, 305.83], [22, 317.83], [17, 325.83], [22, 335.83], [17, 343.83], [24, 355.83], [60, 365.83], [60, 383.83], [11, 383.83]]) }
+  mount_f = revolve(mount_f_plan, axis: y)
+  frame strut_r = place(origin: [676, -74, 58.5], z: [0, -1, 0], x: [0.97584696, 0, 0.21845528])
+  // Резиновая опора и отбойник
+  sketch mount_r_plan on strut_r { half = polygon([[11, 330.56], [19, 334.56], [22, 346.56], [17, 354.56], [22, 364.56], [17, 372.56], [24, 384.56], [60, 394.56], [60, 412.56], [11, 412.56]]) }
+  mount_r = revolve(mount_r_plan, axis: y)
+  other = mirror(mount_f + mount_r, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

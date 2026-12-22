@@ -1,5 +1,15 @@
 {
   "build": "npm run build",
   "exclude": "^/studio/",
-  "_exclude_why": "/studio/ ist eine reine Szenen-Seite für Standbilder (tools/shots.mjs), nirgends verlinkt, noindex; kein Besucherinhalt"
+  "_exclude_why": "/studio/ ist eine reine Szenen-Seite für Standbilder (tools/shots.mjs), nirgends verlinkt, noindex; kein Besucherinhalt",
+  "pageIgnore": [
+    {
+      "re": "^(clipped:DIV\\.zonen__reihe|off-screen-x:(Fahrwerk|Abgasanlage|Elektrik & Diagnose|Ganzes Fahrzeug)) ",
+      "why": "лента зон листается пальцем вбок (overflow-x: auto): крайний чип обрезан краем экрана и подсказывает прокрутку, на ПК лента переносится"
+    },
+    {
+      "re": "^clipped:DIV\\.tabelle__rahmen ",
+      "why": "таблица цен 7 колонок листается вбок внутри рамки, первая колонка закреплена, есть role=region и tabindex"
+    }
+  ]
 }

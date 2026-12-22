@@ -1,0 +1,13 @@
+partdown 2
+part "Пружины" {
+  material "1018 steel"
+  color "#a8262b"
+  made by "cold coiling" then coat
+  // Пружина передняя
+  spring_f = tube(along: helix(d: 98, pitch: 24.729, turns: 5.25, about: place(origin: [619.452, 2451.5, 282.272], z: [-0.23464053, 0, 0.97208221])), d: 13)
+  // Пружина задняя
+  spring_r = tube(along: helix(d: 98, pitch: 30.202, turns: 5.25, about: place(origin: [623.352, -74, 293.679], z: [-0.21845528, 0, 0.97584696])), d: 13)
+  other = mirror(spring_f + spring_r, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

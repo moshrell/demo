@@ -1,0 +1,13 @@
+partdown 2
+part "Приводные валы" {
+  material "304 stainless"
+  color "#c9cdd2"
+  made by machine
+
+  // Внутренний шарнир, вал и наружный шарнир: одно тело вращения
+  sketch half_plan on xy(16) { half = polygon([[174, 0], [174, 54], [186, 54], [186, 47], [244, 47], [248, 40], [262, 17], [420, 15], [580, 17], [672, 17], [680, 42], [692, 47], [724, 47], [734, 30], [762, 26], [762, 0]]) }
+  shaft = revolve(half_plan, axis: x)
+  other = mirror(shaft, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

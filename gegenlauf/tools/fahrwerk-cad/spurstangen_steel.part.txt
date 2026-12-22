@@ -1,0 +1,29 @@
+partdown 2
+part "Рулевая рейка и тяги" {
+  material "304 stainless"
+  color "#c9cdd2"
+  made by machine
+
+  // Корпус рейки с фланцами
+  sketch rack_plan on xy(-32) { half = polygon([[0, 2601.5], [0, 2626.5], [120, 2626.5], [120, 2632.5], [136, 2632.5], [136, 2626.5], [246, 2626.5], [246, 2632.5], [262, 2632.5], [262, 2601.5]]) }
+  rack = revolve(rack_plan, axis: x, at: 2601.5)
+  // Электроусилитель рядом с рейкой
+  sketch motor_plan on yz(28) { disc = circle(d: 78, center: [2543.5, 2]) }
+  motor = extrude(motor_plan, 122)
+  sketch belt_plan on yz(6) { outline = slot(from: [2601.5, -32], to: [2543.5, 2], width: 70, end_width: 88) }
+  belt_case = extrude(belt_plan, 26)
+  // Рулевая тяга с наконечником
+  rod_f = tube(along: [[250, 2601.5, -32], [704, 2549.5, -20]], d: 17)
+  sketch end_f_plan on xy(-40) { disc = circle(d: 34, center: [690, 2551.1]) }
+  end_f = extrude(end_f_plan, 40)
+  // Тяга схождения сзади
+  rod_r = tube(along: [[338, 118, -66.5], [704, 62, -41.5]], d: 18)
+  sketch end_r_plan on xy(-59.5) { disc = circle(d: 32, center: [690, 64]) }
+  end_r = extrude(end_r_plan, 36)
+  // Стойки стабилизаторов
+  link_f = tube(along: [[612, 2499.5, -24], [640, 2483.5, 150]], d: 12)
+  link_r = tube(along: [[614, 62, -32], [622, 46, 134]], d: 12)
+  other = mirror(rack + rod_f + end_f + rod_r + end_r + link_f + link_r, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

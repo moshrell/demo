@@ -1,0 +1,24 @@
+partdown 2
+part "Крепёж и пробки коробки" {
+  material "304 stainless"
+  color "#c9cdd2"
+  made by machine
+
+  // Болты боковых крышек дифференциала
+  sketch side_plan on yz(119) { heads = repeat(ngon(6, across: 13), at: [[116.03, 51.2], [71.71, 112.2], [7.4703e-15, 135.5], [-71.71, 112.2], [-116.03, 51.2], [-116.03, -24.2], [-71.71, -85.2], [-2.2411e-14, -108.5], [71.71, -85.2], [116.03, -24.2]]) }
+  side_bolts = extrude(side_plan, 9)
+  other_bolts = mirror(side_bolts, across: yz)
+  // Болты разъёма корпуса и задней крышки
+  sketch seam_plan on xz(-417) { heads = repeat(ngon(6, across: 13), at: [[-110, -60], [-110, 0], [-110, 60], [110, -60], [110, 0], [110, 60], [-50, -115], [50, -115], [-50, 115], [50, 115]]) }
+  seam_bolts = extrude(seam_plan, 10, down: true)
+  sketch end_plan on xz(-699) { heads = repeat(ngon(6, across: 12), at: [[-70.331, -42], [-70.331, 42], [70.331, -42], [70.331, 42], [-36, -76.317], [36, -76.317], [-36, 76.317], [36, 76.317]]) }
+  end_bolts = extrude(end_plan, 9, down: true)
+  // Пробки: сливная снизу, заливная сбоку
+  sketch drain_plan on xy(-112) { hex = move(ngon(6, across: 24), by: [28, 340]) }
+  drain = extrude(drain_plan, 16, down: true)
+  // Болты колокола
+  sketch bell_plan on xz(121) { heads = spin(move(ngon(6, across: 14), by: [180, 0]), count: 10) }
+  bell_bolts = extrude(bell_plan, 11, down: true)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

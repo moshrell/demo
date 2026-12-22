@@ -1,0 +1,31 @@
+partdown 2
+part "Задние глушители" {
+  material "304 stainless"
+  color "#c9cdd2"
+  made by machine
+
+  // Две банки с завальцованными торцами
+  sketch body_plan on yz(206) { outline = rect(112, 124, corner: 54, center: [-866, -32]) }
+  body = extrude(body_plan, 296)
+  ends = fillet(edges(body.start + body.end, body.sides), 14)
+  sketch seam_plan on yz(222) { outline = rect(120, 132, corner: 58, center: [-866, -32]) }
+  seam = extrude(seam_plan, 6)
+  seams = repeat(seam, at: [[0, 0, 0], [66, 0, 0], [198, 0, 0], [258, 0, 0]])
+  // Рельефные площадки на задней стенке
+  // Скрещённые перепускные трубы
+  cross_a = tube(along: spline([[214, -866, -10], [150, -866, -10], [60, -884, -18], [0, -886, -32], [-60, -884, -46], [-150, -866, -54], [-214, -866, -54]]), d: 44)
+  cross_b = tube(along: spline([[214, -866, -54], [150, -866, -54], [60, -848, -46], [0, -846, -32], [-60, -848, -18], [-150, -866, -10], [-214, -866, -10]]), d: 44)
+  // Хомуты труб
+  sketch clamp_plan on yz(176) { rings = repeat(circle(d: 53), at: [[-866, -10], [-866, -54]]) }
+  clamps = extrude(clamp_plan, 12)
+  // Выходы к насадкам
+  sketch exit_plan on xz(905) { outlets = repeat(circle(d: 62), at: [[352, -20], [474, -20]]) }
+  outlets = extrude(exit_plan, 44)
+  // Кронштейны подвеса
+  sketch hanger_plan on yz(300) { plate = polygon([[-886, 20], [-846, 20], [-854, 66], [-878, 66]], corner: 6) - circle(d: 12, center: [-866, 52]) }
+  hanger = extrude(hanger_plan, 6)
+  hangers = repeat(hanger, count: 2, by: [120, 0, 0])
+  other = mirror(body + ends + seam + seams + clamps + outlets + hanger + hangers, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -17,13 +17,13 @@ const car = fz.fahrzeuge[fz.aktiv];
       canvas { display: block; width: 100vw; height: 100vh; }
     </style>
   </head>
-  <body data-model={base + car.datei} data-motor={base + 'models/motor.glb'} data-dims={JSON.stringify(car.masse)}>
+  <body data-model={base + car.datei} data-motor={base + 'models/motor.glb'} data-fahrwerk={base + 'models/fahrwerk.glb'} data-dims={JSON.stringify(car.masse)}>
     <canvas id="c"></canvas>
     <script>
       import {createStage, VIEWS} from '../scene/stage.js';
       const b = document.body;
       const still = new URLSearchParams(location.search).has('still');
-      const api = await createStage(document.getElementById('c'), {modelUrl: b.dataset.model, motorUrl: b.dataset.motor, dims: JSON.parse(b.dataset.dims!), still});
+      const api = await createStage(document.getElementById('c'), {modelUrl: b.dataset.model, motorUrl: b.dataset.motor, fahrwerkUrl: b.dataset.fahrwerk, dims: JSON.parse(b.dataset.dims!), still});
       (window as any).__stage = api; (window as any).__views = VIEWS;
       (window as any).__png = () => (document.getElementById('c') as HTMLCanvasElement).toDataURL('image/png');
       if (!still) { api.wake(); let t = 0; addEventListener('click', () => { t = t ? 0 : 1; api.setScroll(t); }); }

@@ -1,0 +1,38 @@
+partdown 2
+part "Поворотные кулаки" {
+  material "6061-T6"
+  color "#a9aeb5"
+  made by forge then machine
+  // Поворотный кулак: ступица, стойка, проушины
+  sketch kn_f_plan on yz(690) {
+    hub = circle(d: 136, center: [2451.5, 14])
+    up = slot(from: [2451.5, 14], to: [2451.5, 132], width: 84, end_width: 54)
+    low = slot(from: [2451.5, 14], to: [2451.5, -98], width: 84, end_width: 46)
+    arm = slot(from: [2451.5, 14], to: [2549.5, -20], width: 60, end_width: 30)
+    bore = circle(d: 98, center: [2451.5, 14])
+    outline = round(hub + up + low + arm, 10) - bore
+  }
+  kn_f = extrude(kn_f_plan, 34)
+  sketch ring_f_plan on yz(684) { ring = circle(d: 122, center: [2451.5, 14]) - circle(d: 98, center: [2451.5, 14]) }
+  ring_f = extrude(ring_f_plan, 52)
+  kn_f_other = mirror(kn_f + ring_f, across: yz)
+  // Поворотный кулак: ступица, стойка, проушины
+  sketch kn_r_plan on yz(690) {
+    hub = circle(d: 136, center: [0, 18.5])
+    up = slot(from: [0, 18.5], to: [-62, 114.5], width: 84, end_width: 54)
+    low = slot(from: [0, 18.5], to: [0, -93.5], width: 84, end_width: 46)
+    arm = slot(from: [0, 18.5], to: [62, -41.5], width: 60, end_width: 30)
+    bore = circle(d: 98, center: [0, 18.5])
+    outline = round(hub + up + low + arm, 10) - bore
+  }
+  kn_r = extrude(kn_r_plan, 34)
+  sketch ring_r_plan on yz(684) { ring = circle(d: 122, center: [0, 18.5]) - circle(d: 98, center: [0, 18.5]) }
+  ring_r = extrude(ring_r_plan, 52)
+  kn_r_other = mirror(kn_r + ring_r, across: yz)
+  // Ступичный подшипник спереди
+  sketch hub_plan on xy(14) { half = polygon([[676, 2451.5], [676, 2495.5], [690, 2501.5], [752, 2501.5], [752, 2451.5]]) }
+  hub = revolve(hub_plan, axis: x, at: 2451.5)
+  hub_other = mirror(hub, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

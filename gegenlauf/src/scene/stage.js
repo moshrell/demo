@@ -8,6 +8,7 @@ import {buildChassis, ZONE_PARTS, ACCENT} from './chassis.js';
 const A0 = 1.6;                 // соотношение сторон постера; уже него машина вписывается по ширине, шире — по высоте
 const FOV = 26;
 const D2R = Math.PI / 180;
+const METALL = new Set(['motor', 'getriebe', 'abgas', 'fahrwerk']);   // обзор этих зон: металл без подкраски, янтарь только у выбранной услуги
 const AMBER = new THREE.Color(ACCENT);
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -59,7 +60,7 @@ void main(){ vec2 d = min(vUv, 1.0 - vUv); float e = min(d.x * 1.5, d.y);
 });
 
 export async function createStage(canvas, opts = {}) {
-  const {modelUrl, motorUrl, dims, onProgress = () => {}, still = false} = opts;
+  const {modelUrl, motorUrl, fahrwerkUrl, dims, onProgress = () => {}, still = false} = opts;
   const coarse = opts.coarse ?? matchMedia('(pointer: coarse)').matches;
   const reduced = opts.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -80,9 +81,9 @@ export async function createStage(canvas, opts = {}) {
 
   // ── модель ──
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  const [gltf, motorGltf] = await Promise.all([
+  const [gltf, motorGltf, fahrwerkGltf] = await Promise.all([
     new Promise((res, rej) => loader.load(modelUrl, res, (e) => e.total && onProgress(0.9 * e.loaded / e.total), rej)),
-    loader.loadAsync(motorUrl),
+    loader.loadAsync(motorUrl), loader.loadAsync(fahrwerkUrl),
   ]);
   const model = gltf.scene;
   const car = new THREE.Group(); car.name = 'car'; scene.add(car);             // всё, что поворачивается вместе
@@ -124,7 +125,7 @@ export async function createStage(canvas, opts = {}) {
   });
 
   // ── узлы шасси кодом + псевдо-узлы из модели (тормоза, насадки выпуска) ──
-  const {root: chassis, parts} = buildChassis(dims, motorGltf.scene);
+  const {root: chassis, parts} = buildChassis(dims, motorGltf.scene, fahrwerkGltf.scene);
   car.add(chassis);
   const chassisMats = [];
   for (const p of Object.values(parts)) for (const m of p.mats) { m.clippingPlanes = [ghostPlane]; chassisMats.push(m); }
@@ -207,12 +208,9 @@ export async function createStage(canvas, opts = {}) {
     const zoneIds = zone ? ZONE_PARTS[zone] || [] : [];
     for (const p of Object.values(parts)) {
       const inZone = zoneIds.includes(p.id), sel = teile?.includes(p.id);
-      p.te = !zone ? 0 : teile ? (sel ? 1 : 0) : inZone ? (p.id === 'motor_block' || p.id === 'hilfsrahmen' || p.id === 'getriebe' ? 0.18 : 0.5) : 0;
+      p.te = !zone ? 0 : teile ? (sel ? 1 : 0) : inZone && !METALL.has(zone) ? 0.5 : 0;
       p.td = !zone ? 0 : inZone ? (teile && !sel ? 0.25 : 0) : 1;
       p.tx = !zone ? 0 : inZone ? 1 : 0;
-      if (zone === 'motor' && !teile && inZone) p.te = 0;              // обзор мотора: металл без подкраски, янтарь только у выбранной услуги
-      if (p.inside && !sel && teile) p.te = 0;
-      if (p.inside && !teile) p.te = zone && inZone && zone !== 'motor' ? 0.6 : 0;
       if (instant || reduced) { p.e = p.te; p.d = p.td; p.x = p.tx; p.apply(); }
     }
     if (scan && !reduced && !instant) { S.scan = 1; S.scanT0 = performance.now(); } else S.scan = 0;

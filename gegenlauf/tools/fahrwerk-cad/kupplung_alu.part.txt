@@ -1,0 +1,19 @@
+partdown 2
+part "Колокол сцепления" {
+  material "6061-T6"
+  color "#a9aeb5"
+  made by forge then machine
+
+  // Литой колокол: фланец к мотору, конус к коробке
+  sketch bell_plan on xy { half = polygon([[0, -140], [184, -140], [184, -124], [170, -124], [163, -78], [146, -20], [140, 12], [0, 12]]) }
+  bell = revolve(bell_plan, axis: y)
+  // Бобышки под болты фланца
+  sketch lug_plan on xz(140) { lugs = spin(circle(d: 34, center: [180, 0]), count: 10, step: 36 deg) }
+  lugs = extrude(lug_plan, 20, down: true)
+  // Рёбра жёсткости вдоль конуса
+  sketch rib_plan on yz { rib = polygon([[-126, 60], [-126, 176], [8, 146], [8, 60]]) }
+  rib = extrude(rib_plan, 8, both: true)
+  ribs = spin(rib, count: 10, about: y)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,40 @@
+partdown 2
+part "Подрамники и стабилизаторы" {
+  material "6061-T6"
+  color "#6b727c"
+  made by cast then machine
+  // Лонжерон переднего подрамника
+  sketch rail_f_plan on xy(-121) { rail = polygon([[312, 2261.5], [352, 2261.5], [360, 2391.5], [360, 2511.5], [352, 2651.5], [312, 2651.5]], corner: 8) }
+  rail_f = extrude(rail_f_plan, 40)
+  rail_f_other = mirror(rail_f, across: yz)
+  sketch cross_f0_plan on xy(-118) { bar = rect(640, 54, center: [0, 2283.5]) }
+  cross_f0 = extrude(cross_f0_plan, 34)
+  sketch cross_f1_plan on xy(-118) { bar = rect(640, 54, center: [0, 2623.5]) }
+  cross_f1 = extrude(cross_f1_plan, 34)
+  // Диагональные распорки
+  sketch brace_plan on xy(-108) { brace = slot(from: [-300, 2301.5], to: [300, 2601.5], width: 34) + slot(from: [300, 2301.5], to: [-300, 2601.5], width: 34) + circle(d: 110, center: [0, 2451.5]) }
+  brace = extrude(brace_plan, 14)
+  // Окна облегчения в поперечинах
+  sketch cwin_f_plan on xy { wins = repeat(slot(from: [-34, 0], to: [34, 0], width: 26), at: [[-165, 2283.5], [-55, 2283.5], [55, 2283.5], [165, 2283.5], [-165, 2623.5], [-55, 2623.5], [55, 2623.5], [165, 2623.5]]) }
+  cwin_f = cut(cwin_f_plan)
+  // Лонжерон заднего подрамника
+  sketch rail_r_plan on xy(-116.5) { rail = polygon([[312, -148], [352, -148], [360, -60], [360, 60], [352, 205], [312, 205]], corner: 8) }
+  rail_r = extrude(rail_r_plan, 40)
+  rail_r_other = mirror(rail_r, across: yz)
+  sketch cross_r0_plan on xz(-204) { bar = stroke([[-335, -96.5], [-236, -172], [236, -172], [335, -96.5]], width: 30) }
+  cross_r0 = extrude(cross_r0_plan, 52)
+  sketch cross_r1_plan on xz(-104) { bar = stroke([[-335, -96.5], [-236, -176], [236, -176], [335, -96.5]], width: 30) }
+  cross_r1 = extrude(cross_r1_plan, 52)
+  // Окна облегчения в поперечинах
+  sketch cwin_r_plan on xy { wins = repeat(slot(from: [-34, 0], to: [34, 0], width: 26), at: [[-165, 178], [-55, 178], [55, 178], [165, 178], [-165, 78], [-55, 78], [55, 78], [165, 78]]) }
+  cwin_r = cut(cwin_r_plan)
+  // Стойки верхних рычагов сзади
+  sketch tower_plan on yz(334) { tower = polygon([[20, -96.5], [92, -96.5], [74, 150], [40, 150]], corner: 10) - circle(d: 26, center: [57, 60]) }
+  tower = extrude(tower_plan, 18)
+  tower_other = mirror(tower, across: yz)
+  // Стабилизаторы поперечной устойчивости
+  bar_front = tube(along: [[600, 2499.5, -22], [600, 2687.5, -58], [-600, 2687.5, -58], [-600, 2499.5, -22]], d: 24, bend: 50)
+  bar_rear = tube(along: [[610, 62, -30], [600, 252, -60], [300, 252, -172], [-300, 252, -172], [-600, 252, -60], [-610, 62, -30]], d: 22, bend: 40)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

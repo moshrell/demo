@@ -1,0 +1,52 @@
+partdown 2
+part "Корпус коробки передач" {
+  material "6061-T6"
+  color "#a9aeb5"
+  made by forge then machine
+
+  // Корпус коробки сужается к носу
+  sketch body_low on xz(-12) { outline = rect(264, 272, corner: 44) }
+  sketch body_high on xz(-400) { outline = rect(208, 218, corner: 44) }
+  body = loft([body_low, body_high])
+  sketch tail_low on xz(-400) { outline = rect(208, 218, corner: 44) }
+  sketch tail_high on xz(-690) { outline = rect(148, 160, corner: 44) }
+  tail = loft([tail_low, tail_high])
+  // Фланцы разъёма корпуса
+  sketch seam_plan on xz(-392) { outline = rect(237.15, 247.11, corner: 58) }
+  seam = extrude(seam_plan, 26, down: true)
+  sketch end_plan on xz(-684) { outline = rect(166.99, 178.95, corner: 49) }
+  end_cover = extrude(end_plan, 16, down: true)
+  sketch nose_plan on xz(-698) { outline = rect(118.68, 130.73, corner: 16) }
+  nose = extrude(nose_plan, 10, down: true)
+  // Поперечные рёбра литья
+  sketch ring_plan_0 on xz(-120) { outline = rect(270.41, 278.97, corner: 55) }
+  ring_0 = extrude(ring_plan_0, 7, down: true)
+  sketch ring_plan_1 on xz(-205) { outline = rect(258.14, 267.14, corner: 55) }
+  ring_1 = extrude(ring_plan_1, 7, down: true)
+  sketch ring_plan_2 on xz(-290) { outline = rect(245.88, 255.31, corner: 55) }
+  ring_2 = extrude(ring_plan_2, 7, down: true)
+  sketch ring_plan_3 on xz(-480) { outline = rect(204.76, 215.31, corner: 55) }
+  ring_3 = extrude(ring_plan_3, 7, down: true)
+  sketch ring_plan_4 on xz(-555) { outline = rect(192.34, 203.41, corner: 55) }
+  ring_4 = extrude(ring_plan_4, 7, down: true)
+  sketch ring_plan_5 on xz(-630) { outline = rect(179.93, 191.52, corner: 55) }
+  ring_5 = extrude(ring_plan_5, 7, down: true)
+  // Продольные рёбра сверху и снизу
+  sketch spine_plan on yz { spine = polygon([[12, -144], [400, -117], [686, -88], [686, 88], [400, 117], [12, 144]]) }
+  spine = extrude(spine_plan, 8, both: true)
+  spine_l = repeat(spine, count: 2, by: [56, 0, 0])
+  spine_r = repeat(spine, count: 2, by: [-56, 0, 0])
+  // Продольные рёбра по бокам
+  sketch side_plan on xy { side = polygon([[-140, 12], [140, 12], [112, 400], [82, 686], [-82, 686], [-112, 400]]) }
+  side = extrude(side_plan, 8, both: true)
+  side_up = repeat(side, count: 2, by: [0, 0, 52])
+  side_down = repeat(side, count: 2, by: [0, 0, -52])
+  // Дифференциал поперёк машины
+  sketch diff_plan on xy(13.5) { half = polygon([[0, 0], [176, 0], [176, 58], [160, 62], [120, 124], [120, 134], [104, 134], [104, 122], [0, 130]]) }
+  diff = revolve(diff_plan, axis: x)
+  sketch web_plan on yz(112) { webs = move(spin(rect(236, 7), count: 5, step: 36 deg), by: [0, 13.5]) - circle(d: 90, center: [0, 13.5]) }
+  webs = extrude(web_plan, 44)
+  other = mirror(diff + webs, across: yz)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -137,7 +137,7 @@ const etagen = [
           <div class="cta-reihe">
             <a class="cta" href={`tel:${site.phone.replace(/\s/g, '')}`} tabindex="-1">{site.phone}</a>
             <button type="button" class="cta hell" data-sheet="kontakt" tabindex="-1">Kontakt</button>
-            <button type="button" class="cta hell" data-goto="dachboden" tabindex="-1">Haus prüfen</button>
+            <a class="cta hell" href={`${base}anfrage/`} tabindex="-1">Angebot anfordern</a>
           </div>
         </aside>
       </div>
@@ -383,7 +383,11 @@ const etagen = [
     .kicker-hell { font-size: .72rem !important; } .chips { margin-top: .5rem; } .cta-reihe { margin-top: .6rem; } .cta { min-height: 44px; padding: 0 .9rem; font-size: .92rem; }
     .pc .karte[data-karte='klingel'] h2 { font-size: 1.3rem; } .legende { gap: 0; } .legende span { display: none; } .legende button { min-height: 40px; align-content: center; padding: 0; } .legende li { margin: 1px 0; }
     .pc .etagen { gap: 3px; }
-    .pc .karte.check { top: .6rem; bottom: .6rem; transform: none; overflow: auto; } }
+    /* Haus-Check quer: Formular links, Preis rechts, alles ohne Scrollen sichtbar */
+    .pc .karte.check { top: auto; bottom: .6rem; left: auto; right: 4.4rem; width: min(calc(100% - 5.4rem), 44rem); max-width: none; max-height: calc(100% - 1.2rem); box-sizing: border-box; transform: none; overflow: auto;
+      display: grid; grid-template-columns: 1.35fr 1fr; column-gap: 1.2rem; align-items: start; padding: .8rem 1rem; }
+    .pc .karte.check > .kicker-hell, .pc .karte.check > h2 { grid-column: 1 / -1; } .pc .karte.check .hc { gap: .45rem; margin: 0; }
+    .pc .karte.check .ergebnis { margin: 0; padding: 0 0 0 1.2rem; border-top: 0; border-left: 1px solid rgba(246, 231, 200, .2); } }
   @media (prefers-reduced-motion: reduce) { .pano.an .pano-in { animation: none; } .hinweis span, .klingel.rot::after, .zettel, .punkt::before { animation: none; } }
 </style>
 

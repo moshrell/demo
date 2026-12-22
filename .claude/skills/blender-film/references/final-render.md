@@ -11,7 +11,7 @@ gh api -X POST repos/moshrell/demo/actions/workflows/render.yml/dispatches -f re
 gh run list -R moshrell/demo -L 3
 gh run download <id> -R moshrell/demo -D /tmp/teile && mkdir -p /tmp/film && cp /tmp/teile/*/*.png /tmp/film/
 ```
-- Сцена и общие файлы сначала пушатся: сервер берёт `main`. Текстуры, которых нет в репозитории, скачать ключом `vorher` (`sh fetch_assets.sh`).
+- Сцена и общие файлы сначала пушатся: сервер берёт `main`. Перед запуском сравнить `git rev-parse HEAD origin/main`: однажды push не прошёл, и серверы начали считать старую сцену. Текстуры, которых нет в репозитории, скачать ключом `vorher` (`sh fetch_assets.sh`).
 - Номер `teil-…` с ошибкой: внутри `fehler.txt`; досчитать только его кадры (`gh run rerun <id> --failed`).
 - Изменилась часть фильма: `inputs[von]` первый кадр, `inputs[total]` сколько считать. Ветку можно не сливать: `ref=<ветка>`.
 - До запуска прогнать весь маршрут черновиком (каждый 4-й кадр, 180×320, 3 сэмпла: 5 минут) и посмотреть. В `treppauf` этого не сделали, и час рендера на 18 машинах ушёл в брак.

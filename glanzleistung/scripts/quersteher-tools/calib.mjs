@@ -16,5 +16,6 @@ for (const [name, c] of Object.entries(cfgs)) {
   ts.sort((a, b) => a - b);
   const fin = ts.filter(isFinite);
   const q = (p) => fin[Math.floor(fin.length * p)]?.toFixed(1);
+  const x = lap(tr, rl, { ...c, rng: rng(5) }).car; console.log('   Drift', x.driftSum.toFixed(1), 'längster', x.bestDrift.toFixed(2), 'Schübe', x.boosts, 'Hütchen', x.hits);
   console.log(name.padEnd(5), 'fin', fin.length, 'p10', q(0.1), 'p25', q(0.25), 'med', q(0.5), 'p75', q(0.75), 'p90', q(0.9));
 }

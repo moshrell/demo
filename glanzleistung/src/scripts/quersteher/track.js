@@ -4,6 +4,15 @@ export const W = 156;            // Fahrbahnbreite
 export const WALL = 48;          // Gras-Streifen jenseits der Fahrbahn, danach unsichtbare Wand
 export const DS = 10;            // Abstand der Stützpunkte (Mittellinie)
 
+// Schub-Felder: s = Strecke ab Start, len/w = Größe, lat = Querlage (+ = links in der Normale nx/ny). Sie liegen neben der Ideallinie,
+// damit man sich entscheiden muss.
+export const PADS = [
+  { s: 1430, len: 90, w: 44, lat: -34 },
+  { s: 3560, len: 90, w: 44, lat: 0 },
+  { s: 5210, len: 90, w: 44, lat: 30 },
+];
+export const TUNNEL = [3300, 3640];   // Waschstraße (Strecke von, bis)
+
 // Kontrollpunkte (y nach unten), im Uhrzeigersinn, Start bei (0,0) Richtung Osten.
 const CP = [
   [160, 0], [520, 0], [900, -12], [1220, -95], [1540, 45], [1880, 8],   // 1) Startgerade mit Links-Rechts-Welle

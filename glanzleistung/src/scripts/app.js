@@ -538,17 +538,25 @@ function svcView(s) {
 /* ---------- Stationen: Zielkameras ---------- */
 function infoTarget(id) {
   const st = M.stations[id]; const [cx, cy, , ch] = st.crop; const k = H / ch;
-  if (G.desk) { // Nahaufnahme ist für den Vollbild-Ausschnitt gerendert: Objekt links, Platz für das Panel rechts
-    const r = frameRect(); const c0 = cover(W, H, r); const s = c0.s * k; const v = visible();
-    // Schmale Fenster (4:3): das Objekt rückt unters Panel. Dann die Kamera nach rechts schieben, soweit das Nahaufnahme-Bild reicht.
-    const mx = st.corners.reduce((n, p) => n + p[0], 0) / 4; const sx = c0.tx + c0.s * mx;
+  const r = frameRect(); const v = visible(); const c0 = cover(W, H, r); const b = bbox(st.corners);
+  const zurBox = (t) => { const s = t.s * k; return { s, tx: t.tx - s * cx, ty: t.ty - s * cy }; };   // Lage im Nahaufnahme-Bild → Box-Kamera
+  if (G.desk && id !== 'auftrag') { // Objekt groß und mittig in die freie Fläche neben dem Panel
+    const fw = v.right - v.left, fh = r.height;
+    const s = Math.max(c0.s, Math.min((fw * 0.8) / b.w, (fh * 0.86) / b.h, c0.s * 2.3));
+    return zurBox(clampCam({ s, tx: v.left + fw / 2 - (b.x + b.w / 2) * s, ty: fh / 2 - (b.y + b.h / 2) * s }, W, H, r));
+  }
+  if (G.desk) { // Kasse: Nahaufnahme wie gerendert, in schmalen Fenstern nach rechts schieben, soweit das Bild reicht
+    const s = c0.s * k; const sx = c0.tx + c0.s * (st.corners.reduce((n, p) => n + p[0], 0) / 4);
     const limit = v.right - Math.max(80, 0.12 * (v.right - v.left));
     const shift = sx > limit ? Math.min(sx - limit, Math.max(0, W * c0.s + c0.tx - r.width)) : 0;
     return { s, tx: c0.tx - s * cx - shift, ty: c0.ty - s * cy };
   }
-  const stc = fitRect(bbox(st.corners), W, H, 2.4);
-  const s = stc.s * k;
-  return { s, tx: stc.tx - s * cx, ty: stc.ty - s * cy };
+  if (id === 'anfahrt') { // Karte über die ganze Breite; Werkstatt, Route und Parkplatz (oberes Drittel) bleiben über dem Panel
+    const fh = v.bottom - v.top; const s = Math.max(c0.s, Math.min((r.width * 1.0) / b.w, (fh * 0.98) / (b.h * 0.5)));
+    const y = Math.min(v.top + fh / 2 - b.h * 0.355 * s, v.top + 8);
+    return zurBox(clampCam({ s, tx: r.width / 2 - (b.x + b.w / 2) * s, ty: y - b.y * s }, W, H, r));
+  }
+  return zurBox(fitRect(b, W, H, 2.4));
 }
 function zoomTarget(z) {
   if (typeof z === 'string') { const [x, y, w, h] = M.zooms[z]; return fitRect({ x, y, w, h }, W, H, 2.6); }
@@ -1162,22 +1170,32 @@ async function launchGame() {
   } catch (err) { toast('Das Spiel konnte nicht geladen werden. Bitte versuch es noch einmal.'); }
   qsLoading = false;
 }
-// Versteckter Einstieg: geparktes Auto im Hinterhof auf der Karte (Station „Anfahrt“), 1 s halten = Handbremse
+// Einstieg: Auto auf dem Parkplatz der Karte (Station „Anfahrt“). Es dreht Kreise, 1 s halten = Handbremse = Spiel.
+// Kurzer Tipp antwortet (Lichthupe und „Festhalten!“). Die Zeile im Panel startet das Spiel direkt.
 let qsHintT = 0;
 function bindQs() {
   const hook = $('[data-qs-hook]'); if (!hook) return;
-  let t = 0;
+  let t = 0, kurzT = 0;
   const cancel = () => { clearTimeout(t); hook.classList.remove('is-press'); };
-  hook.addEventListener('pointerdown', (e) => { e.stopPropagation(); cancel(); hook.classList.add('is-press'); try { navigator.vibrate?.(10); } catch (e) { console.error('[glanzleistung]', e); } t = setTimeout(() => { hook.classList.remove('is-press'); try { navigator.vibrate?.([20, 40, 20]); } catch (e) { console.error('[glanzleistung]', e); } launchGame(); }, 1000); });
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) hook.addEventListener(ev, cancel);
+  const los = () => { cancel(); hook.classList.remove('is-kurz'); try { navigator.vibrate?.([20, 40, 20]); } catch (e) { console.error('[glanzleistung]', e); } launchGame(); };
+  hook.addEventListener('pointerdown', (e) => { e.stopPropagation(); cancel(); hook.classList.remove('is-runde', 'is-kurz'); hook.classList.add('is-press'); try { navigator.vibrate?.(10); } catch (e) { console.error('[glanzleistung]', e); } t = setTimeout(los, 1000); });
+  hook.addEventListener('pointerup', () => { if (hook.classList.contains('is-press')) { hook.classList.add('is-kurz'); clearTimeout(kurzT); kurzT = setTimeout(() => hook.classList.remove('is-kurz'), 2600); } cancel(); });
+  for (const ev of ['pointerleave', 'pointercancel']) hook.addEventListener(ev, cancel);
   hook.addEventListener('contextmenu', (e) => e.preventDefault());
   hook.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); launchGame(); } });
+  $('[data-qs-go]')?.addEventListener('click', launchGame);
 }
 function qsHint(on, id) {
   clearTimeout(qsHintT);
   const hook = $('[data-qs-hook]'); if (!hook) return;
-  hook.classList.remove('is-blink');
-  if (on && id === 'anfahrt') qsHintT = setTimeout(() => hook.classList.add('is-blink'), 20000);
+  hook.classList.remove('is-runde', 'is-kurz', 'is-press');
+  if (!on || id !== 'anfahrt') return;
+  // Beim Ankommen zwei Runden drehen, später noch zweimal (nicht endlos: WCAG 2.2.2)
+  let n = 0;
+  const runde = () => { hook.classList.remove('is-runde'); void hook.offsetWidth; hook.classList.add('is-runde'); if (++n < 3) qsHintT = setTimeout(runde, 11000); };
+  if (!reduced()) runde();
+  // Spiel im Hintergrund laden, damit es nach dem Halten sofort da ist
+  import('./quersteher/game.js').then((m) => m.vorladen(`${import.meta.env.BASE_URL}media/quersteher/`)).catch((e) => console.error('[glanzleistung]', e));
 }
 
 /* ================= Zeiten ================= */

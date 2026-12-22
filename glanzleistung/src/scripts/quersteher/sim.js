@@ -1,6 +1,6 @@
 // Quersteher-Challenge: Fahrphysik (Draufsicht, Schritt fest 1/120 s). Läuft identisch in Browser und Node,
 // damit das aufgezeichnete Geister-Auto zu dem passt, was der Browser rechnet.
-import { project, W, WALL } from './track.js';
+import { project, W, WALL, PADS } from './track.js';
 
 export const DT = 1 / 120;
 export const P = {
@@ -13,8 +13,17 @@ export const P = {
   wheelbase: 40,
   yawMax: 3.4,      // rad/s
   ay: 330,          // seitliche Haftgrenze (Einheiten/s²), darüber untersteuert/driftet das Auto
-  over: 1.5,        // wie weit die Gierrate über die Haftgrenze hinaus drehen darf (Drift)
+  over: 1.5,        // wie weit die Gierrate über die Haftgrenze hinaus drehen darf
   grip: 7.0,        // Querhaftung (1/s): hoch = klebt, niedrig = driftet
+  driftGrip: 3.1,   // Querhaftung im Drift
+  driftOver: 1.72,  // Gierrate im Drift (das Heck kommt, enger drehen)
+  driftV: 165,      // ab diesem Tempo bricht das Heck beim vollen Einlenken aus
+  keep: 0.86,       // Anteil des Tempos, der beim Rutschen erhalten bleibt
+  driftMin: 0.17,   // Schwimmwinkel (rad), ab dem ein Drift zählt
+  levels: [0.4, 0.8, 1.3],      // Driftzeit (s) für Schub 1, 2, 3
+  boostT: [0.45, 0.8, 1.25],      // Schubdauer (s) je Stufe
+  coast: 0.28,      // so lange darf man geradeaus nachfassen (s)
+  boostAcc: 520, boostVmax: 390,
   drag: 0.05,       // Luftwiderstand ~ v
   grass: 2.6,       // Zusatzbremsung abseits der Fahrbahn (1/s)
   grassMax: 150,
@@ -29,7 +38,8 @@ export function makeCar(tr, cones) {
     idx: 0, lat: 0, prog: 0,          // prog: aufgerollte Strecke (Einheiten)
     cp: 0, t: 0, brakeT: 0, still: 0, stuck: 0,
     penalty: 0, finished: false, finishT: 0, hits: 0, off: false, wall: false, reverse: false,
-    speed: 0, fwd: 0, slip: 0, lastCp: { x: p.x, y: p.y, th: p.th, idx: 0, prog: 0 },
+    speed: 0, fwd: 0, slip: 0, ang: 0,
+    drift: 0, dDir: 0, coast: 0, lastLevel: 0, charge: 0, level: 0, boost: 0, boosts: 0, bestDrift: 0, driftSum: 0, padI: -1, lastCp: { x: p.x, y: p.y, th: p.th, idx: 0, prog: 0 },
     cones,
   };
 }
@@ -54,6 +64,8 @@ export function step(car, tr, inp, dt = DT) {
     car.brakeT = 0;
     if (vf < 0) vf = Math.min(0, vf + P.brake * dt);                 // Rückwärts ausrollen, dann vorwärts
     else vf += P.accel * Math.max(0, 1 - vf / P.vmax) * dt;
+    if (car.boost > 0) { car.boost -= dt; if (vf < P.boostVmax) vf = Math.min(P.boostVmax, vf + P.boostAcc * dt); }
+    else if (vf > P.vmax) vf -= (vf - P.vmax) * 1.6 * dt;               // Schub klingt aus
   }
   vf -= vf * P.drag * dt;
 
@@ -61,17 +73,36 @@ export function step(car, tr, inp, dt = DT) {
   car.steer += (s - car.steer) * Math.min(1, P.steerRate * dt);
   const dlt = car.steer * P.steerMax;
   let yaw = (vf * Math.tan(dlt)) / P.wheelbase;
+  // Drift: voll eingelenkt und schnell genug, dann verliert das Heck Haftung
+  const wants = !both && Math.abs(car.steer) > 0.72 && vf > P.driftV && !car.off;
+  car.drift += ((wants ? 1 : 0) - car.drift) * Math.min(1, (wants ? 4 : 6) * dt);
   const cap = P.ay / Math.max(Math.abs(vf), 40);
-  const lim = Math.min(P.yawMax, cap * P.over);
+  const lim = Math.min(P.yawMax, cap * (P.over + (P.driftOver - P.over) * car.drift));
   yaw = Math.max(-lim, Math.min(lim, yaw));
   car.th += yaw * dt;
 
-  // Querhaftung: Quergeschwindigkeit baut sich ab (kostet Tempo – wer rutscht, wird langsamer)
-  const slipK = P.grip * (1 + 0.0);
-  vl *= Math.exp(-slipK * dt);
-  car.slip = vl;
+  // Die Bahn dreht nicht mit der Nase mit: in die neue Richtung zerlegen, dann baut die Haftung das Rutschen ab
+  const cy = Math.cos(yaw * dt), sy = Math.sin(yaw * dt);
+  const f0 = vf * cy + vl * sy, l0 = -vf * sy + vl * cy, v0 = Math.hypot(f0, l0);
+  const l1 = l0 * Math.exp(-(P.grip + (P.driftGrip - P.grip) * car.drift) * dt);
+  const f1 = f0 + Math.sign(f0 || 1) * P.keep * (v0 - Math.hypot(f0, l1));
+  vf = f1; vl = l1; car.slip = vl; car.ang = vf > 40 ? Math.atan2(vl, vf) : 0;
 
-  // zurück in Weltkoordinaten (mit neuer Richtung)
+  // Drift zählen, am Ende gibt es Schub (je länger quer, desto mehr). Kurzes Nachfassen (coast) unterbricht nicht,
+  // ein Richtungswechsel schon.
+  const quer = !car.off && vf > 110 && Math.abs(car.ang) > P.driftMin, dir = Math.sign(car.ang);
+  if (quer && (car.charge === 0 || dir === car.dDir)) {
+    car.dDir = dir; car.coast = 0; car.charge += dt; car.driftSum += dt; if (car.charge > car.bestDrift) car.bestDrift = car.charge;
+    car.level = car.charge >= P.levels[2] ? 3 : car.charge >= P.levels[1] ? 2 : car.charge >= P.levels[0] ? 1 : 0;
+  } else if (car.charge > 0) {
+    car.coast += dt;
+    if (car.coast > P.coast || quer || car.off || both) {
+      if (car.level && !car.off && !both) { car.boost = Math.max(car.boost, P.boostT[car.level - 1]); car.boosts++; car.lastLevel = car.level; }
+      car.charge = 0; car.level = 0; car.coast = 0;
+    }
+  }
+
+  // zurück in Weltkoordinaten
   const c = Math.cos(car.th), sn = Math.sin(car.th);
   car.vx = vf * c - vl * sn; car.vy = vf * sn + vl * c;
 
@@ -104,6 +135,15 @@ export function step(car, tr, inp, dt = DT) {
     car.vx *= 0.7; car.vy *= 0.7; car.wall = true;
   }
 
+  // Schub-Felder auf der Fahrbahn
+  let on = -1;
+  for (let i = 0; i < PADS.length; i++) {
+    const q = PADS[i], ds = car.idx * tr.ds - q.s;
+    if (ds >= 0 && ds < q.len && Math.abs(car.lat - q.lat) < q.w / 2 + 6) { on = i; break; }
+  }
+  if (on >= 0 && car.padI !== on) { car.boost = Math.max(car.boost, 0.75); car.boosts++; }
+  car.padI = on;
+
   // Hütchen
   const cones = car.cones;
   const rr = P.coneR + P.carR;
@@ -113,7 +153,7 @@ export function step(car, tr, inp, dt = DT) {
     const dx = cn.x - car.x, dy = cn.y - car.y;
     if (dx * dx + dy * dy < rr * rr) {
       cn.hit = true; cn.t = 0; cn.vx = car.vx * 0.9 + dx * 2; cn.vy = car.vy * 0.9 + dy * 2;
-      car.vx *= P.coneHit; car.vy *= P.coneHit; car.hits++; car.lastHit = car.t;
+      car.vx *= P.coneHit; car.vy *= P.coneHit; car.hits++; car.charge = 0; car.level = 0; car.lastHit = car.t;
     }
   }
 
@@ -131,14 +171,15 @@ export function step(car, tr, inp, dt = DT) {
 
   car.speed = Math.hypot(car.vx, car.vy);
   car.fwd = vf;
-  // Festgefahren? Nach 4 s Stillstand (außer Rückwärtsfahrt) zurück zum letzten Tor, +3 s
+  // Festgefahren? Nach 1,8 s Stillstand (außer Rückwärtsfahrt) zurück zum letzten Tor, +3 s
   if (car.speed < 8 && !car.reverse) car.still += dt; else car.still = 0;
-  if (car.still > 4) { respawn(car); }
+  if (car.still > 1.8) { respawn(car); }
   car.t += dt;
 }
 
 export function respawn(car) {
   const q = car.lastCp;
   car.x = q.x; car.y = q.y; car.th = q.th; car.vx = 0; car.vy = 0; car.steer = 0; car.still = 0;
+  car.drift = 0; car.charge = 0; car.level = 0; car.boost = 0;
   car.idx = q.idx; car.prog = q.prog; car.penalty += 3; car.respawned = (car.respawned || 0) + 1; car.brakeT = 0;
 }

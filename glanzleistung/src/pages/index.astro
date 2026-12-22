@@ -56,7 +56,7 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
       <canvas class="stage__cv" data-bgcv role="img" aria-label="Ein BMW-Cabrio steht in einer Werkstatt-Box mit Waben-Licht an der Decke und Neon an den Wänden."></canvas>
       <div class="world" data-world style={`width:${W}px;height:${H}px`}>
         <div class="surf" data-surf="neon_panel" data-cw="800" data-ch="600"><Neon /></div>
-        <div class="surf" data-surf="poster_map" data-cw="620" data-ch="980"><img class="karte" src={`${m}karte.webp`} width="620" height="980" alt="" decoding="async" /></div>
+        <div class="surf" data-surf="poster_map" data-cw="620" data-ch="980"><img class="karte" src={`${m}karte-klein.webp`} width="620" height="980" alt="" decoding="async" /></div>
         <div class="hotspots" data-hotspots>
           {data.services.map((sv) => (
             <button class={`hs hs--svc${(sv as any).hotspot ? '' : ' hs--dk'}`} type="button" data-hs={sv.id} data-pin={sv.id} data-hs-key={(sv as any).hotspot ?? ''} aria-label={sv.name}>
@@ -80,14 +80,11 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
             {id === 'anfahrt' && (
               <div class="ov" data-ov="anfahrt" style="width:620px;height:980px">
                 <img class="karte" src={`${m}karte.webp`} width="620" height="980" alt="" decoding="async" />
-                <button class="qs-hook" type="button" data-qs-hook aria-label="Geparktes Auto im Hinterhof. Gedrückt halten, um die Handbremse zu ziehen.">
-                  <svg viewBox="0 0 24 44" width="24" height="44" aria-hidden="true" focusable="false">
-                    <circle class="qs-hook__ring" cx="12" cy="22" r="30" />
-                    <rect class="qs-hook__body" x="3" y="2" width="18" height="40" rx="7" />
-                    <rect class="qs-hook__glass" x="6" y="9" width="12" height="7" rx="2.5" />
-                    <rect class="qs-hook__glass" x="6" y="28" width="12" height="6" rx="2.5" />
-                    <circle class="qs-hook__lamp" cx="7" cy="4.5" r="1.8" /><circle class="qs-hook__lamp" cx="17" cy="4.5" r="1.8" />
-                  </svg>
+                <svg class="route" viewBox="0 0 620 980" width="620" height="980" aria-hidden="true"><path d="M680 545 575 603Q560 611 559 596L548 460 555 326Q556 316 546 317L346 325" pathLength="100" /></svg>
+                <button class="qs-hook" type="button" data-qs-hook aria-label="Auf dem Parkplatz dreht ein Auto Kreise. Gedrückt halten, um mitzufahren.">
+                  <span class="qs-hook__kreis" aria-hidden="true"><span class="qs-hook__dreh"><span class="qs-hook__auto"><i></i><img src={`${m}quersteher/car_base.png`} width="224" height="432" alt="" decoding="async" /></span></span></span>
+                  <svg class="qs-hook__ringe" viewBox="0 0 200 164" aria-hidden="true" focusable="false"><ellipse class="qs-hook__spur" cx="100" cy="82" rx="78" ry="64" /><ellipse class="qs-hook__ring" cx="100" cy="82" rx="78" ry="64" pathLength="100" /></svg>
+                  <b class="qs-hook__txt" aria-hidden="true">Festhalten!</b>
                 </button>
               </div>
             )}
@@ -223,10 +220,13 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
     <address class="addr">{site.address.street}, {site.address.zip} {site.address.city}</address>
     <p class="muted small">{site.holBring}.</p>
     <div class="row">
-      <a class="btn" href={mapsUrl} target="_blank" rel="noopener">Route in Google Maps</a>
+      <a class="btn" href={mapsUrl} target="_blank" rel="noopener" aria-label="Route in Google Maps, öffnet in einem neuen Tab">Route in Google Maps</a>
       <a class="btn btn--ghost" href={`tel:${site.phoneHref}`}>Anrufen</a>
     </div>
-    <p class="muted small">Die Karte am Poster ist vereinfacht. Die Route öffnet Google Maps in einem neuen Tab, auf dieser Seite ist keine Karte eingebettet.</p>
+    <button class="qs-zeile" type="button" data-qs-go>
+      <img src={`${m}quersteher/car_base.png`} width="224" height="432" alt="" decoding="async" />
+      <span><b>Wer dreht da auf dem Parkplatz?</b><i>Halte das Auto auf der Karte fest, fahr eine Runde: −{site.discount.percent} %</i></span><em aria-hidden="true">›</em>
+    </button>
   </dialog>
 
   <dialog class="sheet sheet--cam" data-size="m" id="sheet-funk" aria-labelledby="h-funk">

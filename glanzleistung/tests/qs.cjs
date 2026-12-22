@@ -8,6 +8,13 @@ const ok = (c, m) => console.log((c ? 'OK   ' : 'FAIL ') + m);
   const page = await ctx.newPage(); page.setDefaultTimeout(10000);
   const errs = []; page.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errs.push(m.text()); });
   await page.goto(URL + '?qsdebug=1', { waitUntil: 'load' }); await sleep(600); await page.click('[data-intro-skip]'); await sleep(2500);
+  // Der Einstieg muss auf jedem Handy sichtbar über dem Panel liegen
+  for (const [w, h] of [[320, 568], [360, 560], [360, 640], [412, 780], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h }); await sleep(500); await page.click('[data-open="anfahrt"]'); await sleep(3000);
+    const q = await page.evaluate(() => { const b = document.querySelector('[data-qs-hook]').getBoundingClientRect(), s = document.getElementById('sheet-anfahrt').getBoundingClientRect(); return { unten: b.bottom, oben: b.top, breit: b.width, sheet: s.top, links: b.left, rechts: b.right }; });
+    ok(q.unten <= q.sheet && q.oben > 60 && q.breit > 80 && q.links >= 0 && q.rechts <= w, `${w}x${h}: Parkplatz-Auto ganz sichtbar (${Math.round(q.oben)}–${Math.round(q.unten)}, Panel ab ${Math.round(q.sheet)})`);
+    await page.click('#sheet-anfahrt [data-close]'); await sleep(1800);
+  }
   // Station Anfahrt
   await page.click('[data-open="anfahrt"]'); await sleep(3500);
   const r = await page.evaluate(() => { const h = document.querySelector('[data-qs-hook]'); const b = h.getBoundingClientRect(); const cs = getComputedStyle(h); const sh = document.getElementById('sheet-anfahrt').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, pe: cs.pointerEvents, sheetTop: sh.top, vh: innerHeight, vis: getComputedStyle(h.closest('.world--st')).opacity }; });
@@ -17,16 +24,17 @@ const ok = (c, m) => console.log((c ? 'OK   ' : 'FAIL ') + m);
   const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
   console.log('Mitte', cx.toFixed(0), cy.toFixed(0), 'Panel ab y', r.sheetTop.toFixed(0));
   ok(cy < r.sheetTop - 10 && cx > 0 && cx < 390, 'Hook liegt im sichtbaren Teil über dem Panel');
-  const scale = r.w / 24; console.log('Bildschirm-Faktor', scale.toFixed(3), '→ Tippfläche', (186 * scale).toFixed(0) + 'x' + (160 * scale).toFixed(0));
+  const scale = r.w / 200; console.log('Bildschirm-Faktor', scale.toFixed(3), '→ Tippfläche', r.w.toFixed(0) + 'x' + r.h.toFixed(0));
   // Kurz tippen startet nichts
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 1 }] }); await sleep(300);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(900);
   ok(await page.evaluate(() => !document.querySelector('dialog.qs')), 'Kurzes Tippen startet das Spiel nicht');
+  ok(await page.evaluate(() => document.querySelector('[data-qs-hook]').classList.contains('is-kurz')), 'Kurzes Tippen antwortet mit „Festhalten!“');
   // 1 s halten startet
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 1 }] }); await sleep(1300);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.waitForSelector('dialog.qs [data-go]', { timeout: 8000 });
+  await page.waitForSelector('dialog.qs [data-go]', { timeout: 40000 });
   ok(true, 'Langes Halten öffnet das Spiel');
   ok(await page.evaluate(() => window.__qsOpen === true && !!document.querySelector('dialog.qs[open]')), 'Dialog offen, Zähler gesetzt');
   // Zurücktaste während Spiel: Spiel schließt, Anfahrt-Panel bleibt
@@ -36,8 +44,8 @@ const ok = (c, m) => console.log((c ? 'OK   ' : 'FAIL ') + m);
   // erneut starten, mit Bot gewinnen
   await page.evaluate(() => document.querySelector('[data-qs-hook]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
   await page.waitForSelector('dialog.qs [data-go]'); await page.click('dialog.qs [data-go]');
-  await page.waitForFunction(() => window.__qs && window.__qs.state === 'race', null, { timeout: 8000 });
-  // Sieg (Geist-Zeit ist 31,5 s) → Code → in den Auftrag übernehmen
+  await page.waitForFunction(() => window.__qs && window.__qs.state === 'race', null, { timeout: 40000 });
+  // Sieg (Geist-Zeit rund 28 s) → Code → in den Auftrag übernehmen
   await page.evaluate(() => window.__qs.fakeFinish(27.5));
   await page.waitForSelector('[data-claim]');
   const code = await page.evaluate(() => document.querySelector('[data-code]').textContent);

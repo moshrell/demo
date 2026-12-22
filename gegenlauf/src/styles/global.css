@@ -302,7 +302,7 @@ html[data-wahl-da] .blatt__fuss { padding-bottom: calc(var(--leiste-h) + var(--s
   .szene { grid-column: 1; grid-row: 1 / span 2; align-self: start; border-right: 1px solid var(--color-line); }
   .held { grid-column: 2; }
   .held--titel { grid-row: 1; padding-block: 5.5rem var(--space-md); }
-  .blatt { grid-column: 2; grid-row: 2; padding-top: var(--space-md); scroll-margin-top: 0; }
+  .blatt { grid-column: 2; grid-row: 2; padding-top: var(--space-md); scroll-margin-top: 0; min-height: calc(108svh + 18rem); } /* auch bei kurzer Liste bleibt das Auto offen und angeheftet */
   .zonen { top: 0; }
   .zone { scroll-margin-top: var(--zonen-h); }
   .szene__schema { bottom: calc(var(--leiste-h) + 1.75rem); }

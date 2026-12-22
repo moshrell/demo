@@ -1,0 +1,220 @@
+{
+  "name": "Backstube Halbfünf",
+  "short": "Halbfünf",
+  "city": "Hannover",
+  "description": "Ein Tag in der Backstube Halbfünf: von 4:30 Uhr bis Feierabend. Brot, Brötchen und Kuchen, und am Ende die Tüte für morgen zum Vorbestellen.",
+  "address": {
+    "street": "Krumengasse 4",
+    "zip": "30159",
+    "city": "Hannover",
+    "note": "fiktive Adresse"
+  },
+  "contact": {
+    "phone": "030 23125 418",
+    "email": "hallo@halbfuenf.example"
+  },
+  "hours": [
+    {
+      "label": "Montag bis Samstag",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "open": "06:00",
+      "close": "18:00"
+    },
+    {
+      "label": "Sonntag",
+      "days": [
+        0
+      ],
+      "open": "07:00",
+      "close": "12:00"
+    }
+  ],
+  "hero": {
+    "title": "Ein Tag in der Backstube",
+    "lead": "Schauen Sie uns zu und packen Sie nebenbei Ihre Tüte für morgen."
+  },
+  "slots": [
+    {
+      "id": "nacht",
+      "min": 270,
+      "time": "04:30",
+      "title": "Der Ofen läuft schon.",
+      "text": "Draußen ist es noch dunkel. Der Teig hat seit gestern geruht, jetzt kommt er aus dem Korb und wird von Hand eingeschnitten.",
+      "items": []
+    },
+    {
+      "id": "oeffnung",
+      "min": 360,
+      "time": "06:00",
+      "title": "Die Tür geht auf.",
+      "text": "Das erste Brot kommt aus dem Ofen, die Brötchen sind noch warm. Wer früh da ist, bekommt die knusprigste Kruste.",
+      "items": [],
+      "pack": [
+        "bauernbrot",
+        "broetchen",
+        "roggen",
+        "brezel"
+      ]
+    },
+    {
+      "id": "fruehstueck",
+      "min": 480,
+      "time": "08:00",
+      "title": "Frühstück an der Theke.",
+      "text": "Die Auslage wird noch gefüllt, da geht schon der erste Kaffee über den Tresen.",
+      "items": [
+        {
+          "name": "Brötchen mit Butter und Konfitüre",
+          "price": "2,90 €"
+        },
+        {
+          "name": "Frühstück „Halbfünf“",
+          "note": "2 Brötchen, Butter, Käse, Kaffee",
+          "price": "8,40 €"
+        },
+        {
+          "name": "Filterkaffee",
+          "price": "2,60 €"
+        }
+      ],
+      "hint": "Gibt es frisch an der Theke, nicht in der Tüte."
+    },
+    {
+      "id": "mittag",
+      "min": 660,
+      "time": "11:00",
+      "title": "Mittags wird es herzhaft.",
+      "text": "Gegen Mittag wird es eng an der Kasse. Für alle, die zwischen zwei Terminen etwas Ordentliches wollen.",
+      "items": [
+        {
+          "name": "Belegtes Roggenbrot",
+          "note": "Käse, Gurke, Kresse",
+          "price": "5,20 €"
+        },
+        {
+          "name": "Suppe des Tages mit Brot",
+          "price": "6,40 €"
+        },
+        {
+          "name": "Quiche des Tages",
+          "price": "4,90 €"
+        }
+      ],
+      "hint": "Gibt es frisch an der Theke, nicht in der Tüte."
+    },
+    {
+      "id": "kuchen",
+      "min": 900,
+      "time": "15:00",
+      "title": "Jetzt gibt es Kuchen.",
+      "text": "Noch ein Tupfer Sahne, dann wird angeschnitten. Für Feiern backen wir auch auf Bestellung.",
+      "items": [],
+      "link": {
+        "label": "Torte anfragen",
+        "href": "mailto:hallo@halbfuenf.example?subject=Torte%20anfragen",
+        "note": "Torten für Feiern ab 32 €, bitte 3 Tage vorher."
+      },
+      "pack": [
+        "kuerbis",
+        "apfelkuchen",
+        "schnecke"
+      ]
+    },
+    {
+      "id": "feierabend",
+      "min": 1110,
+      "time": "18:30",
+      "title": "Feierabend. Morgen wieder.",
+      "text": "Die Tische werden gewischt, der Ofen kühlt ab. Was heute gefehlt hat, legen wir Ihnen für morgen früh zurück.",
+      "items": [],
+      "cta": {
+        "label": "Meine Tüte ansehen",
+        "href": "#tuete"
+      }
+    }
+  ],
+  "voices": {
+    "title": "Stimmen aus dem Viertel",
+    "items": [
+      {
+        "quote": "Ich komme seit dem Umzug jeden Morgen vorbei. Die Brötchen sind noch warm, wenn sie in die Tüte wandern.",
+        "name": "Katrin Brandt",
+        "place": "List"
+      },
+      {
+        "quote": "Die Vorbestellung hat mein Sonntagsfrühstück gerettet. Zehn Minuten, und alles war gepackt.",
+        "name": "Jonas Weidner",
+        "place": "Südstadt"
+      },
+      {
+        "quote": "Der Apfelkuchen ist ehrlich: nicht zu süß, mit richtigem Teig.",
+        "name": "Familie Özdemir",
+        "place": "Linden"
+      }
+    ]
+  },
+  "tuete": {
+    "title": "Die Tüte für morgen",
+    "text": "Alles aus dem Film, was sich einpacken lässt. Abholen ab 6 Uhr, bezahlt wird im Laden.",
+    "items": [
+      {
+        "id": "bauernbrot",
+        "name": "Bauernbrot, 750 g",
+        "cents": 480
+      },
+      {
+        "id": "broetchen",
+        "name": "Brötchen",
+        "cents": 70
+      },
+      {
+        "id": "roggen",
+        "name": "Roggenbrötchen",
+        "cents": 70
+      },
+      {
+        "id": "brezel",
+        "name": "Laugenbrezel",
+        "cents": 130
+      },
+      {
+        "id": "kuerbis",
+        "name": "Kürbiskuchen mit Sahne",
+        "cents": 390
+      },
+      {
+        "id": "apfelkuchen",
+        "name": "Apfelkuchen",
+        "cents": 360
+      },
+      {
+        "id": "schnecke",
+        "name": "Streuselschnecke",
+        "cents": 240
+      }
+    ],
+    "pickup": [
+      "06:00",
+      "06:30",
+      "07:00",
+      "07:30",
+      "08:00",
+      "08:30",
+      "09:00",
+      "09:30",
+      "10:00",
+      "10:30",
+      "11:00",
+      "11:30"
+    ]
+  },
+  "closing": "Morgen um 04:30 geht der Ofen wieder an. Ab 06:00 liegt Ihre Tüte bereit.",
+  "filmAlt": "Echte Aufnahmen eines Tages: Hände stürzen den Teig aus dem Gärkorb, Brot kommt aus dem Ofen, an der Theke wird bedient, Kuchen angeschnitten, am Abend wischt jemand die Tische"
+}

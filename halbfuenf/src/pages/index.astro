@@ -1,0 +1,157 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
+import Zaehler from '../components/Zaehler.astro';
+import bakery from '../data/bakery.json';
+
+const base = import.meta.env.BASE_URL;
+const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const hoursJson = JSON.stringify(bakery.hours.map((h) => ({ days: h.days, open: toMin(h.open), close: toMin(h.close) })));
+const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(c / 100);
+const scenes = ['hero', ...bakery.slots.map((s) => s.id)];
+const item = (id: string) => bakery.tuete.items.find((i) => i.id === id)!;
+---
+<Base>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+
+  <header class="kopf">
+    <a class="kopf__zurueck" href="https://kravets-webdesign.de/arbeiten/" aria-label="Zurück zum Portfolio (Demo-Website, fiktive Bäckerei)">←</a>
+    <a class="kopf__name" href="#top"><span>Backstube </span>Halbfünf</a>
+    <nav class="kopf__zeiten" aria-label="Tageszeiten">
+      {bakery.slots.map((s) => <a href={`#um-${s.id}`}>{s.time}</a>)}
+    </nav>
+    <a class="kopf__tuete" href="#tuete">Tüte <span data-kopf-summe>{euro(0)}</span></a>
+  </header>
+
+  <main id="inhalt">
+    <section class="tag" id="top" aria-label={bakery.hero.title}>
+      <div class="film" role="group" aria-label="Film" data-base={`${base}film/`}>
+        <div class="film__bild" role="img" aria-label={bakery.filmAlt}>
+          <img src={`${base}film/hero.webp`} alt="" width="960" height="960" fetchpriority="high" />
+          {scenes.map((id) => <video data-scene={id} muted playsinline loop preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>)}
+        </div>
+        <p class="uhr" aria-hidden="true" data-uhr>04:30</p>
+        <button class="film__pause" type="button" data-film-pause aria-label="Film anhalten"><span aria-hidden="true"></span></button>
+      </div>
+
+      <div class="lauf">
+        <div class="stunde stunde--auftakt">
+          <h1>{bakery.hero.title}</h1>
+          <p class="auftakt__text">{bakery.hero.lead}</p>
+          <p class="auftakt__auf" data-status data-hours={hoursJson}>{bakery.hours.map((h) => `${h.label} ${h.open}–${h.close} Uhr`).join(' · ')}</p>
+          <p class="auftakt__los"><a class="knopf" href="#um-oeffnung">Tüte packen</a></p>
+        </div>
+
+        {bakery.slots.map((s) => (
+          <section class="stunde" id={`um-${s.id}`} data-min={toMin(s.time)} aria-labelledby={`h-${s.id}`}>
+            <div class="stunde__wort">
+              <h2 id={`h-${s.id}`}><span class="nur-vorlesen">{s.time} Uhr: </span>{s.title}</h2>
+              <p>{s.text}</p>
+              {s.cta && <p class="stunde__los"><a class="knopf" href={s.cta.href}>{s.cta.label}</a></p>}
+            </div>
+            {s.pack && (
+              <ul class="ware">
+                {s.pack.map(item).map((it) => (
+                  <li>
+                    <p class="ware__name">{it.name}<span>{euro(it.cents)}</span></p>
+                    <Zaehler id={it.id} name={it.name} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {s.items.length > 0 && (
+              <div>
+                <dl class="ware ware--theke">
+                  {s.items.map((it) => <div><dt class="ware__name">{it.name}{it.note && <span>{it.note}</span>}</dt><dd>{it.price}</dd></div>)}
+                </dl>
+                <p class="stunde__hinweis">{s.hint}</p>
+              </div>
+            )}
+            {s.link && <p class="stunde__hinweis">{s.link.note} <a href={s.link.href}>{s.link.label}</a></p>}
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <section class="tuete" id="tuete" aria-labelledby="h-tuete">
+      <div class="tuete__kopf">
+        <h2 id="h-tuete">{bakery.tuete.title}</h2>
+        <p>{bakery.tuete.text}</p>
+        <Pic name="laib" class="tuete__bild" alt="Ein Bauernbrot wird mit dem Brotmesser angeschnitten" pos="45% 60%" widths={[480, 960, 1440]} sizes="(min-width: 60rem) 38vw, 100vw" />
+      </div>
+
+      <div class="zettel">
+        <form id="tuete-form" novalidate data-demo>
+          <fieldset>
+            <legend>Was soll hinein?</legend>
+            <ul class="ware" data-items>
+              {bakery.tuete.items.map((it) => (
+                <li class="order__row">
+                  <p class="ware__name"><b class="order__name" id={`n-${it.id}`}>{it.name}</b><span>{euro(it.cents)}</span></p>
+                  <div class="qty" role="group" aria-labelledby={`n-${it.id}`}>
+                    <button type="button" data-step="-1" aria-label={`${it.name}: eins weniger`} disabled>−</button>
+                    <input type="number" name={it.id} value="0" min="0" max="20" inputmode="numeric" data-cents={it.cents} aria-label={`${it.name}: Anzahl`} />
+                    <button type="button" data-step="1" aria-label={`${it.name}: eins mehr`}>+</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </fieldset>
+
+          <fieldset>
+            <legend>Wann holen Sie ab?</legend>
+            <p class="zettel__tag" data-pickup-day data-hours={hoursJson} aria-live="polite"></p>
+            <div class="zeiten">
+              {bakery.tuete.pickup.map((t, i) => <label><input type="radio" name="pickup" value={t} checked={i === 2} /><span>{t}</span></label>)}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Auf welchen Namen?</legend>
+            <div class="felder">
+              <div><label for="f-name">Name</label><input id="f-name" name="name" type="text" autocomplete="name" placeholder="Vor- und Nachname" required /></div>
+              <div><label for="f-tel">Telefon</label><input id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="z. B. 030 23125 400" required /></div>
+            </div>
+            <label class="consent">
+              <input type="checkbox" name="privacy" required />
+              <span>Ich habe die <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen. Name und Telefonnummer werden nur verwendet, um Ihre Tüte vorzubereiten und Sie bei Rückfragen zu erreichen.</span>
+            </label>
+          </fieldset>
+
+          <p class="zettel__fehler" data-msg role="alert"></p>
+          <div class="zettel__summe">
+            <p><span data-count>Noch nichts gewählt</span><strong data-total>{euro(0)}</strong></p>
+            <button class="knopf" type="submit" data-submit>Tüte reservieren</button>
+          </div>
+        </form>
+
+        <div class="done" data-done tabindex="-1" hidden>
+          <h3 data-done-title>Danke, Ihre Tüte ist reserviert.</h3>
+          <ul data-done-list></ul>
+          <p>Demo: Dieses Formular ist eine Vorführung. Es wurde nichts gesendet oder gespeichert.</p>
+          <button class="knopf" type="button" data-done-new>Neue Tüte packen</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stimmen" aria-labelledby="h-stimmen">
+      <h2 class="nur-vorlesen" id="h-stimmen">{bakery.voices.title}</h2>
+      {bakery.voices.items.map((v) => (
+        <figure><blockquote><p>„{v.quote}“</p></blockquote><figcaption>{v.name}, {v.place}</figcaption></figure>
+      ))}
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <p class="fuss__gross">{bakery.closing}</p>
+    <address>{bakery.name}<br />{bakery.address.street}, {bakery.address.zip} {bakery.address.city}<br /><a href={`tel:${bakery.contact.phone.replace(/\s/g, '')}`}>{bakery.contact.phone}</a><br /><a href={`mailto:${bakery.contact.email}`}>{bakery.contact.email}</a></address>
+    <dl>{bakery.hours.map((h) => <div><dt>{h.label}</dt><dd>{h.open}–{h.close} Uhr</dd></div>)}</dl>
+    <p class="fuss__klein">Demo-Website für eine fiktive Bäckerei. Name, Adresse, Preise und Stimmen sind erfunden, die Aufnahmen stammen aus dem Archiv von Coverr. Die gezeigten Personen haben mit der Bäckerei nichts zu tun.</p>
+    <nav aria-label="Rechtliches"><a href={`${base}impressum/`}>Impressum</a><a href={`${base}datenschutz/`}>Datenschutz</a><a href="https://kravets-webdesign.de/arbeiten/">Portfolio</a></nav>
+  </footer>
+</Base>
+
+<script>
+  import '../scripts/film.js';
+  import '../scripts/tuete.js';
+</script>

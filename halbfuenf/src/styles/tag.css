@@ -1,14 +1,8 @@
-/* Morgenrot: flache Farben, harte Kanten, keine Verläufe. Rosa wie der Karton für Kuchen, Kirsche als Tinte, Rot nur für Handlung und Fuß. */
+/* Flache Farben, harte Kanten, keine Verläufe. Grund, Tinte (Text), Kraft (Handlung und Fuß): alle Farben stehen nur hier oben. */
 :root {
-  --rosa: #f7c6bd;
-  --rosa-tief: #efaea3;
-  --kirsche: #3a0c14;
-  --kirsche-2: #6d2f35;
-  --rot: #bd2318;
-  --rot-tief: #9c1a11;
-  --mehl: #fff7f3;
-  --linie: #d98f84;
-  --feld: #a4646a;
+  --grund: #ffd46b; --grund-2: #f7bf45; --tinte: #2c1610; --tinte-2: #6b3d1c; --linie: #d39a35; --feld: #94682f;
+  --papier: #fffaf0; --feldgrund: #ffffff; --auf-tinte: #fffaf0;
+  --kraft: #b8301c; --kraft-2: #96230f; --auf-kraft: #fffaf0;
   --kopf: 3.5rem;
   --rand: clamp(1.25rem, 4vw, 4rem);
   --zeichen: 'Caprasimo', 'Cooper Black', ui-serif, Georgia, serif;
@@ -17,7 +11,7 @@
   --t-titel: clamp(1.75rem, 7.4vw, 2.75rem);
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--rosa); color: var(--kirsche); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+html { background: var(--grund); color: var(--tinte); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; font: 400 1.0625rem/1.5 var(--lese); }
 h1, h2, h3, p, ul, dl, dd, figure, blockquote, fieldset, legend { margin: 0; padding: 0; border: 0; }
 ul { list-style: none; }
@@ -26,37 +20,37 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid var(--kirsche); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--tinte); outline-offset: 3px; }
 .nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: fixed; left: 1rem; top: -4rem; z-index: 9; padding: 0.75rem 1rem; background: var(--kirsche); color: var(--mehl); }
+.skip { position: fixed; left: 1rem; top: -4rem; z-index: 9; padding: 0.75rem 1rem; background: var(--tinte); color: var(--auf-tinte); }
 .skip:focus { top: 0.5rem; }
 
-.knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.5rem 1.5rem; border: 0; border-radius: 99rem; background: var(--rot); color: var(--mehl); font-weight: 650; text-decoration: none; white-space: nowrap; }
-.knopf:active { background: var(--rot-tief); }
+.knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.5rem 1.5rem; border: 0; border-radius: 99rem; background: var(--kraft); color: var(--auf-kraft); font-weight: 650; text-decoration: none; white-space: nowrap; }
+.knopf:active { background: var(--kraft-2); }
 
 /* ---------- Kopf ---------- */
-.kopf { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; height: var(--kopf); padding: 0 var(--rand) 0 calc(var(--rand) - 0.75rem); background: var(--rosa); }
+.kopf { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; height: var(--kopf); padding: 0 var(--rand) 0 calc(var(--rand) - 0.75rem); background: var(--grund); }
 .kopf__zurueck { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; text-decoration: none; font-size: 1.25rem; }
 .kopf__name { display: flex; align-items: center; min-height: 2.75rem; font: 400 1.25rem/1 var(--zeichen); text-decoration: none; white-space: pre; }
 .kopf__name span { display: none; }
 .kopf__zeiten { display: none; }
-.kopf__tuete { display: inline-flex; align-items: center; gap: 0.5em; min-height: 2.75rem; margin-left: auto; padding: 0 1rem; border-radius: 99rem; background: var(--kirsche); color: var(--mehl); font-weight: 600; font-size: 0.9375rem; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kopf__tuete { display: inline-flex; align-items: center; gap: 0.5em; min-height: 2.75rem; margin-left: auto; padding: 0 1rem; border-radius: 99rem; background: var(--tinte); color: var(--auf-tinte); font-weight: 600; font-size: 0.9375rem; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ---------- Der Tag: Bild steht, Text läuft darunter durch ---------- */
-.film { position: sticky; top: var(--kopf); z-index: 3; height: 47svh; background: var(--kirsche); }
+.film { position: sticky; top: var(--kopf); z-index: 3; height: 47svh; background: var(--tinte); }
 .film__bild { position: absolute; inset: 0; overflow: hidden; }
 .film__bild img, .film__bild video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .film__bild video { visibility: hidden; }
 .film__bild video.is-cut { visibility: visible; }
 /* Die Uhr sitzt als Ausschnitt in der Bildkante: Hintergrundfarbe, keine Plakette */
-.uhr { position: absolute; left: 0; bottom: -1px; padding: 0.35rem 1.1rem 0 var(--rand); background: var(--rosa); border-top-right-radius: 1.25rem; font: 400 clamp(2.5rem, 12vw, 3.5rem)/1 var(--zeichen); font-variant-numeric: tabular-nums; }
+.uhr { position: absolute; left: 0; bottom: -1px; padding: 0.35rem 1.1rem 0 var(--rand); background: var(--grund); border-top-right-radius: 1.25rem; font: 400 clamp(2.5rem, 12vw, 3.5rem)/1 var(--zeichen); font-variant-numeric: tabular-nums; }
 .film__pause { position: absolute; right: calc(var(--rand) - 0.75rem); bottom: 0.25rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; display: grid; place-items: center; }
-.film__pause span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--rosa); }
-.film__pause span::before { content: ''; width: 0.65rem; height: 0.7rem; background: linear-gradient(to right, var(--kirsche) 35%, transparent 35% 65%, var(--kirsche) 65%); }
-.film__pause.is-held span::before { background: var(--kirsche); clip-path: polygon(12% 0, 100% 50%, 12% 100%); }
+.film__pause span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--grund); }
+.film__pause span::before { content: ''; width: 0.65rem; height: 0.7rem; background: linear-gradient(to right, var(--tinte) 35%, transparent 35% 65%, var(--tinte) 65%); }
+.film__pause.is-held span::before { background: var(--tinte); clip-path: polygon(12% 0, 100% 50%, 12% 100%); }
 .no-js .film__pause { display: none; }
 
-.stunde { display: flex; flex-direction: column; gap: 1.25rem; min-height: calc(100svh - var(--kopf) - 47svh); padding: 1.5rem var(--rand) 3.5rem; scroll-margin-top: calc(var(--kopf) + 47svh); }
+.stunde { display: flex; flex-direction: column; gap: 1.25rem; padding: 1.5rem var(--rand) 2.75rem; scroll-margin-top: calc(var(--kopf) + 47svh); }
 .stunde--auftakt { gap: 0.875rem; padding-top: 0.875rem; }
 h1 { font-size: var(--t-gross); line-height: 0.98; }
 .auftakt__text { max-width: 26em; font-size: 1.125rem; line-height: 1.4; }
@@ -64,33 +58,33 @@ h1 { font-size: var(--t-gross); line-height: 0.98; }
 .auftakt__los { margin-top: 0.25rem; }
 .stunde__wort { display: grid; gap: 0.625rem; align-content: start; max-width: 34em; }
 .stunde__los { margin-top: 0.75rem; }
-.stunde__hinweis { font-size: 0.9375rem; color: var(--kirsche-2); }
-.stunde__hinweis a { display: inline-block; padding: 0.6rem 0; color: var(--kirsche); font-weight: 600; }
+.stunde__hinweis { font-size: 0.9375rem; color: var(--tinte-2); }
+.stunde__hinweis a { display: inline-block; padding: 0.6rem 0; color: var(--tinte); font-weight: 600; }
 
-.ware { border-top: 2px solid var(--kirsche); }
+.ware { border-top: 2px solid var(--tinte); }
 .ware > * { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; padding: 0.5rem 0; border-bottom: 1px solid var(--linie); }
 .ware__name { min-width: 0; font-weight: 600; line-height: 1.25; hyphens: auto; }
 .ware__name b { font-weight: inherit; }
-.ware__name span { display: block; font-weight: 400; font-size: 0.9375rem; color: var(--kirsche-2); font-variant-numeric: tabular-nums; }
+.ware__name span { display: block; font-weight: 400; font-size: 0.9375rem; color: var(--tinte-2); font-variant-numeric: tabular-nums; }
 .ware dd { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ware--theke + .stunde__hinweis { margin-top: 0.75rem; }
 
 .qty { flex: none; display: grid; grid-template-columns: repeat(3, 2.75rem); align-items: center; }
-.qty button { width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: var(--kirsche); color: var(--mehl); font-size: 1.375rem; line-height: 1; touch-action: manipulation; }
-.qty button:first-child { background: none; color: var(--kirsche); box-shadow: inset 0 0 0 2px var(--kirsche); }
+.qty button { width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: var(--tinte); color: var(--auf-tinte); font-size: 1.375rem; line-height: 1; touch-action: manipulation; }
+.qty button:first-child { background: none; color: var(--tinte); box-shadow: inset 0 0 0 2px var(--tinte); }
 .qty button:disabled { opacity: 0.35; cursor: default; }
 .qty output, .qty input { width: 100%; min-width: 0; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .qty input { height: 2.75rem; padding: 0; border: 0; background: none; appearance: textfield; -moz-appearance: textfield; }
 .qty input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 .qty--film.ist-leer button:first-child, .qty--film.ist-leer output { visibility: hidden; }
-.is-picked .qty button:last-child { background: var(--rot); }
+.is-picked .qty button:last-child { background: var(--kraft); color: var(--auf-kraft); }
 
 /* ---------- Die Tüte ---------- */
-.tuete { position: relative; z-index: 4; background: var(--rosa-tief); scroll-margin-top: var(--kopf); }
+.tuete { position: relative; z-index: 4; background: var(--grund-2); scroll-margin-top: var(--kopf); }
 .tuete__kopf { display: grid; gap: 0.75rem; padding: 3rem var(--rand) 0; }
 .tuete__kopf p { max-width: 30em; }
 .tuete__bild { width: calc(100% + 2 * var(--rand)); max-width: none; height: auto; aspect-ratio: 16 / 10; margin: 1rem calc(-1 * var(--rand)) 0; object-fit: cover; display: block; }
-.zettel { padding: 2rem var(--rand) 0; background: var(--mehl); }
+.zettel { padding: 2rem var(--rand) 0; background: var(--papier); }
 .zettel form { display: grid; gap: 2.5rem; }
 .zettel fieldset { min-width: 0; }
 .zettel legend { margin-bottom: 0.875rem; font: 400 1.5rem/1.1 var(--zeichen); }
@@ -99,25 +93,25 @@ h1 { font-size: var(--t-gross); line-height: 0.98; }
 .zeiten label { position: relative; }
 .zeiten input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .zeiten span { display: grid; place-items: center; min-height: 2.75rem; border-radius: 99rem; box-shadow: inset 0 0 0 1.5px var(--feld); font-weight: 600; font-variant-numeric: tabular-nums; }
-.zeiten input:checked + span { background: var(--kirsche); color: var(--mehl); box-shadow: none; }
-.zeiten input:focus-visible + span { outline: 3px solid var(--kirsche); outline-offset: 2px; }
-.zeiten input:disabled + span { color: #8a6468; box-shadow: inset 0 0 0 1px var(--rosa); text-decoration: line-through; }
+.zeiten input:checked + span { background: var(--tinte); color: var(--auf-tinte); box-shadow: none; }
+.zeiten input:focus-visible + span { outline: 3px solid var(--tinte); outline-offset: 2px; }
+.zeiten input:disabled + span { color: var(--tinte-2); box-shadow: inset 0 0 0 1px var(--grund); text-decoration: line-through; }
 .felder { display: grid; gap: 1rem; }
 .felder label { display: block; margin-bottom: 0.375rem; font-weight: 600; }
-.felder input { width: 100%; min-height: 3.25rem; padding: 0 1rem; border: 1.5px solid var(--feld); border-radius: 0.75rem; background: #fff; }
-.felder input::placeholder { color: #85595e; opacity: 1; }
-.felder input[aria-invalid='true'] { border-color: var(--rot); border-width: 2px; }
-.felder input:-webkit-autofill { -webkit-text-fill-color: var(--kirsche); box-shadow: inset 0 0 0 4rem #fff; }
+.felder input { width: 100%; min-height: 3.25rem; padding: 0 1rem; border: 1.5px solid var(--feld); border-radius: 0.75rem; background: var(--feldgrund); }
+.felder input::placeholder { color: var(--tinte-2); opacity: 1; }
+.felder input[aria-invalid='true'] { border-color: var(--kraft); border-width: 2px; }
+.felder input:-webkit-autofill { -webkit-text-fill-color: var(--tinte); box-shadow: inset 0 0 0 4rem var(--feldgrund); }
 .consent { display: grid; grid-template-columns: 1.5rem 1fr; gap: 0.75rem; margin-top: 1.25rem; padding: 0.5rem 0; font-size: 0.9375rem; cursor: pointer; }
-.consent input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--rot); }
-.consent.is-invalid { color: var(--rot); font-weight: 600; }
-.zettel__fehler { color: var(--rot); font-weight: 600; }
+.consent input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--kraft); }
+.consent.is-invalid { font-weight: 600; }
+.zettel__fehler { padding: 0.75rem 1rem; border: 2px solid var(--kraft); border-radius: 0.75rem; font-weight: 600; }
 .zettel__fehler:empty { display: none; }
-.zettel__summe { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 calc(-1 * var(--rand)); padding: 0.75rem var(--rand) calc(0.75rem + env(safe-area-inset-bottom)); background: var(--mehl); border-top: 2px solid var(--kirsche); }
-.zettel__summe span { display: block; font-size: 0.875rem; color: var(--kirsche-2); }
+.zettel__summe { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 calc(-1 * var(--rand)); padding: 0.75rem var(--rand) calc(0.75rem + env(safe-area-inset-bottom)); background: var(--papier); border-top: 2px solid var(--tinte); }
+.zettel__summe span { display: block; font-size: 0.875rem; color: var(--tinte-2); }
 .zettel__summe strong { font: 400 1.5rem/1.1 var(--zeichen); font-variant-numeric: tabular-nums; }
 .done { display: grid; justify-items: start; gap: 1.25rem; padding-bottom: 2.5rem; outline: 0; }
-.done ul { width: 100%; border-top: 2px solid var(--kirsche); }
+.done ul { width: 100%; border-top: 2px solid var(--tinte); }
 .done li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--linie); font-variant-numeric: tabular-nums; }
 
 /* ---------- Stimmen ---------- */
@@ -127,7 +121,7 @@ h1 { font-size: var(--t-gross); line-height: 0.98; }
 .stimmen figcaption { font-size: 0.9375rem; font-weight: 600; }
 
 /* ---------- Fuß ---------- */
-.fuss { display: grid; gap: 2rem; padding: 3.5rem var(--rand) calc(2rem + env(safe-area-inset-bottom)); background: var(--rot); color: var(--mehl); }
+.fuss { display: grid; gap: 2rem; padding: 3.5rem var(--rand) calc(2rem + env(safe-area-inset-bottom)); background: var(--kraft); color: var(--auf-kraft); }
 .fuss__gross { max-width: 15em; font: 400 var(--t-titel)/1.08 var(--zeichen); text-wrap: balance; }
 .fuss address { font-style: normal; line-height: 1.6; }
 .fuss address a { display: inline-block; padding: 0.55rem 0; }
@@ -136,7 +130,7 @@ h1 { font-size: var(--t-gross); line-height: 0.98; }
 .fuss__klein { max-width: 42em; font-size: 0.9375rem; }
 .fuss nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .fuss nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-.fuss :focus-visible { outline-color: var(--mehl); }
+.fuss :focus-visible { outline-color: var(--auf-kraft); }
 
 /* ---------- Rechtstexte ---------- */
 .legal { max-width: 46rem; margin: 0 auto; padding: 2rem var(--rand) 5rem; }
@@ -148,7 +142,7 @@ h1 { font-size: var(--t-gross); line-height: 0.98; }
 /* ---------- Tablet hochkant: Bild breiter, Text und Ware nebeneinander ---------- */
 @media (min-width: 44rem) and (orientation: portrait) {
   .film { height: 56svh; }
-  .stunde { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: 1rem 3rem; min-height: 40svh; padding-top: 2.25rem; font-size: 1.1875rem; scroll-margin-top: calc(var(--kopf) + 56svh); }
+  .stunde { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: 1rem 3rem; padding-block: 2.25rem 3rem; font-size: 1.1875rem; scroll-margin-top: calc(var(--kopf) + 56svh); }
   .stunde--auftakt { display: flex; }
   .auftakt__text { font-size: 1.375rem; }
   .stunde > .stunde__hinweis { grid-column: 2; }
@@ -169,8 +163,9 @@ h1 { font-size: var(--t-gross); line-height: 0.98; }
   .tag { display: grid; grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); align-items: start; }
   .film { height: calc(100svh - var(--kopf)); }
   .uhr { font-size: clamp(3rem, min(9vw, 20svh), 9rem); padding-top: 0.5rem; border-top-right-radius: 2rem; }
-  .stunde { justify-content: center; min-height: calc(100svh - var(--kopf)); padding: 2rem var(--rand); scroll-margin-top: var(--kopf); }
-  .stunde--auftakt { gap: 1.25rem; }
+  .stunde { padding: 0 var(--rand) clamp(3.5rem, 14svh, 9rem); scroll-margin-top: calc(var(--kopf) + 14svh); }
+  .stunde:last-child { padding-bottom: 30svh; }
+  .stunde--auftakt { gap: 1.25rem; justify-content: center; min-height: calc(86svh - var(--kopf)); padding-top: 2rem; }
   .auftakt__text { font-size: clamp(1.0625rem, 1.5vw, 1.375rem); }
 }
 @media (min-width: 60rem) and (orientation: landscape) {
@@ -180,7 +175,7 @@ h1 { font-size: var(--t-gross); line-height: 0.98; }
   .ware__name span, .stunde .stunde__hinweis { font-size: 0.875em; }
   .kopf__zeiten { display: flex; margin-left: auto; }
   .kopf__zeiten a { display: grid; place-items: center; min-height: 2.75rem; padding: 0 0.875rem; text-decoration: none; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .kopf__zeiten a[aria-current] { box-shadow: inset 0 -3px 0 var(--rot); }
+  .kopf__zeiten a[aria-current] { box-shadow: inset 0 -3px 0 var(--kraft); }
   .kopf__tuete { margin-left: 1.5rem; }
   .tuete { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
   .tuete__kopf { align-self: start; position: sticky; top: var(--kopf); padding: 4rem var(--rand) 0; height: calc(100svh - var(--kopf)); grid-template-rows: auto auto minmax(0, 1fr); }
@@ -195,14 +190,14 @@ h1 { font-size: var(--t-gross); line-height: 0.98; }
 /* Telefon quer: alles Wichtige des Anfangs passt in die niedrige Höhe */
 @media (min-width: 40rem) and (orientation: landscape) and (max-height: 30rem) {
   :root { --t-gross: clamp(2rem, 10.5svh, 2.75rem); --kopf: 3.25rem; }
-  .stunde { padding-block: 1rem; }
-  .stunde--auftakt { gap: 0.625rem; }
+  .stunde { padding-bottom: 2.5rem; scroll-margin-top: calc(var(--kopf) + 1rem); }
+  .stunde--auftakt { gap: 0.625rem; min-height: calc(100svh - var(--kopf)); padding-block: 1rem; }
   .auftakt__los { margin-top: 0; }
   .auftakt__text { font-size: 1.0625rem; }
   .stunde--auftakt .knopf { min-height: 2.75rem; }
 }
 @media (hover: hover) {
-  .knopf:hover { background: var(--rot-tief); }
+  .knopf:hover { background: var(--kraft-2); }
   .kopf__tuete:hover, .kopf__zeiten a:hover { text-decoration: underline; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

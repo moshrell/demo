@@ -189,6 +189,7 @@ function progress() {
   const twoCol = sr.height > vh * 0.8;
   const stuckBottom = twoCol ? vh * 0.32 : sr.height;
   const docTop = br.top + scrollY, s1 = Math.max(160, docTop - stuckBottom - 24), s0 = s1 * 0.12;
+  if (!benutzt && scrollY > 8 && stage?.auftaktStark) benutzt = true; // mitten in der Öffnung losgescrollt: Motor bleibt im Bild
   const tIn = benutzt ? 1 : (scrollY - s0) / (s1 - s0);
   const tOut = (wr.bottom - (twoCol ? vh * 0.75 : sr.height) - 16) / (vh * 0.28);
   return Math.max(0, Math.min(1, tIn, tOut));

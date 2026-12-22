@@ -174,7 +174,7 @@ export async function createStage(canvas, opts = {}) {
     camFrom: null, camTo: null, camT0: 0, camDur: 0.8,
     focus: {...VIEWS.xray, t: new THREE.Vector3(...VIEWS.xray.t)},
     tilt: {x: 0, y: 0, gx: 0, gy: 0},
-    auftakt: 0, ak: 0, akStop: 0, akAb: 0,   // открытие: время старта (0 = нет), сила 0..1, время и сила в момент остановки
+    auftakt: 0, ak: 0, akStop: 0, akAb: 0, hub: 1, env: 0,   // открытие: время старта (0 = нет), сила 0..1, время и сила в момент остановки
     glas: 0, th: 0.6, drehzahl: 0, laufBis: 0, // мотор: стекло 0..1, угол вала, обороты 0..1, до какого времени работать
     scan: 0, scanT0: 0,                // 0 = нет; иначе время старта сканера
     visible: true, running: false, dirty: true, w: 0, h: 0,
@@ -263,7 +263,7 @@ export async function createStage(canvas, opts = {}) {
   }
 
   function applyBody() {
-    const t = Math.max(S.t, S.ak), sweep = smooth(0.02, 0.8, t), up = smooth(0.25, 1, t);
+    const t = Math.min(S.hub, Math.max(S.t, S.ak)), sweep = smooth(0.02, 0.8, t), up = smooth(0.25, 1, t);
     const zs = zs0 + (zs1 - zs0) * sweep;
     solidPlane.constant = zs; ghostPlane.constant = -zs;
     lift.position.y = dims.hub * up;
@@ -288,6 +288,14 @@ export async function createStage(canvas, opts = {}) {
     for (const p of klarTeile) for (const m of p.mats) { m.opacity = (m.userData.glas ? 1 - 0.83 * g : 1) * (1 - 0.74 * p.f); m.depthWrite = m.opacity > 0.95; }
     if (lauf.group.visible) lauf.setze(S.th);
   }
+  // Übergabe: wer während der Öffnung scrollt oder einen Bereich antippt, bleibt beim offenen Auto.
+  // Die Kamera geht aus ihrem jetzigen Bild direkt zum Ziel, statt erst zum Lack zurück und wieder hin
+  function uebergabe() {
+    const v = mixView(outV, auftaktV, S.ak * (1 - S.t), outA);
+    S.focus.az = v.az; S.focus.el = v.el; S.focus.r = v.r; S.focus.rv = v.rv; S.focus.t.copy(v.t);
+    S.camFrom = {...S.focus, t: S.focus.t.clone()}; S.camTo = S.camTo || focusGoal(); S.camT0 = performance.now();
+    S.hub = Math.max(S.t, S.ak); S.t = S.tGoal = 1; S.auftakt = S.akStop = S.ak = 0; opts.onAuftakt?.(false); kick();
+  }
   function auftaktKraft(now) {
     if (!S.auftakt) return 0;
     if (S.akStop) { const k = clamp01((now - S.akStop) / 500); if (k >= 1) { S.auftakt = 0; opts.onAuftakt?.(false); } return S.akAb * (1 - ease(k)); }
@@ -309,7 +317,8 @@ export async function createStage(canvas, opts = {}) {
     if (Math.abs(dT) > 0.0005) { S.t += reduced ? dT : dT * Math.min(1, dt * 9); busy = true; } else S.t = S.tGoal;
     // открытие: кузов становится стеклом, камера уходит к работающему мотору, потом лак возвращается
     S.ak = auftaktKraft(now); if (S.auftakt) busy = true;
-    scene.environmentRotation.y = 0.9 * S.ak;
+    if (S.hub < 1) { S.hub = Math.min(1, S.hub + dt * 2); busy = true; }
+    { const z = 0.9 * S.ak, d = z - S.env; if (S.auftakt || Math.abs(d) < 0.003) S.env = z; else { S.env += d * Math.min(1, dt * 3); busy = true; } scene.environmentRotation.y = S.env; }
     // камера
     if (S.camTo) { const k = clamp01((now - S.camT0) / (S.camDur * 1000)); mixView(S.camFrom, S.camTo, ease(k), S.focus); if (k >= 1) S.camTo = null; else busy = true; }
     S.tilt.x += (S.tilt.gx - S.tilt.x) * Math.min(1, dt * 6); S.tilt.y += (S.tilt.gy - S.tilt.y) * Math.min(1, dt * 6);
@@ -374,7 +383,8 @@ export async function createStage(canvas, opts = {}) {
   }
 
   const api = {
-    setScroll(t) { t = clamp01(t); if (Math.abs(t - S.tGoal) > 0.0005) { S.tGoal = t; S.laufBis = performance.now() + LAUF_MS; if (t > 0.02) api.stopWake(); kick(); } },
+    get auftaktStark() { return S.auftakt > 0 && S.ak > 0.6; },
+    setScroll(t) { t = clamp01(t); if (t === 1 && S.auftakt && S.ak > 0.6) { S.laufBis = performance.now() + LAUF_MS; uebergabe(); return; } if (Math.abs(t - S.tGoal) > 0.0005) { S.tGoal = t; S.laufBis = performance.now() + LAUF_MS; if (t > 0.02) api.stopWake(); kick(); } },
     setFocus,
     wake() { if (reduced) return; S.auftakt = performance.now(); S.akStop = 0; opts.onAuftakt?.(true); kick(); },
     stopWake() { if (S.auftakt && !S.akStop) { S.akStop = performance.now(); S.akAb = S.ak; kick(); } },

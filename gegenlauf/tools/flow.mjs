@@ -45,6 +45,7 @@ async function run(name, {W, H, reduced = false, query = ''}) {
   ok((await page.evaluate(() => scrollY)) === y1, 'выбор модели: страница на месте');
   await page.evaluate(() => document.querySelector('#p-modell-knopf').click()); await page.keyboard.press('Escape');
   ok(await page.evaluate(() => document.querySelector('#p-modell-liste').hidden && document.activeElement.id === 'p-modell-knopf'), 'Escape закрывает список');
+  ok(await page.evaluate(() => { const l = document.querySelector('.zonen'), h = l.offsetHeight; const i = [...l.querySelectorAll('i')], alt = i.map((e) => e.textContent); i.forEach((e) => (e.textContent = '3')); const h2 = l.offsetHeight; i.forEach((e, k) => (e.textContent = alt[k])); return h === h2; }), 'счётчики не меняют высоту ленты зон');
   // короткий список (одна-две услуги): машина остаётся открытой и на месте
   for (const z of ['getriebe', 'abgas']) { await page.evaluate((z) => { document.querySelector(`.zchip[data-zone=${z}]`).click(); const l = document.querySelector('.zonen'); scrollTo({top: l.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(l).top) + 1, behavior: 'instant'}); document.querySelector(`.zchip[data-zone=${z}]`).click(); }, z); await page.waitForTimeout(900);
     ok(await page.evaluate(() => { const s = document.querySelector('#szene'); return s.dataset.roentgen === '1' && Math.abs(s.getBoundingClientRect().top) < 2; }), `короткий список ${z}: машина открыта и закреплена`); }

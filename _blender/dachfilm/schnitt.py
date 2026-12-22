@@ -1,5 +1,5 @@
 """Filmbilder + Sparrenbilder → MP4, dessen letztes Bild dem ersten Bild von «Dach im Schnitt» entspricht.
-python3 schnitt.py <film> <leer> <ziel.mp4> [breite] [crf]; dazu entsteht <ziel>.webp (Standbild) und <ziel>_ende.png (Prüfbild)"""
+python3 schnitt.py <film> <leer> <ziel.mp4> [breite] [crf]; dazu entsteht <ziel>.webp (Standbild) und <ziel>_ende.png (Prüfbild, nicht einchecken)"""
 import os, subprocess, sys
 import cv2, numpy as np
 film, leer, ziel = sys.argv[1:4]; W = int(sys.argv[4]) if len(sys.argv) > 4 else 900; CRF = sys.argv[5] if len(sys.argv) > 5 else '25'

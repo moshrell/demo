@@ -302,7 +302,7 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: {
     opt.hinweis.classList.toggle('an', sichtbar);
     if (gasPunkt && sichtbar) { pv.set(gasPunkt.x, GAS_Y + 0.05, gasPunkt.z).project(cam); opt.hinweis.style.transform = `translate(${(((pv.x + 1) / 2) * breite).toFixed(1)}px, ${(((1 - pv.y) / 2) * hoehe).toFixed(1)}px)`; }
   };
-  groesse(); boden.hochladen(); await renderer.compileAsync(scene, cam); zeichne();
+  groesse(); boden.hochladen(); if (opt.software) renderer.compile(scene, cam); else await renderer.compileAsync(scene, cam); zeichne();
   let vorher = 0, mittel = 16, lauf = true, letztes = 0; if (flug && !opt.software) { az = -0.5; el = 0.42; }
   const bild = (t: number) => {
     if (!lauf) return; requestAnimationFrame(bild);

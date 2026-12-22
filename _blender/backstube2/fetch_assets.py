@@ -8,7 +8,7 @@ UA = 'kravets-demo'
 def cu(u, o):
     if os.path.exists(o) and os.path.getsize(o) > 0: return
     os.makedirs(os.path.dirname(o), exist_ok=True)
-    subprocess.run(['curl', '-fsSL', '--retry', '4', '-m', '180', '-A', UA, '-o', o, u], check=True)
+    subprocess.run(['curl', '-fsSL', '--retry', '12', '--retry-delay', '10', '--retry-all-errors', '--connect-timeout', '12', '-m', '180', '-A', UA, '-o', o, u], check=True)
 
 
 def g(u): return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=60).read())

@@ -235,6 +235,7 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
       .stage::after { background: linear-gradient(to top, var(--scrim) 0%, var(--scrim) 38%, transparent 62%); }
     }
     @media (max-width: 75rem) { .mast__back-text { display: none; } }
+    @media (min-width: 48rem) and (max-width: 68rem) { .mast__back { min-width: 2.75rem; } .mast__name { font-size: 0.95rem; } .ladder { gap: 0; } .ladder a { padding-inline: 0.45rem; } }
     /* Tablet hochkant: wie am Telefon Bild oben, Karte unten */
     @media (min-width: 48rem) and (orientation: portrait) {
       .stage .layer { bottom: calc(var(--card-h, 30svh) + var(--space-lg)); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 4rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 4rem), transparent); }
@@ -251,12 +252,14 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
       .card .menu__row:last-child { border-bottom: 0; }
       .card__text { font-size: clamp(0.9rem, 1.15vw, 1.05rem); }
       .hero__lead { max-width: 27ch; }
+      #slot-nacht .slot__in { justify-content: flex-start; } /* am Ofen steht rechts das Brot */
       .stage::after { background: linear-gradient(to right, var(--scrim) 0%, transparent 62%); }
     }
     @media (min-width: 48rem) and (orientation: landscape) and (max-height: 32rem) {
       .card__text, .menu__note { display: none; }
       .card__time { font-size: 1.6rem; }
-      .hero__now { display: none; }
+      .hero__now, .hero__lead { display: none; }
+      .hero { padding-bottom: 1.25rem; }
     }
   </style>
 </Base>

@@ -37,7 +37,7 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-in-out: cubic-bezier(0.6, 0, 0.3, 1);
   --dur: 180ms;
-  --szene-h: clamp(14.5rem, min(40svh, 72vw), 24rem);
+  --szene-h: clamp(12.5rem, min(40svh, 65vw), 24rem);
   --zonen-h: 3.75rem;
   --leiste-h: 4rem;
   /* Formular-Standard */
@@ -145,6 +145,15 @@ a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color
 .js .zone > h3 { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
 [hidden] { display: none !important; }
 .js .zone[hidden] { display: none; }
+.entfaellt { margin-top: var(--space-smd); font-size: var(--text-sm); color: var(--color-accent); }
+#modell { scroll-margin-top: calc(var(--szene-h) + 1rem); }
+.fuer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); min-height: 2.75rem; margin-top: calc(-1 * var(--space-md)); border-bottom: 1px solid var(--color-line); font-size: var(--text-sm); color: var(--color-muted); }
+.fuer span { line-height: 1.25; }
+.fuer b { font-weight: 600; color: var(--color-ink); }
+.fuer a { flex: none; display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-ink); }
+.pos[data-drin] .pos__kopf { cursor: default; }
+.pos[data-drin] .pos__name, .pos[data-drin] .pos__preis { color: var(--color-muted); font-weight: 400; }
+.pos[data-drin] input { opacity: 0.45; cursor: default; }
 .pos { border-bottom: 1px solid var(--color-line); }
 .pos[hidden] { display: none; }
 .pos__kopf { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'box name preis' 'box kurz kurz'; column-gap: var(--space-smd); row-gap: 0.15rem; align-items: baseline; padding: var(--space-smd) 0; min-height: 4rem; cursor: pointer; }
@@ -249,7 +258,7 @@ a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color
 
 /* Leiste unten: ein Knopf mit der Summe. Erscheint mit der ersten Leistung, geht am Formular weg */
 .leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: var(--space-sm) var(--gutter); padding-bottom: max(var(--space-sm), env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--color-bg) 62%, oklch(17% 0.004 80 / 0)); transform: translateY(110%); visibility: hidden; transition: transform 260ms var(--ease-out), visibility 260ms; }
-html[data-wahl-da]:not([data-beim-formular]) .leiste { transform: none; visibility: visible; }
+html[data-wahl-da]:not([data-beim-formular], [data-am-anfang]) .leiste { transform: none; visibility: visible; }
 .leiste .btn { width: 100%; min-height: 3.25rem; padding: 0 1rem; justify-content: space-between; box-shadow: 0 6px 24px oklch(8% 0.004 80 / 0.6); }
 .leiste__wahl { display: grid; text-align: left; line-height: 1.15; }
 .leiste__wahl small { font-size: 0.75rem; font-weight: 500; }
@@ -296,6 +305,7 @@ html[data-wahl-da] .blatt__fuss { padding-bottom: calc(var(--leiste-h) + var(--s
   .held--weiter .held__nutzen { order: -1; }
   .held__cta { justify-self: start; }
   .blatt { grid-column: 2; grid-row: 3; padding-top: var(--space-xl); scroll-margin-top: 0; }
+  #modell { scroll-margin-top: 4rem; }
   .zonen { top: 0; }
   .zone { scroll-margin-top: var(--zonen-h); }
   .szene__text { bottom: calc(var(--leiste-h) + var(--space-md) + 1rem); }

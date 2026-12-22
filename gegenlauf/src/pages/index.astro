@@ -41,9 +41,10 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
       </div>
 
       <div class="held held--weiter">
-        <a class="btn btn--amber held__cta" href="#service">{site.hero.cta}</a>
+        <a class="btn btn--amber held__cta" href="#service" data-cta>{site.hero.cta}</a>
         <p class="held__nutzen">{site.hero.nutzen}</p>
-        <p class="held__eilig">Warnleuchte an? <a href="#termin" data-ziel>Diagnose anfragen</a></p>
+        <p class="held__eilig">Warnleuchte an? <a href="#termin" data-ziel data-diagnose>Diagnose anfragen</a></p>
+        <p class="held__fein">{site.markenkurz}</p>
       </div>
 
       <section class="blatt" id="service" aria-labelledby="h-service">
@@ -51,13 +52,14 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
           <h2 id="h-service">Service am Fahrzeug</h2>
         </div>
 
-        <fieldset class="schritt">
+        <fieldset class="schritt" id="modell">
           <legend><b>1</b> · Ihr Modell</legend>
           <div class="chips">
             {preise.modelle.map((m) => (
               <label class="chip"><input type="radio" name="modell_chip" value={m.id} checked={m.id === std} /><span>{m.label}</span></label>
             ))}
           </div>
+          <p class="entfaellt" data-entfaellt aria-live="polite" hidden></p>
           <noscript><p class="held__fein">Ohne JavaScript sehen Sie die Preise für Boxster 986/987. Alle Modelle stehen in der Tabelle unten.</p></noscript>
         </fieldset>
 
@@ -70,12 +72,14 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
           </div>
         </div>
 
+        <p class="fuer" data-fuer hidden><span>ab-Preise für <b data-fuer-modell></b></span><a href="#modell" data-zum-modell>Modell ändern</a></p>
+
         {preise.zonen.map((z) => (
           <section class="zone" id={`zone-${z.id}`} data-zone-block={z.id} aria-labelledby={`hz-${z.id}`}>
             <h3 id={`hz-${z.id}`}>{z.label}</h3>
             <ul>
               {preise.leistungen.filter((l) => l.zone === z.id).map((l: any) => (
-                <li class="pos" data-id={l.id} data-zone={l.zone} data-teile={JSON.stringify(l.teile)} data-preise={JSON.stringify(l.preise)} data-nur={l.nur ? l.nur.join(',') : null} data-scan={l.scan ? '1' : null} data-befund={l.nachBefund ? '1' : null} data-baureihe={l.baureihe ?? null} hidden={l.nur && !l.nur.includes(std)}>
+                <li class="pos" data-id={l.id} data-zone={l.zone} data-teile={JSON.stringify(l.teile)} data-preise={JSON.stringify(l.preise)} data-nur={l.nur ? l.nur.join(',') : null} data-scan={l.scan ? '1' : null} data-befund={l.nachBefund ? '1' : null} data-baureihe={l.baureihe ?? null} data-enthaelt={l.enthaelt ? l.enthaelt.join(',') : null} hidden={l.nur && !l.nur.includes(std)}>
                   <label class="pos__kopf">
                     <span class="pos__box"><input type="checkbox" name="leistung" value={l.id} form="termin" disabled={l.nur && !l.nur.includes(std)} /></span>
                     <span class="pos__name" data-name>{l.name}</span>
@@ -109,7 +113,7 @@ const config = { modell: std, hours: site.hours, modelUrl: base + car.datei, mot
         </div>
         <div class="blatt__ende" data-ohne-wahl>
           <p>Nicht sicher, was es ist? Wir finden es heraus.</p>
-          <a class="btn" href="#termin" data-ziel>Diagnose anfragen</a>
+          <a class="btn" href="#termin" data-ziel data-diagnose>Diagnose anfragen</a>
         </div>
       </section>
     </div>

@@ -25,15 +25,24 @@ async function run(name, {W, H, reduced = false, query = ''}) {
   // долистал вниз, выбрал следующую зону: список начинается с первой услуги сразу под лентой зон
   await page.evaluate(() => scrollBy({top: 500, behavior: 'instant'})); await page.waitForTimeout(200);
   await page.evaluate(() => document.querySelector('.zchip[data-zone=bremsen]').click()); await page.waitForTimeout(700);
-  const lage = await page.evaluate(() => { const erste = [...document.querySelectorAll('#zone-bremsen .pos')].find((e) => !e.hidden).getBoundingClientRect().top, unten = document.querySelector('.zonen').getBoundingClientRect().bottom; return Math.round(erste - unten); });
-  ok(Math.abs(lage) <= 2, `новая зона начинается с первой услуги (зазор ${lage}px)`);
+  const lage = await page.evaluate(() => { const unten = document.querySelector('.zonen').getBoundingClientRect().bottom; return [document.querySelector('[data-fuer]').getBoundingClientRect().top - unten, [...document.querySelectorAll('#zone-bremsen .pos')].find((e) => !e.hidden).getBoundingClientRect().top - unten].map(Math.round); });
+  ok(Math.abs(lage[0]) <= 2 && lage[1] < 60, `новая зона начинается с первой услуги (зазоры ${lage}px)`);
   await tick("bremsfluessigkeit"); await page.waitForTimeout(1800);
   ok((await sum()) === 'ab 950 €', '+ Bremsflüssigkeit → ' + await sum());
   await page.evaluate(() => document.querySelector('input[name=modell_chip][value="996"]').click()); await page.waitForTimeout(3500);
   ok((await sum()) === 'ab 1.040 €', 'модель 996 → ' + await sum());
+  // услуга только для некоторых моделей: при смене модели пауза и подсказка, потом возвращается
+  const modell = async (m) => { await page.evaluate((m) => document.querySelector(`input[name=modell_chip][value="${m}"]`).click(), m); await page.waitForTimeout(1500); };
+  await tick('ims-lager'); await page.waitForTimeout(1500); const mitIms = await sum(); await modell('987');
+  ok(await page.evaluate(() => /IMS/.test(document.querySelector('[data-entfaellt]').textContent)), 'смена модели: сказано, какая услуга отпала'); await modell('996');
+  ok((await sum()) === mitIms, 'модель вернули: услуга снова отмечена → ' + await sum()); await tick('ims-lager'); await page.waitForTimeout(1500);
+  // большое ТО уже включает свечи и тормозную жидкость: не считать дважды
+  await tick('grosse-wartung'); await page.waitForTimeout(1500);
+  ok(await page.evaluate(() => { const g = JSON.parse(document.querySelector('.pos[data-id=grosse-wartung]').dataset.preise)['996']; return document.querySelector('[data-leiste-summe]').textContent === 'ab ' + new Intl.NumberFormat('de-DE').format(g) + ' €'; }), 'Große Wartung: входящие услуги не суммируются → ' + await sum());
+  await tick('grosse-wartung'); await page.waitForTimeout(1500); ok((await sum()) === 'ab 1.040 €', 'Große Wartung снята: прежний выбор вернулся → ' + await sum());
   await page.reload(); await page.waitForFunction('window.__szeneFertig === true', null, {timeout: 180000}); await page.waitForTimeout(600);
   ok((await sum()) === 'ab 1.040 €', 'после перезагрузки выбор сохранён → ' + await sum());
-  await page.evaluate(() => document.querySelector('[data-ziel]').click()); await page.waitForTimeout(900);
+  await page.evaluate(() => document.querySelector('.leiste [data-ziel]').click()); await page.waitForTimeout(900);
   ok(await page.evaluate(() => !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)), 'переход к форме не открывает клавиатуру');
   const weg = await page.waitForFunction(() => getComputedStyle(document.querySelector('.leiste')).visibility === 'hidden', null, {timeout: 6000}).then(() => true, () => false);
   ok(weg, 'у формы нижней кнопки нет');
@@ -43,6 +52,13 @@ async function run(name, {W, H, reduced = false, query = ''}) {
   await page.fill('#f-name', 'Erika Mustermann'); await page.fill('#f-tel', '030 23125 123'); await page.fill('#f-jahr', '2003');
   await page.evaluate(() => { document.querySelector('input[name=privacy]').click(); document.querySelector('.ta__senden').click(); });
   ok(await page.evaluate(() => !document.querySelector('[data-fertig]').hidden && /1\.040/.test(document.querySelector('[data-fertig]').textContent) && /Werktag/.test(document.querySelector('[data-fertig] h3').textContent)), 'подтверждение: список, сумма, срок звонка');
+  ok(await page.evaluate(() => !document.documentElement.hasAttribute('data-wahl-da') && !document.querySelector('.pos input:checked')), 'после отправки выбор снят, нижней кнопки нет');
+  await page.evaluate(() => { document.querySelector('[data-neu]').click(); document.querySelector('.pos[data-id=kleine-wartung] input').click(); document.querySelector('.held__eilig a').click(); });
+  ok(await page.evaluate(() => /Fehlerdiagnose/.test(document.querySelector('[data-wahl]').textContent) && /Kleine/.test(document.querySelector('[data-wahl]').textContent)), 'ссылка «Diagnose» добавляет диагностику к уже выбранному');
+  if (!query) { // случай из мастерской: деталь остаётся выделенной и после прокрутки
+    await page.evaluate(() => { document.querySelector('[data-zeige-teile*=ims]').click(); }); await page.waitForTimeout(4000);
+    ok(await page.evaluate(() => window.__stage.parts.ims.te > 0.5), 'случай «Aus der Werkstatt»: деталь подсвечена');
+  }
   for (const sel of ['#warum', '#werkstatt', '#kontakt']) { await page.evaluate((s) => document.querySelector(s).scrollIntoView({behavior: 'instant'}), sel); await page.waitForTimeout(150); }
   const m = await page.evaluate(() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, small: [...document.querySelectorAll('a.btn, .kopf__tel, button, .zchip, .chip span, summary, .pos__kopf')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height < 43.5; }).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().height))}));
   ok(m.sw <= m.cw, `нет горизонтальной прокрутки (${m.sw}/${m.cw})`);

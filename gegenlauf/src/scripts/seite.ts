@@ -16,7 +16,14 @@ const store = {
 document.documentElement.classList.add('js');
 // Страница всегда открывается сверху: браузер не восстанавливает старую прокрутку (кроме ссылок с #якорем).
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-if (!location.hash) scrollTo(0, 0);
+if (!location.hash) {
+  // «Zurück» vom Impressum: wieder an dieselbe Stelle, sonst von oben
+  const zurueck = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type === 'back_forward';
+  const y = zurueck ? store.get('gl:y', 0) : 0;
+  scrollTo({top: y, behavior: 'instant'});
+  if (y) addEventListener('load', () => scrollTo({top: y, behavior: 'instant'}), {once: true});
+}
+addEventListener('pagehide', () => store.set('gl:y', Math.round(scrollY)));
 const szene = $('#szene')!;
 const cfg = JSON.parse(szene.dataset.config!);
 const form = $<HTMLFormElement>('#termin')!;
@@ -46,17 +53,34 @@ let aktivZone: string | null = null;
 const priceOf = (li: HTMLElement) => { const p = JSON.parse(li.dataset.preise!)[modell]; return typeof p === 'number' ? p : null; };
 const erlaubt = (li: HTMLElement) => !li.dataset.nur || li.dataset.nur.split(',').includes(modell);
 
+// Nicht wählbar sind Leistungen, die es für das Modell nicht gibt oder die schon in einer größeren stecken (Große Wartung enthält Zündkerzen).
+// Ihr Häkchen wird nicht vergessen, sondern ruht: passt es wieder, ist es wieder da.
+const ruht = new Set<string>(store.get<string[]>('gl:ruht', []));
+const nameOf = (li: HTMLElement) => $('[data-name]', li)!.textContent!;
+const enthaltenIn = (li: HTMLElement) => posList.find((o) => o !== li && boxOf(o).checked && (o.dataset.enthaelt ?? '').split(',').includes(li.dataset.id!)) ?? null;
+function abgleich() {
+  for (const runde of [0, 1]) for (const li of posList) {
+    const box = boxOf(li), ok = erlaubt(li), drin = ok && runde ? enthaltenIn(li) : null, frei = ok && !drin;
+    if (!frei && box.checked) { box.checked = false; ruht.add(li.dataset.id!); }
+    if (frei && runde && ruht.has(li.dataset.id!)) { box.checked = true; ruht.delete(li.dataset.id!); }
+    li.hidden = !ok; box.disabled = !frei; li.toggleAttribute('data-drin', !!drin);
+    const el = $('[data-preis]', li)!, small = $('small', el), p = priceOf(li);
+    el.firstChild!.textContent = drin ? 'enthalten' : li.dataset.befund ? 'nach Befund' : p == null ? 'auf Anfrage' : 'ab ' + euro(p);
+    if (small) small.hidden = !!drin;
+    const kurz = $<HTMLElement>('.pos__kurz', li)!; kurz.dataset.text ??= kurz.textContent!;
+    kurz.textContent = drin ? `in „${nameOf(drin)}“ enthalten` : kurz.dataset.text;
+  }
+  store.set('gl:ruht', [...ruht]);
+  const weg = posList.filter((li) => ruht.has(li.dataset.id!) && !erlaubt(li)).map(nameOf);
+  $$('[data-entfaellt]').forEach((e) => { e.hidden = !weg.length; e.textContent = weg.length ? `Für dieses Modell bieten wir nicht an: ${weg.join(', ')}.` : ''; });
+}
+
 function setModell(m: string, save = true) {
   modell = m; if (save) store.set('gl:modell', m);
   modellSel.value = m;
   $$<HTMLInputElement>('input[name=modell_chip]').forEach((r) => { r.checked = r.value === m; });
-  for (const li of posList) {
-    const ok = erlaubt(li), box = boxOf(li);
-    li.hidden = !ok; box.disabled = !ok; if (!ok) box.checked = false;
-    const el = $('[data-preis]', li)!, small = $('small', el), p = priceOf(li);
-    el.firstChild!.textContent = li.dataset.befund ? 'nach Befund' : p == null ? 'auf Anfrage' : 'ab ' + euro(p);
-    if (small && !el.contains(small)) el.append(small);
-  }
+  $('[data-fuer]')!.hidden = false;
+  $('[data-fuer-modell]')!.textContent = modellSel.selectedOptions[0].textContent;
   refresh();
 }
 
@@ -72,6 +96,7 @@ function animateSum(to: number, els: HTMLElement[], fmt: (n: number) => string) 
 
 function gewaehlt() { return posList.filter((li) => boxOf(li).checked && !li.hidden); }
 function refresh() {
+  abgleich();
   const sel = gewaehlt();
   const sum = sel.reduce((s, li) => s + (priceOf(li) ?? 0), 0);
   const offene = sel.filter((li) => priceOf(li) == null).length;
@@ -115,38 +140,38 @@ function setZone(z: string | null, scroll = false) {
   // Лента чипов едет только по горизонтали: scrollIntoView сдвинул бы всю страницу вниз (так страница открывалась «посередине»).
   const row = chip?.parentElement;
   if (chip && row && row.scrollWidth > row.clientWidth) row.scrollTo({left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth'});
-  if (scroll && z) zurListe(z);
+  if (scroll && z) zurListe();
   focusScene();
 }
 // Neuer Bereich: die Liste beginnt immer bei der ersten Leistung, direkt unter der klebenden Leiste mit den Bereichen.
 // Nach oben ohne Fahrt (der Inhalt ist ohnehin neu), nach unten gleitend.
 const zonenLeiste = $('.zonen')!;
-function zurListe(z: string) {
-  const block = zoneBlocks.find((b) => b.dataset.zoneBlock === z)!;
+function zurListe() {
   const klebt = parseFloat(getComputedStyle(zonenLeiste).top) || 0;
-  const y = Math.round(block.getBoundingClientRect().top + scrollY - klebt - zonenLeiste.offsetHeight);
+  const y = Math.round($('[data-fuer]')!.getBoundingClientRect().top + scrollY - klebt - zonenLeiste.offsetHeight);
   if (Math.abs(y - scrollY) < 2) return;
   scrollTo({top: y, behavior: reduced || y < scrollY ? 'instant' : 'smooth'});
 }
 // Показанный узел из другой Baureihe (серии), чем машина в кадре: честная строка у сцены.
 const schema = $('[data-schema]')!, schemaText = schema.textContent!;
 function baureihe(li: HTMLElement | null) { schema.textContent = li?.dataset.baureihe || schemaText; }
+let fall: {teile: string[]; li: HTMLElement | null} | null = null; // gezeigter Auftrag «Aus der Werkstatt»
 function focusScene(scanNow = false) {
   const z = aktivZone;
-  let teile: string[] | null = null, scan = false;
+  let teile: string[] | null = fall?.teile ?? null, scan = false;
   if (letzte && boxOf(letzte).checked && !letzte.hidden && letzte.dataset.zone === z) {
     teile = JSON.parse(letzte.dataset.teile!); if (!teile!.length) teile = null;
     scan = !!letzte.dataset.scan && scanNow;
   }
-  baureihe(teile ? letzte : null);
+  baureihe(fall ? fall.li : teile ? letzte : null);
   const zone3d = z && z !== 'ganz' ? z : null;
   if (stage) { if (roentgen) stage.setFocus({zone: zone3d, teile, scan: scan || (z === 'ganz' && scanNow)}); }
   else kader(zone3d);
 }
-zchips.forEach((c) => c.addEventListener('click', (e) => { e.preventDefault(); letzte = null; const z = c.dataset.zone!; setZone(z, true); if (z === 'ganz') focusScene(true); }));
+zchips.forEach((c) => c.addEventListener('click', (e) => { e.preventDefault(); letzte = fall = null; const z = c.dataset.zone!; setZone(z, true); if (z === 'ganz') focusScene(true); }));
 for (const li of posList) boxOf(li).addEventListener('change', () => {
   const on = boxOf(li).checked;
-  letzte = on ? li : null;
+  letzte = on ? li : null; fall = null;
   if (on && aktivZone !== li.dataset.zone) setZone(li.dataset.zone!); else focusScene(on);
   if (on && li.dataset.scan) focusScene(true);
   refresh();
@@ -154,10 +179,8 @@ for (const li of posList) boxOf(li).addEventListener('change', () => {
 // «Aus der Werkstatt»: случай показывает узел на машине
 $$<HTMLAnchorElement>('[data-zeige-zone]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault(); letzte = null;
+  fall = {teile: JSON.parse(a.dataset.zeigeTeile!), li: posList.find((li) => li.dataset.baureihe && li.dataset.teile === a.dataset.zeigeTeile) ?? null};
   setZone(a.dataset.zeigeZone!, true);
-  const teile = JSON.parse(a.dataset.zeigeTeile!);
-  baureihe(posList.find((li) => li.dataset.baureihe && li.dataset.teile === a.dataset.zeigeTeile) ?? null);
-  if (stage) stage.setFocus({zone: a.dataset.zeigeZone!, teile}); else kader(a.dataset.zeigeZone!);
 }));
 
 // ───────── Скролл → прогресс «рентгена» (родной скролл, без перехвата) ─────────
@@ -177,6 +200,9 @@ function onScroll() {
   const t = progress();
   document.documentElement.toggleAttribute('data-nach-buehne', buehne.getBoundingClientRect().bottom < innerHeight * 0.55);
   document.documentElement.toggleAttribute('data-beim-formular', kontakt.getBoundingClientRect().top < innerHeight * 0.7); // dort hat das Formular seinen eigenen Knopf
+  // solange der Knopf auf dem ersten Bildschirm zu sehen ist, kommt unten kein zweiter dazu
+  const sr = szene.getBoundingClientRect(), cta = $('[data-cta]')!.getBoundingClientRect();
+  document.documentElement.toggleAttribute('data-am-anfang', cta.bottom > (sr.height > innerHeight * 0.8 ? 0 : sr.bottom));
   stage?.setScroll(t);
   const r = t > 0.6;
   if (r !== roentgen) { roentgen = r; szene.dataset.roentgen = r ? '1' : '0'; if (!stage) kader(aktivZone && aktivZone !== 'ganz' ? aktivZone : null); else if (r) focusScene(); else stage.setFocus({}); }
@@ -243,7 +269,7 @@ else if (document.readyState === 'complete') start(); else addEventListener('loa
 // Kein Textfeld fokussieren: das öffnet die Tastatur und hält in Chrome (Android) die Adressleiste fest.
 $$('[data-ziel]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
-  if (!gewaehlt().length) { const d = posList.find((li) => li.dataset.id === 'fehlerdiagnose'); if (d && !d.hidden) { boxOf(d).checked = true; refresh(); } }
+  if (a.dataset.diagnose !== undefined) { boxOf(posList.find((li) => li.dataset.id === 'fehlerdiagnose')!).checked = true; refresh(); }
   $('#termin')!.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
   $('.ta__titel')!.focus({preventScroll: true});
 }));
@@ -306,11 +332,12 @@ form.addEventListener('submit', (e) => {
     const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; d.append(dt, dd); return d;
   }));
   form.hidden = true; fertig.hidden = false; fertig.focus();
-  store.del(KEY); store.del('gl:leistungen');
+  leeren(); store.del(KEY); // Auswahl ist verschickt: Leiste und Häkchen gehen mit
 });
+function leeren() { ruht.clear(); posList.forEach((li) => (boxOf(li).checked = false)); letzte = fall = null; refresh(); focusScene(); }
 $('[data-neu]')!.addEventListener('click', () => {
-  form.reset(); posList.forEach((li) => (boxOf(li).checked = false)); letzte = null;
-  fertig.hidden = true; form.hidden = false; setModell(modell); focusScene();
+  form.reset(); leeren();
+  fertig.hidden = true; form.hidden = false; setModell(modell);
   $('.ta__titel')!.focus();
 });
 
@@ -323,3 +350,4 @@ const fotoText = () => { if (fotoName) fotoName.textContent = fotoIn?.files?.[0]
 fotoIn?.addEventListener('change', fotoText); form.addEventListener('reset', () => setTimeout(fotoText, 0));
 setZone(store.get<string | null>('gl:zone', null) ?? 'motor');
 onScroll();
+$('[data-zum-modell]')!.addEventListener('click', (e) => { e.preventDefault(); $('#service')!.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); });

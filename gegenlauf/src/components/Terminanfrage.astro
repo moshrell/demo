@@ -23,6 +23,7 @@ const id = 'termin';
         <select id="f-modell" name="modell" autocomplete="off">
           {preise.modelle.map((m) => <option value={m.id} selected={m.id === preise.standardModell}>{m.label}</option>)}
         </select>
+        <p class="entfaellt" data-entfaellt aria-live="polite" hidden></p>
       </div>
       <div class="ta__zwei">
         <div class="ta__feld">

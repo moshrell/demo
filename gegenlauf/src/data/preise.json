@@ -91,6 +91,7 @@
   },
   {
    "id": "grosse-wartung",
+   "enthaelt": ["kleine-wartung", "zuendkerzen", "luftfilter", "bremsfluessigkeit"],
    "zone": "motor",
    "name": "Große Wartung",
    "kurz": "zusätzlich Luftfilter, Zündkerzen, Bremsflüssigkeit",
@@ -359,6 +360,7 @@
   },
   {
    "id": "scheiben-vorn",
+   "enthaelt": ["belaege-vorn"],
    "zone": "bremsen",
    "name": "Bremsscheiben und Beläge vorn",
    "kurz": "Scheiben und Beläge im Satz",
@@ -384,6 +386,7 @@
   },
   {
    "id": "scheiben-hinten",
+   "enthaelt": ["belaege-hinten"],
    "zone": "bremsen",
    "name": "Bremsscheiben und Beläge hinten",
    "kurz": "Scheiben und Beläge im Satz",

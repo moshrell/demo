@@ -102,7 +102,7 @@ const strings = { locale: t.locale, lang, meta: b.meta, help0: b.help0, help1: b
           <div class="station__in">
             <p class="way"><span>{num(s.alt)} m</span><i></i><span>{tplus(s.alt)}</span><i></i><span>{s.label}</span></p>
             {i === 0 ? <h1>{s.title}</h1> : <h2>{s.title}</h2>}
-            {s.body && <p class="station__body">{(film && (s as { bodyFilm?: string }).bodyFilm) || s.body}</p>}
+            {(s.body || film) && <p class="station__body">{(film && (s as { bodyFilm?: string }).bodyFilm) || s.body}</p>}
             {s.plate && (
               <dl class="spec">
                 {s.plate.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}

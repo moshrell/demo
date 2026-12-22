@@ -1,35 +1,106 @@
-// Film «Aufstieg»: Vorspann läuft beim Öffnen einmal, danach zeigt jedes T sein gerechnetes Einzelbild. Keine Mischung zweier Bilder (doppelte Konturen).
+// Film «Aufstieg»: der Vorspann läuft beim Öffnen einmal, danach zeigt jedes T sein gerechnetes Einzelbild.
+// Die Bilder kommen aus einem H.264-Strom (WebCodecs, 1 Bild je ~9 px Scrollweg). Webp-Raster: bis der Strom da ist und für Browser ohne WebCodecs.
 import film from '../data/film.json';
 
+const N = film.n + film.post, G = film.gop, D = film.dicht, SEG = film.seg;
+const VOR = 10;    // so viele Bilder in Laufrichtung vorab dekodieren
+const PLATZ = 26;  // dekodierte Bilder im Speicher (je 720×1280)
+
 export function initKino(box: HTMLElement, state: () => { T: number; post: number }, still: boolean) {
-  const base = box.dataset.base!, cv = box.querySelector('canvas')!, ctx = cv.getContext('2d')!;
+  const base = box.dataset.base!, cv = box.querySelector('canvas')!, ctx = cv.getContext('2d', { alpha: false })!;
   const vid = box.querySelector('video')!, poster = box.querySelector('img')!;
-  const N = film.n + film.post;
-  const img: (HTMLImageElement | undefined)[] = new Array(N);
-  const busy = new Set<number>();
   const con = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const spar = !!con && (!!con.saveData || /2g/.test(con.effectiveType || ''));
-  let want = 0, shown = -1;
+  let want = 0, richt = 1, tempo = 0, shown = -1, shownRaster = false;
   cv.style.visibility = 'hidden';
 
-  // erst ein grobes Raster über den ganzen Film, darin das Nächste zuerst: sofort blätterbar
-  const next = () => {
-    for (const st of spar ? [16, 8, 4] : [32, 16, 8, 4, 2, 1]) {
+  // ── Raster: grob über den ganzen Film, das Nächste zuerst ──
+  const RN = Math.floor((N - 1) / D) + 1, bild: (HTMLImageElement | undefined)[] = new Array(RN), busy = new Set<number>();
+  let stufen = [32, 16, 8], rasterLaeuft = 0;
+  const naechstesRaster = () => {
+    for (const st of stufen) {
       let b = -1, bd = 1e9;
-      for (let i = 0; i < N; i += st) if (!img[i] && !busy.has(i) && Math.abs(i - want) < bd) { bd = Math.abs(i - want); b = i; }
+      for (let i = 0; i < RN; i += st) if (!bild[i] && !busy.has(i) && Math.abs(i * D - want) < bd) { bd = Math.abs(i * D - want); b = i; }
       if (b >= 0) return b;
     }
     return -1;
   };
-  async function loader() {
-    for (let i = next(); i >= 0; i = next()) {
+  async function rasterLader() {
+    rasterLaeuft++;
+    for (let i = naechstesRaster(); i >= 0; i = naechstesRaster()) {
       busy.add(i);
       const im = new Image(); im.src = `${base}t/${String(i).padStart(4, '0')}.webp`;
       try { await im.decode(); } catch { continue; } // defektes Bild bleibt in busy: nicht endlos versuchen
-      img[i] = im; busy.delete(i);
+      bild[i] = im; busy.delete(i);
+    }
+    rasterLaeuft--;
+  }
+  const nurRaster = () => { stufen = spar ? [16, 8, 4] : [32, 16, 8, 4, 2, 1]; while (rasterLaeuft < 4) rasterLader(); };
+
+  // ── Strom: Teile laden, das Nächste in Laufrichtung zuerst ──
+  const ST = Math.ceil(N / SEG), teil: (Uint8Array | undefined)[] = new Array(ST), versuch = new Array(ST).fill(0), laedt = new Set<number>();
+  const ab = film.gr.map(() => 0); // Lage des Bildes in seinem Teil
+  for (let i = 1; i < N; i++) ab[i] = i % SEG ? ab[i - 1] + film.gr[i - 1] : 0;
+  function teileLaden() {
+    while (laedt.size < 2) {
+      let b = -1, bd = spar ? 3 : 1e9; const m = want / SEG - 0.5;
+      for (let k = 0; k < ST; k++) if (!teil[k] && !laedt.has(k) && versuch[k] < 3) { const d = (k - m) * richt >= -0.5 ? Math.abs(k - m) : Math.abs(k - m) * 2; if (d < bd) { bd = d; b = k; } }
+      if (b < 0) return;
+      const k = b; laedt.add(k); versuch[k]++;
+      fetch(`${base}s/${String(k).padStart(2, '0')}.h264`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+        .then((d) => { teil[k] = new Uint8Array(d); }).catch((e) => console.error('[kino] Teil', k, e)).finally(() => { laedt.delete(k); teileLaden(); });
     }
   }
-  const nearest = (i: number) => { for (let d = 0; d < N; d++) { if (img[i - d]) return i - d; if (img[i + d]) return i + d; } return -1; };
+
+  // ── Dekoder: liefert Bilder in einen kleinen Vorrat aus Leinwänden (VideoFrames sofort schließen, sonst bleibt der Hardware-Dekoder stehen) ──
+  const cfg = { codec: film.codec, codedWidth: 720, codedHeight: 1280, optimizeForLatency: true };
+  const vorrat = new Map<number, HTMLCanvasElement>(), frei: HTMLCanvasElement[] = [], offen = new Set<number>();
+  let dec: VideoDecoder | null = null, letztes = -1, fehler = 0, bewegt = 0, spuelt = false;
+  function platz(i: number): HTMLCanvasElement | null {
+    const f = frei.pop(); if (f) return f;
+    if (vorrat.size < PLATZ) { const c = document.createElement('canvas'); c.width = 720; c.height = 1280; return c; }
+    let w = -1, wd = Math.abs(i - want);
+    for (const k of vorrat.keys()) { const d = Math.abs(k - want); if (d > wd) { wd = d; w = k; } }
+    if (w < 0) return null;
+    const c = vorrat.get(w)!; vorrat.delete(w); return c;
+  }
+  function start() {
+    offen.clear(); letztes = -1; spuelt = false;
+    dec = new VideoDecoder({
+      output(f) {
+        const i = f.timestamp; offen.delete(i); bewegt = performance.now();
+        if (!vorrat.has(i)) { const c = platz(i); if (c) { c.getContext('2d', { alpha: false })!.drawImage(f, 0, 0, 720, 1280); vorrat.set(i, c); } }
+        f.close();
+      },
+      error(e) { console.error('[kino] Dekoder', e); dec = null; if (++fehler < 3) start(); else nurRaster(); },
+    });
+    dec.configure(cfg);
+  }
+  /** Bild i besorgen: innerhalb des Abschnitts weiterfüttern, sonst ab seinem Schlüsselbild */
+  function brauche(i: number): boolean {
+    if (i < 0 || i >= N || vorrat.has(i) || offen.has(i)) return true;
+    const t = teil[Math.floor(i / SEG)]; if (!t) return false;
+    const key = i - i % G;
+    for (let k = letztes >= key && letztes < i ? letztes + 1 : key; k <= i; k++) {
+      dec!.decode(new EncodedVideoChunk({ type: k % G ? 'delta' : 'key', timestamp: k, data: t.subarray(ab[k], ab[k] + film.gr[k]) }));
+      offen.add(k); letztes = k;
+    }
+    bewegt = performance.now(); return true;
+  }
+  function fuettern(now: number) {
+    if (!dec || spuelt) return;
+    if (offen.size < 14) {
+      if (tempo > 7) { const key = want - want % G; brauche(key); brauche(key + richt * G); }      // schneller Wisch: nur Schlüsselbilder
+      else if (richt > 0) { for (let i = want; i <= Math.min(N - 1, want + VOR) && offen.size < 14; i++) if (!brauche(i)) break; }
+      else { brauche(want); if (offen.size < 14) brauche(want - want % G - 1); }
+    }
+    // manche Dekoder halten das letzte Bild zurück, bis Nachschub kommt
+    if (offen.size && now - bewegt > 90) { spuelt = true; letztes = -1; const d = dec; d.flush().catch(() => {}).finally(() => { offen.clear(); spuelt = false; }); }
+  }
+
+  const ohne = () => nurRaster();
+  if ('VideoDecoder' in window) VideoDecoder.isConfigSupported(cfg).then((s) => { if (!s.supported) return ohne(); start(); teileLaden(); rasterLader(); rasterLader(); }).catch(ohne);
+  else ohne();
 
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(box.clientWidth * d), h = Math.round(box.clientHeight * d);
@@ -47,17 +118,36 @@ export function initKino(box: HTMLElement, state: () => { T: number; post: numbe
     setTimeout(() => { if (vid.currentTime < 0.05) ende(); }, 6000);
   }
 
-  function frame() {
+  function zeichne(im: CanvasImageSource, iw: number, ih: number) {
+    const k = Math.max(cv.width / iw, cv.height / ih), w = iw * k, h = ih * k;
+    ctx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+  }
+  function frame(now: number) {
     requestAnimationFrame(frame);
     const { T, post } = state();
     if (vor && T > 0.03) ende();
-    if (cv.style.visibility && (!vor || vid.currentTime > 0.1)) { cv.style.visibility = ''; poster.style.visibility = 'hidden'; } // vorher bliebe kurz Bild 0 statt des Vorspanns stehen
-    want = Math.min(N - 1, Math.round(post > 0.002 ? film.n - 1 + post * film.post : T * film.fps));
-    const i = nearest(want);
-    if (i < 0 || i === shown || !box.clientWidth) return;
-    const im = img[i]!, k = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
-    ctx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h); shown = i;
+    if (cv.style.visibility && shown >= 0 && (!vor || vid.currentTime > 0.1)) { cv.style.visibility = ''; poster.style.visibility = 'hidden'; } // vorher bliebe kurz Bild 0 statt des Vorspanns stehen
+    const neu = Math.max(0, Math.min(N - 1, Math.round(post > 0.002 ? film.n - 1 + post * film.post : T * film.fps)));
+    if (neu !== want) { richt = neu > want ? 1 : -1; } tempo = Math.abs(neu - want); want = neu;
+    if (!box.clientWidth) return;
+    fuettern(now);
+    // das Nächste aus dem Vorrat, und nur, wenn es näher liegt als das, was schon steht: kein Zurückzucken beim Warten
+    let b = -1, bd = 1e9;
+    for (const i of vorrat.keys()) { const d = Math.abs(i - want); if (d < bd) { bd = d; b = i; } }
+    const alt = shown < 0 ? 1e9 : Math.abs(shown - want);
+    if (b >= 0 && (bd < alt || (shownRaster && bd <= alt))) { if (bd <= 24 || !raster(bd)) { zeichne(vorrat.get(b)!, 720, 1280); shown = b; shownRaster = false; } }
+    else if (alt > 24 || (!dec && alt > 0)) raster(alt);
   }
-  for (let k = 0; k < 4; k++) loader();
+  /** Rasterbild zeigen, falls es deutlich näher liegt als `besser` */
+  function raster(besser: number): boolean {
+    const r = Math.round(want / D);
+    for (let d = 0; d < RN && d * D < besser; d++) {
+      const i = bild[r + d] ? r + d : bild[r - d] ? r - d : -1; if (i < 0) continue;
+      if (Math.abs(i * D - want) >= besser) return false;
+      zeichne(bild[i]!, bild[i]!.naturalWidth, bild[i]!.naturalHeight); shown = i * D; shownRaster = true; return true;
+    }
+    return false;
+  }
   requestAnimationFrame(frame);
+  Object.assign(box, { stand: () => ({ want, shown, raster: shownRaster, offen: offen.size, teile: teil.filter(Boolean).length }) }); // für die Messung (tools/film-messen.mjs)
 }

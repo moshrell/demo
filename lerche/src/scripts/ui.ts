@@ -28,13 +28,38 @@ let target = 0, alt = 0, p = 0, post = 0, yaw = 0, yawTo = 0, zt = 0, postWeich 
 
 function measure() {
   const r = ascent.getBoundingClientRect();
-  const span = r.height - innerHeight;
+  const span = r.height - root.clientHeight; // clientHeight, nicht innerHeight: beim Einklappen der Adresszeile sonst ein Sprung im Film
   p = Math.min(1, Math.max(0, -r.top / span)); if (p > 0.9995) p = 1;
   target = kino ? altFilm(zt) : altAt(p);
-  post = Math.min(1, Math.max(0, (-r.top - span) / (innerHeight * 0.7)));
+  post = Math.min(1, Math.max(0, (-r.top - span) / (root.clientHeight * 0.7)));
 }
 
 const setText = (el: HTMLElement, v: string) => { if (el.textContent !== v) el.textContent = v; };
+
+// переменные на корне пересчитывают стили всей страницы: писать только при изменении
+const vars: Record<string, string> = {};
+const setVar = (k: string, v: string) => { if (vars[k] !== v) { vars[k] = v; root.style.setProperty(k, v); } };
+
+// Фильм: на станции снизу выезжает табличка с текстом и отодвигает картинку вверх. Текст никогда не лежит на картинке и не затемняет её.
+let filmAn = false, hoehe: number[] = [];
+const leiste = $('.gauges');
+// насколько картинка уезжает вверх на каждой станции, доля высоты таблички: так, чтобы главное в кадре осталось видно целиком
+const SCHUB = [0, 0, 0.8, 0.6, 0.75, 0.5, 0.85];
+function messen() { if (!filmAn) return; root.style.setProperty('--bar', `${leiste.offsetHeight}px`); hoehe = stations.map((s) => s.offsetHeight); }
+const weichS = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+function tafeln() {
+  let schub = 0;
+  stations.forEach((s, i) => {
+    const d = Math.abs(zt - AT[i]);
+    if (!i) { const o = 1 - weichS((d - 0.08) / 0.24); s.style.opacity = o.toFixed(3); s.style.visibility = o < 0.02 ? 'hidden' : 'visible'; if (!still) (s.firstElementChild as HTMLElement).style.transform = `translate3d(0, ${(-zt * 160).toFixed(1)}px, 0)`; return; }
+    let e = 1 - weichS((d - 0.26) / 0.22);
+    if (i === N && p >= 0.999) e = 1 - weichS(post * 4.4); // weg, bevor die Überschrift des nächsten Blatts über die Leiste steigt
+    s.style.visibility = e < 0.002 ? 'hidden' : 'visible';
+    s.style.transform = `translate3d(0, ${((1 - e) * hoehe[i]).toFixed(1)}px, 0)`;
+    schub += e * hoehe[i] * SCHUB[i];
+  });
+  kino!.style.transform = `translate3d(0, ${(-schub).toFixed(1)}px, 0)`;
+}
 
 function paint() {
   // лента и счётчик
@@ -54,8 +79,7 @@ function paint() {
   setText(gPress, `${Math.round(pressure(m))} hPa`);
   setText(gHor, `${Math.round(horizon(m))} km`);
 
-  // станции: видна та, чья высота сейчас в центре
-  stations.forEach((s, i) => {
+  if (filmAn) tafeln(); else stations.forEach((s, i) => { // станции: видна та, чья высота сейчас в центре
     const d = Math.abs((kino ? zt : p * N) - AT[i]);
     let o = 1 - Math.min(1, Math.max(0, (d - 0.2) / 0.22));
     if (i === N && p >= 0.999) o = Math.max(0, 1 - post * 3); // уходит раньше, чем первый лист доезжает до текста
@@ -63,8 +87,7 @@ function paint() {
     s.style.visibility = o < 0.02 ? 'hidden' : 'visible';
     if (!still) (s.firstElementChild as HTMLElement).style.transform = `translate3d(0, ${((AT[i] - (kino ? zt : p * N)) * 120).toFixed(1)}px, 0)`;
   });
-  root.style.setProperty('--alt', (alt / APEX).toFixed(4));
-  root.style.setProperty('--post', post.toFixed(3));
+  setVar('--alt', filmAn ? '0' : (alt / APEX).toFixed(4)); setVar('--post', post.toFixed(3));
   root.classList.toggle('is-post', post > 0.5);
 }
 
@@ -89,15 +112,18 @@ const canvas = $('#sky') as unknown as HTMLCanvasElement;
 let live = false, laeuft = false;
 const hoch = matchMedia('(orientation: portrait)');
 function buehne() {
-  const f = !!kino && hoch.matches;
+  const f = filmAn = !!kino && hoch.matches;
   root.classList.toggle('kino-an', f);
-  if (f) { if (!laeuft) { laeuft = true; import('./kino').then(({ initKino }) => initKino(kino!, () => ({ T: zt, post: postWeich }), still)).catch((e) => console.error('[kino]', e)); } return; }
+  stations.forEach((s) => { s.style.cssText = ''; (s.firstElementChild as HTMLElement).style.transform = ''; });
+  messen();
+  if (f) { if (!laeuft) { laeuft = true; import('./kino').then(({ initKino }) => initKino(kino!, () => ({ T: zt, post: Math.min(1, postWeich * 1.9) }), still)).catch((e) => console.error('[kino]', e)); } return; }
   if (live) return; live = true;
   import('./scene').then(({ initScene }) => {
     if (!initScene(canvas, () => ({ alt, yaw, post }), still)) { root.classList.add('no-gl'); canvas.dataset.live = '0'; }
   }).catch(() => { root.classList.add('no-gl'); canvas.dataset.live = '0'; });
 }
 buehne(); hoch.addEventListener('change', buehne);
+addEventListener('resize', messen); document.fonts?.ready.then(messen);
 
 // на потолке: провести пальцем в сторону, чтобы осмотреться
 let dragX: number | null = null, dragY = 0, dragYaw = 0;
@@ -121,7 +147,7 @@ plan.addEventListener('click', (e) => {
   if (a.dataset.jump !== undefined) {
     e.preventDefault();
     const top = ascent.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + (AT[Number(a.dataset.jump)] / ENDE) * (ascent.offsetHeight - innerHeight), behavior: still ? 'auto' : 'smooth' });
+    scrollTo({ top: top + (AT[Number(a.dataset.jump)] / ENDE) * (ascent.offsetHeight - root.clientHeight), behavior: still ? 'auto' : 'smooth' });
   }
 });
 

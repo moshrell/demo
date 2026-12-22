@@ -401,7 +401,7 @@ def tuete(x, y, bx, by, h, rot):
 
 TX, TY = .02, .02; t0 = H(17, 22)
 TU = tuete(TX, TY, .20, .125, .235, .18)
-tu = [TU, brot(11, (TX - .052, TY + .010, .195), 1.75, .18, 0, -1.545), brot(11, (TX - .008, TY + .020, .178), 1.70, .18, .05, -1.60), brot(6, (TX + .048, TY + .016, .188), .86, 1.2, .1, .2), brot(2, (TX + .020, TY - .010, .222), .70, .3, .35), brot(13, (TX - .19, TY - .06, 0), 1.0, .8), brot(2, (TX + .19, TY - .05, 0), 1.0, .2)]
+tu = [TU, brot(11, (TX - .036, TY - .012, .200), 1.5, .18, 0, -1.575), brot(11, (TX + .006, TY + .026, .182), 1.5, .18, .04, -1.60), brot(6, (TX + .056, TY + .022, .190), .78, 1.2, .1, .2), brot(2, (TX + .044, TY - .016, .222), .64, .3, .35), brot(13, (TX - .19, TY - .06, 0), 1.0, .8), brot(2, (TX + .19, TY - .05, 0), 1.0, .2)]
 for k, o in enumerate(tu): on(o, t0 + (0 if k == 0 else 6 + k * 5), NIE)
 
 # Papier: Knitter-Relief
@@ -412,6 +412,9 @@ cam = fk.camera(sc, (0, -2, 1), (0, 0, 0), 50); cam.data.sensor_width = 36; cam.
 cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 3.2 if TEL else 3.6
 if TEL: K0, K1, K2, LENS = ((-0.21, 0.02, 0.335), (OX, 1.35, 0.13)), ((-0.02, -1.18, 0.665), (0.0, 0.34, 0.115)), ((0.03, -1.08, 0.60), (0.01, 0.34, 0.110)), (37, 49)
 else: K0, K1, K2, LENS = ((-0.40, -0.12, 0.36), (-0.56, 1.35, 0.20)), ((-0.02, -1.40, 0.64), (-0.02, 0.36, 0.125)), ((0.05, -1.29, 0.585), (0.0, 0.36, 0.12)), (32, 40)
+
+if A.cam == 'tuete':   # Standbild für den Bestellblock: Tüte nah, 1:1
+    K0, K1, K2, LENS = ((.0, -.95, .36), (.02, .3, .10)), ((.0, -.95, .36), (.02, .3, .10)), ((.0, -.95, .36), (.02, .3, .10)), (55, 55)
 
 
 def mixv(a, b, t): return tuple(x + (y - x) * t for x, y in zip(a, b))
@@ -436,7 +439,7 @@ def pose(fr):
     loc = mixv(mixv(K0[0], K1[0], z), K2[0], q); tar = mixv(mixv(K0[1], K1[1], z), K2[1], q)
     anf = ease((t - H(4, 30)) / 45); loc = mixv((loc[0], loc[1] + .16 * (1 - anf), loc[2] - .03 * (1 - anf)), loc, min(1, anf + z))
     fk.aim(cam, loc, tar); cam.data.lens = LENS[0] + (LENS[1] - LENS[0]) * z
-    if not TEL: cam.data.shift_x = .115 * z
+    if A.cam == 'pc': cam.data.shift_x = .115 * z
     sc.view_settings.exposure = .35 + .30 * tag
     foc = mixv((OX, WY + .22, .1), (0, .06, .05), z); cam.data.dof.focus_distance = (Vector(foc) - Vector(loc)).length
     # Licht

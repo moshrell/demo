@@ -1,110 +1,109 @@
-// Testseite film/: der Tag als Blender-Film (_blender/backstube). Zwei Bildsätze:
-// h (Querformat, Desktop) und v (Hochformat 4:5, Telefon). Die ganze Backstube bleibt immer im Bild:
-// Zuschnitt nur bis an den Rand des „sicheren“ Bereichs, sonst lieber etwas Rand.
+// Der Tag als Blender-Film (_blender/backstube2): ganze Bilder nach Scroll-Position, nie zwei ineinander geblendet.
+// v = Telefon und Hochformat (4:5), h = Querformat (16:9, rechts Platz für die Karten).
 const canvas = document.querySelector('[data-film]');
 const stage = document.querySelector('.stage');
-const SETS = {
-  h: { w: 1120, h: 625, safe: [0.05, 0.12, 0.95, 0.92] },
-  v: { w: 720, h: 900, safe: [0.015, 0.13, 0.985, 0.93] },
-};
-const T0 = 270;
-const T1 = 1110;
+const SETS = { h: { w: 1280, h: 720 }, v: { w: 720, h: 900 } };
+// Bild, das in der Mitte jedes Abschnitts steht: Ofen, Brot, Frühstück, Mittag, Kuchen, Tüte
+const STOPS = [26, 62, 90, 117, 145, 179];
+const INTRO = 13;            // so weit läuft der Film beim Öffnen von selbst: der Teig geht auf
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (canvas && stage) {
   const ctx = canvas.getContext('2d');
   const N = Number(canvas.dataset.n);
   const base = canvas.dataset.base;
-  let set = null;
-  let imgs = [];
-  let minute = T0;
-  let drawn = '';
-  let timers = [];
+  const net = navigator.connection;
+  const save = !!net && (net.saveData || /2g/.test(net.effectiveType || ''));
+  const slots = [...document.querySelectorAll('.slot')];
+  const poster = stage.querySelector('.film__poster');
+  let key = '', S = null, img = [], busy = new Set(), gen = 0;
+  let target = 0, cur = 0, shown = -1, last = 0, raf = 0, on = true, ys = [], t0 = 0, box = null;
 
-  const ready = (im) => im && im.complete && im.naturalWidth > 0;
-
-  function useSet(key) {
-    if (set && set.key === key) return;
-    timers.forEach(clearTimeout);
-    set = { key, ...SETS[key] };
-    imgs = new Array(N);
-    // erst jedes 8. Bild (Scrollen geht sofort), dann die Lücken; nahe der aktuellen Zeit zuerst
-    const order = [];
-    for (const step of [8, 4, 2, 1]) for (let i = 0; i < N; i += step) if (!order.includes(i)) order.push(i);
-    timers = order.map((i, k) => setTimeout(() => {
+  function use(k) {
+    if (k === key) return;
+    key = k; S = SETS[k]; img = new Array(N); busy = new Set(); gen++; shown = -1;
+    for (let j = 0; j < 5; j++) loader(gen);
+  }
+  // Zuerst der Anfang (läuft von selbst), dann ein grobes Raster, dann die Lücken nahe der Leseposition
+  function next() {
+    if (!save) for (let i = 0; i <= INTRO; i++) if (!img[i] && !busy.has(i)) return i;
+    for (const st of save ? [16, 8, 4] : [16, 8, 4, 2, 1]) {
+      let b = -1, bd = 1e9;
+      for (let i = 0; i < N; i += st) if (!img[i] && !busy.has(i) && Math.abs(i - target) < bd) { bd = Math.abs(i - target); b = i; }
+      if (b >= 0) return b;
+    }
+    return -1;
+  }
+  async function loader(g) {
+    for (let i = next(); i >= 0 && g === gen; i = next()) {
+      busy.add(i);
       const im = new Image();
-      im.decoding = 'async';
-      im.onload = () => { drawn = ''; draw(); };
       im.src = `${base}${key}/${String(i).padStart(3, '0')}.webp`;
-      imgs[i] = im;
-    }, k < 18 ? 0 : (k - 18) * 25));
-    drawn = '';
+      try { await im.decode(); } catch (e) { console.error('[film] Bild', i, e); continue; }
+      if (g !== gen) return;
+      img[i] = im; busy.delete(i); kick();
+    }
   }
-
   function nearest(i) {
-    for (let d = 0; d < N; d++) {
-      if (ready(imgs[i - d])) return imgs[i - d];
-      if (ready(imgs[i + d])) return imgs[i + d];
-    }
-    return null;
+    for (let d = 0; d < N; d++) { if (img[i - d]) return i - d; if (img[i + d]) return i + d; }
+    return -1;
   }
 
-  function layout() {
-    const cw = canvas.width;
-    const ch = canvas.height;
-    const [sx0, sy0, sx1, sy1] = set.safe;
-    const cover = Math.max(cw / set.w, ch / set.h);
-    const contain = Math.min(cw / set.w, ch / set.h);
-    const fit = Math.min(cw / ((sx1 - sx0) * set.w), ch / ((sy1 - sy0) * set.h));
-    const s = Math.max(contain, Math.min(cover, fit));
-    const W = set.w * s;
-    const H = set.h * s;
-    const place = (c, size, a, b, full) => {
-      const want = c / 2 - ((a + b) / 2) * full * s;
-      return size >= c ? Math.min(0, Math.max(c - size, want)) : (c - size) / 2;
-    };
-    return { x: place(cw, W, sx0, sx1, set.w), y: place(ch, H, sy0, sy1, set.h), W, H };
-  }
-
-  function draw() {
-    if (!set || !canvas.width) return;
-    const f = ((Math.min(T1, Math.max(T0, minute)) - T0) / (T1 - T0)) * (N - 1);
-    const i = Math.floor(f);
-    const j = Math.min(N - 1, i + 1);
-    const key = `${canvas.width}x${canvas.height}:${f.toFixed(3)}`;
-    if (key === drawn) return;
-    const a = nearest(i);
-    if (!a) return;
-    const L = layout();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = 1;
-    ctx.drawImage(a, L.x, L.y, L.W, L.H);
-    if (ready(imgs[i]) && ready(imgs[j]) && j !== i && f > i) {
-      ctx.globalAlpha = f - i;
-      ctx.drawImage(imgs[j], L.x, L.y, L.W, L.H);
-      ctx.globalAlpha = 1;
-    }
-    drawn = key;
-  }
-
-  function size() {
+  function measure() {
     const r = canvas.getBoundingClientRect();
-    const d = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.round(r.width * d);
-    const h = Math.round(r.height * d);
-    if (w && h && (w !== canvas.width || h !== canvas.height)) {
-      canvas.width = w;
-      canvas.height = h;
-      drawn = '';
-    }
-    if (w && h) useSet(r.width / r.height < 1.05 ? 'v' : 'h');
-    draw();
+    if (!r.width || !r.height) return;
+    use(r.width / r.height < 1.15 ? 'v' : 'h');
+    const d = Math.min(devicePixelRatio || 1, 2), k = Math.max(r.width / S.w, r.height / S.h);
+    const W = Math.round(r.width * d), H = Math.round(r.height * d);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    // oben deckt die Kopfleiste ohnehin ab: Überschuss oben wegschneiden, die Theke bleibt ganz
+    box = { w: S.w * k, h: S.h * k, x: (r.width - S.w * k) / 2, y: (r.height - S.h * k) * (key === 'v' ? 0.35 : 0.5), cw: r.width, ch: r.height };
+    ys = slots.map((s) => { const q = s.getBoundingClientRect(); return q.top + scrollY + q.height / 2; });
+    shown = -1; scroll();
   }
-
-  stage.addEventListener('daymin', (e) => {
-    minute = e.detail;
+  function scroll() {
+    const vh = stage.offsetHeight, y = scrollY + vh / 2;
+    const P = [[vh / 2, 0], ...ys.map((v, i) => [v, STOPS[i]])];
+    let f = N - 1;
+    for (let i = 0; i < P.length - 1; i++) {
+      if (y <= P[i + 1][0]) { const u = Math.max(0, (y - P[i][0]) / (P[i + 1][0] - P[i][0])); f = P[i][1] + (P[i + 1][1] - P[i][1]) * u; break; }
+    }
+    target = f; kick();
+  }
+  function draw() {
+    const i = nearest(Math.round(cur));
+    if (i < 0 || i === shown || !box) return;
+    ctx.clearRect(0, 0, box.cw, box.ch);
+    ctx.drawImage(img[i], box.x, box.y, box.w, box.h);
+    shown = i;
+    if (poster) poster.style.visibility = 'hidden';
+  }
+  function tick(t) {
+    raf = 0;
+    const dt = Math.min(0.1, (t - last) / 1000 || 0.016);
+    last = t;
+    let goal = target, more = false;
+    if (!calm && goal < INTRO) {
+      if (!t0 && img[INTRO]) t0 = t + 500;
+      const u = t0 ? Math.min(1, Math.max(0, (t - t0) / 3200)) : 0;
+      goal = Math.max(goal, INTRO * (1 - (1 - u) * (1 - u)));
+      more = u < 1;
+    }
+    cur += (goal - cur) * (calm ? 1 : 1 - Math.exp(-dt * 13));
+    if (Math.abs(goal - cur) < 0.05) cur = goal;
     draw();
-  });
-  if ('ResizeObserver' in window) new ResizeObserver(size).observe(canvas);
-  window.addEventListener('resize', size);
-  size();
+    if (cur !== goal || more) kick();
+  }
+  function kick() {
+    if (raf || !on) return;
+    if (performance.now() - last > 200) last = performance.now() - 16;
+    raf = requestAnimationFrame(tick);
+  }
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; kick(); }, { rootMargin: '20% 0px' }).observe(stage);
+  new ResizeObserver(measure).observe(canvas);
+  new ResizeObserver(measure).observe(document.querySelector('.track'));
+  addEventListener('scroll', scroll, { passive: true });
+  measure();
+  window.__film = () => ({ key, target, cur, shown, loaded: img.filter(Boolean).length });
 }

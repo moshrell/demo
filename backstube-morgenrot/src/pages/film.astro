@@ -14,7 +14,7 @@ const hoursText = bakery.hours.map((h) => `${h.label} ${h.open}–${h.close} Uhr
 const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(c / 100);
 ---
 <Base>
-  {/* Test: derselbe Tag als Blender-Film (_blender/backstube), sonst wie index.astro */}
+  {/* Test: derselbe Tag als Blender-Film (_blender/backstube2), sonst wie index.astro */}
   <a class="skip" href="#inhalt">Zum Inhalt</a>
 
   <header class="mast">
@@ -41,9 +41,13 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
 
   <main id="inhalt">
     <section class="day" id="top" aria-label="Ein Tag in der Backstube">
-      <div class="stage" role="img" aria-label="Die Backstube Morgenrot im Lauf eines Tages: von der Nacht um 4:30 Uhr bis zur blauen Stunde nach Ladenschluss">
+      <div class="stage" role="img" aria-label="Ein Tag in der Backstube Morgenrot: Brot im Ofen, frische Laibe auf der Theke, Frühstück, Mittagstisch, Kuchen und am Abend die Tüte für morgen">
         <div class="layer is-on film" data-phase="1">
-          <canvas data-film data-base={`${base}film/`} data-n="141"></canvas>
+          <picture>
+            <source media="(max-aspect-ratio: 115/100)" srcset={`${base}film/v/000.webp`} />
+            <img class="film__poster" src={`${base}film/h/000.webp`} alt="" width="1280" height="720" fetchpriority="high" />
+          </picture>
+          <canvas data-film data-base={`${base}film/`} data-n="180"></canvas>
         </div>
       </div>
 
@@ -213,11 +217,35 @@ const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', 
         <a href={`${base}datenschutz/`} target="_blank" rel="noopener">Datenschutz</a>
         <a href="https://kravets-webdesign.de/arbeiten/">← Portfolio</a>
       </nav>
-      <p class="foot__demo">Demo-Website für eine fiktive Bäckerei. Name, Adresse, Preise und Stimmen sind erfunden, die Bilder sind KI-generiert.</p>
+      <p class="foot__demo">Demo-Website für eine fiktive Bäckerei. Name, Adresse, Preise und Stimmen sind erfunden, die Bilder sind in 3D gerendert. Brot- und Kuchenmodelle: ambientCG und Poly Haven (CC0).</p>
     </div>
   </footer>
-  <style>
-    .film canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  <style is:global>
+    .film canvas, .film__poster { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .film__poster { object-fit: cover; }
+    .stage { background: var(--color-oven); }
+    /* Tablet hochkant: wie am Telefon Bild oben, Karte unten */
+    @media (min-width: 48rem) and (orientation: portrait) {
+      .stage .layer { bottom: calc(var(--card-h, 30svh) + var(--space-lg)); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 4rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 4rem), transparent); }
+      .slot { min-height: 130svh; }
+    }
+    /* Querformat: Karte rechts, das Stillleben bleibt links frei */
+    @media (min-width: 48rem) and (orientation: landscape) {
+      .slot__in { justify-content: flex-end; align-items: center; padding: var(--mast-h) clamp(1rem, 3.5vw, 4rem) var(--space-md); }
+      .card { width: min(33vw, 25rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); padding: clamp(0.9rem, 2.4svh, 1.6rem) clamp(1rem, 1.8vw, 1.75rem); }
+      .card__title { display: flex; flex-direction: column; gap: var(--space-xs); }
+      .card__time, .card__line, .card__body, .card .menu { grid-column: 1; grid-row: auto; }
+      .card .menu { display: block; padding-top: 0; }
+      .card .menu__row { border-bottom: 1px solid var(--p-rule); padding: 0.35rem 0; }
+      .card .menu__row:last-child { border-bottom: 0; }
+      .card__text { font-size: clamp(0.9rem, 1.15vw, 1.05rem); }
+      .stage::after { background: linear-gradient(to right, var(--scrim) 0%, transparent 62%); }
+    }
+    @media (min-width: 48rem) and (orientation: landscape) and (max-height: 32rem) {
+      .card__text, .menu__note { display: none; }
+      .card__time { font-size: 1.6rem; }
+      .hero__now { display: none; }
+    }
   </style>
 </Base>
 

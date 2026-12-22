@@ -5,7 +5,7 @@ description: Use when starting, building, checking, or publishing any demo or cl
 
 # Процесс демо и клиентских сайтов
 
-Всё живёт на GitHub: репозиторий `moshrell/demo` (демо, просмотр на GitHub Pages) и `moshrell/kravets-site` (рабочий сайт с портфолио). Работа идёт в облачной копии; ПК Степана нужен только для тяжёлого рендера на видеокарте (раздел 5). Качество: скилл `site-polish`; проверки и правила: `CLAUDE.md`.
+Всё живёт на GitHub: репозиторий `moshrell/demo` (демо, просмотр на GitHub Pages) и `moshrell/kravets-site` (рабочий сайт с портфолио). Работа идёт в облачной копии; ПК Степана нужен только для тяжёлого рендера на видеокарте (раздел 6). Качество: `site-polish`; проверки: `verify`; границы и общение: `CLAUDE.md`.
 
 ## 1. Новый проект = папка из `_template`
 1. Имя `<slug>` в kebab-case. Категория по-немецки, как в портфолио (`friseur`, `cafe`, `handwerk`, `auto`, `dienstleistung`).
@@ -24,12 +24,19 @@ description: Use when starting, building, checking, or publishing any demo or cl
 ## 3. CSP и публикация
 - `npm run build` запускает `scripts/htaccess.mjs`: хэширует все inline `<script>`, `<style>`, `style=""` и пишет `dist/.htaccess` (CSP + noindex). Нужен WASM: `'wasm-unsafe-eval'`; blob: в `img-src`/`worker-src`. Правится этот скрипт, а не ослаблением через `unsafe-inline`.
 - Просмотр: push в `main` → GitHub Pages собирает каждую папку с `astro.config.mjs`.
-- В портфолио: клонировать `moshrell/kravets-site` рядом, в папке демо `KRAVETS_SITE=/путь/к/kravets-site npm run publish` (кладёт `dist` в `public/vorschau/<категория>/<slug>`). Затем в kravets-site: запись в `src/config/works.ts` и превью `public/works/<slug>.webp` (16:10), `python3 scripts/demo-og.py <slug>`, проверки по `CLAUDE.md` kravets-site, коммит и push в `master` (push делаешь сам, Степан разрешил).
+- В портфолио: клонировать `moshrell/kravets-site` рядом, в папке демо `KRAVETS_SITE=/путь/к/kravets-site npm run publish` (кладёт `dist` в `public/vorschau/<категория>/<slug>`; если старый проект не знает `KRAVETS_SITE`, взять `scripts/publish.mjs` из `_template`). Затем в kravets-site: запись в `src/config/works.ts` и превью `public/works/<slug>.webp` (16:10), `python3 scripts/demo-og.py <slug>`, проверки по скиллу `verify` kravets-site, коммит и push в `master` (push делаешь сам, Степан разрешил).
 
-## 4. Проверки
-Раздел «Проверки» в `CLAUDE.md`: `bash _tools/check.sh <slug>`, остальные экраны, свежий ревьюер по `REVIEW.md`, строка «Проверено:» в коммите, итог GitHub Actions после push. Дополнительно перед «готово»: не осталось `TODO` и заглушек (кроме данных клиента, которые обязаны быть `TODO`), есть запасной вид без WebGL и при `prefers-reduced-motion`.
+## 4. Фото: `PROMPTS.txt`
+Сайт с фото получает `PROMPTS.txt` в папке проекта. Степан копирует промпты по одному в один и тот же чат Gemini с телефона, поэтому:
+- формат `.txt`, каждый промпт полный (не «как в прошлом, но…»), по порядку; в заголовке имя файла (jpg) и формат кадра. Референсы прикреплять не просить;
+- кнопки форматов в Gemini: 1:1, 9:16, 16:9, 3:4, 4:3 (4:5 и 3:2 нет);
+- список кадров под нишу и единый стиль; без заглушек и повторов одного изображения. Люди одетые и нейтральные; без настоящих людей, брендов, текста и логотипов;
+- в коде картинки подключить сразу по заявленным именам (`alt`, `width`, `height`), файлы появятся в `public/img/`.
 
-## 5. Рендер на ПК Степана (видеокарта)
+## 5. Проверки
+Скилл `verify`. Дополнительно перед публикацией: не осталось `TODO` и заглушек (кроме данных клиента), есть запасной вид без WebGL и при `prefers-reduced-motion`.
+
+## 6. Рендер на ПК Степана (видеокарта)
 Blender целиком по скиллу `blender-film` (чистовой рендер на серверах GitHub, без ПК: `references/final-render.md`). Только для тяжёлого (Blender, запись видео); Степан разрешил заранее, но спроси перед запуском.
 - Подключённый корень `D:\`, в `device_bash` это `$HOME/mnt/d/`. Пути Степану давать как `D:\...`.
 - Не гонять `du`/`find` по `node_modules` (зависает). npm/node для проектов на ПК не запускать: Linux-бинарники испортят `node_modules`.

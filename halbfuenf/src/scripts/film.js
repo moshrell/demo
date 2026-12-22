@@ -1,16 +1,14 @@
-// Der Tag als echter Film: je Uhrzeit eine kurze Szene, beim Scrollen harte Schnitte, nie Überblendung.
+// Lebende Auslage: zu jeder Ware läuft ihre eigene kurze Aufnahme. Beim Scrollen harte Schnitte, nie Überblendung.
 // Das Standbild jeder Szene ist ihr erstes Bild, deshalb ist der Schnitt sofort da, auch wenn das Video noch lädt.
 const film = document.querySelector('.film');
 const vids = [...document.querySelectorAll('[data-scene]')];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fmt = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m) % 60).padStart(2, '0')}`;
 
 if (film && vids.length) {
   const base = film.dataset.base;
-  const stunden = [...document.querySelectorAll('.stunde[data-min]')];
-  const min = stunden.map((s) => Number(s.dataset.min));
-  const uhr = document.querySelector('[data-uhr]');
-  const zeiten = [...document.querySelectorAll('.kopf__zeiten a')];
+  const ware = [...document.querySelectorAll('.stueck')];
+  const schild = document.querySelector('[data-schild]');
+  const gruppen = [...document.querySelectorAll('.kopf__regal a')];
   const btn = document.querySelector('[data-film-pause]');
   const net = navigator.connection;
   const save = !!net && (net.saveData || /2g/.test(net.effectiveType || ''));
@@ -36,6 +34,10 @@ if (film && vids.length) {
     cur = i; lastCut = performance.now();
     if (v.readyState && v.currentTime) v.currentTime = 0;
     v.classList.add('is-cut');
+    const w = ware[i - 1]; // das Preisschild wechselt genau mit dem Schnitt
+    schild.hidden = !w;
+    if (w) schild.textContent = w.dataset.preis;
+    ware.forEach((x) => x.classList.toggle('ist-dran', x === w));
     if (old) { old.classList.remove('is-cut'); old.pause(); }
     play(i);
   }
@@ -52,27 +54,19 @@ if (film && vids.length) {
     const f = film.getBoundingClientRect(), vh = innerHeight;
     const below = f.width > innerWidth * 0.9;
     const top = parseFloat(getComputedStyle(film).top) || 0;
-    line = below ? top + f.height + (vh - top - f.height) * 0.4 : vh * 0.5;
-    tops = stunden.map((s) => s.getBoundingClientRect().top + scrollY);
+    line = below ? top + f.height + Math.min(90, (vh - top - f.height) * 0.4) : vh * 0.5;
+    tops = ware.map((s) => s.getBoundingClientRect().top + scrollY);
     tops.push(document.querySelector('.tag').getBoundingClientRect().bottom + scrollY);
     scroll();
   }
   function scroll() {
     raf = 0;
-    const y = scrollY + line, n = stunden.length;
+    const y = scrollY + line, n = ware.length;
     let i = tops.slice(0, n).filter((t) => y >= t).length;   // 0 = Auftakt
     if (cur >= 0 && Math.abs(i - cur) === 1 && Math.abs(y - tops[Math.max(i, cur) - 1]) < 14) i = cur; // an der Grenze nicht flackern
     request(i);
-    // Die Uhr steht, solange man liest, und läuft dann bis zur nächsten Szene vor
-    let m = min[0];
-    if (i > 0) {
-      const u = Math.max(0, Math.min(1, (y - tops[i - 1]) / (tops[i] - tops[i - 1])));
-      m = min[i - 1] + ((min[i] ?? min[i - 1]) - min[i - 1]) * Math.max(0, (u - 0.55) / 0.45);
-      if (i < n) m = Math.min(m, min[i] - 1);
-    }
-    const t = fmt(m);
-    if (uhr.textContent !== t) uhr.textContent = t;
-    zeiten.forEach((a, k) => (k === i - 1 && y < tops[n] ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const im = y < tops[n];
+    gruppen.forEach((a) => (im && ware[i - 1]?.dataset.gruppe === a.dataset.gruppe ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   }
   // Nächste Szene laden, sobald die laufende sicher spielt
   vids.forEach((v, i) => v.addEventListener('canplaythrough', () => {
@@ -92,7 +86,7 @@ if (film && vids.length) {
   addEventListener('resize', measure);
   addEventListener('scroll', () => { raf ||= requestAnimationFrame(scroll); }, { passive: true });
   label(); measure();
-  window.__film = () => ({ scene: vids[cur]?.dataset.scene, t: vids[cur]?.currentTime, paused: vids[cur]?.paused, held, uhr: uhr.textContent });
+  window.__film = () => ({ scene: vids[cur]?.dataset.scene, t: vids[cur]?.currentTime, paused: vids[cur]?.paused, held, schild: schild.hidden ? '' : schild.textContent });
 }
 
 /* Zähler im Film: dieselbe Tüte wie im Formular */
@@ -110,11 +104,12 @@ document.addEventListener('tuete', ({ detail }) => {
     const n = detail.items[q.dataset.for] || 0;
     q.querySelector('output').textContent = n;
     q.classList.toggle('ist-leer', n === 0);
-    q.closest('li').classList.toggle('is-picked', n > 0);
+    q.closest('.stueck').classList.toggle('is-picked', n > 0);
   });
 });
 
 /* Öffnungsstatus nach Berliner Zeit */
+const fmt = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m) % 60).padStart(2, '0')}`;
 const status = document.querySelector('[data-status]');
 if (status) {
   const hours = JSON.parse(status.dataset.hours);

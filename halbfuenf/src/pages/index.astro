@@ -8,8 +8,10 @@ const base = import.meta.env.BASE_URL;
 const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const hoursJson = JSON.stringify(bakery.hours.map((h) => ({ days: h.days, open: toMin(h.open), close: toMin(h.close) })));
 const euro = (c: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(c / 100);
-const scenes = ['hero', ...bakery.slots.map((s) => s.id)];
-const item = (id: string) => bakery.tuete.items.find((i) => i.id === id)!;
+type Ware = { id: string; name: string; note?: string; cents: number; text: string };
+const regal = bakery.regal as { id: string; name: string; theke?: boolean; ware: Ware[] }[];
+const scenes = ['auftakt', ...regal.flatMap((g) => g.ware.map((w) => w.id))];
+const packbar = regal.filter((g) => !g.theke).flatMap((g) => g.ware); // was in die Tüte passt
 ---
 <Base>
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -17,8 +19,8 @@ const item = (id: string) => bakery.tuete.items.find((i) => i.id === id)!;
   <header class="kopf">
     <a class="kopf__zurueck" href="https://kravets-webdesign.de/arbeiten/" aria-label="Zurück zum Portfolio (Demo-Website, fiktive Bäckerei)">←</a>
     <a class="kopf__name" href="#top"><span>Backstube </span>Halbfünf</a>
-    <nav class="kopf__zeiten" aria-label="Tageszeiten">
-      {bakery.slots.map((s) => <a href={`#um-${s.id}`}>{s.time}</a>)}
+    <nav class="kopf__regal" aria-label="Sortiment">
+      {regal.map((g) => <a href={`#${g.id}`} data-gruppe={g.id}>{g.name}</a>)}
     </nav>
     <a class="kopf__tuete" href="#tuete">Tüte <span data-kopf-summe>{euro(0)}</span></a>
   </header>
@@ -27,10 +29,10 @@ const item = (id: string) => bakery.tuete.items.find((i) => i.id === id)!;
     <section class="tag" id="top" aria-label={bakery.hero.title}>
       <div class="film" role="group" aria-label="Film" data-base={`${base}film/`}>
         <div class="film__bild" role="img" aria-label={bakery.filmAlt}>
-          <img src={`${base}film/hero.webp`} alt="" width="960" height="960" fetchpriority="high" />
+          <img src={`${base}film/auftakt.webp`} alt="" width="960" height="960" fetchpriority="high" />
           {scenes.map((id) => <video data-scene={id} muted playsinline loop preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>)}
         </div>
-        <p class="uhr" aria-hidden="true" data-uhr>04:30</p>
+        <p class="schild" aria-hidden="true" data-schild hidden></p>
         <button class="film__pause" type="button" data-film-pause aria-label="Film anhalten"><span aria-hidden="true"></span></button>
       </div>
 
@@ -39,37 +41,30 @@ const item = (id: string) => bakery.tuete.items.find((i) => i.id === id)!;
           <h1>{bakery.hero.title}</h1>
           <p class="auftakt__text">{bakery.hero.lead}</p>
           <p class="auftakt__auf" data-status data-hours={hoursJson}>{bakery.hours.map((h) => `${h.label} ${h.open}–${h.close} Uhr`).join(' · ')}</p>
-          <p class="auftakt__los"><a class="knopf" href="#um-oeffnung">Tüte packen</a></p>
+          <nav class="wahl" aria-label="Worauf haben Sie Lust?">
+            {regal.map((g) => <a href={`#${g.id}`}>{g.name}</a>)}
+          </nav>
         </div>
 
-        {bakery.slots.map((s) => (
-          <section class="stunde" id={`um-${s.id}`} data-min={toMin(s.time)} aria-labelledby={`h-${s.id}`}>
-            <div class="stunde__wort">
-              <h2 id={`h-${s.id}`}><span class="nur-vorlesen">{s.time} Uhr: </span>{s.title}</h2>
-              <p>{s.text}</p>
-              {s.cta && <p class="stunde__los"><a class="knopf" href={s.cta.href}>{s.cta.label}</a></p>}
-            </div>
-            {s.pack && (
-              <ul class="ware">
-                {s.pack.map(item).map((it) => (
-                  <li>
-                    <p class="ware__name">{it.name}<span>{euro(it.cents)}</span></p>
-                    <Zaehler id={it.id} name={it.name} />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {s.items.length > 0 && (
-              <div>
-                <dl class="ware ware--theke">
-                  {s.items.map((it) => <div><dt class="ware__name">{it.name}{it.note && <span>{it.note}</span>}</dt><dd>{it.price}</dd></div>)}
-                </dl>
-                <p class="stunde__hinweis">{s.hint}</p>
-              </div>
-            )}
-            {s.link && <p class="stunde__hinweis">{s.link.note} <a href={s.link.href}>{s.link.label}</a></p>}
+        {regal.map((g) => (
+          <section class="gruppe" id={g.id} aria-label={g.name}>
+            {g.ware.map((w) => (
+              <article class="stueck" data-ware={w.id} data-gruppe={g.id} data-preis={euro(w.cents)}>
+                <h2>{w.name}</h2>
+                <p class="stueck__text">{w.text}</p>
+                <div class="stueck__kauf">
+                  <p class="stueck__preis">{euro(w.cents)}{w.note && <span>{w.note}</span>}</p>
+                  {g.theke ? <p class="stueck__theke">Frisch an der Theke</p> : <Zaehler id={w.id} name={w.name} />}
+                </div>
+              </article>
+            ))}
           </section>
         ))}
+
+        <div class="stunde stunde--ende">
+          <p>{bakery.torte.text} <a href={bakery.torte.href}>{bakery.torte.label}</a></p>
+          <a class="knopf" href="#tuete">Meine Tüte ansehen</a>
+        </div>
       </div>
     </section>
 
@@ -85,9 +80,9 @@ const item = (id: string) => bakery.tuete.items.find((i) => i.id === id)!;
           <fieldset>
             <legend>Was soll hinein?</legend>
             <ul class="ware" data-items>
-              {bakery.tuete.items.map((it) => (
+              {packbar.map((it) => (
                 <li class="order__row">
-                  <p class="ware__name"><b class="order__name" id={`n-${it.id}`}>{it.name}</b><span>{euro(it.cents)}</span></p>
+                  <p class="ware__name"><b class="order__name" id={`n-${it.id}`}>{it.name}</b><span>{euro(it.cents)}{it.note && `, ${it.note}`}</span></p>
                   <div class="qty" role="group" aria-labelledby={`n-${it.id}`}>
                     <button type="button" data-step="-1" aria-label={`${it.name}: eins weniger`} disabled>−</button>
                     <input type="number" name={it.id} value="0" min="0" max="20" inputmode="numeric" data-cents={it.cents} aria-label={`${it.name}: Anzahl`} />

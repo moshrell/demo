@@ -1,4 +1,4 @@
-"""Schneidet die echten Aufnahmen (Coverr) zu sechs+1 Szenen: ein Farbton, harte Schnitte, quadratischer Ausschnitt.
+"""Schneidet die echten Aufnahmen (Coverr) zu einer Szene je Ware: ein Farbton, harte Schnitte, quadratischer Ausschnitt.
    python3 build.py <ordner mit 1080p-originalen> <zielordner> [szene …]     Quellen: README, Abschnitt „Film“."""
 import subprocess, sys, os
 src, out, only = sys.argv[1], sys.argv[2], sys.argv[3:]
@@ -11,13 +11,17 @@ CAKE  = "eq=gamma=1.14:contrast=1.08:saturation=1.05,colorbalance=rm=.03:bm=-.03
 DUSK  = "eq=gamma=.84:contrast=1.08:saturation=.85,colorbalance=rs=.02:rm=.10:gm=-.01:bm=-.06:rh=.09:gh=-.01:bh=-.07"
 # (clip, von, dauer, x-mitte start→ende 0..1, licht); Ausschnitt quadratisch
 SCENES = {
- "hero":        [("chef-making-bread", 0.0, 8.2, .50, .50, NIGHT)],
- "nacht":       [("cutting-bread-dough", 0.0, 3.8, .42, .42, MAKRO), ("preparing-homemade", 5.0, 5.0, .55, .58, NIGHT)],
- "oeffnung":    [("taking-bread-out", 4.0, 7.4, .42, .56, OVEN), ("cutting-homemade", 1.5, 4.5, .50, .50, NIGHT)],
- "fruehstueck": [("barista-gives", 0.2, 5.6, .40, .55, DAY), ("over-the-shoulder", 0.4, 3.8, .45, .50, DAY)],
- "mittag":      [("close-up-of-barista-taking", 0.0, 3.6, .48, .54, DAY), ("barista-adds", 1.0, 4.0, .50, .52, DAY)],
- "kuchen":      [("decorating-pie-with", 1.0, 3.6, .42, .42, CAKE), ("serving-pumpkin", 0.0, 4.2, .50, .58, CAKE), ("serving-pumpkin", 10.5, 4.0, .62, .60, CAKE)],
- "feierabend":  [("barista-sprays", 3.6, 7.0, .47, .44, DUSK)],
+ "auftakt":     [("taking-bread-out", 7.2, 2.4, .50, .55, OVEN), ("decorating-pie-with", 1.0, 2.0, .42, .42, CAKE), ("barista-gives", 0.9, 2.2, .42, .46, DAY),
+                 ("cutting-homemade", 1.5, 2.0, .50, .50, NIGHT), ("serving-pumpkin", 0.6, 2.4, .50, .54, CAKE)],
+ "bauernbrot":  [("taking-bread-out", 5.6, 5.0, .45, .56, OVEN), ("cutting-homemade", 1.5, 4.5, .50, .50, NIGHT)],
+ "sauerteig":   [("chef-making-bread", 0.0, 7.6, .50, .50, NIGHT), ("cutting-bread-dough", 0.0, 3.2, .42, .42, MAKRO), ("preparing-homemade", 5.0, 3.6, .55, .57, NIGHT)],
+ "broetchen":   [("close-up-of-barista-taking", 0.0, 3.6, .42, .50, DAY)],
+ "plunder":     [("over-the-shoulder", 0.4, 8.2, .42, .52, DAY)],
+ "kaffee":      [("barista-gives", 0.2, 5.8, .40, .55, DAY)],
+ "cappuccino":  [("barista-adds", 0.6, 7.0, .50, .54, DAY)],
+ "kuerbis":     [("decorating-pie-with", 1.0, 3.6, .42, .42, CAKE), ("serving-pumpkin", 0.0, 4.2, .50, .58, CAKE), ("serving-pumpkin", 10.5, 4.0, .62, .60, CAKE)],
+ "apfelkuchen": [("making-apple-pie", 3.6, 6.2, .50, .52, DAY)],
+ "zwetschge":   [("making-a-plum-pie", 3.0, 6.8, .55, .58, DAY)],
 }
 FMT = {"": (1080, 960, 960, 27)}
 for name, shots in SCENES.items():

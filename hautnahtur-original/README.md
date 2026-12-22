@@ -2,7 +2,7 @@
 
 Просмотр: https://kravets-webdesign.de/arbeiten/hautnahtur/ (закрыто от поиска, опубликовано 06.12.2026 вместо прежней версии на базе zuckerfaden) и https://moshrell.github.io/demo/hautnahtur-original/.
 Прежняя опубликованная версия вернуть: в kravets-site `git checkout c51551c -- public/arbeiten/hautnahtur` (исходник в `hautnahtur/`).
-Публикация: `DEMO_BASE=/arbeiten/hautnahtur/ npm run build`, затем `dist/` → `kravets-site/public/arbeiten/hautnahtur/`. Собран 06.12.2026 по просьбе клиентки: оставить дизайн и наполнение старого сайта hautnahtur-gehrden.de, сделать свежее, под телефон и грамотнее. Без калькулятора, подбора и формы (это варианты `hautnahtur-hell/` и `hautnahtur-kino/`).
+Публикация: `bash _tools/kunde-publish.sh hautnahtur-original hautnahtur` (проверка, сборка и копия в kravets-site). Собран 06.12.2026 по просьбе клиентки: оставить дизайн и наполнение старого сайта hautnahtur-gehrden.de, сделать свежее, под телефон и грамотнее. Без калькулятора, подбора и формы (это варианты `hautnahtur-hell/` и `hautnahtur-kino/`).
 
 ## Что сохранено от старого сайта (Reizfabrik, 2010)
 - Страницы и меню те же: Home, Über mich, Galerie, Leistungen (Sugaring, Kosmetik, Zucker dich schön!, atamé, Zusatz-Angebote), Kontakt. Вторая строка меню «Leistungen» на страницах услуг, как раньше.

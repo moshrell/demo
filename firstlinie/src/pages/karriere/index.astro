@@ -17,7 +17,7 @@ const gut = ['Feierabend um 16:30 Uhr, freitags früher', `Baustellen im Umkreis
   <div class="st">{stellen.map((s) => <article><h2>{s.t}</h2><p>{s.d}</p></article>)}</div>
   <h2>Was Sie bei uns haben</h2>
   <ul>{gut.map((g) => <li>{g}</li>)}</ul>
-  <OrderForm id="bewerbung" art="Bewerbung" notePlaceholder="z. B. Ausbildung, Erfahrung, ab wann Sie anfangen können" title="Kurz bewerben, ohne Lebenslauf" options={stellen.map((s) => s.t)} optionsLabel="Welche Stelle?" submitLabel="Bewerbung senden" purpose="meiner Bewerbung" />
+  <OrderForm mehrfach id="bewerbung" art="Bewerbung" notePlaceholder="z. B. Ausbildung, Erfahrung, ab wann Sie anfangen können" title="Kurz bewerben, ohne Lebenslauf" options={stellen.map((s) => s.t)} optionsLabel="Welche Stelle?" submitLabel="Bewerbung senden" purpose="meiner Bewerbung" />
 </Seite>
 <style>
   .st article { border-top: 1px solid var(--rule); }

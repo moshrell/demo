@@ -11,7 +11,7 @@ const schritte = [
 ];
 const versicherung = ['Versicherungsschein und Schadennummer (falls schon gemeldet)', 'Ihre Fotos mit Datum', 'unseren Schadenbericht mit Fotos', 'Kostenvoranschlag bzw. Rechnung'];
 ---
-<Seite notruf breit title="Sturmschaden" h1="Sturmschaden? Das ist jetzt zu tun" lead="Wasser kommt durch? Unser Notdienst ist rund um die Uhr erreichbar, auch am Wochenende. Bis wir da sind, helfen diese drei Schritte.">
+<Seite formular notruf breit title="Sturmschaden" h1="Sturmschaden? Das ist jetzt zu tun" lead="Wasser kommt durch? Unser Notdienst ist rund um die Uhr erreichbar, auch am Wochenende. Bis wir da sind, helfen diese drei Schritte.">
   <div class="zwei"><div class="links">
   <a class="btn notruf" href={`tel:${site.notdienstHref}`}>Notdienst anrufen, 24 Stunden: <span class="nr">{site.notdienst}</span></a>
   <Foto datei="sturm.jpg" ratio="4/3" class="seitenfoto" alt="Notabdeckung mit Plane nach einem Sturm" />
@@ -22,7 +22,7 @@ const versicherung = ['Versicherungsschein und Schadennummer (falls schon gemeld
   <h2>Für die Versicherung</h2>
   <ul class="vers">{versicherung.map((v) => <li>{v}</li>)}</ul>
   </div><div class="rechts">
-  <OrderForm id="sturm" adresse fotos art="Meldung" notePlaceholder="z. B. seit wann, wo es tropft, ob schon abgedeckt ist" title="Schaden melden" options={['Ziegel verrutscht oder fehlen', 'Wasser kommt durch', 'Dachrinne oder Blech lose', 'Baum oder Ast auf dem Dach', 'Etwas anderes']} optionsLabel="Was ist passiert?" submitLabel="Schaden melden" purpose="meiner Schadenmeldung" />
+  <OrderForm mehrfach id="sturm" adresse fotos art="Meldung" notePlaceholder="z. B. seit wann, wo es tropft, ob schon abgedeckt ist" title="Schaden melden" options={['Ziegel verrutscht oder fehlen', 'Wasser kommt durch', 'Dachrinne oder Blech lose', 'Baum oder Ast auf dem Dach', 'Etwas anderes']} optionsLabel="Was ist passiert?" submitLabel="Schaden melden" purpose="meiner Schadenmeldung" />
   </div></div>
 </Seite>
 <style>
@@ -38,6 +38,7 @@ const versicherung = ['Versicherungsschein und Schadennummer (falls schon gemeld
   .drei span { color: var(--muted); }
   .preise { list-style: none; padding: 0; margin: 0; max-width: 520px; }
   .preise li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .preise li:last-child { border-bottom: 0; }
   .preise strong { color: var(--accent); white-space: nowrap; }
   .vers { padding-left: 1.1em; }
 </style>

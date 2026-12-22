@@ -18,7 +18,7 @@ const texte = [
   ...layers.map((l) => ({ n: l.name, w: l.was })),
   { n: 'Regen', w: 'Das Wasser läuft über die Ziegel in die Rinne. Jede Reihe überdeckt die nächste.' },
   { n: 'Sturm', w: 'Der Wind drückt Wasser unter die Ziegel. Die Unterdeckbahn darunter leitet es ab.' },
-  { n: 'Innen bleibt es trocken', w: 'Zwei wasserführende Schichten: Ziegel oben, Unterdeckbahn darunter. Dafür zahlen Sie auch das, was man nicht sieht.' },
+  { n: 'Innen bleibt es trocken', w: 'Ziegel oben, Unterdeckbahn darunter: Dafür zahlen Sie auch das, was man nicht sieht.' },
 ];
 const fmt = (n: number) => n.toLocaleString('de-DE');
 ---
@@ -76,7 +76,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   /* Scrollweg in svh: Einstieg 60 + je Schicht 75 + Halt 70 (dieselben Zahlen im Skript) */
   .schnitt { height: calc(100svh + 60svh + var(--lagen) * 75svh + 70svh); position: relative; }
   /* Überschrift, Dach, Text: das Dach bekommt den ganzen Platz, den die Texte übrig lassen, auf jedem Bildschirm */
-  .stick { position: sticky; top: 64px; height: calc(100svh - 64px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .stick { position: sticky; top: 64px; height: calc(100svh - 64px); height: calc(100dvh - 64px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
   .kopfz, .text { display: grid; padding: 0 var(--gutter); }
   .kopfz { padding-top: clamp(8px, 2svh, 18px); }
   .text { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
@@ -122,6 +122,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   /* Telefon: ganze Preisliste kompakt (kurze Namen), aktuelle Schicht hervorgehoben */
   .sch { list-style: none; margin: 0; padding: 0; display: grid; }
   .sch li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 4px 0 4px 10px; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 15px; line-height: 1.5; transition: color .2s, box-shadow .2s; }
+  .sch li:last-child { border-bottom: 0; } /* darunter kommt die Summenlinie */
   .sch li.da, .sch li.jetzt { color: var(--ink); }
   .sch li.jetzt { box-shadow: inset 3px 0 0 var(--accent); font-weight: 700; }
   .lang { display: none; }
@@ -143,8 +144,8 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     .vertrauen li:nth-child(2), .hinweis, .summe .ger { display: none; }
     .sch li { padding: 1px 0 1px 10px; font-size: 14px; }
     .summe { margin-top: 4px; }
-    .rbtn { min-height: 44px; font-size: 15px; bottom: 2px; }
-    .schnitt .bild canvas { top: -26px; } /* Traufe bleibt über dem Regentest-Knopf sichtbar */
+    .rbtn { min-height: 44px; font-size: 15px; bottom: 8px; }
+    .bild canvas { height: calc(100% - 28px); } /* unten Platz für den Regentest-Knopf, nie nach oben in den Text schieben */
   }
   /* Tablet hochkant: wie Telefon, größer, volle Namen */
   @media (min-width: 720px) and (orientation: portrait) {
@@ -203,7 +204,8 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     const starts = items.map((li) => +li.dataset.f!);
     const L = items.length;
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const vh = () => innerHeight / 100;
+    // 1 svh wie im CSS (innerHeight wächst, wenn die Adressleiste verschwindet): aus der Höhe des Abschnitts gerechnet
+    const vh = () => sec.offsetHeight / (100 + EIN + JE * L + 70);
     // Scrollweg in svh-Einheiten, wie im CSS: Einstieg 60, je Schicht 85, Halt 70
     const EIN = 60, JE = 75;
     // letzte Schicht: First und Rinne sitzen nach 35 % ihres Wegs, dann kommt sofort der Regentest-Knopf

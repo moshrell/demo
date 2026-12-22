@@ -31,7 +31,7 @@ const ablauf = [
 
     <section class="adresse" id="adresse" aria-labelledby="adresse-h">
       <h2 id="adresse-h">Ihr Dach per Adresse</h2>
-      <p>Adresse eingeben, Ihr Haus im Luftbild antippen, Dachform wählen: Sie sehen die ungefähre Dachfläche und einen Richtpreis („ab …“) für Ihr Dach.</p>
+      <p>Adresse eingeben, fertig: Fläche, Dachform und Neigung lesen wir aus dem amtlichen 3D-Modell. Sie sehen Ihr Dach von oben und einen Richtpreis („ab …“).</p>
       <DachAdresse />
     </section>
 
@@ -68,15 +68,15 @@ const ablauf = [
     </section>
 
     <section class="wir" aria-labelledby="wir-h">
-      <div class="wir__txt">
       <h2 id="wir-h">{site.meister.split(',')[0]} und Team</h2>
-      <p>{site.team} Leute, eigene Kolonnen, kein Subunternehmer auf Ihrem Dach. Meisterbetrieb seit {site.seit}, Ausbildungsbetrieb, unterwegs zwischen {site.areaServed.slice(0, 5).join(', ')}.</p>
       {hatBild('meister.jpg') && (
-        <div class="wir__karte">
-          <Foto datei="meister.jpg" ratio="3/4" class="wir__meister" alt={site.meister} sizes="120px" />
-          <p><strong>{site.meister.split(',')[0]}</strong><span>{site.meister.split(',')[1]?.trim()}, kommt selbst zum Dach-Check</span></p>
-        </div>
+        <figure class="wir__karte">
+          <Foto datei="meister.jpg" ratio="4/5" class="wir__meister" alt={site.meister} sizes="(min-width: 720px) 40vw, 100vw" />
+          <figcaption><strong>{site.meister.split(',')[0]}</strong><span>{site.meister.split(',')[1]?.trim()}, kommt selbst zum Dach-Check</span></figcaption>
+        </figure>
       )}
+      <div class="wir__txt">
+      <p>{site.team} Leute, eigene Kolonnen, kein Subunternehmer auf Ihrem Dach. Meisterbetrieb seit {site.seit}, Ausbildungsbetrieb, unterwegs zwischen {site.areaServed.slice(0, 5).join(', ')}.</p>
       <p class="garantie"><strong>Gewährleistung:</strong> 5 Jahre auf unsere Arbeit, wie gesetzlich für Bauleistungen vorgesehen. Auf Tonziegel geben die Hersteller meist 30 Jahre Garantie. Nach der Abnahme bekommen Sie ein Protokoll mit Fotos.</p>
       <a class="mehr" href={`${base}karriere/`}>Wir stellen ein: Dachdecker, Zimmerer, Helfer, Azubis</a>
       </div>
@@ -116,10 +116,13 @@ const ablauf = [
   .nr { grid-row: span 3; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 800; }
   .ablauf li > span:not(.nr) { color: var(--muted); font-size: 15px; }
   .ablauf .mehr { grid-column: 2; padding: 8px 0; justify-self: start; }
-  .wir { background: var(--paper-2); display: grid; gap: 22px; }
-  .wir__karte { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; margin: 16px 0; }
-  .wir__karte p { margin: 0; display: grid; gap: 2px; }
+  .wir { background: var(--paper-2); display: grid; gap: 18px; }
+  .wir__karte { margin: 0; }
+  .wir__karte :global(img) { object-position: 50% 30%; }
+  .wir__karte figcaption { margin-top: 10px; display: grid; gap: 2px; }
+  .wir__karte strong { font: 800 18px/1.2 var(--head); }
   .wir__karte span { color: var(--muted); font-size: 15px; }
+  .wir__txt > :first-child { margin-top: 0; }
   .wir p, .schluss p { max-width: 56ch; }
   .schluss { padding-bottom: 72px; }
 
@@ -132,7 +135,11 @@ const ablauf = [
     .nr { grid-row: auto; }
     .ablauf .mehr { grid-column: 1; }
     .adresse, .leist, .ablauf, .wir, .schluss, .sturm { padding-top: 80px; padding-bottom: 80px; }
-    .wir { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: center; }
+    .wir { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 56px; row-gap: 12px; align-items: start; }
+    .wir h2 { grid-column: 2; }
+    .wir__karte { grid-column: 1; grid-row: 1 / span 2; }
+    .wir__txt { grid-column: 2; }
+    .wir > :global(.wir__team) { grid-column: 1 / -1; margin-top: 28px; }
   }
   @media (min-width: 720px) and (max-width: 1099px) { .leist ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .ablauf li { align-content: start; }

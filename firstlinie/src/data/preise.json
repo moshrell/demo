@@ -15,21 +15,21 @@
       "name": "Sparren prüfen und ausbessern",
       "kurz": "Sparren",
       "ab": 10,
-      "was": "Wir prüfen jeden Sparren. Morsche Stellen werden ergänzt, das zeigt erst die offene Dachfläche."
+      "was": "Morsche Stellen ergänzen wir. Wie viele es sind, zeigt erst das offene Dach."
     },
     {
       "k": "daemm",
       "name": "Dämmung über den Sparren, 18 cm",
       "kurz": "Dämmung",
       "ab": 110,
-      "was": "Auf Schalung und Dampfbremse kommen die Dämmplatten. Wird mehr als 10 % des Daches erneuert, ist Dämmen meist Pflicht (GModG, früher GEG)."
+      "was": "Liegt auf Schalung und Dampfbremse. Bei großen Arbeiten am Dach meist Pflicht."
     },
     {
       "k": "folie",
       "name": "Unterdeckbahn",
       "kurz": "Folie",
       "ab": 12,
-      "was": "Die zweite wasserführende Schicht: Wasser, das der Wind unter die Ziegel drückt, läuft hier sicher ab."
+      "was": "Drückt der Wind Wasser unter die Ziegel, läuft es hier sicher ab."
     },
     {
       "k": "latt",
@@ -50,7 +50,7 @@
       "name": "First, Ortgang und Anschlüsse",
       "kurz": "Anschlüsse",
       "ab": 15,
-      "was": "Firstabschluss, Ränder und Anschlüsse an Schornstein und Wand: hier entscheidet sich, ob ein Dach dicht bleibt."
+      "was": "First, Ränder, Schornstein und Wand: hier entscheidet sich, ob ein Dach dicht bleibt."
     }
   ],
   "teurer": [
@@ -132,5 +132,10 @@
       "ab": "ab 150 €"
     }
   ],
-  "betonMinus": 10
+  "betonMinus": 10,
+  "aufbauten": [
+    { "id": "gaube", "name": "Gauben", "klein": "Fenster mit eigenem Dach", "ab": 1500 },
+    { "id": "fenster", "name": "Dachfenster", "klein": "in der Dachfläche, erneuern", "ab": 900 },
+    { "id": "kamin", "name": "Schornsteine", "klein": "neu einfassen", "ab": 400 }
+  ]
 }

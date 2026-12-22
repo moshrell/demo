@@ -13,6 +13,8 @@
  * Props:
  *   items   [{ id, name, cents }]  Positionen mit Preis (optional)
  *   options [string]               Auswahl ohne Preis, z. B. Leistungen oder Abholzeiten (optional)
+ *   mehrfach                       mehrere Antworten möglich (Kästchen statt Punkt). Bei jeder Frage prüfen, ob beim Kunden
+ *                                  mehreres zugleich stimmen kann (Schaden, Leistungen): dann true. Termin, Stelle o. Ä.: false
  *   optionsLabel                   Überschrift der Auswahl, z. B. "Wann?"
  *   title, submitLabel, purpose    Texte; purpose = Zweck im Einwilligungssatz
  *   endpoint                       z. B. "form.php" (relativ zur base); leer = Demo, nichts wird gesendet
@@ -25,6 +27,7 @@ import site from '../data/site.json';
 const {
   items = [],
   options = [],
+  mehrfach = false,
   optionsLabel = 'Auswahl',
   title = 'Anfrage',
   submitLabel = 'Anfrage senden',
@@ -67,10 +70,10 @@ const live = endpoint !== '';
     )}
     {options.length > 0 && (
       <fieldset class="of__group">
-        <legend>{optionsLabel}</legend>
+        <legend>{optionsLabel}{mehrfach && <span class="of__opt"> (mehreres möglich)</span>}</legend>
         <div class="of__chips">
           {options.map((o, i) => (
-            <label class="of__chip"><input type="radio" name="option" value={o} checked={vorwahl && i === 0} aria-describedby={i === 0 ? `${id}-err-opt` : undefined} /><span>{o}</span></label>
+            <label class="of__chip"><input type={mehrfach ? 'checkbox' : 'radio'} name="option" value={o} checked={vorwahl && i === 0} aria-describedby={i === 0 ? `${id}-err-opt` : undefined} /><span>{o}</span></label>
           ))}
         </div>
         <p class="of__err" id={`${id}-err-opt`} hidden>Bitte wählen Sie aus, worum es geht.</p>
@@ -173,6 +176,7 @@ const live = endpoint !== '';
   .of__chips { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
   .of__chip input { position: absolute; opacity: 0; }
   .of__chip span { display: inline-block; min-height: 2.75rem; padding: 0.65rem 1rem; border: 1px solid var(--ink); border-radius: 999px; cursor: pointer; }
+  .of__chip input[type=checkbox]:checked + span::before { content: '✓ '; }
   .of__chip input:checked + span { background: var(--ink); color: var(--paper); }
   .of__chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
   .of__field { display: grid; gap: var(--space-xs); min-width: 0; }
@@ -216,6 +220,7 @@ const live = endpoint !== '';
   .of__done:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
   .of__done h3 { margin: 0 0 var(--space-md); }
   .of__done dl { margin: 0; display: grid; gap: 0; }
+  .of__done dl > div:last-child { border-bottom: 0; }
   .of__done dl > div { display: flex; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
   .of__done dt { color: var(--muted); }
   .of__done dd { margin: 0; text-align: right; overflow-wrap: anywhere; white-space: pre-line; }
@@ -307,8 +312,8 @@ const live = endpoint !== '';
         qty.filter((i) => Number(i.value) > 0).forEach((i) => rows.push([`${i.value} × ${i.dataset.label}`, eur.format(Number(i.value) * Number(i.dataset.cents) / 100)]));
         rows.push(['Summe', eur.format(sum() / 100), true]);
       }
-      const opt = form.querySelector<HTMLInputElement>('input[name=option]:checked');
-      if (opt) rows.push([form.dataset.optionsLabel || 'Auswahl', opt.value]);
+      const opts = [...form.querySelectorAll<HTMLInputElement>('input[name=option]:checked')].map((o) => o.value);
+      if (opts.length) rows.push([form.dataset.optionsLabel || 'Auswahl', opts.join(', ')]);
       try { (JSON.parse(form.dataset.extra || '[]') as [string, string][]).forEach(([k, v]) => rows.push([k, v, k.startsWith('Richt')])); } catch (error) { console.error('[OrderForm] extra', error); }
       rows.push(['Name', name.value.trim()], ['Telefon', tel.value.trim()]);
       if (adr) rows.push(['Adresse', adr.value.trim()]);
@@ -339,7 +344,9 @@ const live = endpoint !== '';
       field('auswahl').value = rows.filter(([k]) => !['Name', 'Telefon', form.dataset.optionsLabel || 'Auswahl'].includes(k)).map(([k, v]) => `${k}: ${v}`).join('\n');
       sendErr.hidden = true;
       btn.disabled = true;
-      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      const daten = new FormData(form);
+      if (opts.length) daten.set('option', opts.join(', ')); // Mehrfachauswahl als ein Feld, wie form.php es erwartet
+      fetch(form.action, { method: 'POST', body: daten, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
         .then((r) => r.json())
         .then((data: { ok: boolean; message: string }) => {
           btn.disabled = false;
@@ -361,9 +368,9 @@ const live = endpoint !== '';
       .filter((el) => el.name && !['privacy', 'website', 'ts', 'auswahl', 'fotos'].includes(el.name) && el.type !== 'file');
     const save = () => {
       try {
-        const d: Record<string, string> = {};
-        saved().forEach((el) => { if (el.type === 'radio') { if (el.checked) d[el.name] = el.value; } else d[el.name] = el.value; });
-        const empty = Object.entries(d).every(([k, v]) => !v || v === '0' || k === 'option');
+        const d: Record<string, string | string[]> = {};
+        saved().forEach((el) => { if (el.type === 'checkbox') { if (el.checked) d[el.name] = [...((d[el.name] as string[]) || []), el.value]; } else if (el.type === 'radio') { if (el.checked) d[el.name] = el.value; } else d[el.name] = el.value; });
+        const empty = Object.entries(d).every(([k, v]) => !v || !v.length || v === '0');
         if (empty) sessionStorage.removeItem(KEY); else sessionStorage.setItem(KEY, JSON.stringify(d));
       } catch (error) { console.error('[OrderForm]', error); }
     };
@@ -373,7 +380,7 @@ const live = endpoint !== '';
         const d = JSON.parse(raw);
         saved().forEach((el) => {
           if (!(el.name in d)) return;
-          if (el.type === 'radio') el.checked = el.value === d[el.name]; else el.value = String(d[el.name]);
+          if (el.type === 'checkbox') el.checked = [].concat(d[el.name]).includes(el.value as never); else if (el.type === 'radio') el.checked = el.value === d[el.name]; else el.value = String(d[el.name]);
         });
       }
     } catch (error) { console.error('[OrderForm]', error); }

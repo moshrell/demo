@@ -7,12 +7,12 @@ const base = import.meta.env.BASE_URL;
 const options = preise.leistungen.filter((l) => l.id !== 'check').map((l) => l.name);
 const ids = Object.fromEntries(preise.leistungen.map((l) => [l.id, l.name]));
 ---
-<Seite breit title="Anfrage und Dach-Check" h1="Anfrage und kostenloser Dach-Check" lead="Schreiben Sie uns, worum es geht. Für Sanierung, Reparatur oder Dachfenster kommen wir kostenlos vorbei, sehen uns Ihr Dach an und schicken das Angebot innerhalb von 5 Werktagen. Im Umkreis von 25 km um Ronnenberg.">
+<Seite formular breit title="Anfrage und Dach-Check" h1="Anfrage und kostenloser Dach-Check" lead="Schreiben Sie uns, worum es geht. Für Sanierung, Reparatur oder Dachfenster kommen wir kostenlos vorbei, sehen uns Ihr Dach an und schicken das Angebot innerhalb von 5 Werktagen. Im Umkreis von 25 km um Ronnenberg.">
   <div class="zwei"><div class="links">
   <p class="vorher" data-adresse-info data-ids={JSON.stringify(ids)} hidden></p>
   <ol class="ablauf"><li><strong>Anfrage</strong> mit Adresse, Rückruf innerhalb eines Werktags</li><li><strong>Dach-Check vor Ort</strong>, etwa 45 Minuten, kostenlos</li><li><strong>Angebot</strong> schriftlich in 5 Werktagen</li></ol>
   </div><div class="rechts">
-  <OrderForm adresse tage fotos notePlaceholder="z. B. was Ihnen am Dach aufgefallen ist, Baujahr des Hauses" title="Ihre Anfrage" options={options} optionsLabel="Worum geht es?" submitLabel="Dach-Check anfragen" purpose="meiner Anfrage zum Dach-Check" />
+  <OrderForm mehrfach adresse tage fotos notePlaceholder="z. B. was Ihnen am Dach aufgefallen ist, Baujahr des Hauses" title="Ihre Anfrage" options={options} optionsLabel="Worum geht es?" submitLabel="Dach-Check anfragen" purpose="meiner Anfrage zum Dach-Check" />
   <p class="hinweis">Lieber telefonieren? <a href={`tel:${site.phoneHref}`}>{site.phone}</a>, {site.openingHours.replace('Mo-Fr', 'Mo bis Fr').replace('-', ' bis ')} Uhr. Bei Sturmschaden: <a href={`${base}sturmschaden/`}>Notdienst rund um die Uhr</a>.</p>
   </div></div>
 </Seite>
@@ -46,11 +46,14 @@ const ids = Object.fromEntries(preise.leistungen.map((l) => [l.id, l.name]));
       if (l && ids[l]) { waehle(ids[l]); return; }
       const d = JSON.parse(sessionStorage.getItem('firstlinie-dach') || 'null');
       if (!d || !info) return;
-      const satz = `${d.arbeit}, ${d.form}, ca. ${d.flaeche} m² Dach, Richtwert ab ${d.ab} €`;
+      const satz = `${d.arbeit}, ${d.form}, ca. ${d.flaeche} m² Dach${d.aufbauten ? `, ${d.aufbauten}` : ''}, Richtwert ab ${d.ab} €`;
       const vorher = { eigen: 'Ihre Angabe', beispiel: 'Beispielhaus', adresse: 'Dach per Adresse' }[d.quelle as string] || 'Dach per Adresse';
       info.textContent = `${vorher}: ${satz}.`;
       info.hidden = false;
-      waehle(d.arbeit);
+      // andere Rechnung als beim letzten Mal: die automatisch gesetzte Leistung wieder abwählen
+      const alt = sessionStorage.getItem('firstlinie-auto-arbeit');
+      if (alt && alt !== d.arbeit) { const o = [...document.querySelectorAll<HTMLInputElement>('input[name=option]')].find((i) => i.value === alt); if (o?.checked) { o.checked = false; o.dispatchEvent(new Event('change', { bubbles: true })); } }
+      waehle(d.arbeit); sessionStorage.setItem('firstlinie-auto-arbeit', d.arbeit);
       fuelle('input[name=adresse]', d.adresse || '');
       fuelle('textarea', `${vorher}: ${satz}.`);
       const form = document.querySelector<HTMLFormElement>('form[data-of]');

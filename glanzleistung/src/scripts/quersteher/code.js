@@ -1,6 +1,6 @@
 // Quersteher-Code: QS-<Zeit in Hundertstel>-<Prüfzeichen>. Nur Demo-Prüfung im Browser (nicht fälschungssicher);
 // beim echten Kunden wäre die Prüfung serverseitig oder der Code ein fester, ausgedruckter Code.
-const MIN = 2100, MAX = 9000;   // schneller als die Ideal-Runde (rund 23 s) ist nicht möglich
+const MIN = 1700, MAX = 9000;   // Untergrenze gegen Fantasie-Codes; Bestzeit von Menschen bisher 21,81 s (Stepan, 23.12.2026)
 function check(centis) {
   const h = (Math.imul(centis, 2654435761) ^ 0x5bd1e995) >>> 0;
   return (h % 1296).toString(36).toUpperCase().padStart(2, '0');

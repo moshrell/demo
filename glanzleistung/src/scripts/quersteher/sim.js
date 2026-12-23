@@ -1,6 +1,6 @@
 // Quersteher-Challenge: Fahrphysik (Draufsicht, Schritt fest 1/120 s). Läuft identisch in Browser und Node,
 // damit das aufgezeichnete Geister-Auto zu dem passt, was der Browser rechnet.
-import { project, W, WALL, PADS } from './track.js';
+import { project, W, rand, PADS } from './track.js';
 
 export const DT = 1 / 120;
 export const P = {
@@ -126,13 +126,13 @@ export function step(car, tr, inp, dt = DT) {
     car.vx *= k; car.vy *= k;
     if (sp > P.grassMax) { const f = P.grassMax / sp; car.vx *= f; car.vy *= f; }
   }
-  if (a > W / 2 + WALL) {                           // unsichtbare Wand: zurückschieben, Tempo dämpfen
+  const grenze = rand(car.idx * tr.ds);
+  if (a > grenze) {                           // unsichtbare Wand: zurückschieben, Tempo dämpfen
     const p = tr.pts[pr.i];
     const sgn = Math.sign(pr.lat);
-    const lim = W / 2 + WALL;
     const along = (car.x - p.x) * p.hx + (car.y - p.y) * p.hy;
-    car.x = p.x + p.nx * sgn * lim + p.hx * along;
-    car.y = p.y + p.ny * sgn * lim + p.hy * along;
+    car.x = p.x + p.nx * sgn * grenze + p.hx * along;
+    car.y = p.y + p.ny * sgn * grenze + p.hy * along;
     // Geschwindigkeit in Wandnormale entfernen, Rest dämpfen
     const vn = car.vx * p.nx + car.vy * p.ny;
     if (vn * sgn > 0) { car.vx -= vn * p.nx; car.vy -= vn * p.ny; }

@@ -7,7 +7,7 @@ import { racingLine } from './ai.mjs';
 import { lap } from './run.mjs';
 const tr = buildTrack(), rl = racingLine(tr);
 const rng = (s) => () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
-const ZIEL = process.argv.slice(2).map(Number); if (!ZIEL.length) ZIEL.push(29.5, 32, 35, 38.5);
+const ZIEL = process.argv.slice(2).map(Number); if (!ZIEL.length) ZIEL.push(27, 29.5, 32.5, 36);
 const alle = [];
 for (let g = 0; g <= 10; g++) for (let i = 0; i < 60; i++) {
   const u = g / 10, m = (a, b) => a + (b - a) * u;

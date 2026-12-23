@@ -12,6 +12,12 @@ export const PADS = [
   { s: 5210, len: 90, w: 44, lat: 30 },
 ];
 export const TUNNEL = [3300, 3640];   // Waschstraße (Strecke von, bis)
+// Bis hierher (Querlage der Automitte) darf man fahren. Vor der Waschstraße läuft die Mauer wie ein Trichter zu, dahinter wieder auf:
+// was man sieht, ist auch fest. Sichtbare Mauer = dieser Wert + 12.
+export function rand(s) {
+  const eng = W / 2 + 6, weit = W / 2 + WALL, d = s < TUNNEL[0] ? TUNNEL[0] - s : s > TUNNEL[1] ? s - TUNNEL[1] : 0;
+  const u = Math.min(1, d / 260); return eng + (weit - eng) * u * u * (3 - 2 * u);
+}
 
 // Kontrollpunkte (y nach unten), im Uhrzeigersinn, Start bei (0,0) Richtung Osten.
 const CP = [

@@ -37,6 +37,10 @@ const ok = (c, m) => console.log((c ? 'OK   ' : 'FAIL ') + m);
   await page.waitForSelector('dialog.qs [data-go]', { timeout: 40000 });
   ok(true, 'Langes Halten öffnet das Spiel');
   ok(await page.evaluate(() => window.__qsOpen === true && !!document.querySelector('dialog.qs[open]')), 'Dialog offen, Zähler gesetzt');
+  // Nichts, was am Boden steht, darf im befahrbaren Bereich stehen (auch nicht neben einem anderen Streckenteil)
+  await page.waitForFunction(() => window.__qs, null, { timeout: 60000 });
+  const imWeg = await page.evaluate(() => { const { tr, U, stuetzen, rand } = window.__qs; return stuetzen.filter(([, x, z]) => tr.pts.some((p, i) => Math.hypot(p.x * U - x, p.y * U - z) < (rand(i * tr.ds) + 7) * U)).map((q) => q[0] + ' ' + q[1].toFixed(0) + '/' + q[2].toFixed(0)); });
+  ok(imWeg.length === 0, 'Keine Stütze, Laterne oder Tafel im befahrbaren Bereich ' + imWeg.slice(0, 6).join(', '));
   // Zurücktaste während Spiel: Spiel schließt, Anfahrt-Panel bleibt
   await page.goBack(); await sleep(700);
   ok(await page.evaluate(() => !document.querySelector('dialog.qs') && window.__qsOpen === false), 'Zurück schließt nur das Spiel');
@@ -45,8 +49,8 @@ const ok = (c, m) => console.log((c ? 'OK   ' : 'FAIL ') + m);
   await page.evaluate(() => document.querySelector('[data-qs-hook]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
   await page.waitForSelector('dialog.qs [data-go]'); await page.click('dialog.qs [data-go]');
   await page.waitForFunction(() => window.__qs && window.__qs.state === 'race', null, { timeout: 40000 });
-  // Sieg (Geist-Zeit rund 28 s) → Code → in den Auftrag übernehmen
-  await page.evaluate(() => window.__qs.fakeFinish(27.5));
+  // Sieg → Code → in den Auftrag übernehmen
+  await page.evaluate(() => window.__qs.fakeFinish(window.__qs.ghostTime() - 1));
   await page.waitForSelector('[data-claim]');
   const code = await page.evaluate(() => document.querySelector('[data-code]').textContent);
   console.log('Code', code);
@@ -66,7 +70,7 @@ const ok = (c, m) => console.log((c ? 'OK   ' : 'FAIL ') + m);
   await page.click('.dock__cta'); await sleep(2500);
   const tk = await page.evaluate(() => ({ t: document.querySelector('[data-ticket]').innerText.replace(/\s+/g, ' '), sum: document.querySelector('[data-o-sum]').textContent, msg: document.querySelector('[data-code-msg]').textContent }));
   console.log(JSON.stringify(tk));
-  ok(/Rabatt QS-2750/.test(tk.t), 'Rabattzeile im Bon');
+  ok(tk.t.includes('Rabatt ' + code), 'Rabattzeile im Bon');
   // Feld leeren → Rabatt weg; QUERSTEHER → Rabatt; Unsinn → Fehler
   await page.fill('#o-code', ''); await sleep(200);
   const s0 = await page.evaluate(() => document.querySelector('[data-o-sum]').textContent);

@@ -6,7 +6,7 @@ import {
   PlaneGeometry, BoxGeometry, ConeGeometry, CylinderGeometry, TorusGeometry, SphereGeometry, ShapeGeometry, Shape, Path,
   HemisphereLight, DirectionalLight, PMREMGenerator, DynamicDrawUsage, ShapeUtils,
 } from 'three';
-import { edge, W, WALL, PADS, TUNNEL } from './track.js';
+import { edge, W, WALL, PADS, TUNNEL, rand } from './track.js';
 import * as T from './texturen.js';
 
 export const U = 0.11;
@@ -18,8 +18,9 @@ function geo(pos, uv, idx) { const g = new BufferGeometry(); g.setAttribute('pos
 // Band um die ganze Strecke: zwei Kanten (Querlage a/b, Höhe ya/yb), v läuft mit der Strecke
 function band(tr, a, b, ya, yb, vScale = 0.1, uSpan = 1) {
   const pos = [], uv = [], idx = [];
+  const an = (o, i) => (typeof o === 'function' ? o((i % tr.N) * tr.ds) : o);   // Querlage fest oder abhängig von der Strecke
   for (let i = 0; i <= tr.N; i++) {
-    const [x1, y1] = edge(tr, i, 1, a), [x2, y2] = edge(tr, i, 1, b), v = i * tr.ds * U * vScale;
+    const [x1, y1] = edge(tr, i, 1, an(a, i)), [x2, y2] = edge(tr, i, 1, an(b, i)), v = i * tr.ds * U * vScale;
     pos.push(x1 * U, ya, y1 * U, x2 * U, yb, y2 * U); uv.push(0, v, uSpan, v);
     if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); }
   }
@@ -104,42 +105,44 @@ export function baueWelt(tr, renderer, deko) {
   // Neonkante: Leuchtband, Schein auf dem Asphalt; links Cyan, rechts Pink (in Fahrtrichtung)
   for (const [seite, col] of [[-1, CYAN], [1, PINK]]) {
     const o = seite * (W / 2 + 6);
-    both(new Mesh(band(tr, o, o, 0.34, 0.5), farb(new Color(col).lerp(new Color('#fff'), 0.35), { side: DoubleSide })));
-    scene.add(new Mesh(band(tr, o, o, 0, 0.34), farb('#0a1016', { side: DoubleSide })));
+    both(new Mesh(band(tr, o, o, 0.1, 0.2), farb(new Color(col).lerp(new Color('#fff'), 0.35), { side: DoubleSide })));
+    scene.add(new Mesh(band(tr, o, o, 0, 0.1), farb('#0a1016', { side: DoubleSide })));
     flach(new Mesh(band(tr, o, o - seite * 52, 0.02, 0.02), auf(col, tex.auslauf, { opacity: 0.9 })));
     flach(new Mesh(band(tr, o, o + seite * 34, 0.02, 0.02), auf(col, tex.auslauf, { opacity: 0.4 })));
-    flach(new Mesh(band(tr, o, o, -0.12, 0.96), auf(col, tex.verlauf, { opacity: 0.5 })), 5);
+    flach(new Mesh(band(tr, o, o, -0.3, 0.6), auf(col, tex.verlauf, { opacity: 0.5 })), 5);
     // Mauer am Ende des Auslaufs
-    const w2 = seite * (W / 2 + WALL + 12); scene.add(new Mesh(band(tr, w2, w2, 0, 0.85), new MeshStandardMaterial({ color: '#26323a', roughness: 0.9, side: DoubleSide })));
+    const w2 = (s) => seite * (rand(s) + 12); scene.add(new Mesh(band(tr, w2, w2, 0, 0.85), new MeshStandardMaterial({ color: '#26323a', roughness: 0.9, side: DoubleSide })));
     both(new Mesh(band(tr, w2, w2, 0.85, 0.92), farb('#3b5a68', { side: DoubleSide })));
   }
 
   /* Sechseck-Tore (wie die Decke in der Box) */
+  const stuetzen = [];   // alles, was am Boden steht: der Test prüft, dass nichts davon befahrbar ist
   const balken = [], halo = [], O = new Object3D();
   const quer = (s) => { const i = Math.round(s / tr.ds) % tr.N, p = tr.pts[i]; return { p, i, x: p.x * U, z: p.y * U, rot: -p.th - Math.PI / 2 }; };
   function tor(s, col, unten, seit, oben, h, dick = 0.17, hell = 1) {
     const q = quer(s); const pts = [[-unten, 0], [-seit, h * 0.5], [-oben, h], [oben, h], [seit, h * 0.5], [unten, 0]];
+    for (const e of [-1, 1]) stuetzen.push(['Tor ' + s, q.x + q.p.nx * e * unten, q.z + q.p.ny * e * unten]);
     const g = new Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.rot; g.updateMatrixWorld();
     for (let i = 0; i < 5; i++) { const [a, b] = pts[i], [c, d] = pts[i + 1]; const L = Math.hypot(c - a, d - b); O.position.set((a + c) / 2, (b + d) / 2, 0); O.rotation.set(0, 0, Math.atan2(d - b, c - a)); O.scale.set(L * 0.955, dick, dick); O.updateMatrix(); balken.push([O.matrix.clone().premultiply(g.matrixWorld), col]); O.scale.set(L * 1.02, dick * 11, 1); O.updateMatrix(); halo.push([O.matrix.clone().premultiply(g.matrixWorld), new Color(col).multiplyScalar(hell)]); }
     return g;
   }
-  const start = tor(150, HEXW, 9.6, 11.6, 8.4, 7.4, 0.24);
-  const torS = [700, 1290, 2060, 2560, 2980, 4120, 4700, 5120, 5560]; torS.forEach((s, i) => tor(s, i % 3 === 0 ? HEXW : i % 3 === 1 ? CYAN : PINK, 9.8, 11.4, 8, 6.4));
-  for (let s = TUNNEL[0], i = 0; s <= TUNNEL[1]; s += 31, i++) tor(s, i % 4 === 2 ? PINK : i % 4 === 0 ? CYAN : HEXW, 9.4, 10.5, 7.6, 6.3, 0.13, 0.4);
+  const start = tor(250, HEXW, 15.6, 17, 9.4, 8, 0.26);
+  const torS = [700, 1290, 2060, 2560, 2980, 4120, 4700, 5120, 5560]; torS.forEach((s, i) => tor(s, i % 3 === 0 ? HEXW : i % 3 === 1 ? CYAN : PINK, 15.6, 16.8, 9.6, 7.4, 0.2));
+  for (let s = TUNNEL[0], i = 0; s <= TUNNEL[1]; s += 31, i++) tor(s, i % 4 === 2 ? PINK : i % 4 === 0 ? CYAN : HEXW, 10.7, 11.5, 8, 6.4, 0.13, 0.4);
   const inst = (g, m, list, ord) => { const im = new InstancedMesh(g, m, list.length); list.forEach(([mx, c], i) => { im.setMatrixAt(i, mx); if (c) im.setColorAt(i, new Color(c)); }); im.frustumCulled = false; if (ord) im.renderOrder = ord; return im; };
   both(inst(new BoxGeometry(1, 1, 1), farb('#fff'), balken));
   { const t = tex.verlauf.clone(); t.rotation = Math.PI / 2; t.center.set(0.5, 0.5); t.needsUpdate = true; scene.add(inst(new PlaneGeometry(1, 1), auf('#fff', t, { opacity: 0.5 }), halo, 5)); }
   const schild = (tx, w, h, x, y, z, rot, ord) => { const m = new Mesh(new PlaneGeometry(w, h), farb('#fff', { map: tx })); m.position.set(x, y, z); m.rotation.y = rot; if (ord) m.renderOrder = ord; both(m); const h2 = new Mesh(new PlaneGeometry(w, h), farb('#0b1218')); h2.position.copy(m.position); h2.rotation.y = rot + Math.PI; both(h2); return m; };
-  { const q = quer(150); schild(T.schrift('GLANZLEISTUNG', { farbe: '#ffd9ef', kante: PINK }), 13.4, 2.1, q.x, 5.9, q.z, q.rot); }
+  { const q = quer(250); schild(T.schrift('GLANZLEISTUNG', { farbe: '#ffd9ef', kante: PINK }), 13.4, 2.1, q.x, 5.9, q.z, q.rot); }
   { const q = quer(TUNNEL[0] - 14); schild(T.schrift('WASCHSTRASSE'), 9.4, 1.47, q.x, 7.3, q.z, q.rot); }
 
   /* Waschstraße: Bürsten, Glaswände, Schaum */
   const buersten = [];
   { const g = new CylinderGeometry(0.75, 0.75, 4.2, 14, 1, true); const m1 = farb('#fff', { map: T.buerste('#ff5fc0', '#8a1c62') }), m2 = farb('#fff', { map: T.buerste('#35e6f5', '#0d5f78') });
     for (const m of [m1, m2]) { m.map.repeat.set(3, 3); }
-    let n = 0; for (let s = TUNNEL[0] + 60; s < TUNNEL[1] - 30; s += 62, n++) for (const side of [1, -1]) { const [x, y] = edge(tr, Math.round(s / tr.ds), side, W / 2 + 2); const b = new Mesh(g, n % 2 ? m1 : m2); b.position.set(x * U, 2.1, y * U); both(b); buersten.push(b); }
+    let n = 0; for (let s = TUNNEL[0] + 60; s < TUNNEL[1] - 30; s += 62, n++) for (const side of [1, -1]) { const [x, y] = edge(tr, Math.round(s / tr.ds), side, W / 2 + 15); const b = new Mesh(g, n % 2 ? m1 : m2); b.position.set(x * U, 2.1, y * U); both(b); buersten.push(b); }
     const glas = auf('#2d8aa0', null, { opacity: 0.16 }); const i0 = Math.round(TUNNEL[0] / tr.ds), i1 = Math.round(TUNNEL[1] / tr.ds);
-    for (const side of [1, -1]) { const pos = [], idx = []; for (let i = i0, k = 0; i <= i1; i++, k++) { const [x, y] = edge(tr, i, side, W / 2 + 12); pos.push(x * U, 0, y * U, x * U, 4.6, y * U); if (k) idx.push(2 * k - 2, 2 * k, 2 * k - 1, 2 * k - 1, 2 * k, 2 * k + 1); } const m = new Mesh(geo(pos, null, idx), glas); m.renderOrder = 5; scene.add(m); }
+    for (const side of [1, -1]) { const pos = [], idx = []; for (let i = i0, k = 0; i <= i1; i++, k++) { const [x, y] = edge(tr, i, side, W / 2 + 18); pos.push(x * U, 0, y * U, x * U, 4.6, y * U); if (k) idx.push(2 * k - 2, 2 * k, 2 * k - 1, 2 * k - 1, 2 * k, 2 * k + 1); } const m = new Mesh(geo(pos, null, idx), glas); m.renderOrder = 5; scene.add(m); }
   }
 
   /* Schub-Felder */
@@ -154,13 +157,13 @@ export function baueWelt(tr, renderer, deko) {
     scene.add(inst(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: '#39464e', roughness: 0.6 }), M)); both(inst(new BoxGeometry(1, 1, 1), farb('#fff'), K)); scene.add(inst(new PlaneGeometry(1, 1), auf('#fff', tex.schein, { opacity: 0.34 }), Pz, 3)); lampen.flush(); scene.add(lampen.o); }
 
   /* Kurventafeln, Reifenstapel */
-  { const L = [], R = []; for (let i = 0; i < tr.N; i += 5) { const k = tr.pts[i].k; if (Math.abs(k) < 1 / 400) continue; const p = tr.pts[i], s = k > 0 ? -1 : 1, off = W / 2 + WALL + 10; O.position.set((p.x + p.nx * s * off) * U, 1.5, (p.y + p.ny * s * off) * U); O.rotation.set(0, -p.th - Math.PI / 2 + s * 0.35, 0); O.scale.set(k > 0 ? 1.25 : -1.25, 1.25, 1); O.updateMatrix(); (k > 0 ? R : L).push([O.matrix.clone()]); }
+  { const L = [], R = []; for (let i = 0; i < tr.N; i += 5) { const k = tr.pts[i].k; if (Math.abs(k) < 1 / 400) continue; const p = tr.pts[i], s = k > 0 ? -1 : 1, off = W / 2 + WALL + 18; const kx = p.x + p.nx * s * off, ky = p.y + p.ny * s * off; if (!tr.pts.every((q, j) => Math.hypot(q.x - kx, q.y - ky) > rand(j * tr.ds) + 14)) continue; stuetzen.push(['Kurventafel', kx * U, ky * U]); O.position.set((p.x + p.nx * s * off) * U, 1.5, (p.y + p.ny * s * off) * U); O.rotation.set(0, -p.th - Math.PI / 2 + s * 0.35, 0); O.scale.set(k > 0 ? 1.25 : -1.25, 1.25, 1); O.updateMatrix(); (k > 0 ? R : L).push([O.matrix.clone()]); }
     const m = farb('#fff', { map: T.tafel(), side: DoubleSide }), all = [...L, ...R]; both(inst(new PlaneGeometry(1, 1), m, all)); }
   { const g = new TorusGeometry(0.42, 0.2, 6, 12); g.rotateX(Math.PI / 2); const M = []; for (const t of deko.tires) for (let k = 0; k < 3; k++) { O.position.set(t.x * U, 0.2 + k * 0.38, t.y * U); O.rotation.set(0, 0, 0); O.scale.setScalar(1); O.updateMatrix(); M.push([O.matrix.clone(), (t.w + k) % 2 ? '#c9ced2' : '#22272c']); } scene.add(inst(g, new MeshStandardMaterial({ roughness: 0.9 }), M)); }
 
   /* Leuchttafeln: am Ende der Geraden, quer zur Blickrichtung */
-  const tafel = (s, vor, seit, text, o = {}, w = 15) => { const q = quer(s), x = q.x + q.p.hx * vor + q.p.nx * seit, z = q.z + q.p.hy * vor + q.p.ny * seit; freiHalten.push([x, z], [x - q.p.hx * 16, z - q.p.hy * 16]); schild(T.schrift(text, { h: 256, size: 150, ...o }), w, w / 4, x, 7.2, z, q.rot); for (const e of [-1, 1]) { const m = new Mesh(new BoxGeometry(0.3, 6, 0.3), farb('#16222a')); m.position.set(x - q.p.nx * e * w * 0.36, 2.8, z - q.p.ny * e * w * 0.36); scene.add(m); } };
-  tafel(2180, 58, -2, 'FELGEN'); tafel(2950, 44, -22, 'LACK', { farbe: '#ffd9ef', kante: PINK }); tafel(4300, 36, -18, 'INNENRAUM'); tafel(5000, 46, 12, 'FOLIE', { farbe: '#ffd9ef', kante: PINK }); tafel(1000, 52, -22, 'OZON');
+  const tafel = (s, vor, seit, text, o = {}, w = 15) => { const q = quer(s), x = q.x + q.p.hx * vor + q.p.nx * seit, z = q.z + q.p.hy * vor + q.p.ny * seit; freiHalten.push([x, z], [x - q.p.hx * 16, z - q.p.hy * 16]); schild(T.schrift(text, { h: 256, size: 150, ...o }), w, w / 4, x, 7.2, z, q.rot); for (const e of [-1, 1]) { const m = new Mesh(new BoxGeometry(0.3, 6, 0.3), farb('#16222a')); m.position.set(x - q.p.nx * e * w * 0.36, 2.8, z - q.p.ny * e * w * 0.36); stuetzen.push([text, m.position.x, m.position.z]); scene.add(m); } };
+  tafel(2180, 58, -2, 'FELGEN'); tafel(2950, 44, -22, 'LACK', { farbe: '#ffd9ef', kante: PINK }); tafel(4300, 36, -18, 'INNENRAUM'); tafel(4950, 58, -2, 'FOLIE', { farbe: '#ffd9ef', kante: PINK }); tafel(1000, 52, -22, 'OZON');
 
   /* Häuser ringsum */
   {
@@ -197,13 +200,16 @@ export function baueWelt(tr, renderer, deko) {
     rauch.step(dt); funken.step(dt);
   }
   function setHoehe(h, fov) { const k = h / Math.tan(fov * Math.PI / 360) / 2; for (const P of [lampen, rauch.P, funken.P]) P.mat.uniforms.h.value = k; }
-  return { scene, spiegel, tex, start, both, huetchen, spurAdd, spurClear, rauch, funken, tick, setHoehe, inst, auf, farb };
+  deko.lamps.forEach((l) => stuetzen.push(['Laterne', l.x * U, l.y * U])); deko.tires.forEach((l) => stuetzen.push(['Reifen', l.x * U, l.y * U])); deko.cars.forEach((l) => stuetzen.push(['Auto', l.x * U, l.y * U]));
+  return { scene, spiegel, stuetzen, tex, start, both, huetchen, spurAdd, spurClear, rauch, funken, tick, setHoehe, inst, auf, farb };
 }
 
 /* ---------- Dekor-Lagen (feste Zufallswerte) ---------- */
 export function planeDeko(tr) {
   const rnd = T.rng(20261011), N = tr.N, clear = W / 2 + WALL;
   const minDist = (x, y) => { let m = 1e9; for (let i = 0; i < N; i += 2) { const p = tr.pts[i], d = Math.hypot(p.x - x, p.y - y); if (d < m) m = d; } return m; };
+  // frei = steht hinter der sichtbaren Mauer, und zwar hinter der von JEDEM Streckenteil (in engen Kurven liegt innen schnell die Gegenseite)
+  const frei = (x, y, luft = 14) => tr.pts.every((p, i) => Math.hypot(p.x - x, p.y - y) > rand(i * tr.ds) + luft);
   const cars = [], lamps = [], tires = [];
   for (let i = 0; i < N; i += 4) for (const side of [1, -1]) {
     if (rnd() < 0.6) continue;
@@ -211,7 +217,7 @@ export function planeDeko(tr) {
     if (minDist(x, y) < clear + 34 || cars.some((c) => Math.hypot(c.x - x, c.y - y) < 30)) continue;
     cars.push({ x, y, a: p.th + (rnd() < 0.5 ? 1 : -1) * Math.PI / 2 + (rnd() - 0.5) * 0.06, c: Math.floor(rnd() * 8) });
   }
-  for (let i = 8; i < N; i += 32) { const side = (i / 32 | 0) % 2 ? 1 : -1, p = tr.pts[i], off = clear + 20; lamps.push({ x: p.x + p.nx * side * off, y: p.y + p.ny * side * off }); }
-  for (let i = 0; i < N; i += 1) { const k = tr.pts[i].k; if (Math.abs(k) < 1 / 200) continue; const side = k > 0 ? -1 : 1, p = tr.pts[i], off = clear + 5; tires.push({ x: p.x + p.nx * side * off, y: p.y + p.ny * side * off, w: i % 2 }); }
+  for (let i = 8; i < N; i += 32) { const side = (i / 32 | 0) % 2 ? 1 : -1, p = tr.pts[i], off = clear + 20; for (const [s, o] of [[side, off], [-side, off], [side, off + 20]]) { const x = p.x + p.nx * s * o, y = p.y + p.ny * s * o; if (frei(x, y)) { lamps.push({ x, y }); break; } } }
+  for (let i = 0; i < N; i += 1) { const k = tr.pts[i].k; if (Math.abs(k) < 1 / 200) continue; const side = k > 0 ? -1 : 1, p = tr.pts[i], off = clear + 20, x = p.x + p.nx * side * off, y = p.y + p.ny * side * off; if (frei(x, y, 16)) tires.push({ x, y, w: i % 2 }); }
   return { cars, lamps, tires };
 }

@@ -2,7 +2,7 @@
 // Steuerung: linke/rechte Bildschirmhälfte halten = lenken, beide = bremsen (danach rückwärts). Gas ist automatisch.
 // Wer quer fährt, lädt Schub auf (Stufe 1 bis 3), beim Geradeziehen geht er los.
 import { WebGLRenderer, PerspectiveCamera, Vector3, Color, InstancedMesh, MeshStandardMaterial, Object3D, SRGBColorSpace, ACESFilmicToneMapping } from 'three';
-import { buildTrack, makeCones, W, TUNNEL } from './track.js';
+import { buildTrack, makeCones, W, TUNNEL, rand } from './track.js';
 import { makeCar, step, DT, P, REIHE } from './sim.js';
 import { GEISTER } from './ghost.js';
 import { makeCode } from './code.js';
@@ -326,7 +326,7 @@ export async function start(opts = {}) {
   // Start
   last = performance.now(); raf = requestAnimationFrame(frame);
   showIntro();
-  if (opts.debug) window.__qs = { bot: null, bild(p, z, f = 40) { cam.position.set(...p); cam.fov = f; cam.updateProjectionMatrix(); cam.lookAt(new Vector3(...z)); renderer.render(welt.scene, cam); }, get wagen() { return wagen; }, get geist() { return geist; }, fakeFinish(t) { car.finished = true; car.finishT = t; }, get car() { return car; }, get state() { return state; }, get info() { return renderer.info.render; }, tr, input, ghostTime, startCountdown, setEasy: (n) => { easy = n; geistDaten = GEISTER[n]; }, close,
+  if (opts.debug) window.__qs = { bot: null, bild(p, z, f = 40) { cam.position.set(...p); cam.fov = f; cam.updateProjectionMatrix(); cam.lookAt(new Vector3(...z)); renderer.render(welt.scene, cam); }, get wagen() { return wagen; }, U, stuetzen: welt.stuetzen, rand, get geist() { return geist; }, fakeFinish(t) { car.finished = true; car.finishT = t; }, get car() { return car; }, get state() { return state; }, get info() { return renderer.info.render; }, tr, input, ghostTime, startCountdown, setEasy: (n) => { easy = n; geistDaten = GEISTER[n]; }, close,
     // für Tests: Bildschleife anhalten und die Runde in festen Schritten rechnen
     halt() { cancelAnimationFrame(raf); }, vor(sek, bild = 1 / 30) { for (let t = 0; t < sek && state === 'race'; t += bild) { tAll += bild; fahre(bild); if (state === 'race') { wagen.update(car, bild, tAll, false, car.level); welt.huetchen(cones, false); kamera(bild); welt.tick(tAll, bild, camPos, car.prog); } } malen(0.001); }, rennen() { state = 'race'; elCount.classList.remove('is-on'); } };
   return { close };

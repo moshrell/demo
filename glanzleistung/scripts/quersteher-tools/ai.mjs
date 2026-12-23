@@ -48,7 +48,7 @@ export function makeBot(tr, rl, opt = {}) {
   let hold = { l: false, r: false }, nextAt = 0;
   const queue = [];
   let idx = 0;
-  return function bot(car) {
+  const denke = function bot(car) {
     const N = tr.N;
     const pr = project(tr, car.x, car.y, car.idx);
     idx = pr.i;
@@ -66,6 +66,7 @@ export function makeBot(tr, rl, opt = {}) {
     // Daumen-Takt: Entscheidung nur alle `period` Sekunden, mit Rauschen
     if (o.period && car.t < nextAt) return hold;
     if (o.period) nextAt = car.t + o.period * (0.7 + 0.6 * o.rng());
+    err -= (car.gier || 0) * o.delay * 0.9;          // wer fährt, rechnet die eigene Drehung voraus
     err += (o.rng() + o.rng() + o.rng() - 1.5) * o.noise;
     let l = false, r = false;
     if (wantBrake) { l = true; r = true; if (o.rng() < o.missBrake) { l = false; r = false; } }
@@ -77,4 +78,6 @@ export function makeBot(tr, rl, opt = {}) {
     hold = { l, r };
     return hold;
   };
+  // Reaktionszeit: die Entscheidung kommt erst nach `delay` Sekunden an den Daumen an
+  return (car) => { if (!o.delay) return denke(car); queue.push([car.t + o.delay, denke(car)]); while (queue.length > 1 && queue[1][0] <= car.t) queue.shift(); return queue[0][0] <= car.t ? queue[0][1] : { l: false, r: false }; };
 }

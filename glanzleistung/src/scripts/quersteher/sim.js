@@ -8,7 +8,8 @@ export const P = {
   accel: 230,       // Gas (automatisch), nimmt zu vmax hin ab
   brake: 560,       // Bremsen (beide Daumen)
   revMax: 120, revAcc: 260,
-  steerRate: 8,     // wie schnell der Lenkeinschlag folgt (1/s)
+  steerRate: 8,     // wie schnell der Lenkeinschlag zurückgeht (1/s)
+  steerAuf: 4,      // wie schnell er sich aufbaut: kurzes Tippen = kleine Korrektur
   steerMax: 0.52,   // rad
   wheelbase: 40,
   yawMax: 3.4,      // rad/s
@@ -25,9 +26,12 @@ export const P = {
   coast: 0.28,      // so lange darf man geradeaus nachfassen (s)
   boostAcc: 520, boostVmax: 390,
   drag: 0.05,       // Luftwiderstand ~ v
-  grass: 2.6,       // Zusatzbremsung abseits der Fahrbahn (1/s)
-  grassMax: 150,
-  coneHit: 0.82,    // Tempofaktor beim Hütchen-Treffer
+  grass: 1.5,       // Zusatzbremsung abseits der Fahrbahn (1/s)
+  grassMax: 190,
+  hilfe: 2.2,       // Lenkhilfe ohne Daumen: richtet die Nase zur Fahrbahn aus (1/s), am Rand stärker
+  wandReib: 0.9,    // Tempoverlust beim Schleifen an der Mauer (1/s)
+  wandDreh: 5,      // so schnell dreht die Mauer die Nase in Fahrtrichtung (1/s)
+  coneHit: 0.9,    // Tempofaktor beim Hütchen-Treffer
   coneR: 7, carR: 13,
 };
 
@@ -70,7 +74,7 @@ export function step(car, tr, inp, dt = DT) {
   vf -= vf * P.drag * dt;
 
   // Lenkung (weicher Einschlag), Gierrate ~ v·tan(δ)/L, begrenzt
-  car.steer += (s - car.steer) * Math.min(1, P.steerRate * dt);
+  car.steer += (s - car.steer) * Math.min(1, (s && s * car.steer >= 0 ? P.steerAuf : P.steerRate) * dt);
   const dlt = car.steer * P.steerMax;
   let yaw = (vf * Math.tan(dlt)) / P.wheelbase;
   // Drift: voll eingelenkt und schnell genug, dann verliert das Heck Haftung
@@ -79,6 +83,12 @@ export function step(car, tr, inp, dt = DT) {
   const cap = P.ay / Math.max(Math.abs(vf), 40);
   const lim = Math.min(P.yawMax, cap * (P.over + (P.driftOver - P.over) * car.drift));
   yaw = Math.max(-lim, Math.min(lim, yaw));
+  // Lenkhilfe: Daumen weg = das Auto findet sanft zur Fahrbahnrichtung zurück (ein Handy hat kein Lenkrad zum Zentrieren)
+  if (!s && !both && vf > 40) {
+    const q = tr.pts[(car.idx + 6) % tr.N]; let e = Math.atan2(q.hy, q.hx) - Math.max(-0.5, Math.min(0.5, car.lat / (W / 2) * 0.32)) - car.th;
+    while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
+    if (Math.abs(e) < 1.3) yaw += Math.max(-1, Math.min(1, e * P.hilfe * (car.off ? 1.6 : 1)));
+  }
   car.th += yaw * dt;
 
   // Die Bahn dreht nicht mit der Nase mit: in die neue Richtung zerlegen, dann baut die Haftung das Rutschen ab
@@ -132,7 +142,13 @@ export function step(car, tr, inp, dt = DT) {
     // Geschwindigkeit in Wandnormale entfernen, Rest dämpfen
     const vn = car.vx * p.nx + car.vy * p.ny;
     if (vn * sgn > 0) { car.vx -= vn * p.nx; car.vy -= vn * p.ny; }
-    car.vx *= 0.7; car.vy *= 0.7; car.wall = true;
+    // Mauer: am Rand entlangschleifen statt kleben bleiben, die Nase dreht in Fahrtrichtung
+    const f = Math.exp(-P.wandReib * dt); car.vx *= f; car.vy *= f; car.wall = true;
+    if (!car.reverse) {
+      let e = Math.atan2(p.hy, p.hx) - sgn * 0.12 - car.th; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
+      car.th += e * Math.min(1, P.wandDreh * dt);
+      const vh = car.vx * p.hx + car.vy * p.hy; if (vh < 95) { car.vx += p.hx * 380 * dt; car.vy += p.hy * 380 * dt; }
+    }
   }
 
   // Schub-Felder auf der Fahrbahn
@@ -170,7 +186,7 @@ export function step(car, tr, inp, dt = DT) {
   }
 
   car.speed = Math.hypot(car.vx, car.vy);
-  car.fwd = vf;
+  car.fwd = vf; car.gier = yaw;
   // Festgefahren? Nach 1,8 s Stillstand (außer Rückwärtsfahrt) zurück zum letzten Tor, +3 s
   if (car.speed < 8 && !car.reverse) car.still += dt; else car.still = 0;
   if (car.still > 1.8) { respawn(car); }

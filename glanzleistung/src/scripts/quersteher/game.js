@@ -10,7 +10,7 @@ import { baueWelt, planeDeko, U } from './welt.js';
 import { ladeAuto, baueAuto, baueGeist, STUFE } from './auto.js';
 import { baueTon } from './ton.js';
 
-const GHOST_BASE = 1.17;    // Geist-Zeit = Ideal-Runde × Faktor (≈ 28 s); durch Messung mit Bots festgelegt
+const GHOST_BASE = 1.22;    // Geist-Zeit = Ideal-Runde × Faktor (≈ 29,5 s); durch Messung mit Bots festgelegt
 const EASY_STEP = 0.10;     // jede „Leichter“-Stufe macht den Geist 10 % langsamer
 const BEST_KEY = 'gl:qs:best';
 const SILVER = '#aeb3c2';
@@ -245,7 +245,7 @@ export async function start(opts = {}) {
         <p class="qs__lead">${wir}: ${fmt(g)} s. Dir fehlen ${fmt(t - g)} s${pen}.</p>
         ${werte}
         <p class="qs__small">Tipp: ${tipp}</p>
-        <div class="qs__btns"><button class="btn" type="button" data-again>Nochmal</button>${losses >= 3 && easy < 3 ? '<button class="btn btn--ghost" type="button" data-easy>Geist langsamer</button>' : ''}<button class="btn btn--ghost" type="button" data-cancel>Aufhören</button></div>`;
+        <div class="qs__btns"><button class="btn" type="button" data-again>Nochmal</button>${losses >= 2 && easy < 3 ? '<button class="btn btn--ghost" type="button" data-easy>Geist langsamer</button>' : ''}<button class="btn btn--ghost" type="button" data-cancel>Aufhören</button></div>`;
       $('[data-easy]')?.addEventListener('click', () => { easy++; losses = 0; startCountdown(); });
       $('[data-cancel]').addEventListener('click', () => close());
       $('[data-again]').focus({ preventScroll: true });
@@ -329,7 +329,7 @@ export async function start(opts = {}) {
   // Start
   last = performance.now(); raf = requestAnimationFrame(frame);
   showIntro();
-  if (opts.debug) window.__qs = { bot: null, fakeFinish(t) { car.finished = true; car.finishT = t; }, get car() { return car; }, get state() { return state; }, get info() { return renderer.info.render; }, tr, input, ghostTime, startCountdown, setEasy: (n) => { easy = n; }, close,
+  if (opts.debug) window.__qs = { bot: null, bild(p, z, f = 40) { cam.position.set(...p); cam.fov = f; cam.updateProjectionMatrix(); cam.lookAt(new Vector3(...z)); renderer.render(welt.scene, cam); }, get wagen() { return wagen; }, get geist() { return geist; }, fakeFinish(t) { car.finished = true; car.finishT = t; }, get car() { return car; }, get state() { return state; }, get info() { return renderer.info.render; }, tr, input, ghostTime, startCountdown, setEasy: (n) => { easy = n; }, close,
     // für Tests: Bildschleife anhalten und die Runde in festen Schritten rechnen
     halt() { cancelAnimationFrame(raf); }, vor(sek, bild = 1 / 30) { for (let t = 0; t < sek && state === 'race'; t += bild) { tAll += bild; fahre(bild); if (state === 'race') { wagen.update(car, bild, tAll, false, car.level); welt.huetchen(cones, false); kamera(bild); welt.tick(tAll, bild, camPos, car.prog); } } malen(0.001); }, rennen() { state = 'race'; elCount.classList.remove('is-on'); } };
   return { close };

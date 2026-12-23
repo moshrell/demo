@@ -3,17 +3,15 @@
 // Wer quer fährt, lädt Schub auf (Stufe 1 bis 3), beim Geradeziehen geht er los.
 import { WebGLRenderer, PerspectiveCamera, Vector3, Color, InstancedMesh, MeshStandardMaterial, Object3D, SRGBColorSpace, ACESFilmicToneMapping } from 'three';
 import { buildTrack, makeCones, W, TUNNEL } from './track.js';
-import { makeCar, step, DT, P } from './sim.js';
-import { GHOST } from './ghost.js';
+import { makeCar, step, DT, P, REIHE } from './sim.js';
+import { GEISTER } from './ghost.js';
 import { makeCode } from './code.js';
 import { baueWelt, planeDeko, U } from './welt.js';
 import { ladeAuto, baueAuto, baueGeist, STUFE } from './auto.js';
 import { baueTon } from './ton.js';
 
-const GHOST_BASE = 1.22;    // Geist-Zeit = Ideal-Runde × Faktor (≈ 29,5 s); durch Messung mit Bots festgelegt
-const EASY_STEP = 0.10;     // jede „Leichter“-Stufe macht den Geist 10 % langsamer
 const BEST_KEY = 'gl:qs:best';
-const SILVER = '#aeb3c2';
+const SILVER = '#b4bac0';
 const CAR_COLORS = ['#34416b', '#8b3445', '#3f6f60', '#9da2b0', '#8b7a47', '#2a4a6c', '#6a4f86', '#d0d4d8'];
 
 const fmt = (t) => t.toFixed(2).replace('.', ',');
@@ -23,15 +21,15 @@ const wieg = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI)
 const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Geist (Aufzeichnung: x, y, Richtung, Strecke) ---------- */
-function ghostAt(G, t, scale) {
-  const d = G.d, n = d.length / 4, f = Math.min(n - 1, Math.max(0, t / scale / G.dt)), i = Math.floor(f), j = Math.min(n - 1, i + 1), u = f - i;
+function ghostAt(G, t) {
+  const d = G.d, n = d.length / 4, f = Math.min(n - 1, Math.max(0, t / G.dt)), i = Math.floor(f), j = Math.min(n - 1, i + 1), u = f - i;
   return { x: d[i * 4] + (d[j * 4] - d[i * 4]) * u, y: d[i * 4 + 1] + (d[j * 4 + 1] - d[i * 4 + 1]) * u, th: d[i * 4 + 2] + wieg(d[j * 4 + 2] - d[i * 4 + 2]) * u, prog: d[i * 4 + 3] + (d[j * 4 + 3] - d[i * 4 + 3]) * u };
 }
-function ghostTimeAt(G, prog, scale) {
+function ghostTimeAt(G, prog) {
   const d = G.d, n = d.length / 4; let lo = 0, hi = n - 1;
   while (lo < hi) { const m = (lo + hi) >> 1; if (d[m * 4 + 3] < prog) lo = m + 1; else hi = m; }
   const i = Math.max(1, lo), p0 = d[(i - 1) * 4 + 3], p1 = d[i * 4 + 3], u = p1 > p0 ? Math.min(1, Math.max(0, (prog - p0) / (p1 - p0))) : 0;
-  return (i - 1 + u) * G.dt * scale;
+  return (i - 1 + u) * G.dt;
 }
 
 /* ---------- Spiel ---------- */
@@ -76,12 +74,12 @@ export async function start(opts = {}) {
 
   // Zustand
   const ton = baueTon();
-  let geistDaten = GHOST, geistFaktor = GHOST_BASE, gegenDich = false, eigene = null, aufnahme = [], aufN = 0;
+  let geistDaten = GEISTER[0], gegenDich = false, eigene = null, aufnahme = [], aufN = 0;
   let easy = 0, losses = 0, cones, car, state = 'intro', countT = 0, raf = 0, last = 0, acc = 0, camTh = 0, closing = false;
   let lastHits = 0, lastWall = false, lastResp = 0, lastBoosts = 0, w = 0, h = 0, dpr = 1, flashT = 0, tAll = 0, doneT = 0, gewaschen = false, letzteStufe = 0;
   let renderer = null, welt = null, wagen = null, geist = null, cam = null;
   const input = { l: false, r: false }, keys = new Set(), ptrs = new Map();
-  const gScale = () => geistFaktor * (gegenDich ? 1 : 1 + EASY_STEP * easy), ghostTime = () => geistDaten.time * gScale();
+  const ghostTime = () => geistDaten.time;
 
   function reset() {
     cones = makeCones(tr); car = makeCar(tr, cones); lastHits = 0; lastWall = false; lastResp = 0; lastBoosts = 0; acc = 0; camTh = car.th; gewaschen = false; letzteStufe = 0; aufnahme = []; aufN = 0; doneT = 0;
@@ -223,7 +221,7 @@ export async function start(opts = {}) {
     panel.hidden = false; panel.classList.add('is-unten');
     const pen = car.penalty ? ` (mit ${fmt(car.penalty)} s Strafe fürs Zurücksetzen)` : '';
     const werte = `<dl class="qs__werte"><div><dt>Deine Zeit</dt><dd>${fmt(t)} s</dd></div><div><dt>Längster Drift</dt><dd>${fmt(car.bestDrift)} s</dd></div><div><dt>Hütchen</dt><dd>${car.hits}</dd></div></dl>`;
-    const codeOk = t < GHOST.time * GHOST_BASE * (1 + EASY_STEP * easy);
+    const codeOk = t < GEISTER[easy].time;
     if (won || codeOk) {
       const code = makeCode(t);
       panel.innerHTML = `
@@ -235,7 +233,7 @@ export async function start(opts = {}) {
         <p class="qs__small">−10 % auf Pflegeleistungen im Auftrag (nicht auf Folie). In der Demo nur ein Beispiel.</p>
         <div class="qs__btns"><button class="btn" type="button" data-claim>In den Auftrag übernehmen</button>${eigene ? '<button class="btn btn--ghost" type="button" data-selbst>Gegen dich selbst</button>' : '<button class="btn btn--ghost" type="button" data-again>Nochmal fahren</button>'}</div>`;
       $('[data-claim]').addEventListener('click', () => { close().then(() => opts.onClaim?.(code)); });
-      $('[data-selbst]')?.addEventListener('click', () => { geistDaten = eigene; geistFaktor = 1; gegenDich = true; startCountdown(); });
+      $('[data-selbst]')?.addEventListener('click', () => { geistDaten = eigene; gegenDich = true; startCountdown(); });
       $('[data-claim]').focus({ preventScroll: true });
     } else {
       losses++;
@@ -245,8 +243,8 @@ export async function start(opts = {}) {
         <p class="qs__lead">${wir}: ${fmt(g)} s. Dir fehlen ${fmt(t - g)} s${pen}.</p>
         ${werte}
         <p class="qs__small">Tipp: ${tipp}</p>
-        <div class="qs__btns"><button class="btn" type="button" data-again>Nochmal</button>${losses >= 2 && easy < 3 ? '<button class="btn btn--ghost" type="button" data-easy>Geist langsamer</button>' : ''}<button class="btn btn--ghost" type="button" data-cancel>Aufhören</button></div>`;
-      $('[data-easy]')?.addEventListener('click', () => { easy++; losses = 0; startCountdown(); });
+        <div class="qs__btns"><button class="btn" type="button" data-again>Nochmal</button>${losses >= 2 && easy < GEISTER.length - 1 ? '<button class="btn btn--ghost" type="button" data-easy>Geist langsamer</button>' : ''}<button class="btn btn--ghost" type="button" data-cancel>Aufhören</button></div>`;
+      $('[data-easy]')?.addEventListener('click', () => { easy++; losses = 0; geistDaten = GEISTER[easy]; gegenDich = false; startCountdown(); });
       $('[data-cancel]').addEventListener('click', () => close());
       $('[data-again]').focus({ preventScroll: true });
     }
@@ -288,9 +286,8 @@ export async function start(opts = {}) {
   /* ----- Schleife ----- */
   let msAvg = 16, prueft = 0;
   function malen(dt) {
-    const g = state === 'intro' ? { x: car.x - 6, y: car.y + 34, th: car.th } : ghostAt(geistDaten, state === 'done' ? 1e6 : car.t, gScale());
-    if (state === 'count' && car.t === 0) { g.y += 30; }
-    else if (state === 'race' && car.t < 1.2) g.y += 30 * (1 - car.t / 1.2);
+    const g = ghostAt(geistDaten, state === 'done' ? 1e6 : car.t);
+    if (gegenDich) { const q = tr.pts[0], k = REIHE * 2 * Math.max(0, 1 - car.t / 2.5); g.x += q.nx * k; g.y += q.ny * k; }   // eigene Runde startete auf demselben Platz
     geist.setz(g); geist.blende(state === 'done' ? 0 : Math.min(1, Math.max(0.15, (Math.hypot(g.x - car.x, g.y - car.y) - 8) / 40)));
     wagen.update(state === 'race' ? car : { ...car, fwd: state === 'done' ? 0 : car.fwd, boost: 0, slip: 0, ang: 0, steer: state === 'race' ? car.steer : 0 }, dt, tAll, state === 'race' && input.l && input.r, state === 'race' ? car.level : 0);
     welt.huetchen(cones, false); kamera(dt); welt.tick(tAll, dt, camPos, car.prog); renderer.render(welt.scene, cam);
@@ -322,14 +319,14 @@ export async function start(opts = {}) {
     const tn = car.t + car.penalty; elTime.textContent = fmt(tn); elKmh.textContent = String(Math.round(Math.abs(car.fwd) * U * 3.6));
     const L = P.levels, ch = car.charge, bar = ch < L[0] ? ch / L[0] / 3 : ch < L[1] ? (1 + (ch - L[0]) / (L[1] - L[0])) / 3 : ch < L[2] ? (2 + (ch - L[1]) / (L[2] - L[1])) / 3 : 1;
     elBar.style.transform = `scaleX(${(car.boost > 0 && !ch ? Math.min(1, car.boost / 1.25) : bar).toFixed(3)})`; elDrift.dataset.stufe = car.boost > 0 && !ch ? 'schub' : car.level;
-    if (car.prog > 140) { const d = tn - ghostTimeAt(geistDaten, car.prog, gScale()); elDelta.textContent = `${d <= 0 ? '−' : '+'}${fmt(Math.abs(d))} s`; elDelta.className = 'qs__delta ' + (d <= 0 ? 'is-ahead' : 'is-behind'); }
+    if (car.prog > 140) { const d = tn - ghostTimeAt(geistDaten, car.prog); elDelta.textContent = `${d <= 0 ? '−' : '+'}${fmt(Math.abs(d))} s`; elDelta.className = 'qs__delta ' + (d <= 0 ? 'is-ahead' : 'is-behind'); }
     if (car.finished) finish();
   }
 
   // Start
   last = performance.now(); raf = requestAnimationFrame(frame);
   showIntro();
-  if (opts.debug) window.__qs = { bot: null, bild(p, z, f = 40) { cam.position.set(...p); cam.fov = f; cam.updateProjectionMatrix(); cam.lookAt(new Vector3(...z)); renderer.render(welt.scene, cam); }, get wagen() { return wagen; }, get geist() { return geist; }, fakeFinish(t) { car.finished = true; car.finishT = t; }, get car() { return car; }, get state() { return state; }, get info() { return renderer.info.render; }, tr, input, ghostTime, startCountdown, setEasy: (n) => { easy = n; }, close,
+  if (opts.debug) window.__qs = { bot: null, bild(p, z, f = 40) { cam.position.set(...p); cam.fov = f; cam.updateProjectionMatrix(); cam.lookAt(new Vector3(...z)); renderer.render(welt.scene, cam); }, get wagen() { return wagen; }, get geist() { return geist; }, fakeFinish(t) { car.finished = true; car.finishT = t; }, get car() { return car; }, get state() { return state; }, get info() { return renderer.info.render; }, tr, input, ghostTime, startCountdown, setEasy: (n) => { easy = n; geistDaten = GEISTER[n]; }, close,
     // für Tests: Bildschleife anhalten und die Runde in festen Schritten rechnen
     halt() { cancelAnimationFrame(raf); }, vor(sek, bild = 1 / 30) { for (let t = 0; t < sek && state === 'race'; t += bild) { tAll += bild; fahre(bild); if (state === 'race') { wagen.update(car, bild, tAll, false, car.level); welt.huetchen(cones, false); kamera(bild); welt.tick(tAll, bild, camPos, car.prog); } } malen(0.001); }, rennen() { state = 'race'; elCount.classList.remove('is-on'); } };
   return { close };

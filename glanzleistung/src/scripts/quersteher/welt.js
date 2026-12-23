@@ -75,7 +75,7 @@ export function baueWelt(tr, renderer, deko) {
     const lm = (c, k) => new MeshBasicMaterial({ color: new Color(c).multiplyScalar(k), side: DoubleSide });
     const add = (c, k, w, h, x, y, z) => { const m = new Mesh(new PlaneGeometry(w, h), lm(c, k)); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
     for (let i = -3; i <= 3; i++) add(HEXW, 9, 0.7, 9, i * 3.2, 8, 0);
-    add(CYAN, 5, 14, 0.8, 0, 1.4, -9); add(PINK, 5, 14, 0.8, 0, 1.4, 9); add('#ffb46a', 3, 6, 1.2, 10, 2.5, 3); add('#4a7488', 0.9, 30, 5, -12, 2, 0);
+    add(CYAN, 9, 16, 0.32, 0, 0.9, -9); add(PINK, 9, 16, 0.32, 0, 0.9, 9); add('#dfeaf2', 1.3, 22, 2.2, 0, 5.2, -9); add('#dfeaf2', 1.3, 22, 2.2, 0, 5.2, 9); add('#ffb46a', 3, 6, 1.2, 10, 2.5, 3); add('#4a7488', 0.9, 30, 5, -12, 2, 0);
     const pm = new PMREMGenerator(renderer); scene.environment = pm.fromScene(s, 0.03).texture; scene.environmentIntensity = 0.75; pm.dispose();
   }
   scene.add(new HemisphereLight('#8fc4dc', '#1a1420', 0.9)); const mond = new DirectionalLight('#9fd6ff', 0.9); mond.position.set(-60, 90, -40); scene.add(mond, mond.target);

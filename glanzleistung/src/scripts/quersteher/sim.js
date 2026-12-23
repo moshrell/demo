@@ -28,17 +28,17 @@ export const P = {
   drag: 0.05,       // Luftwiderstand ~ v
   grass: 1.5,       // Zusatzbremsung abseits der Fahrbahn (1/s)
   grassMax: 190,
-  hilfe: 2.2,       // Lenkhilfe ohne Daumen: richtet die Nase zur Fahrbahn aus (1/s), am Rand stärker
   wandReib: 0.9,    // Tempoverlust beim Schleifen an der Mauer (1/s)
-  wandDreh: 5,      // so schnell dreht die Mauer die Nase in Fahrtrichtung (1/s)
+  wandDreh: 5,      // Aufprall: nur wer mit der Nase IN der Mauer steckt, wird parallel zu ihr gedrückt (1/s)
   coneHit: 0.9,    // Tempofaktor beim Hütchen-Treffer
   coneR: 7, carR: 13,
 };
 
-export function makeCar(tr, cones) {
+export const REIHE = 14;   // Startaufstellung: Spieler links, Geist rechts neben der Mittellinie
+export function makeCar(tr, cones, quer = -REIHE) {
   const p = tr.pts[0];
   return {
-    x: p.x, y: p.y, th: p.th, vx: 0, vy: 0, steer: 0,
+    x: p.x + p.nx * quer, y: p.y + p.ny * quer, th: p.th, vx: 0, vy: 0, steer: 0,
     idx: 0, lat: 0, prog: 0,          // prog: aufgerollte Strecke (Einheiten)
     cp: 0, t: 0, brakeT: 0, still: 0, stuck: 0,
     penalty: 0, finished: false, finishT: 0, hits: 0, off: false, wall: false, reverse: false,
@@ -83,12 +83,6 @@ export function step(car, tr, inp, dt = DT) {
   const cap = P.ay / Math.max(Math.abs(vf), 40);
   const lim = Math.min(P.yawMax, cap * (P.over + (P.driftOver - P.over) * car.drift));
   yaw = Math.max(-lim, Math.min(lim, yaw));
-  // Lenkhilfe: Daumen weg = das Auto findet sanft zur Fahrbahnrichtung zurück (ein Handy hat kein Lenkrad zum Zentrieren)
-  if (!s && !both && vf > 40) {
-    const q = tr.pts[(car.idx + 6) % tr.N]; let e = Math.atan2(q.hy, q.hx) - Math.max(-0.5, Math.min(0.5, car.lat / (W / 2) * 0.32)) - car.th;
-    while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
-    if (Math.abs(e) < 1.3) yaw += Math.max(-1, Math.min(1, e * P.hilfe * (car.off ? 1.6 : 1)));
-  }
   car.th += yaw * dt;
 
   // Die Bahn dreht nicht mit der Nase mit: in die neue Richtung zerlegen, dann baut die Haftung das Rutschen ab
@@ -145,9 +139,9 @@ export function step(car, tr, inp, dt = DT) {
     // Mauer: am Rand entlangschleifen statt kleben bleiben, die Nase dreht in Fahrtrichtung
     const f = Math.exp(-P.wandReib * dt); car.vx *= f; car.vy *= f; car.wall = true;
     if (!car.reverse) {
-      let e = Math.atan2(p.hy, p.hx) - sgn * 0.12 - car.th; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
-      car.th += e * Math.min(1, P.wandDreh * dt);
-      const vh = car.vx * p.hx + car.vy * p.hy; if (vh < 95) { car.vx += p.hx * 380 * dt; car.vy += p.hy * 380 * dt; }
+// Kein Lenken für den Fahrer: Die Mauer dreht die Nase höchstens bis parallel, zurück auf die Bahn lenkt er selbst
+      let e = Math.atan2(p.hy, p.hx) - car.th; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
+      if (e * sgn < 0 && Math.abs(e) < 2.2) car.th += e * Math.min(1, P.wandDreh * dt);
     }
   }
 

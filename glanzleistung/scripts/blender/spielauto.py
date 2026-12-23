@@ -15,14 +15,14 @@ REGEL = [
     ('Object_121_', 'paint', 1), ('Object_40_', 'paint', 1), ('Object_48_', 'paint', 1), ('Object_58_', 'paint', 1), ('Object_90_', 'paint', 1), ('Object_92_', 'paint', 1), ('Object_171_', 'paint', 1),
     ('Object_173_', 'paint', 1), ('Object_195_', 'paint', 1), ('Object_197_', 'paint', 1), ('doorrf_a', 'paint', .5), ('doorhandle', 'paint', .22), ('wingmirrorl_a_SUB1', 'paint', .22), ('wingmirrorr_a_SUB1', 'paint', .22),
     ('hoodliner_a_backfacingGeo_0_body', 'paint', .7),   # heißt Liner, ist aber die Motorhaube
-    ('Object_38_', 'dark', 1), ('Object_16_', 'dark', 1), ('Object_80_', 'dark', 1), ('Object_84_', 'dark', 1), ('Object_165_', 'dark', 1), ('body_a_', 'dark', 1), ('bumperf_a_', 'dark', 1), ('fenders_a_', 'dark', 1), ('hood_a_', 'dark', .5),
+    ('Object_38_', 'dark', 1), ('Object_16_', 'dark', 1), ('Object_80_', 'dark', 1), ('Object_84_', 'dark', 1), ('Object_165_', 'paint', 1), ('body_a_', 'dark', 1), ('bumperf_a_', 'dark', 1), ('fenders_a_', 'dark', 1), ('hood_a_', 'dark', .5),
     ('mirrorbase', 'dark', .3), ('wingmirror', 'dark', .3), ('cooler_', 'dark', 1), ('doorjambrf_a_SUB1', 'dark', 1), ('glassf_a_SUB0', 'dark', 1), ('dashpad_a_SUB8', 'dark', .3), ('dashpad_a_SUB1', 'dark', 1), ('dashstructure_a_SUB9', 'dark', .3),
     ('steeringwheel_a_SUB7', 'dark', .25), ('steeringwheel_a_SUB8', 'dark', 1), ('steeringwheel_a_SUB6', 'chrome', .5), ('centerconsolebezels_a_SUB8', 'dark', .4), ('wipers_a_SUB0', 'dark', .3), ('parcelshelf_a_SUB6', 'dark', 1),
     ('seatl_a_SUB9', 'dark', .3), ('seatl_a_SUB11', 'tan', .5), ('parcelshelf_a_SUB9', 'tan', .8), ('doorcardrf_a_SUB6', 'tan', .8), ('doorcardrf_a_SUB4', 'dark', .6), ('doorcardlf_a_SUB4', 'dark', .5), ('floor_a_SUB5', 'dark', 1), ('floor_a_SUB11', 'tan', 1),
     ('glassf_a_SUB1', 'glass', 1), ('glasslhl_a_SUB0', 'lens', .6), ('glassrhl_a_SUB0', 'lens', .6),
     ('headlightl_a_SUB9', 'front', .8), ('headlightr_a_SUB9', 'front', .8), ('headlightl_a_SUB3', 'front', 1), ('headlightr_a_SUB3', 'front', 1), ('headlightl_a_SUB4', 'front', 1), ('headlightr_a_SUB4', 'front', 1),
     ('headlightl_a_SUB5', 'dark', .6), ('headlightr_a_SUB5', 'dark', .6), ('headlightl_a_SUB7', 'chrome', .4), ('headlightr_a_SUB7', 'chrome', .4),
-    ('glassrtl_a_SUB0', 'rear', .6), ('glassctl_a_SUB1', 'rear', .5), ('Object_183_', 'rear', 1), ('hrom00', 'chrome', 1), ('vehicle_generic', 'chrome', 1), ('Object_169_', 'chrome', .8), ('Object_66_', 'chrome', 1), ('Object_68_', 'chrome', 1), ('car_bmw_m6_2008_Mesh:M_Opaque_Chro', 'chrome', 1),
+    ('glassrtl_a_SUB0', 'rear', .6), ('glassctl_a_SUB0', 'rear', 1), ('taillightc_a_SUB0', 'rear', 1), ('Object_183_', 'rear', 1), ('hrom00', 'chrome', 1), ('vehicle_generic', 'chrome', 1), ('Object_169_', 'chrome', .8), ('Object_66_', 'chrome', 1), ('Object_68_', 'chrome', 1), ('car_bmw_m6_2008_Mesh:M_Opaque_Chro', 'chrome', 1),
 ]
 GR = ['paint', 'glass', 'lens', 'chrome', 'dark', 'tan', 'front', 'rear', 'felge', 'reifen']
 teile = {g: [] for g in GR}
@@ -46,10 +46,44 @@ for o in meshes:
         continue
     for pre, g, r in REGEL:
         if o.name.startswith(pre): nimm(o, g, r); break
+import bmesh
+def loecher(o):   # kleine offene Löcher im Blech (Sensoren, Abschleppöse) schließen
+    bm = bmesh.new(); bm.from_mesh(o.data); rand = {e for e in bm.edges if e.is_boundary}; n = 0
+    while rand:
+        e0 = rand.pop(); grp = {e0}; st = [e0]
+        while st:
+            e = st.pop()
+            for v in e.verts:
+                for f in v.link_edges:
+                    if f in rand: rand.discard(f); grp.add(f); st.append(f)
+        if len(grp) < 60 and sum(e.calc_length() for e in grp) < .3:
+            try: bmesh.ops.triangle_fill(bm, use_beauty=True, edges=list(grp)); n += 1
+            except Exception as ex: print('Loch offen', ex)
+    bm.to_mesh(o.data); bm.free(); return n
+print('Löcher gefüllt', sum(loecher(o) for o in teile['paint']))
+def bogen(cx, cz, s, y0=.50, y1=.90, r=.395, n=14):   # Innenkotflügel: halbe dunkle Trommel über jedem Rad
+    V, F = [], []
+    for i in range(n + 1):
+        a = math.radians(-12 + 204 * i / n); V += [(cx + r * math.cos(a), s * y0, cz + r * math.sin(a)), (cx + r * math.cos(a), s * y1, cz + r * math.sin(a))]
+        if i: F.append((2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i))
+    k = len(V); V.append((cx, s * y0, cz)); F += [(k, 2 * i, 2 * i + 2) for i in range(n)]
+    me = bpy.data.meshes.new('b'); me.from_pydata(V, [], F); o = bpy.data.objects.new('T_dark', me); bpy.context.scene.collection.objects.link(o); teile['dark'].append(o)
+for w in wheels: bogen(w[0], .345, 1 if w[1] > 0 else -1, y1=.86)
 def klotz(x0, x1, y1, z0, z1):   # dunkle Füllkörper: Boden, Radhäuser, Motorraum, Kühlergitter (sonst sieht man hindurch)
     V = [(x, y, z) for z in (z0, z1) for x, y in ((x0, -y1), (x1, -y1), (x1, y1), (x0, y1))]; F = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     me = bpy.data.meshes.new('k'); me.from_pydata(V, [], F); o = bpy.data.objects.new('T_dark', me); bpy.context.scene.collection.objects.link(o); teile['dark'].append(o)
 klotz(-1.25, .95, .74, .20, .30); klotz(-2.25, -1.0, .60, .20, .62); klotz(.8, 2.08, .58, .18, .66); klotz(1.9, 2.17, .43, .22, .37)
+# Lage für Emblem (Haube) und Kennzeichen (Heck): Strahl auf das Blech
+bpy.context.view_layer.update()
+def treffer(p, d):
+    best = None
+    for o in teile['paint']:
+        ok, l, n, _ = o.ray_cast(p, d)
+        if ok and (best is None or (l - Vector(p)).length < (best[0] - Vector(p)).length): best = (l, n)
+    return best
+from mathutils import Vector
+for nm, p, d in [('Haube', (x, 0, 2), (0, 0, -1)) for x in (2.0, 2.05, 2.1, 2.15)] + [('Heck', (-4, 0, z), (1, 0, 0)) for z in (.42, .48, .54, .6, .66, .75, .8, .85, .9)]:
+    t = treffer(p, Vector(d)); print('LAGE', nm, p, t and [round(v, 3) for v in t[0]], t and [round(v, 2) for v in t[1]])
 alt = [o for o in bpy.data.objects if not o.name.startswith('T_')]
 for o in alt: bpy.data.objects.remove(o, do_unlink=True)
 out = []; ges = 0

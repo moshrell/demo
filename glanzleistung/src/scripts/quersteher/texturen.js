@@ -48,3 +48,5 @@ export function schrift(text, { farbe = '#8ff6ff', kante = '#35f2ff', w = 1024, 
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = farbe; c.shadowColor = kante; c.shadowBlur = 26; c.fillText(text, w / 2, h / 2 + s * 0.04); c.shadowBlur = 0; c.fillText(text, w / 2, h / 2 + s * 0.04);
   });
 }
+export const kennzeichen = () => make(256, 60, (c) => { c.fillStyle = '#eef1f0'; c.fillRect(0, 0, 256, 60); c.strokeStyle = '#11161a'; c.lineWidth = 5; c.strokeRect(3, 3, 250, 54); c.fillStyle = '#11161a'; c.font = '800 40px "Onest Variable", Onest, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('GLANZ 65', 128, 32); });
+export const autoschatten = () => make(256, 128, (c) => { c.filter = 'blur(9px)'; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(20, 22, 216, 84, 26); c.fill(); c.filter = 'none'; });

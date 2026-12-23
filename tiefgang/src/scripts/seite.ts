@@ -40,7 +40,9 @@ function anzeigen() {
   $('folge').textContent = e.offen ? 'So kommt kein Bagger ans Baufeld. Ob eine Baustraße oder ein Kran hilft, sehen wir vor Ort. Vorher nennen wir keinen Preis.' : FOLGE[p.zugang]; for (const l of alle('[data-wenn]')) l.hidden = l.dataset.wenn === 'platte' ? !p.b.platte : !p.k.daemmung; $('malen-weg').hidden = !weg;
 }
 const merken = () => { try { const d: Record<string, unknown> = {}; for (const i of form.querySelectorAll<HTMLInputElement>('input')) { if (i.type === 'range') d[i.name] = i.value; else if (i.type === 'checkbox') d[i.name] = [...((d[i.name] as string[]) ?? []), ...(i.checked ? [i.value] : [])]; else if (i.checked) d[i.name] = i.value; } sessionStorage.setItem(KEY, JSON.stringify({ d, weg })); } catch (e) { console.error('[planer] merken', e); } };
-try { const r = sessionStorage.getItem(KEY); if (r) { const { d, weg: g } = JSON.parse(r); for (const i of form.querySelectorAll<HTMLInputElement>('input')) if (i.name in d) { if (i.type === 'range') i.value = d[i.name]; else if (i.type === 'checkbox') i.checked = d[i.name].includes(i.value); else i.checked = d[i.name] === i.value; } weg = Array.isArray(g) ? g : null; } } catch (e) { console.error('[planer] lesen', e); }
+// Neu laden heißt: von vorn ansehen. Dann ist keine Arbeit gewählt und die Seite beginnt oben; Maße, Antworten und Kontaktdaten bleiben. Zurück aus Datenschutz oder Impressum bleibt alles, wie es war.
+const neuGeladen = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload'; if (neuGeladen) { history.scrollRestoration = 'manual'; scrollTo(0, 0); }
+try { const r = sessionStorage.getItem(KEY); if (r) { const { d, weg: g } = JSON.parse(r); for (const i of form.querySelectorAll<HTMLInputElement>('input')) if (i.name in d) { if (i.type === 'range') i.value = d[i.name]; else if (i.type === 'checkbox') i.checked = d[i.name].includes(i.value); else i.checked = d[i.name] === i.value && !(neuGeladen && i.name === 'arbeit'); } weg = Array.isArray(g) ? g : null; } } catch (e) { console.error('[planer] lesen', e); }
 
 // ── Szene ──
 type Api = Awaited<ReturnType<(typeof import('./szene'))['starte']>>; let api: Api | null = null;
@@ -55,7 +57,9 @@ const melden = (m: Meldung) => {
 const vorab = (i = 0) => { const a = gewaehlt(); if (!a) return; const t = texte(a, wahl()); melden({ arbeit: a, titel: t.map((x) => x.titel), schritt: i, text: t[i].text, fertig: false, anteil: 0 }); };
 /** Antworten, die das Modell sofort zeigt, ohne die Arbeit von vorn zu beginnen */
 const IM_MODELL = ['leitungen', 'stein', 'daemmung', 'keller', 'platte'];
-let warte = 0;
+let warte = 0, aktiv = '';
+// Noch einmal auf die gewählte Arbeit tippen: von vorn ansehen
+form.addEventListener('click', (e) => { const i = e.target as HTMLInputElement; if (i.name !== 'arbeit' || i.type !== 'radio') return; if (i.value === aktiv && i.checked) { malen(false); api?.zeige(lies().arbeit, wahl(), 0); } aktiv = i.value; });
 form.addEventListener('input', (e) => {
   const i = e.target as HTMLInputElement;
   if ((i.name === 'leitungen' || i.name === 'flaeche') && !liste(i.name).length) i.checked = true; // mindestens eine Antwort
@@ -85,7 +89,7 @@ async function los() {
   await a.bereit(); document.querySelector('.bild')!.classList.add('da'); (window as unknown as { __grube: unknown }).__grube = a; a.groesse(); api = a;
   if ((gewaehlt() ?? 'ruhe') !== id) a.zeige(gewaehlt() ?? 'ruhe', wahl(), 0);
 }
-anzeigen(); vorab(); requestAnimationFrame(() => setTimeout(() => los().catch((e) => console.error('[szene]', e)), 30));
+anzeigen(); vorab(); aktiv = gewaehlt() ?? ''; requestAnimationFrame(() => setTimeout(() => los().catch((e) => console.error('[szene]', e)), 30));
 
 // ── Passt der Bagger durch? ──
 {

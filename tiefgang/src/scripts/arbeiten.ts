@@ -17,7 +17,7 @@ export type Kamera = { az: number; el: number; x: number; y: number; z: number; 
 export type Lauf = Generator<void, void, number>;
 export type Welt = {
   boden: Boden; haus: Haus; wahl: Wahl; tmp: THREE.Group; uhr: number; los: THREE.MeshStandardMaterial;
-  bagger(art: 'mini' | 'mittel' | 'breit' | 'gross'): Bagger; kipper: Lkw; mischer: Lkw; walze: Walze; platte: Verdichter; stampfer: Verdichter; mann: Arbeiter; auto: Auto; dumper: Dumper;
+  bagger(art: 'mini' | 'mittel' | 'gross'): Bagger; kipper: Lkw; mischer: Lkw; walze: Walze; platte: Verdichter; stampfer: Verdichter; mann: Arbeiter; auto: Auto; dumper: Dumper;
   /** Zeitraffer: Schritt wird nur gerechnet, nicht gezeigt */ schnell: boolean; /** Kamera sanft anders ausrichten */ blick(k: Partial<Kamera>): void;
   kruemel(p: THREE.Vector3, n: number, streu: number, runter?: number): void;
   immer: ((dt: number) => void)[]; merk: Record<string, unknown>; hinweis(t: string | null, x?: number, y?: number, z?: number): void;
@@ -41,7 +41,8 @@ function* zugleich(...l: Lauf[]): Lauf { const a = l.map((g) => { g.next(); retu
 function* nach(T: number, l: Lauf): Lauf { yield* dauer(T, () => {}); yield* l; }
 
 /** monotone Interpolation, damit Bewegungen fließen und nicht überschwingen */
-function bahn(k: [number, number][]) {
+function bahn(roh: [number, number][]) {
+  const k: [number, number][] = []; for (const q of [...roh].sort((a, b) => a[0] - b[0])) if (!k.length || q[0] - k[k.length - 1][0] > 0.06) k.push(q); else if (k.length > 1) k[k.length - 1] = [k[k.length - 1][0], q[1]];
   const n = k.length, m = new Array(n).fill(0), s = (i: number) => (k[i + 1][1] - k[i][1]) / (k[i + 1][0] - k[i][0]);
   for (let i = 1; i < n - 1; i++) { const a = s(i - 1), b = s(i); m[i] = a * b <= 0 ? 0 : (2 * a * b) / (a + b); }
   return (t: number) => {
@@ -65,10 +66,10 @@ function* folge(pts: Punkt[], T: number, f: (x: number, z: number, k: number, u:
 }
 
 /** Standhöhe des Baggers, weich über den Bordstein; Straßenspur der Bagger */
-const stand = (z: number) => lerp(0.01, -0.07, smoothstep(z, 2.2, 3.4)), SPUR = 3.62;
+const stand = (z: number) => lerp(0.01, -0.07, smoothstep(z, 2.2, 3.4)), SPUR = 3.62, LKW = 4.15, spur = (b: Bagger) => (b.s > 0.9 ? 3.42 : SPUR);
 /** Wie weit darf der Arm in Richtung th reichen, ohne ans Haus zu kommen? tief = Löffel vor der Wand, hoch = Gelenk unter der Traufe */
 function platz(w: Welt, x: number, z: number, th: number, halb: number, hoch: boolean) {
-  if (!w.haus.g.visible) return 99; const X = HAUS.x1 + (hoch ? 0.32 : 0.16), Z = HAUS.z1 + (hoch ? 0.72 : 0.2), c = Math.cos(th), s = Math.sin(th); let m = 99;
+  if (!w.haus.g.visible) return 99; const X = HAUS.x1 + (hoch ? 0.32 : 0.16), Z = HAUS.z1 + (hoch ? 0.74 : 0.26), c = Math.cos(th), s = Math.sin(th); let m = 99;
   for (const o of [-halb, 0, halb]) { const a = x - s * o, b = z + c * o, tx = a < X ? 0 : c < -1e-4 ? (X - a) / c : 99, tz = b < Z ? 0 : s < -1e-4 ? (Z - b) / s : 99; m = Math.min(m, Math.max(tx, tz)); }
   return m;
 }
@@ -83,55 +84,66 @@ type Holen = { x: number; z: number; tief: number; r: number; breit?: number; ne
 type Geben = { x: number; z: number; y: () => number; geben: (du: number, ladung: number) => void };
 /** Ein Baggerspiel: anfahren, eintauchen, ziehen, einrollen, schwenken, abkippen */
 function* spiel(w: Welt, b: Bagger, st: Stand, A: Holen, B: Geben, tempo = 1.35): Lauf {
+  { const q = b.wurzel.position, dx = st.x - q.x, dz = st.z - q.z, quer = Math.abs(-Math.sin(b.kurs) * dx + Math.cos(b.kurs) * dz); if (quer > 0.12 || Math.abs(naheWinkel(st.k, b.kurs) - b.kurs) > 0.5 || Math.hypot(dx, dz) > 1.9) yield* rolle(b, [[st.x, st.z]], st.k, { flott: Math.max(1, tempo * 0.8) }); }
   const s = b.s, p0 = b.wurzel.position.clone(), k0 = b.kurs, k1 = naheWinkel(st.k, k0), h0 = b.h, bod = w.boden;
   const th = naheWinkel(Math.atan2(A.z - st.z, A.x - st.x), h0.th), rs = Math.hypot(A.z - st.z, A.x - st.x), thB = naheWinkel(Math.atan2(B.z - st.z, B.x - st.x), th), rB = Math.hypot(B.z - st.z, B.x - st.x);
-  const weg = Math.hypot(st.x - p0.x, st.z - p0.z), a = clamp(Math.max(Math.abs(h0.th - th) * 0.42, weg * 0.55), 0.4, 1.5), oben = bod.h(A.x, A.z), yd = A.tief, hoch = Math.max(oben, yd), schwenk = clamp(Math.abs(thB - th) * 0.42, 0.5, 1.1), tiefer = clamp((oben - yd) * 0.16 + Math.max(0, -yd - 0.6) * 0.14, 0, 0.5), e = a + 0.95 + tiefer + schwenk, dreht = Math.abs(h0.th - th) > 0.7;
-  const gross = Math.abs(h0.th - th) > 1.5, uebers = B.y() > 1; // weiter Schwenk: Löffel einrollen und über alles hinwegheben
+  // Dauer jeder Phase aus dem Weg: so schnell, wie Hydraulik wirkt, nicht so schnell, wie es geht
+  const weg = Math.hypot(st.x - p0.x, st.z - p0.z), oben = bod.h(A.x, A.z), yd = A.tief, hoch = Math.max(oben, yd), d0 = Math.abs(h0.th - th), dB = Math.abs(thB - th), gross = d0 > 1.5, uebers = B.y() > 1, dreht = d0 > 0.7;
+  const a = Math.max(0.6, d0 * 0.5, weg * 0.6, Math.abs(h0.y - hoch) * 0.42), P = a + 0.3 + Math.max(0, hoch + 0.25 * s - yd) * 0.34, Z = P + 0.75, frei = Math.max(1.0 * s, hoch + 0.8 * s, uebers ? B.y() + 1.75 * s : -9), H = Z + 0.35 + (frei - yd) * 0.3, los = Z + (H - Z) * (uebers ? 0.6 : Math.max(0.45, clamp((hoch + 0.35 * s - yd) / (frei - yd), 0, 0.85))), e = Math.max(los + clamp(dB * 0.5, 0.6, 1.5), H + 0.15 + Math.abs(B.y() + 1.15 * s - frei) * 0.34), ende = e + 0.72;
   const f = {
-    th: bahn([[0, h0.th], [a * (dreht ? 0.86 : 1), th], [a + 0.92 + tiefer, th], [e, thB], [e + 0.42, thB]]),
-    r: bahn([[0, h0.r], ...(gross ? [[a * 0.4, Math.min(h0.r, 2.3 * s)] as [number, number]] : []), [a, rs + 0.42 * s], [a + 0.25, rs + 0.4 * s], [a + 0.65, Math.max(2.0 * s, rs - 0.4 * s)], [a + 0.95, Math.max(2.6 * s, rs - 0.5 * s)], [e - 0.05, rB + 0.1 * s], [e + 0.42, rB]]),
-    y: bahn([[0, h0.y], ...(gross ? [[a * 0.22, Math.max(h0.y, hoch + 0.8 * s) + (gross && h0.y > 2 ? 1.1 : 0.6)] as [number, number]] : []), [a * 0.5, Math.max(h0.y + (gross ? (h0.y > 2 ? 0.9 : 0.5) : -0.1 * h0.y), hoch + 0.8 * s)], [a * 0.78, Math.max(hoch + 0.6 * s, dreht ? 1.0 * s : -9)], [a, hoch + 0.25 * s], [a + 0.25, yd + 0.05], [a + 0.65, yd], [a + 0.95, Math.max(yd + 0.95 * s, hoch + 0.35 * s)], [a + 1.05 + tiefer, Math.max(1.0 * s, hoch + 0.8 * s)], ...(uebers ? [[a + 1.02 + tiefer + schwenk * 0.35, B.y() + 1.5 * s] as [number, number]] : []), [e, B.y() + 1.15 * s], [e + 0.42, B.y() + 1.05 * s]]),
-    ph: bahn([[0, h0.ph], ...(gross ? [[a * 0.35, -2.5] as [number, number]] : []), [a, -1.3], [a + 0.25, -1.5], [a + 0.65, -2.35], [a + 0.92, -3.25], [e - 0.05, -3.25], [e + 0.38, -0.75]]),
+    th: bahn([[0, h0.th], ...(gross && h0.y > 2 ? [[a * 0.22, h0.th] as [number, number]] : []), [a * (dreht ? 0.92 : 1), th], [los, th], [e, thB], [ende, thB]]),
+    r: bahn([[0, h0.r], ...(gross ? [[a * 0.5, Math.min(h0.r, Math.max(2.3 * s, 0.6 * h0.r))] as [number, number]] : []), [a, rs + 0.42 * s], [P, rs + 0.36 * s], [Z, Math.max(2.0 * s, rs - 0.45 * s)], [Math.min(H, los + (e - los) * 0.2), Math.max(2.6 * s, rs - 0.5 * s)], [e - 0.05, rB + 0.1 * s], [ende, rB]]),
+    y: bahn([[0, h0.y], ...(gross ? [[a * 0.3, Math.max(h0.y, hoch + 0.8 * s) + (h0.y > 2 ? 1.6 : 0.5)] as [number, number]] : []), [a * 0.62, Math.max(h0.y * 0.7 + (gross && h0.y > 2 ? 1.9 : 0), hoch + 0.9 * s)], [a, hoch + 0.25 * s], [P, yd + 0.04], [Z, yd], [H, frei], ...(uebers ? [[los + (e - los) * 0.6, frei] as [number, number]] : []), [e, B.y() + (uebers ? 1.45 : 1.15) * s], [ende, B.y() + 1.05 * s]]),
+    ph: bahn([[0, h0.ph], ...(gross ? [[a * 0.55, -2.2] as [number, number]] : []), [a, -1.3], [P, -1.5], [P + 0.4, -2.15], [Z, -3.0], [Z + 0.3, -3.25], [e - 0.15, -3.25], [e + 0.66, -0.75]]),
   };
   // Arm vor dem Haus rechtzeitig einziehen: Bedarf im Voraus rechnen und nach beiden Seiten weich auslaufen lassen
-  const N = Math.ceil((e + 0.45) / 0.05), roh = Array.from({ length: N + 1 }, (_, i) => { const ti = i * 0.05, u = weich(Math.min(1, ti / a)); return einziehen(w, b, lerp(p0.x, st.x, u), lerp(p0.z, st.z, u), { th: f.th(ti), r: f.r(ti), y: f.y(ti), ph: f.ph(ti) }); });
-  const kurz = (ti: number) => { let m = 0; for (let i = Math.max(0, Math.floor(ti / 0.05) - 9); i <= Math.min(N, Math.ceil(ti / 0.05) + 9); i++) if (roh[i]) m = Math.max(m, roh[i] * smoothstep(0.45 - Math.abs(ti - i * 0.05), 0, 0.4)); return m * smoothstep(ti, 0, 0.15); };
+  const N = Math.ceil(ende / 0.05), roh = Array.from({ length: N + 1 }, (_, i) => { const ti = i * 0.05, u = weich(Math.min(1, ti / a)); return einziehen(w, b, lerp(p0.x, st.x, u), lerp(p0.z, st.z, u), { th: f.th(ti), r: f.r(ti), y: f.y(ti), ph: f.ph(ti) }); });
+  const kurz = (ti: number) => { let m = 0; for (let i = Math.max(0, Math.floor(ti / 0.05) - 14); i <= Math.min(N, Math.ceil(ti / 0.05) + 14); i++) if (roh[i]) m = Math.max(m, roh[i] * smoothstep(0.7 - Math.abs(ti - i * 0.05), 0, 0.62)); return m * smoothstep(ti, 0, 0.5); };
   let t = 0, ladung = 0, ab = 0;
-  while (t < e + 0.45) {
+  while (t < ende) {
     const dt = yield, t0 = t; t += dt * tempo;
     if (t0 < a) { const u = weich(Math.min(1, t / a)); b.stelle(lerp(p0.x, st.x, u), lerp(p0.z, st.z, u), lerp(k0, k1, u), stand(lerp(p0.z, st.z, u))); }
     const n = Math.max(1, Math.ceil((t - t0) / 0.03));
     for (let i = 1; i <= n; i++) {
       const ti = t0 + ((t - t0) * i) / n; b.setze({ th: f.th(ti), r: f.r(ti) - kurz(ti), y: f.y(ti), ph: f.ph(ti) });
-      if (ti > a && ti < a + 0.8) { if (A.nehmen) { if (ti < a + 0.6) A.nehmen((t - t0) / n / 0.6); ladung = 0.35; } else ladung += kurz(ti) > 0.08 ? bod.graben(A.x, A.z, Math.max(yd, b.spitze.y), A.r, A.breit) : bod.graben(b.spitze.x, b.spitze.z, b.spitze.y, A.r, A.breit); }
+      if (ti > a && ti < Z + 0.12) { if (A.nehmen) { if (ti < Z) A.nehmen((t - t0) / n / (Z - a)); ladung = 0.35; } else ladung += kurz(ti) > 0.08 ? bod.graben(A.x, A.z, Math.max(yd, b.spitze.y), A.r, A.breit) : bod.graben(b.spitze.x, b.spitze.z, b.spitze.y, A.r, A.breit); }
     }
     const q = b.spitze;
-    if (t > a + 0.1 && t < a + 0.7) { w.kruemel(q, 1, 0.45 * s); w.los.color.lerp(new THREE.Color(q.y < -1.05 ? 0xa9824f : q.y < -0.3 ? 0x855227 : 0x4a3322), 0.12); }
-    if (t < e) b.fuell = Math.max(t < a ? 0 : b.fuell, smoothstep(t, a + 0.2, a + 0.75) * clamp(0.5 + ladung * 1.4, 0.5, 1));
-    if (t > e) { const u = Math.min(1, (t - e) / 0.36), du = u - ab; ab = u; b.fuell *= 1 - u; if (du > 0) { B.geben(du, ladung); w.kruemel(new THREE.Vector3(q.x, q.y + 0.1, q.z), 4, 0.4 * s, 1.5); } }
+    if (t > P - 0.15 && t < Z) { w.kruemel(q, 1, 0.45 * s); w.los.color.lerp(new THREE.Color(q.y < -1.05 ? 0xa9824f : q.y < -0.3 ? 0x855227 : 0x4a3322), 0.12); }
+    if (t < e) b.fuell = Math.max(t < a ? 0 : b.fuell, smoothstep(t, P, Z) * clamp(0.5 + ladung * 1.4, 0.5, 1));
+    if (t > e) { const u = Math.min(1, (t - e) / 0.6), du = u - ab; ab = u; b.fuell *= 1 - u; if (du > 0) { B.geben(du, ladung); w.kruemel(new THREE.Vector3(q.x, q.y + 0.1, q.z), 4, 0.4 * s, 1.5); } }
   }
   b.fuell = 0;
 }
 function* ruhe(b: Bagger, T = 0.9, th = b.kurs): Lauf { const a = b.h, z = b.ruhe(naheWinkel(th, a.th)); yield* dauer(T, (u) => { const k = weich(u); b.setze({ th: lerp(a.th, z.th, k), r: lerp(a.r, z.r, weich(Math.min(1, u * 2))), y: lerp(a.y, z.y, k), ph: lerp(a.ph, z.ph, k) } as Haltung); }); }
-/** Bagger fährt; dreht dabei mit eingerolltem Löffel */
-function* fahre(b: Bagger, x: number, z: number, k: number, T: number): Lauf {
-  const p = b.wurzel.position.clone(), k0 = b.kurs, k1 = naheWinkel(k, k0);
-  yield* dauer(T, (u) => { const v = weich(u), kk = lerp(k0, k1, v), h = b.h; b.stelle(lerp(p.x, x, v), lerp(p.z, z, v), kk, stand(lerp(p.z, z, v))); b.setze({ ...h, th: h.th + (kk - b.kurs) + (kk - lerp(k0, k1, weich(Math.max(0, u - 0.02)))) }); });
+/** Fährt wie eine Raupe: auf der Stelle drehen, gerade fahren (vor- oder rückwärts, was näher liegt), am Ende in Richtung k drehen. Nie seitlich. */
+function* rolle(b: Bagger, ziele: Punkt[], k?: number, o: { arm?: Haltung; flott?: number } = {}): Lauf {
+  const v = o.flott ?? 1, h0 = b.h, rel0 = naheWinkel(h0.th, b.kurs) - b.kurs, z = o.arm ?? b.ruhe(0), wege = ziele.map((q) => q), dabei = { t: 0 };
+  const arm = (dt: number) => { dabei.t += dt * v; const u = weich(Math.min(1, dabei.t / 0.8)), e = weich(Math.min(1, dabei.t / 0.5)); b.setze({ th: b.kurs + lerp(rel0, z.th, u), r: lerp(h0.r, z.r, e), y: lerp(h0.y, z.y, e), ph: lerp(h0.ph, z.ph, e) }); };
+  const drehe = function* (k1: number): Lauf { const k0 = b.kurs, d = Math.abs(k1 - k0), p = b.wurzel.position; if (d < 1e-3) return; yield* dauer((0.22 + d * 0.42) / v, (u, dt) => { b.stelle(p.x, p.z, lerp(k0, k1, weich(u)), p.y); arm(dt); }); };
+  for (const q of wege) {
+    const p = b.wurzel.position.clone(), dx = q[0] - p.x, dz = q[1] - p.z, d = Math.hypot(dx, dz); if (d < 0.02) continue;
+    const vor = naheWinkel(Math.atan2(dz, dx), b.kurs), rueck = naheWinkel(Math.atan2(dz, dx) + PI, b.kurs), k1 = Math.abs(vor - b.kurs) - Math.abs(rueck - b.kurs) < 1.2 ? vor : rueck;
+    yield* drehe(k1); yield* dauer((0.4 + d * 0.3) / v, (u, dt) => { const e = weich(u), zz = lerp(p.z, q[1], e); b.stelle(lerp(p.x, q[0], e), zz, k1, stand(zz)); arm(dt); });
+  }
+  if (k !== undefined) yield* drehe(naheWinkel(k, b.kurs)); while (dabei.t < 0.8) { const dt = yield; arm(dt); }
 }
-/** kommt auf der Straße von rechts, dreht sich zum Grundstück */
+/** kommt auf der Straße von rechts; steht er schon da, fährt er von dort weiter */
 function* kommt(b: Bagger, x: number, z: number, k: number): Lauf {
-  const x0 = 5.2 + 4.2 * b.s, y = stand(9); b.stelle(x0, SPUR, PI, y); b.setze(b.ruhe(PI)); b.wurzel.visible = true;
-  yield* dauer(1.5 + b.s * 0.7, (u) => { b.stelle(lerp(x0, x, an(u)), SPUR, PI, y); b.setze(b.ruhe(PI)); });
-  const k1 = naheWinkel(k, PI + 0.01); yield* dauer(0.9, (u) => { const v = weich(u), zz = lerp(SPUR, z, v); b.stelle(x, zz, lerp(PI, k1, v), stand(zz)); b.setze(b.ruhe(lerp(PI, k1, v))); });
+  if (!b.wurzel.visible) {
+    const x0 = 5.2 + 4.2 * b.s, y = stand(9); b.stelle(x0, spur(b), PI, y); b.setze(b.ruhe(PI)); b.wurzel.visible = true;
+    const xs = Math.abs(Math.sin(k)) > 0.7 ? x : Math.max(3.7, x + 2.5) + (b.s > 0.9 ? 0.8 : 0); // schräg auf das Grundstück, mit Abstand zum Kipper
+    yield* dauer(1.5 + b.s * 0.7, (u) => { b.stelle(lerp(x0, xs, an(u)), spur(b), PI, y); b.setze(b.ruhe(PI)); });
+  }
+  yield* rolle(b, Math.abs(Math.sin(k)) > 0.7 ? [[x, spur(b)], [x, z]] : [[x, z]], k);
 }
-/** dreht über die Grundstücksseite, nie über die Vorderkante, und fährt nach rechts ab */
-function* geht(b: Bagger): Lauf {
-  let k0 = b.kurs; while (k0 < RAUF) k0 += 2 * PI; while (k0 >= RAUF + 2 * PI) k0 -= 2 * PI; const h = b.h; b.stelle(b.wurzel.position.x, b.wurzel.position.z, k0, b.wurzel.position.y); b.setze({ ...h, th: naheWinkel(h.th, k0) });
-  yield* ruhe(b, 0.5, k0); const p = b.wurzel.position.clone(), k1 = 2 * PI, x1 = 5.4 + 1.8 * b.s;
-  yield* dauer(1.0, (u) => { const v = weich(u), z = lerp(p.z, SPUR, v); b.stelle(p.x, z, lerp(k0, k1, v), stand(z)); b.setze(b.ruhe(lerp(k0, k1, v))); });
-  yield* dauer(1.8, (u) => { b.stelle(lerp(p.x, x1, u * u), SPUR, k1, stand(9)); b.setze(b.ruhe(k1)); }); b.wurzel.visible = false;
+/** fährt auf die Straße und nach rechts ab */
+function* geht(b: Bagger, flott = 1): Lauf {
+  const p = b.wurzel.position, x1 = 5.4 + 1.8 * b.s, laengs = Math.abs(Math.cos(b.kurs)) > 0.7, zs = spur(b) + (laengs ? 0 : 0.2);
+  yield* rolle(b, Math.abs(p.z - zs) < 0.03 ? [] : [[laengs ? Math.max(p.x + 2.2, 3.7) : p.x, zs]], laengs ? PI : 2 * PI, { flott });
+  const x = p.x, k = b.kurs, T = 2.0 / flott; yield* dauer(T, (u) => { b.stelle(lerp(x, x1 + (laengs ? 2.6 * b.s : 0), u * u), zs, k, stand(9)); b.setze(b.ruhe(k)); }); b.wurzel.visible = false;
 }
-function* lkwKommt(l: Lkw, x: number, T = 1.8, z = 3.9): Lauf { l.stelle(9, z, PI, -0.07); l.g.visible = true; yield* dauer(T, (u) => l.stelle(lerp(8.2, x, 1 - (1 - u) ** 2), z, PI, -0.07)); }
+function* lkwKommt(l: Lkw, x: number, T = 1.8, z = LKW): Lauf { if (l.g.visible) return; l.stelle(9, z, PI, -0.07); l.g.visible = true; yield* dauer(T, (u) => l.stelle(lerp(8.2, x, 1 - (1 - u) ** 2), z, PI, -0.07)); }
 function* lkwGeht(l: Lkw, T = 1.8): Lauf { const x = l.x, z = l.z; yield* dauer(T, (u) => l.stelle(lerp(x, -9.2, u * u), z, PI, -0.07)); l.g.visible = false; }
 
 export function rohr(w: Welt, p: THREE.Vector3[], r: number, farbe: number, u0 = 0) {
@@ -143,33 +155,30 @@ const dose = (w: Welt, g: THREE.BufferGeometry, farbe: number, rau = 0.8, metall
 const TOTAL: Kamera = { az: 0.44, el: 0.56, x: -0.1, y: 0.5, z: 0.2, b: 14.4, h: 12.4 };
 
 // ── 0. Noch nichts gewählt: die Maschinen fahren vor und warten ──
+// Mini auf dem Rasen, Kipper und Kompaktbagger auf der Straße: wer gebraucht wird, bleibt stehen
 const ruhe0: Arbeit = {
   haus: true, aufbau(w) { w.merk = {}; },
   schritte: () => [{
     kam: { ...TOTAL, az: 0.3, y: 0.42, b: 14.7, h: 15.1 },
     *lauf(w) {
-      const b = w.bagger('mittel'), l = w.kipper, m = w.mann; l.laden(0); l.kippen(0); w.haus.licht(1);
-      const bagger = function* (): Lauf {
-        b.stelle(9.4, SPUR, PI, -0.07); b.setze(b.ruhe(PI)); b.wurzel.visible = true;
-        yield* dauer(2.6, (u) => { b.stelle(lerp(9.4, 3.2, an(u)), SPUR, PI, -0.07); b.setze(b.ruhe(PI)); });
-        const h = b.h, z = { th: PI + 1.25, r: 3.3 * b.s, y: 0.1, ph: -2.2 }; yield* dauer(1.5, (u) => { const k = weich(u); b.setze({ th: lerp(h.th, z.th, k), r: lerp(h.r, z.r, k), y: lerp(h.y, z.y, weich(clamp(u * 1.6 - 0.6, 0, 1))), ph: lerp(h.ph, z.ph, k) }); });
-      };
-      yield* zugleich(lkwKommt(l, -2.5, 2.4), nach(1.0, bagger()), nach(1.6, folge([[-5.6, 0.6], [-3.4, 0.5], [-1.6, 0.7], [-0.4, 1.0]], 3.2, (x, z, k) => { m.stelle(x, z, k); m.arme(0.12); m.g.visible = true; }, { e: an })), dauer(15, (u) => w.blick({ az: 0.3 + 0.3 * Math.sin(u * PI * 1.5) * smoothstep(1 - u, 0, 0.25) })));
-      m.steh();
+      const mini = w.bagger('mini'), b = w.bagger('mittel'), l = w.kipper, m = w.mann; l.laden(0); l.kippen(0); w.haus.licht(1);
+      const setzt = function* (c: Bagger, z: Haltung, T: number): Lauf { const h = c.h, th = naheWinkel(z.th, h.th); yield* dauer(T, (u) => { const k = weich(u); c.setze({ th: lerp(h.th, th, k), r: lerp(h.r, z.r, k), y: lerp(h.y, z.y, weich(clamp(u * 1.6 - 0.6, 0, 1))), ph: lerp(h.ph, z.ph, k) }); }); };
+      l.stelle(-2.1, LKW, PI, -0.07); mini.stelle(-0.7, 1.75, RUNTER, stand(1.75)); mini.setze(mini.ruhe(RUNTER)); b.stelle(2.6, 2.15, RUNTER, stand(2.15)); b.setze(b.ruhe(RUNTER)); l.g.visible = mini.wurzel.visible = b.wurzel.visible = true;
+      yield* zugleich(nach(0.5, setzt(b, { th: RUNTER + 0.4, r: 3.1 * b.s, y: 0.1, ph: -2.2 }, 1.9)), nach(1.1, setzt(mini, { th: RUNTER - 0.85, r: 3.0 * mini.s, y: 0.06, ph: -2.2 }, 1.7)), folge([[-5.6, 0.5], [-4.2, 0.5], [-3.0, 0.75]], 2.4, (x, z, k) => { m.stelle(x, z, k); m.arme(0.12); m.g.visible = true; }, { e: an }), dauer(16, (u) => w.blick({ az: 0.3 + 0.3 * Math.sin(u * PI * 1.5) * smoothstep(1 - u, 0, 0.25) })));
     },
   }],
 };
 
-/** Wer am Anfang gewartet hat, fährt nach links ab; der Mann bleibt, wenn er gleich gebraucht wird */
-export function* abfahrt(w: Welt, bleibt: boolean): Lauf {
-  const b = w.bagger('mittel'), l = w.kipper, m = w.mann, bx = b.wurzel.position.x, lx = l.x, h = b.h, z = b.ruhe(PI), D = Math.max(7.4, bx + 7), mz: Punkt[] = [[m.x, m.z], ...([[-3, 0.55], [-5.8, 0.55]] as Punkt[]).filter((q) => q[0] < m.x - 0.4)];
-  yield* zugleich(
-    dauer(1.9, (u) => l.stelle(lx - ab(u) * D, 3.9, PI, -0.07)),
-    dauer(0.8, (u) => { const k = weich(u); b.setze({ th: lerp(h.th, z.th, k), r: lerp(h.r, z.r, weich(Math.min(1, u * 1.6))), y: lerp(h.y, z.y, weich(Math.min(1, u * 1.6))), ph: lerp(h.ph, z.ph, k) }); }),
-    nach(0.3, dauer(1.75, (u) => { b.stelle(bx - ab(u) * D, SPUR, PI, -0.07); if (u > 0.3) b.setze(b.ruhe(PI)); })),
-    bleibt || mz.length < 2 ? dauer(0.1, () => {}) : folge(mz, 1.9, (x, zz, k) => { m.stelle(x, zz, k); m.arme(0.12); }),
-  );
-  l.g.visible = b.wurzel.visible = false; if (!bleibt) m.g.visible = false;
+/** Eine Arbeit wurde gewählt: was sie nicht braucht, fährt ab, während sie schon anfängt */
+export function* abfahrt(w: Welt, a: 'hausanschluss' | 'einfahrt' | 'keller' | 'baugrube'): Lauf {
+  const mini = w.bagger('mini'), b = w.bagger('mittel'), l = w.kipper, m = w.mann, weg: Lauf[] = [], aus = function* (g: THREE.Object3D, l: Lauf): Lauf { yield* l; g.visible = false; };
+  if (a === 'hausanschluss' || a === 'keller') weg.push(aus(l.g, lkwGeht(l, 2.1)));
+  if (a === 'hausanschluss') weg.push(aus(b.wurzel, geht(b)));
+  if (a !== 'hausanschluss') {
+    weg.push(aus(mini.wurzel, function* (): Lauf { yield* dauer(m.g.visible ? 0.7 : 0.01, () => {}); yield* rolle(mini, [], PI, { flott: 1.3 }); const p = mini.wurzel.position, x = p.x; yield* dauer(1.9, (u) => mini.stelle(x - ab(u) * (x + 5.4 + 1.8 * mini.s), p.z, PI, p.y)); }()));
+    const mz: Punkt[] = [[m.x, m.z], ...([[-4.2, 0.4], [-5.8, 0.4]] as Punkt[]).filter((q) => q[0] < m.x - 0.4)]; if (m.g.visible && mz.length > 1) weg.push(aus(m.g, folge(mz, 1.5, (x, z, k) => m.stelle(x, z, k))));
+  }
+  yield* zugleich(...weg);
 }
 
 // ── 1. Hausanschluss ──
@@ -199,9 +208,9 @@ const hausanschluss: Arbeit = {
     {
       kam: { az: 0.5, el: 0.62, x: -1.5, y: 0, z: 0.8, b: 8.4, h: 7.6 },
       *lauf(w) {
-        const p = w.merk.p as ReturnType<typeof weg>, m = w.mann, e = p.an(p.L); let vor = e;
-        yield* folge(m.g.visible && m.x > -5 ? [[m.x, m.z], [e.x + 0.42, e.z + 0.3]] : [[-5.6, 3.3], [Math.min(-4.4, e.x), 3.3], [e.x + 0.42, e.z + 0.3]], 1.3, (x, z, k) => { m.stelle(x, z, k, flach(z)); m.arme(0.12); m.g.visible = true; });
-        yield* dauer(4.2, (u) => { const s = p.L * (1 - Math.min(1, u * 1.08)), a = p.an(s); m.stelle(a.x + 0.42, Math.max(a.z + 0.25, HAUS.z1 + 0.62), Math.atan2(-a.dz, -a.dx), flach(a.z)); m.arme(0.55); w.boden.sprayen(vor, a); vor = a; if (a.z < GAS.z) { const k = clamp((GAS.z - a.z) * 1.6, 0, 1); w.boden.sprayen({ x: a.x - 0.3 - k * 1.3, z: GAS.z }, { x: a.x + 0.3 + k * 1.3, z: GAS.z }, -1); } });
+        const p = w.merk.p as ReturnType<typeof weg>, m = w.mann, e = p.an(p.L); let vor = e; if (w.kipper.g.visible) yield* dauer(1.3, () => {}); // erst fährt der Kipper vom Bordstein weg
+        yield* folge(m.g.visible && m.x > -5 ? [[m.x, m.z], [e.x - 0.62, e.z - 0.6], [e.x - 0.42, e.z + 0.25]] : [[-5.6, 3.2], [Math.min(-4.6, e.x - 0.8), 3.2], [e.x - 0.42, e.z + 0.25]], 1.6, (x, z, k) => { m.stelle(x, z, k, flach(z)); m.arme(0.12); m.g.visible = true; });
+        yield* dauer(4.2, (u) => { const s = p.L * (1 - Math.min(1, u * 1.08)), a = p.an(s); m.stelle(a.x - 0.42, Math.max(a.z + 0.25, HAUS.z1 + 0.62), Math.atan2(-a.dz, -a.dx), flach(a.z)); m.arme(0.5); w.boden.sprayen(vor, a); vor = a; if (a.z < GAS.z) { const k = clamp((GAS.z - a.z) * 1.6, 0, 1); w.boden.sprayen({ x: a.x - 0.3 - k * 1.3, z: GAS.z }, { x: a.x + 0.3 + k * 1.3, z: GAS.z }, -1); } });
       },
     },
     {
@@ -210,16 +219,16 @@ const hausanschluss: Arbeit = {
         const p = w.merk.p as ReturnType<typeof weg>, t = w.merk.t as number, hf = w.merk.hf as Haufen, br = w.merk.breite as number, b = w.bagger('mini'), m = w.mann, mx = m.x, mz = m.z;
         for (let i = 1; i < p.pts.length; i++) w.boden.planSegment(p.pts[i - 1], { x: p.pts[i].x, z: Math.min(p.pts[i].z, STRASSE) }, t, br);
         let vol = 0; for (let i = 0; i < w.boden.T.length; i++) vol -= w.boden.T[i]; vol *= 0.0025; const ziel = Math.min(1.8, vol * 1.05); w.merk.vol = ziel;
-        m.arme(0.12); yield* zugleich(kommt(b, p.an(p.L).x, SPUR, RUNTER), folge([[mx, mz], [mx - 0.8, mz + 0.05], [-5.7, mz + 0.1]], 1.9, (x, z, k) => m.stelle(x, z, k))); m.g.visible = false;
-        const n = Math.ceil((p.L - 0.2) / 0.62), lagen = Math.ceil(t / 0.62), gesamt = n * lagen; let k = 0;
+        m.arme(0.12); { const s0 = 0.55, f0 = abstand(p, s0, 2.75), da = b.wurzel.visible, k0 = Math.atan2(-f0.dz, -f0.dx); yield* zugleich(da ? nach(0.5, rolle(b, [[f0.x, f0.z]], k0)) : kommt(b, p.an(p.L).x, SPUR, RUNTER), folge([[mx, mz], [mx - 0.8, mz + 0.05], [-5.7, mz + 0.1]], 1.9, (x, z, k) => m.stelle(x, z, k))); } m.g.visible = false;
+        const n = Math.ceil((p.L - 0.2) / 0.8), lagen = 1, gesamt = n * lagen; let k = 0;
         for (let i = 0; i < n; i++) {
           const s = 0.55 + ((p.L - 0.73) * i) / (n - 1), a = p.an(s), f = abstand(p, s, 2.75);
           const st = f.z > SPUR ? { x: p.an(p.L).x, z: SPUR, k: RUNTER } : { x: f.x, z: f.z, k: Math.atan2(-f.dz, -f.dx) };
           if (Math.abs(a.z - GAS.z) < 0.5) w.hinweis('Gasleitung: hier von Hand', p.an(p.s(a.x, GAS.z)).x, GAS.y, GAS.z);
-          for (let j = 0; j < lagen; j++) { k++; const v = (ziel * k) / gesamt, v0 = hf.v; yield* spiel(w, b, st, { x: a.x, z: a.z, tief: Math.max(a.z > GAS.z - 0.85 && a.z < GAS.z + 1.3 ? (a.z < GAS.z + 0.8 ? -0.4 : -0.8) : -t, -(t * (j + 1)) / lagen), r: br / 2 + 0.55 }, { x: hf.p.x, z: lerp(hf.p.z, hf.q.z, clamp((a.z + 0.6) / 2.6, 0, 1)), y: () => hf.hoehe(), geben: (du) => hf.setze(hf.v + (v - v0) * du) }, 1.75); }
-          w.boden.putzen(a.x, a.z, i ? 0.62 : 1.0, 0.85);
+          for (let j = 0; j < lagen; j++) { k++; const v = (ziel * k) / gesamt, v0 = hf.v; yield* spiel(w, b, st, { x: a.x, z: a.z, tief: Math.max(a.z > GAS.z - 0.85 && a.z < GAS.z + 1.3 ? (a.z < GAS.z + 0.8 ? -0.33 : -0.75) : -t, -(t * (j + 1)) / lagen), r: br / 2 + 0.66 }, { x: hf.p.x, z: lerp(hf.p.z, hf.q.z, clamp((a.z + 0.6) / 2.6, 0, 1)), y: () => hf.hoehe(), geben: (du) => hf.setze(hf.v + (v - v0) * du) }, 1.45); }
+          w.boden.putzen(a.x, a.z, i ? 0.8 : 1.0, 0.85);
         }
-        w.hinweis(null); yield* zugleich(ruhe(b, 0.6), dauer(0.7, (_, dt) => w.boden.allesPutzen(1 - Math.exp(-dt * 7)))); yield* fahre(b, 2.6, SPUR, PI, 1.4);
+        w.hinweis(null); yield* zugleich(ruhe(b, 0.6), dauer(0.7, (_, dt) => w.boden.allesPutzen(1 - Math.exp(-dt * 7)))); yield* rolle(b, [[b.wurzel.position.x, SPUR], [2.6, SPUR]]);
       },
     },
     {
@@ -252,12 +261,12 @@ const hausanschluss: Arbeit = {
         const n = 5, v0 = hf.v; let stand = 0; // von der Straße zum Haus: der Bagger steht immer auf schon Verfülltem
         for (let k = 0; k < n; k++) {
           const s = lerp(p.L - 0.3, 0.4, k / (n - 1)), a = p.an(s), f = abstand(p, s, 2.6), st = f.z > SPUR ? { x: p.an(p.L).x, z: SPUR, k: RUNTER } : { x: f.x, z: f.z, k: Math.atan2(-f.dz, -f.dx) }, hz = lerp(hf.p.z, hf.q.z, clamp((a.z + 0.4) / 2.4, 0, 1));
-          yield* spiel(w, b, st, { x: hf.p.x, z: hz, tief: Math.max(0.06, hf.hoehe() - 0.35), r: 0.4, nehmen: (du) => hf.setze(hf.v - (v0 / n) * du) }, { x: a.x, z: a.z, y: () => 0, geben: (du) => { stand += du / n; w.boden.fuellen(x0, HAUS.z1, x1, STRASSE, (x, z) => Math.min(0.06, sand + (stand * (p.L + 1.7) - (p.L - p.s(x, z))) * 0.85), STOFF.lehm); } }, 1.55);
+          yield* spiel(w, b, st, { x: hf.p.x, z: hz, tief: Math.max(0.06, hf.hoehe() - 0.35), r: 0.4, nehmen: (du) => hf.setze(hf.v - (v0 / n) * du) }, { x: a.x, z: a.z, y: () => 0, geben: (du) => { stand += du / n; w.boden.fuellen(x0, HAUS.z1, x1, STRASSE, (x, z) => Math.min(0.06, sand + (stand * (p.L + 1.7) - (p.L - p.s(x, z))) * 0.85), STOFF.lehm); } }, 1.35);
         }
         hf.setze(0); w.boden.fuellen(x0, HAUS.z1, x1, STRASSE, () => 0.05, STOFF.lehm);
         const v = w.stampfer, e = p.an(p.L), hin = p.pts.filter((_, i) => i % 5 === 0).reverse().map((q): Punkt => [q.x, q.z]).filter((q) => q[1] > HAUS.z1 + 0.45); hin.push([p.an(0.42).x, HAUS.z1 + 0.42]); w.merk.hin = hin;
         const st = (x: number, z: number, k: number) => { v.stelle(x, z, k, flach(z), w.uhr); v.g.visible = true; if (z < STRASSE) w.boden.druecken(x, z, 0.42, -0.005); };
-        yield* zugleich(geht(b), nach(1.3, folge([[-6.4, 3.3], [Math.min(-4.6, e.x - 0.8), 3.3], [e.x - 0.25, 3.2], ...hin], 3.0, st))); yield* folge([...hin].reverse(), 1.7, st, { rueck: true });
+        yield* zugleich(geht(b), nach(2.6, folge([[-6.4, 3.3], [Math.min(-4.6, e.x - 0.8), 3.3], [e.x - 0.25, 3.2], ...hin], 3.0, st))); yield* folge([...hin].reverse(), 1.7, st, { rueck: true });
       },
     },
     {
@@ -281,15 +290,15 @@ const einfahrt: Arbeit = {
     {
       kam: { az: 0.36, el: 0.62, x: 0.9, y: 0, z: 0.9, b: 10.2, h: 9 },
       *lauf(w) {
-        const E = EINFAHRT, b = w.bagger('breit'), l = w.kipper, x = (E.x0 + E.x1) / 2;
+        const E = EINFAHRT, b = w.bagger('mittel'), l = w.kipper, x = (E.x0 + E.x1) / 2;
         w.boden.planRechteck(E.x0, E.z0, E.x1, STRASSE, 0.45, { l: true, r: true, h: true, v: true });
         for (const a of [[E.x0, E.z0, E.x0, STRASSE], [E.x1, E.z0, E.x1, STRASSE], [E.x0, E.z0, E.x1, E.z0]]) w.boden.sprayen({ x: a[0], z: a[1] }, { x: a[2], z: a[3] - 0.05 });
-        l.laden(0); l.kippen(0); yield* kommt(b, x, 2.6, RUNTER); yield* zugleich(fahre(b, x, 0.2, RUNTER, 1.0), nach(0.4, lkwKommt(l, -2.1, 1.9)));
-        const reihen = 5; let ladung = 0;
+        l.laden(0); l.kippen(0); { const da = b.wurzel.visible; yield* zugleich(kommt(b, x, 0.55, RUNTER), da ? dauer(0.1, () => {}) : nach(3.4, lkwKommt(l, -2.1, 1.9))); }
+        const reihen = 3; let ladung = 0;
         for (let i = 0; i < reihen; i++) for (const sx of [E.x0 + 0.72, E.x1 - 0.72]) {
           const z = lerp(E.z0 + 0.35, STRASSE - 0.55, i / (reihen - 1)), sz = Math.min(z + 3.1, 3.85);
-          yield* spiel(w, b, { x, z: sz, k: RUNTER }, { x: sx, z, tief: -0.45, r: 1.35, breit: 0.78 }, { x: -0.85, z: 3.9, y: () => 1.6, geben: (du) => { ladung += du / (reihen * 2); l.laden(ladung); } }, 2.05);
-          w.boden.putzen(sx, z, 0.85, 0.85);
+          yield* spiel(w, b, { x, z: sz, k: RUNTER }, { x: sx, z, tief: -0.45, r: 1.8, breit: 1.0 }, { x: -0.55, z: LKW - 0.1, y: () => 1.6, geben: (du) => { ladung += du / (reihen * 2); l.laden(ladung); } }, 1.55);
+          w.boden.putzen(sx, z, 1.35, 0.85);
         }
         yield* zugleich(dauer(0.6, (_, dt) => w.boden.allesPutzen(1 - Math.exp(-dt * 8))), geht(b), nach(0.8, lkwGeht(l)));
       },
@@ -331,7 +340,7 @@ const einfahrt: Arbeit = {
         for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry((E.x1 - E.x0 - 0.2) / 3 - 0.012, 0.3, 0.1), stein); m.position.set(E.x0 + 0.1 + ((E.x1 - E.x0 - 0.2) / 3) * (i + 0.5), 0, E.z0 + 0.05); rand.unshift(m); }
         for (const m of rand) { m.castShadow = m.receiveShadow = true; m.visible = false; w.tmp.add(m); }
         const mitte = (E.x0 + E.x1) / 2, m = w.mann; w.boden.sprayWeg(); m.arme(0.12);
-        yield* zugleich(folge([[5.6, 3.4], [4.2, 3.4], [mitte + 0.2, 2.5], [mitte, 0], [mitte, -3.3]], 2.6, (x, z, k) => { m.stelle(x, z, k, z > -2.85 && z < STRASSE ? -0.075 : flach(z)); m.g.visible = true; }), dauer(2.4, (u) => { w.boden.fuellen(E.x0, E.z0, E.x1, STRASSE, () => -0.075, STOFF.sand, true); rand.forEach((m, i) => { const k = clamp(u * (rand.length + 4) - i, 0, 4) / 4; m.visible = k > 0; m.position.y = -0.115 + (1 - k) ** 2 * 0.7; }); }));
+        yield* zugleich(folge([[5.6, 3.4], [4.2, 3.4], [mitte + 0.2, 2.5], [mitte, 0], [mitte, -3.3]], 2.6, (x, z, k) => { m.stelle(x, z, k, z > -2.7 && z < STRASSE ? -0.075 : z < 0 ? 0.03 : flach(z)); m.g.visible = true; }), dauer(2.4, (u) => { w.boden.fuellen(E.x0, E.z0, E.x1, STRASSE, () => -0.075, STOFF.sand, true); rand.forEach((m, i) => { const k = clamp(u * (rand.length + 4) - i, 0, 4) / 4; m.visible = k > 0; m.position.y = -0.115 + (1 - k) ** 2 * 0.7; }); }));
         const x0 = E.x0 + 0.1, x1 = E.x1 - 0.1, z0 = E.z0 + 0.1, nz = Math.round((STRASSE - z0) / P.l), nx = Math.ceil((x1 - x0) / P.b) + 1, liste: { x: number; z: number; b: number; d: number }[] = [];
         for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = Math.max(x0, x0 + (i - (j % 2) * 0.5) * P.b), e = Math.min(x1, x0 + (i + 1 - (j % 2) * 0.5) * P.b); if (e - a > 0.03) liste.push({ x: (a + e) / 2, z: z0 + (j + 0.5) * P.l, b: e - a, d: j / nz + rnd() * 0.05 + (i / nx) * 0.05 }); }
         const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.08, P.l - 0.012), new THREE.MeshStandardMaterial({ roughness: 0.88 }), liste.length), c = new THREE.Color(), m4 = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
@@ -339,7 +348,7 @@ const einfahrt: Arbeit = {
         const wackel = w.wahl.stein === 'natur' ? 0.012 : 0.002, hw = liste.map(() => (rnd() - 0.5) * wackel);
         const setze = (u: number) => { liste.forEach((p, i) => { const k = clamp((u * 1.28 - p.d) / 0.16, 0, 1); m4.compose(v.set(p.x, -0.037 + hw[i] + (1 - k) ** 2 * 0.9, p.z), q, s.set(k > 0 ? p.b - 0.012 : 0.0001, k > 0 ? 1 : 0.0001, k > 0 ? 1 : 0.0001)); im.setMatrixAt(i, m4); }); im.instanceMatrix.needsUpdate = true; };
         // Er steht immer auf dem, was schon liegt, und arbeitet sich zur Straße vor
-        yield* dauer(5.4, (u) => { setze(u); m.stelle(mitte, Math.max(-3.3, lerp(z0, STRASSE, clamp(u * 1.28 - 0.2, 0, 1)) - 0.45), RAUF); m.arme(0.75); }); setze(1);
+        yield* dauer(5.4, (u) => { setze(u); const zz = Math.max(-3.3, lerp(z0, STRASSE, clamp(u * 1.28 - 0.2, 0, 1)) - 0.5); m.stelle(mitte, zz, RAUF, 0.07 * clamp((-1.8 - zz) / 0.3, 0, 1) + 0.07 * Math.max(0, 1 - Math.abs(zz + 2.35) / 0.4)); m.knien(true); m.arme(0.62); }); setze(1); m.knien(false);
         const v2 = w.platte, st = (x: number, z: number, k: number) => { v2.stelle(x, z, k, flach(z), w.uhr); v2.g.visible = true; }; m.arme(0.12);
         yield* folge([[mitte, m.z], [mitte + 0.4, 3.2], [5.7, 3.45]], 1.2, (x, z, k) => m.stelle(x, z, k, flach(z))); m.g.visible = false;
         yield* folge([[6.9, 3.4], [5.0, 3.4], [E.x1 - 0.7, 2.6], [E.x1 - 0.8, 0], [E.x1 - 0.95, -1.7], [mitte, -2.1], [E.x0 + 0.95, -1.5], [E.x0 + 0.8, 0], [E.x0 + 0.8, 2.2], [mitte, 3.4], [5.0, 3.5], [6.9, 3.5]], 5.2, st, { e: (u) => u }); v2.g.visible = false;
@@ -377,23 +386,23 @@ const keller: Arbeit = {
       kam: { az: -0.5, el: 0.52, x: -1.6, y: -0.2, z: 0.7, b: 8.8, h: 8.2 },
       *lauf(w) {
         const b = w.bagger('mittel'), hf = w.merk.hf as Haufen; w.boden.planRechteck(-5.2, HAUS.z1, KT.x1, KT.z, KT.t, { l: true, r: true, h: true, v: false });
-        yield* kommt(b, -0.6, SPUR, RUNTER); yield* fahre(b, -0.7, 2.9, RUNTER, 0.6);
-        const n = 5, lagen = 3, V = 4.4; let k = 0;
+        yield* kommt(b, -0.5, 2.9, PI);
+        const n = 4, lagen = 2, V = 4.4; let k = 0;
         for (let i = 0; i < n; i++) for (let j = 0; j < lagen; j++) {
-          const x = lerp(0.05, -4.7, i / (n - 1)), z = [0.35, 0, -0.3][j], v0 = hf.v; k++;
-          yield* spiel(w, b, { x: clamp(x + 0.9, -2.35, -0.5), z: 2.9, k: RUNTER }, { x, z, tief: [-0.8, -1.6, -KT.t][j], r: 1.8, breit: 1.0 }, { x: hf.p.x, z: hf.p.z, y: () => hf.hoehe(), geben: (du) => hf.setze(hf.v + (V / (n * lagen)) * du) }, 2.05); void v0;
-          if (j === lagen - 1) w.boden.putzen(x, -0.35, 1.3, 0.85);
+          const x = lerp(0.05, -4.7, i / (n - 1)), z = [0.2, -0.3][j], v0 = hf.v; k++;
+          yield* spiel(w, b, { x: clamp(x + 0.9, -2.35, -0.5), z: 2.9, k: PI }, { x, z, tief: [-1.15, -KT.t][j], r: 1.9, breit: 1.05 }, { x: hf.p.x, z: hf.p.z, y: () => hf.hoehe(), geben: (du) => hf.setze(hf.v + (V / (n * lagen)) * du) }, 1.5); void v0;
+          if (j === lagen - 1) w.boden.putzen(x, -0.35, 1.5, 0.85);
         }
-        yield* zugleich(ruhe(b, 0.7), dauer(0.8, (_, dt) => w.boden.allesPutzen(1 - Math.exp(-dt * 7)))); w.merk.regen = false; yield* fahre(b, 1.9, SPUR, PI, 1.3);
+        yield* zugleich(ruhe(b, 0.7, b.h.th), dauer(0.8, (_, dt) => w.boden.allesPutzen(1 - Math.exp(-dt * 7)))); w.merk.regen = false; yield* rolle(b, [[2.2, SPUR]], PI);
       },
     },
     {
       kam: { az: -0.62, el: 0.42, x: -3.2, y: -1.0, z: -0.5, b: 6.0, h: 5.4 },
       *lauf(w) {
         const m = w.mann, h = w.haus, d = w.wahl.daemmung, yk = -KT.t + 0.02, zw = HAUS.z1 + 0.72; // kommt am Fuß der Grube von links, an der Schnittkante des Modells
-        yield* dauer(3.0, (u) => { h.dichten(u); m.stelle(lerp(-5.6, -0.1, u), zw, RUNTER, yk, 0.4); m.g.visible = true; m.arme(1.1 + 0.35 * Math.sin(w.uhr * 9)); h.feucht(1 - 0.35 * u); }); if (!d) { w.merk.schau = true; yield* dauer(0.2, () => {}); }
-        if (d) yield* dauer(2.6, (u) => { h.daemmen(u); m.stelle(lerp(-0.1, -4.6, u), zw, RUNTER, yk, 0.4); m.arme(0.85); }); else yield* folge([[-0.1, zw], [-4.6, zw]], 1.4, (x, z, k) => { m.stelle(x, z, k, yk); m.arme(0.12); }); if (d) { w.merk.schau = true; yield* dauer(0.2, () => {}); }
-        yield* dauer(2.2, (u) => { h.noppe(u, !d); m.stelle(lerp(-4.6, -0.1, u), zw, RUNTER, yk, 0.4); m.arme(0.85); }); m.arme(0.12); yield* folge([[-0.1, zw], [-2, zw], [-5.7, zw]], 1.8, (x, z, k) => m.stelle(x, z, k, yk)); m.g.visible = false;
+        yield* dauer(3.0, (u) => { h.dichten(u); m.stelle(lerp(-5.6, -0.1, u), zw, RUNTER + 0.8, yk, 0.8); m.g.visible = true; m.arme(1.1 + 0.35 * Math.sin(w.uhr * 9)); h.feucht(1 - 0.35 * u); }); if (!d) { w.merk.schau = true; yield* dauer(0.2, () => {}); }
+        if (d) yield* dauer(2.6, (u) => { h.daemmen(u); m.stelle(lerp(-0.1, -4.6, u), zw, RUNTER - 0.8, yk, 0.8); m.arme(0.85); }); else yield* folge([[-0.1, zw], [-4.6, zw]], 1.4, (x, z, k) => { m.stelle(x, z, k, yk); m.arme(0.12); }); if (d) { w.merk.schau = true; yield* dauer(0.2, () => {}); }
+        yield* dauer(2.2, (u) => { h.noppe(u, !d); m.stelle(lerp(-4.6, -0.1, u), zw, RUNTER + 0.8, yk, 0.8); m.arme(0.85); }); m.arme(0.12); yield* folge([[-0.1, zw], [-2, zw], [-5.7, zw]], 1.8, (x, z, k) => m.stelle(x, z, k, yk)); m.g.visible = false;
       },
     },
     {
@@ -409,7 +418,7 @@ const keller: Arbeit = {
       *lauf(w) {
         const b = w.bagger('mittel'), hf = w.merk.hf as Haufen, h = w.haus, n = 4, v0 = hf.v; let stand = 0; w.merk.regen = false;
         const fuelle = () => w.boden.fuellen(-5, HAUS.z1, 2.2, 2.2, (x) => Math.min(0.05, -1.75 + stand * 2.6 - (stand < 1 ? (x + 5) * 0.12 : 0)), STOFF.lehm);
-        for (let k = 0; k < n; k++) { const x = lerp(-0.4, -4.2, k / (n - 1)); yield* spiel(w, b, { x: clamp(x + 0.9, -2.35, -0.5), z: 2.9, k: RUNTER }, { x: hf.p.x, z: 0.7, tief: Math.max(0.08, hf.hoehe() - 0.45), r: 0.5, nehmen: (du) => hf.setze(hf.v - (v0 / n) * du) }, { x, z: 0.1, y: () => 0, geben: (du) => { stand += du / n; fuelle(); } }, 1.7); }
+        for (let k = 0; k < n; k++) { const x = lerp(-0.4, -4.2, k / (n - 1)); yield* spiel(w, b, { x: clamp(x + 0.9, -2.35, -0.5), z: 2.9, k: PI }, { x: hf.p.x, z: 0.7, tief: Math.max(0.08, hf.hoehe() - 0.45), r: 0.5, nehmen: (du) => hf.setze(hf.v - (v0 / n) * du) }, { x, z: 0.1, y: () => 0, geben: (du) => { stand += du / n; fuelle(); } }, 1.45); }
         hf.setze(0); stand = 1.2; fuelle(); const p = w.platte, pl = (x: number, z: number, k: number) => { p.stelle(x, z, k, 0, w.uhr); p.g.visible = true; w.boden.druecken(x, z, 0.6, 0); };
         yield* zugleich(geht(b), nach(0.7, folge([[-6.4, -0.3], [-4, -0.3], [-2, -0.3], [0, -0.3]], 2.2, pl)), nach(2.9, folge([[0, -0.3], [-1, -0.25], [-2.6, 0.5], [-4.2, 0.65], [-7.8, 0.65]], 2.4, pl, { rueck: true })));
         p.g.visible = false; w.merk.wand = 0; w.merk.regen = true;
@@ -420,7 +429,7 @@ const keller: Arbeit = {
 };
 
 // ── 4. Baugrube und Bodenplatte ──
-const grube = (k: boolean) => (k ? { t: 2.4, x1: 0.7, z1: -1.15, box: { l: true, r: false, h: true, v: false } } : { t: 0.8, x1: 2.2, z1: 0.25, box: { l: true, r: true, h: true, v: true } });
+const grube = (k: boolean) => (k ? { t: 2.4, x1: 0.7, z1: -1.15, box: { l: true, r: false, h: true, v: false } } : { t: 0.8, x1: 2.2, z1: 0.18, box: { l: true, r: true, h: true, v: true } });
 const baugrube: Arbeit = {
   haus: false,
   aufbau(w) {
@@ -435,11 +444,11 @@ const baugrube: Arbeit = {
       {
         kam: { az: 0.4, el: 0.6, x: -0.2, y: 0, z: 0.3, b: 11.4, h: 9.6 },
         *lauf(w) {
-          const b = w.bagger('gross'), hf = w.merk.hf as Haufen, G = grube(w.wahl.keller), rx = w.wahl.keller ? 1.0 : 0; w.merk.plan = () => w.boden.planRechteck(-5.2, -4.2, G.x1, G.z1, G.t, G.box);
+          const b = w.bagger('mittel'), hf = w.merk.hf as Haufen, G = grube(w.wahl.keller), rx = w.wahl.keller ? 1.0 : 0; w.merk.plan = () => w.boden.planRechteck(-5.2, -4.2, G.x1, G.z1, G.t, G.box);
           w.boden.planRechteck(-5.2, -4.2, G.x1 + rx * 1.35, G.z1 + rx * 1.35, 0.3, { l: true, r: true, h: true, v: true });
-          yield* kommt(b, 0.5, SPUR, PI); yield* fahre(b, 0.5, 1.45, PI, 0.8);
-          const xs = [1.5, -0.5, -2.5, -4.3], n = xs.length * 2; let i = 0;
-          for (const x of xs) for (const z of [0, -2.4]) { i++; yield* spiel(w, b, { x: clamp(x + 1.0, -1.4, 0.5), z: 1.45, k: PI }, { x, z: Math.min(z, G.z1 + rx * 1.2 - 0.3), tief: -0.3, r: 1.85, breit: 1.2 }, { x: hf.p.x, z: -0.7, y: () => hf.hoehe(), geben: (du) => hf.setze(hf.v + (2.3 / n) * du, STOFF.mutter) }, 1.95); }
+          const t = w.kipper; t.laden(0); t.kippen(0); yield* zugleich(lkwKommt(t, -2.1, 1.8), nach(t.g.visible ? 1.7 : 1.6, kommt(b, 0.3, 1.34, PI)));
+          const xs = [1.3, -1.4, -4.1], n = xs.length * 2; let i = 0;
+          for (const x of xs) for (const z of [0, -2.4]) { i++; yield* spiel(w, b, { x: clamp(x + 1.0, -1.1, 0.3), z: 1.34, k: PI }, { x, z: Math.min(z, G.z1 + rx * 1.2 - 0.3), tief: -0.3, r: 2.2, breit: 1.5 }, { x: hf.p.x, z: -0.7, y: () => hf.hoehe(), geben: (du) => hf.setze(hf.v + (2.3 / n) * du, STOFF.mutter) }, 1.6); }
           yield* dauer(0.5, (_, dt) => w.boden.allesPutzen(1 - Math.exp(-dt * 9)));
         },
       },
@@ -447,12 +456,12 @@ const baugrube: Arbeit = {
         kam: { az: k ? -0.3 : 0.2, el: 0.6, x: -0.7, y: -0.2, z: 0.6, b: 11.6, h: 9.6 },
         *lauf(w) {
           const b = w.bagger('gross'), t = w.kipper, G = grube(w.wahl.keller); (w.merk.plan as () => void)(); t.laden(0); t.kippen(0);
-          const lagen = w.wahl.keller ? 2 : 1, xs = w.wahl.keller ? [0.2, -1.5, -3.2, -4.6] : [1.2, -0.7, -2.6, -4.4], zs = w.wahl.keller ? [-1.3, -3.1] : [-0.3, -2.7], n = lagen * xs.length * zs.length; let i = 0, f = 0;
-          yield* lkwKommt(t, -2.4, 1.6, 4.24);
+          const lagen = w.wahl.keller ? 2 : 1, xs = w.wahl.keller ? [0, -2.2, -4.3] : [1.0, -1.7, -4.2], zs = w.wahl.keller ? [-1.3, -3.1] : [-0.3, -2.7], n = lagen * xs.length * zs.length; let i = 0, f = 0;
+          yield* zugleich(geht(w.bagger('mittel'), 1.45), nach(3.5, kommt(b, 0.25, 1.34, PI)));
           for (let j = 0; j < lagen; j++) for (const x of xs) for (const z of zs) {
-            if (i === Math.floor(n / 2)) { yield* zugleich(lkwGeht(t, 1.3), ruhe(b, 0.8, RUNTER)); t.laden(0); f = 0; yield* lkwKommt(t, -2.4, 1.3, 4.24); }
+            if (i === Math.floor(n / 2)) { yield* zugleich(lkwGeht(t, 1.5), nach(0.8, ruhe(b, 0.9, RUNTER))); t.laden(0); f = 0; yield* lkwKommt(t, -2.1, 1.3); }
             i++; const tief = -0.3 - ((G.t - 0.3) * (j + 1)) / lagen;
-            yield* spiel(w, b, { x: clamp(x + 1.2, -1.9, 0.5), z: 1.45, k: PI }, { x, z, tief, r: 2.0, breit: 1.2 }, { x: -1.15, z: 3.75, y: () => 1.6, geben: (du) => { f += du / (n / 2); t.laden(Math.min(1, f)); } }, w.wahl.keller ? 2.1 : 1.9);
+            yield* spiel(w, b, { x: clamp(x + 1.2, -1.9, 0.25), z: 1.34, k: PI }, { x, z, tief, r: 2.3, breit: 1.5 }, { x: -1.0, z: 3.85, y: () => 1.6, geben: (du) => { f += du / (n / 2); t.laden(Math.min(1, f)); } }, w.wahl.keller ? 1.85 : 1.6);
           }
           yield* zugleich(lkwGeht(t, 1.5), nach(1.0, geht(b)), dauer(0.9, (_, dt) => w.boden.allesPutzen(1 - Math.exp(-dt * 7))));
         },
@@ -474,7 +483,7 @@ const baugrube: Arbeit = {
         const gitter: THREE.BufferGeometry[] = []; for (let x = -4.9; x < x1; x += 0.3) gitter.push(new THREE.CylinderGeometry(0.011, 0.011, z1 + 3.95, 5).rotateX(PI / 2).translate(x, 0, (z1 - 4) / 2)); for (let z = -3.9; z < z1; z += 0.3) gitter.push(new THREE.CylinderGeometry(0.011, 0.011, x1 + 4.95, 5).rotateZ(PI / 2).translate((x1 - 5) / 2, 0.02, z));
         const st = new THREE.Group(); w.tmp.add(st); const sm = new THREE.MeshStandardMaterial({ color: 0x8a5c46, roughness: 0.6, metalness: 0.5 }); for (const g of gitter) { const m = new THREE.Mesh(g, sm); m.castShadow = true; st.add(m); }
         const t = w.mischer; t.schwenken(0); st.visible = false;
-        yield* zugleich(lkwKommt(t, -2.2, 2.2), dauer(1.0, (u) => bretter.forEach((b, i) => { b.position.y = y0 + h / 2 + (1 - weich(u)) * (0.6 + i * 0.3); })), nach(0.8, dauer(1.0, (u) => { st.visible = true; st.position.y = y0 + 0.11 + (1 - weich(u)) * 1.1; })));
+        yield* zugleich(lkwKommt(t, -2.2, 2.2, 3.9), dauer(1.0, (u) => bretter.forEach((b, i) => { b.position.y = y0 + h / 2 + (1 - weich(u)) * (0.6 + i * 0.3); })), nach(0.8, dauer(1.0, (u) => { st.visible = true; st.position.y = y0 + 0.11 + (1 - weich(u)) * 1.1; })));
         // Pumpenmast des Fahrmischers: drei Glieder, am Ende der Schlauch
         const qx = -1.7, qz = (z1 - 4) / 2 + 0.7, A = new THREE.Vector3(-2.95, 1.5, 3.9), V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
         const auf = [A, V3(-2.9, 4.1, 3.3), V3(-2.2, 4.5, lerp(3.3, qz, 0.6)), V3(qx, y0 + h + 1.5, qz), V3(qx, y0 + h + 0.55, qz)], zu = [A, V3(-1.3, 2.25, 3.9), V3(-2.7, 2.45, 3.9), V3(-1.4, 2.65, 3.9), V3(-1.4, 2.5, 3.9)];

@@ -30,7 +30,7 @@ export function texte(a: ArbeitName, o: W): { titel: string; text: string }[] {
     ],
     baugrube: [
       ['Mutterboden sichern', 'Die oberen 30 cm bleiben bei Ihnen, für den Garten nach dem Bau.'],
-      ['Baugrube ausheben', o.keller ? 'Rund 2,40 m tief, Wände schräg gegen Nachrutschen. Kipper fahren im Wechsel.' : 'Rund 80 cm bis auf tragfähigen Boden. Kipper fahren im Wechsel.'],
+      ['Baugrube ausheben', o.keller ? 'Der große Bagger übernimmt: 2,40 m tief, Wände schräg gegen Nachrutschen.' : 'Der große Bagger übernimmt: 80 cm bis auf tragfähigen Boden.'],
       ['Tragschicht', 'Schotter als frostsichere Lage, verdichtet. Darauf steht Ihr Haus.'],
       ...(o.platte ? [['Bodenplatte gießen', 'Schalung, Folie, Stahlmatten, dann pumpt der Fahrmischer den Beton hinein.'] as [string, string]] : []),
       ['Bereit fürs Haus', o.platte ? 'Eben, tragfähig, eingemessen. Sobald der Beton trägt, kann der Rohbau anfangen.' : 'Eben, tragfähig, eingemessen. Übergabe an die Firma, die Ihre Bodenplatte baut.'],

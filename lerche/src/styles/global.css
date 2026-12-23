@@ -393,7 +393,8 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
 @media (orientation: landscape) {
   .js .station:not(.station--field) { inset: 0 auto var(--bar, 58px) 0; width: clamp(20rem, 32vw, 36rem); padding: 84px clamp(1.4rem, 2.6vw, 3.4rem) 28px var(--gutter); border-top: 0; border-right: 1px solid var(--line); display: flex; justify-content: center; }
   .js .station:not(.station--field) h2 { font-size: clamp(1.5rem, min(3.3vw, 7svh), 3.7rem); line-height: 1.02; }
-  .js .station:not(.station--field) .way { margin-bottom: clamp(8px, 2.4svh, 22px); font-size: 0.86rem; }
+  .js .station:not(.station--field) .way { margin-bottom: clamp(8px, 2.4svh, 22px); }
+  .js .station .way { font-size: clamp(0.86rem, 0.95vw, 1.1rem); }
   .js .station:not(.station--field) .station__body { margin-top: clamp(8px, 2.6svh, 24px); line-height: 1.55; }
   .js .station__act { margin-top: clamp(12px, 3.4svh, 32px); }
   /* Start: Titel und Satz oben links im Himmel über dem Horizont, der Knopf unten im dunklen Gras. Nichts liegt auf Lampen oder Kapsel. */
@@ -403,6 +404,7 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
   .js .station--field .station__act { margin: 0; }
   .js .station--field h1 { font-size: clamp(2.2rem, min(6.4vw, 15svh), 7.4rem); }
   .js .station--field .station__body { margin-top: clamp(8px, 2.4svh, 22px); max-width: 32ch; }
+  .js .station .station__body { font-size: clamp(1rem, 1.2vw, 1.4rem); }
   .js .gauges { justify-content: start; gap: clamp(28px, 4vw, 72px); }
   .js .tape { top: 50%; height: 42svh; margin-top: -21svh; }
 }
@@ -413,7 +415,7 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
   .js .station--field { padding-top: 68px; }
   .js .station--field .way, .js .station--field .hint { display: none; }
   .js .station--field h1 { font-size: 2.05rem; white-space: nowrap; }
-  .js .station--field .station__body { max-width: 29ch; font-size: 0.92rem; }
+  .js .station.station--field .station__body { max-width: 29ch; font-size: 0.92rem; }
   .js .station__act .tag { padding: 0 16px 0 36px; min-height: 46px; letter-spacing: 0.05em; white-space: nowrap; }
   .js .station__act .tag::before { left: 16px; }
   .js .gauges { padding-top: 7px; padding-bottom: max(7px, env(safe-area-inset-bottom)); }

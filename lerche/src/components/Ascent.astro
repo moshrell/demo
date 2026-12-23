@@ -239,7 +239,7 @@ const strings = { locale: t.locale, lang, meta: b.meta, help0: b.help0, help1: b
       </div>
       <p class="talk">{t.faq.talk} <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></p>
     </section>
-      <figure class="landung"><img src={`${base}bilder/landung.webp`} alt={t.hours.legs[4].alt} width="1440" height="1200" loading="lazy" decoding="async" /></figure>
+      <figure class="landung"><img src={`${base}bilder/landung.webp`} srcset={`${base}bilder/landung.webp 1440w, ${base}bilder/landung-gross.webp 2400w`} sizes="100vw" alt={t.hours.legs[4].alt} width="1440" height="1200" loading="lazy" decoding="async" /></figure>
       <section class="heim">
         <p class="way">0 m<i></i>T+05:38<i></i>{t.home.place}</p>
         <h2>{t.home.title}</h2>

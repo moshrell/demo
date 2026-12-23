@@ -5,12 +5,14 @@ const [url = 'http://localhost:4400/demo/tiefgang/?halt', nur] = process.argv.sl
 const WEG2 = [{ x: -3.6, z: -1 }, { x: -3.9, z: 0.4 }, { x: -3.4, z: 1.6 }, { x: -3.6, z: 2.45 }], WEG3 = [{ x: -1.0, z: -1 }, { x: -0.8, z: 0.4 }, { x: -0.7, z: 1.6 }, { x: -0.6, z: 2.45 }], WEG4 = [{ x: -4.3, z: -1 }, { x: -3, z: 0 }, { x: -1.6, z: 1.2 }, { x: -0.7, z: 2.45 }], WEG5 = [{ x: -0.7, z: -1 }, { x: -2, z: 0.2 }, { x: -3.4, z: 1.4 }, { x: -4.3, z: 2.45 }];
 const L3 = ['wasser', 'strom', 'glasfaser'], L4 = [...L3, 'abwasser'];
 const FAELLE = { ruhe: ['ruhe', {}], hausanschluss: ['hausanschluss', { leitungen: L3, weg: null }], 'hausanschluss-tief': ['hausanschluss', { leitungen: L4, weg: null }], 'weg-links': ['hausanschluss', { leitungen: L3, weg: WEG2 }], 'weg-rechts': ['hausanschluss', { leitungen: L4, weg: WEG3 }], 'weg-schraeg': ['hausanschluss', { leitungen: L3, weg: WEG4 }], 'weg-schraeg2': ['hausanschluss', { leitungen: L4, weg: WEG5 }], einfahrt: ['einfahrt', {}], keller: ['keller', { daemmung: true }], 'keller-ohne': ['keller', { daemmung: false }], baugrube: ['baugrube', { keller: false, platte: true }], 'grube-ohne-platte': ['baugrube', { keller: true, platte: false }], 'baugrube-keller': ['baugrube', { keller: true, platte: true }] };
+// Wechsel aus dem wartenden Anfangsbild: Sekunden davor, auch mitten im Vorfahren
+for (const [n, a, s] of [['los-hausanschluss', 'hausanschluss', 9], ['los-hausanschluss-frueh', 'hausanschluss', 2.6], ['los-einfahrt', 'einfahrt', 9], ['los-einfahrt-frueh', 'einfahrt', 3.4], ['los-keller', 'keller', 4.4], ['los-baugrube', 'baugrube', 1.5]]) FAELLE[n] = [a, FAELLE[a][1], s];
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 390, height: 700 } }); p.on('pageerror', (e) => console.log('FEHLER', e.message)); await p.goto(url); await p.waitForFunction(() => window.__grube, null, { timeout: 120000 });
 let summe = 0;
-for (const [n, [a, wahl]] of Object.entries(FAELLE)) {
+for (const [n, [a, wahl, vor]] of Object.entries(FAELLE)) {
   if (nur && !nur.split(',').includes(n)) continue; const t0 = Date.now();
-  const r = await p.evaluate(([a, wahl]) => {
+  const r = await p.evaluate(([a, wahl, vor]) => {
     const g = window.__grube, T = g.test, w = T.welt, M4 = T.szene.matrixWorld.constructor, V3 = T.szene.position.constructor, VX = 0.055, cache = (window.__vox ??= new WeakMap());
     // Oberfläche jeder starren Masche in Würfel zerlegen
     const vox = (m) => {
@@ -24,7 +26,7 @@ for (const [n, [a, wahl]] of Object.entries(FAELLE)) {
     const teile = (o) => { const l = []; o.traverseVisible((m) => { if (!m.isMesh || !m.geometry.attributes.position || (Array.isArray(m.material) ? 0 : m.material.transparent && m.material.opacity < 0.3)) return; if (m.geometry.type === 'PlaneGeometry' || m.name === 'tropfen' || m.name === 'pflaster' || m.name === 'laub' || m.name === 'mast') return; if (m.geometry.drawRange.count === 0) return; const x = vox(m); l.push({ m, x, c: x.c.clone().applyMatrix4(m.matrixWorld), inv: null }); }); return l; };
     const name = (m) => { while (m && !m.name) m = m.parent; return m?.name ?? ''; };
     const funde = new Map(), letzte = new Map(); let nr = -1, titel = ''; const ev = []; const melde = (art, t, k, ort) => { ev.push(`${t.toFixed(1)} ${art} ${k} ${ort}`); const key = `${titel}|${art}`; const f = funde.get(key) ?? { von: t, bis: t, n: 0, max: 0, ort: '' }; f.bis = t; f.n++; if (k > f.max) { f.max = k; f.ort = ort; f.bei = t; } funde.set(key, f); };
-    g.zeige(a, wahl, 0); let t = 0, ts = 0; const DT = 1 / 30, P = new V3();
+    if (vor) { g.zeige('ruhe', {}, 0); T.lauf(vor); T.szene.updateMatrixWorld(true); for (const [n, o] of T.koerper()) if (o.visible) letzte.set(n, { da: true, im: 0, x: 0, z: 0 }); } else g.zeige(a === 'einfahrt' ? 'keller' : 'einfahrt', {}, 1); g.zeige(a, wahl, 0); let t = 0, ts = 0; const DT = 1 / 30, P = new V3();
     for (let i = 0; i < 6000; i++) {
       T.nur(DT); t += DT; for (const [n, o] of T.koerper()) { const l = letzte.get(n); if (['haus', 'garten', 'material'].includes(n)) continue; if ((l?.da ?? false) !== o.visible) { const war = o.visible; o.visible = true; o.updateMatrixWorld(true); let im = 0; for (const A of teile(o)) { const W = A.m.matrixWorld.elements, c = A.x.pts; for (let k = 0; k < c.length; k += 9) if (Math.abs(W[0] * c[k] + W[4] * c[k + 1] + W[8] * c[k + 2] + W[12]) < 4.9) im++; } o.visible = war; if (im > 12) melde(`${n} ${war ? 'taucht auf' : 'verschwindet'}`, ts, im, `x ${o.position.x.toFixed(1)} z ${o.position.z.toFixed(1)}`); } letzte.set(n, { ...(l ?? {}), da: o.visible }); } const inf = T.info(); if (inf.nr !== nr) { nr = inf.nr; titel = `${nr + 1} ${inf.titel ?? ''}`; ts = 0; } ts += DT; if (i % 3) continue;
       T.szene.updateMatrixWorld(true); const K = T.koerper().map(([n, o]) => [n, o, o.visible ? teile(o) : []]);
@@ -40,10 +42,10 @@ for (const [n, [a, wahl]] of Object.entries(FAELLE)) {
         if (tief > 10) melde(`${n} im Boden`, ts, tief, ort);
         // Auflage: tiefste Zellen des Körpers dürfen nicht über einem Loch hängen
         const auf = [...unten.entries()].filter(([, v]) => v[0] < mn + 0.06), leer = auf.filter(([, v]) => v[0] - v[1] > 0.22); if (auf.length && leer.length / auf.length > 0.16) melde(`${n} schwebt`, ts, Math.round((100 * leer.length) / auf.length), leer[0][0].split(',').map((c) => c / 4).join(' ')); }
-      if (inf.fertig && ts > 1 && !T.laeuft()) break; if (a === 'ruhe' && t > 6) break;
+      if (vor && t > 9) break; if (inf.fertig && ts > 1 && !T.laeuft()) break; if (a === 'ruhe' && t > 6) break;
     }
     return { t, ev, l: [...funde].map(([k, f]) => ({ k, ...f })) };
-  }, [a, wahl]);
+  }, [a, wahl, vor]);
   console.log(`\n${n}: ${r.t.toFixed(0)} s Ablauf, geprüft in ${((Date.now() - t0) / 1000).toFixed(0)} s, Funde ${r.l.length}`); summe += r.l.length;
   if (process.env.ALLES) for (const e of r.ev) console.log('   ', e);
   for (const f of r.l) console.log(`  ${f.k.padEnd(52)} ${f.von.toFixed(1)}–${f.bis.toFixed(1)} s, ${f.n}×, Stärke ${f.max} bei ${f.bei?.toFixed(1)} (${f.ort})`);

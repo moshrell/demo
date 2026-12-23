@@ -53,19 +53,19 @@ const melden = (m: Meldung) => {
 };
 /** Schritte und Text ohne Modell: steht sofort da, auch wenn 3D noch lädt oder fehlt */
 const vorab = (i = 0) => { const a = gewaehlt(); if (!a) return; const t = texte(a, wahl()); melden({ arbeit: a, titel: t.map((x) => x.titel), schritt: i, text: t[i].text, fertig: false, anteil: 0 }); };
-/** Welche Änderung im Modell bei welchem Schritt sichtbar wird */
-const STELLE: Record<string, number> = { leitungen: 1, stein: 3, daemmung: 2, keller: 1, platte: 3 };
+/** Antworten, die das Modell sofort zeigt, ohne die Arbeit von vorn zu beginnen */
+const IM_MODELL = ['leitungen', 'stein', 'daemmung', 'keller', 'platte'];
 let warte = 0;
 form.addEventListener('input', (e) => {
   const i = e.target as HTMLInputElement;
   if ((i.name === 'leitungen' || i.name === 'flaeche') && !liste(i.name).length) i.checked = true; // mindestens eine Antwort
   anzeigen(); merken(); document.dispatchEvent(new Event('plan-neu'));
   if (i.name === 'arbeit') { malen(false); clearTimeout(warte); if (api) api.zeige(lies().arbeit, wahl(), 0); else vorab(); }
-  else if (i.name in STELLE) { clearTimeout(warte); warte = window.setTimeout(() => api?.zeige(lies().arbeit, wahl(), i.name === 'platte' && i.value === 'nein' ? 2 : STELLE[i.name]), 380); }
+  else if (IM_MODELL.includes(i.name)) { if (!$('malen').hidden) malen(false); clearTimeout(warte); warte = window.setTimeout(() => (api ? api.aendern(wahl(), i.name) : vorab()), 60); }
 });
 form.addEventListener('submit', (e) => e.preventDefault());
 
-const malen = (an: boolean) => { $('malen').hidden = !an; $('malen-an').setAttribute('aria-pressed', String(an)); api?.zeichnen(an); if (an) { $('schritt').textContent = 'Wo soll die Leitung liegen?'; $('was').textContent = 'Mit dem Finger über den Rasen ziehen, der Bagger gräbt genau dort.'; } };
+const malen = (an: boolean) => { $('malen').hidden = !an; $('dreh').hidden = an; $('malen-an').setAttribute('aria-pressed', String(an)); api?.zeichnen(an); if (an) { $('schritt').textContent = 'Wo soll die Leitung liegen?'; $('was').textContent = 'Mit dem Finger über den Rasen ziehen, der Bagger gräbt genau dort.'; } };
 $('malen-an').addEventListener('click', () => malen(true));
 $('malen-ab').addEventListener('click', () => { malen(false); api?.zeige('hausanschluss', wahl(), 1); });
 $('malen-weg').addEventListener('click', () => { weg = null; anzeigen(); merken(); api?.zeige('hausanschluss', wahl(), 1); });
@@ -75,10 +75,11 @@ const softwareGL = () => { // Messroboter und Geräte ohne Grafikchip bekommen S
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return null;
   const i = gl.getExtension('WEBGL_debug_renderer_info'), n = i ? String(gl.getParameter(i.UNMASKED_RENDERER_WEBGL)) : ''; gl.getExtension('WEBGL_lose_context')?.loseContext(); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n);
 };
+try { if (sessionStorage.getItem('tiefgang:gedreht')) $('dreh').classList.add('weg'); } catch { /* nur Komfort */ }
 async function los() {
   const q = new URLSearchParams(location.search), software = q.has('halt') || q.has('echt') ? false : softwareGL(); if (software === null) return; // das Standbild bleibt stehen
   const { starte } = await import('./szene');
-  const a = await starte($<HTMLCanvasElement>('grube'), base, { software, ruhig: matchMedia('(prefers-reduced-motion: reduce)').matches, melden, hinweis: $('schild'), gezeichnet });
+  const a = await starte($<HTMLCanvasElement>('grube'), base, { software, ruhig: matchMedia('(prefers-reduced-motion: reduce)').matches, melden, hinweis: $('schild'), gezeichnet, gedreht: () => { $('dreh').classList.add('weg'); try { sessionStorage.setItem('tiefgang:gedreht', '1'); } catch { /* nur Komfort */ } } });
   if (q.has('halt')) a.test.halt();
   const id: ArbeitId = gewaehlt() ?? 'ruhe'; a.zeige(id, wahl(), 0);
   await a.bereit(); document.querySelector('.bild')!.classList.add('da'); (window as unknown as { __grube: unknown }).__grube = a; a.groesse(); api = a;

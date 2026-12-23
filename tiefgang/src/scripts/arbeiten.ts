@@ -18,7 +18,7 @@ export type Lauf = Generator<void, void, number>;
 export type Welt = {
   boden: Boden; haus: Haus; wahl: Wahl; tmp: THREE.Group; uhr: number; los: THREE.MeshStandardMaterial;
   bagger(art: 'mini' | 'mittel' | 'breit' | 'gross'): Bagger; kipper: Lkw; mischer: Lkw; walze: Walze; platte: Verdichter; stampfer: Verdichter; mann: Arbeiter; auto: Auto; dumper: Dumper;
-  /** Kamera sanft anders ausrichten */ blick(k: Partial<Kamera>): void;
+  /** Zeitraffer: Schritt wird nur gerechnet, nicht gezeigt */ schnell: boolean; /** Kamera sanft anders ausrichten */ blick(k: Partial<Kamera>): void;
   kruemel(p: THREE.Vector3, n: number, streu: number, runter?: number): void;
   immer: ((dt: number) => void)[]; merk: Record<string, unknown>; hinweis(t: string | null, x?: number, y?: number, z?: number): void;
 };
@@ -73,6 +73,7 @@ function platz(w: Welt, x: number, z: number, th: number, halb: number, hoch: bo
   return m;
 }
 function einziehen(w: Welt, b: Bagger, x: number, z: number, h: Haltung) {
+  if (w.schnell) return 0;
   const t = platz(w, x, z, h.th, b.breite / 2 + 0.06, h.y > 1.5), o = platz(w, x, z, h.th, 0.2, true); if (t > 90 && o > 90) return 0; let best = 0, note = 99;
   for (let k = 0; h.r - k > 1.6 * b.s; k += 0.05) { const a = b.ausladung({ ...h, r: h.r - k }), f = Math.max(a.unten - t, 0) + Math.max(a.gelenk - o, 0); if (f + k * 0.3 < note - 1e-3) { note = f + k * 0.3; best = k; } if (!f) break; } return best;
 }
@@ -159,6 +160,18 @@ const ruhe0: Arbeit = {
   }],
 };
 
+/** Wer am Anfang gewartet hat, fährt nach links ab; der Mann bleibt, wenn er gleich gebraucht wird */
+export function* abfahrt(w: Welt, bleibt: boolean): Lauf {
+  const b = w.bagger('mittel'), l = w.kipper, m = w.mann, bx = b.wurzel.position.x, lx = l.x, h = b.h, z = b.ruhe(PI), D = Math.max(7.4, bx + 7), mz: Punkt[] = [[m.x, m.z], ...([[-3, 0.55], [-5.8, 0.55]] as Punkt[]).filter((q) => q[0] < m.x - 0.4)];
+  yield* zugleich(
+    dauer(1.9, (u) => l.stelle(lx - ab(u) * D, 3.9, PI, -0.07)),
+    dauer(0.8, (u) => { const k = weich(u); b.setze({ th: lerp(h.th, z.th, k), r: lerp(h.r, z.r, weich(Math.min(1, u * 1.6))), y: lerp(h.y, z.y, weich(Math.min(1, u * 1.6))), ph: lerp(h.ph, z.ph, k) }); }),
+    nach(0.3, dauer(1.75, (u) => { b.stelle(bx - ab(u) * D, SPUR, PI, -0.07); if (u > 0.3) b.setze(b.ruhe(PI)); })),
+    bleibt || mz.length < 2 ? dauer(0.1, () => {}) : folge(mz, 1.9, (x, zz, k) => { m.stelle(x, zz, k); m.arme(0.12); }),
+  );
+  l.g.visible = b.wurzel.visible = false; if (!bleibt) m.g.visible = false;
+}
+
 // ── 1. Hausanschluss ──
 function weg(pts: P2[]) {
   const l = [0]; for (let i = 1; i < pts.length; i++) l.push(l[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z)); const L = l[l.length - 1];
@@ -187,7 +200,7 @@ const hausanschluss: Arbeit = {
       kam: { az: 0.5, el: 0.62, x: -1.5, y: 0, z: 0.8, b: 8.4, h: 7.6 },
       *lauf(w) {
         const p = w.merk.p as ReturnType<typeof weg>, m = w.mann, e = p.an(p.L); let vor = e;
-        yield* folge([[-5.6, 3.3], [Math.min(-4.4, e.x), 3.3], [e.x + 0.42, e.z + 0.3]], 1.3, (x, z, k) => { m.stelle(x, z, k, flach(z)); m.arme(0.12); m.g.visible = true; });
+        yield* folge(m.g.visible && m.x > -5 ? [[m.x, m.z], [e.x + 0.42, e.z + 0.3]] : [[-5.6, 3.3], [Math.min(-4.4, e.x), 3.3], [e.x + 0.42, e.z + 0.3]], 1.3, (x, z, k) => { m.stelle(x, z, k, flach(z)); m.arme(0.12); m.g.visible = true; });
         yield* dauer(4.2, (u) => { const s = p.L * (1 - Math.min(1, u * 1.08)), a = p.an(s); m.stelle(a.x + 0.42, Math.max(a.z + 0.25, HAUS.z1 + 0.62), Math.atan2(-a.dz, -a.dx), flach(a.z)); m.arme(0.55); w.boden.sprayen(vor, a); vor = a; if (a.z < GAS.z) { const k = clamp((GAS.z - a.z) * 1.6, 0, 1); w.boden.sprayen({ x: a.x - 0.3 - k * 1.3, z: GAS.z }, { x: a.x + 0.3 + k * 1.3, z: GAS.z }, -1); } });
       },
     },
@@ -210,13 +223,14 @@ const hausanschluss: Arbeit = {
       },
     },
     {
-      kam: { az: 0.16, el: 0.86, x: -2.0, y: -0.5, z: 0.9, b: 4.7, h: 5.0 },
+      kam: { az: 0.12, el: 1.0, x: -2.0, y: -0.5, z: 0.9, b: 4.7, h: 5.0 },
       *lauf(w) {
         const p = w.merk.p as ReturnType<typeof weg>, t = w.merk.t as number, art = [...(w.merk.art as Leitung[])].sort((a, b) => LEITUNG[b].tiefe - LEITUNG[a].tiefe), xs = p.pts.map((a) => a.x), x0 = Math.min(...xs) - 1.2, x1 = Math.max(...xs) + 1.2;
-        const sand = (bis: number, T: number) => dauer(T, (u) => w.boden.fuellen(x0, HAUS.z1, x1, STRASSE, (x, z) => Math.min(bis, -t + (u * (p.L + 1.2) - p.s(x, z)) * 0.9), STOFF.sand, true));
+        // Sand in Stufen: zur Straße hin bleibt jede tiefere Leitung ein Stück offen, bis alle liegen
+        const sand = (bis: number, T: number, stufe = 0) => dauer(T, (u) => w.boden.fuellen(x0, HAUS.z1, x1, STRASSE, (x, z) => { const s = p.s(x, z); return Math.min(bis, -t + (u * (p.L + 1.2) - s) * 0.9, stufe ? -t + (p.L * (1 - 0.33 * stufe) - s) * 1.6 : 9); }, STOFF.sand, true));
         const lage = [...new Set(art.map((a) => LEITUNG[a].tiefe))];
         for (const d of lage) {
-          yield* sand(-d + 0.1, d === lage[0] ? 1.3 : 1.0);
+          yield* sand(-d + 0.1, d === lage[0] ? 1.3 : 1.0, lage.indexOf(d));
           yield* zugleich(...art.filter((a) => LEITUNG[a].tiefe === d).map((a, k) => {
             const i = art.indexOf(a), l = LEITUNG[a], y = -d + 0.12 + l.r, v = versatz(i, art.length), pts: THREE.Vector3[] = [];
             for (let s = p.L + 0.05; s > 0; s -= 0.3) { const q = p.an(s); pts.push(new THREE.Vector3(q.x + v * q.dz, y, q.z - v * q.dx)); }
@@ -224,7 +238,7 @@ const hausanschluss: Arbeit = {
             return nach(k * 0.35, dauer(1.5, (u) => z(weich(u))));
           }));
         }
-        yield* dauer(0.9, () => {}); w.merk.sand = -Math.min(...art.map((a) => LEITUNG[a].tiefe)) + 0.32; yield* sand(w.merk.sand as number, 1.2);
+        w.merk.schau = true; yield* dauer(0.9, () => {}); w.merk.sand = -Math.min(...art.map((a) => LEITUNG[a].tiefe)) + 0.32; yield* sand(w.merk.sand as number, 1.2);
       },
     },
     {
@@ -377,8 +391,8 @@ const keller: Arbeit = {
       kam: { az: -0.62, el: 0.42, x: -3.2, y: -1.0, z: -0.5, b: 6.0, h: 5.4 },
       *lauf(w) {
         const m = w.mann, h = w.haus, d = w.wahl.daemmung, yk = -KT.t + 0.02, zw = HAUS.z1 + 0.72; // kommt am Fuß der Grube von links, an der Schnittkante des Modells
-        yield* dauer(3.0, (u) => { h.dichten(u); m.stelle(lerp(-5.6, -0.1, u), zw, RUNTER, yk, 0.4); m.g.visible = true; m.arme(1.1 + 0.35 * Math.sin(w.uhr * 9)); h.feucht(1 - 0.35 * u); });
-        if (d) yield* dauer(2.6, (u) => { h.daemmen(u); m.stelle(lerp(-0.1, -4.6, u), zw, RUNTER, yk, 0.4); m.arme(0.85); }); else yield* folge([[-0.1, zw], [-4.6, zw]], 1.4, (x, z, k) => { m.stelle(x, z, k, yk); m.arme(0.12); });
+        yield* dauer(3.0, (u) => { h.dichten(u); m.stelle(lerp(-5.6, -0.1, u), zw, RUNTER, yk, 0.4); m.g.visible = true; m.arme(1.1 + 0.35 * Math.sin(w.uhr * 9)); h.feucht(1 - 0.35 * u); }); if (!d) { w.merk.schau = true; yield* dauer(0.2, () => {}); }
+        if (d) yield* dauer(2.6, (u) => { h.daemmen(u); m.stelle(lerp(-0.1, -4.6, u), zw, RUNTER, yk, 0.4); m.arme(0.85); }); else yield* folge([[-0.1, zw], [-4.6, zw]], 1.4, (x, z, k) => { m.stelle(x, z, k, yk); m.arme(0.12); }); if (d) { w.merk.schau = true; yield* dauer(0.2, () => {}); }
         yield* dauer(2.2, (u) => { h.noppe(u, !d); m.stelle(lerp(-4.6, -0.1, u), zw, RUNTER, yk, 0.4); m.arme(0.85); }); m.arme(0.12); yield* folge([[-0.1, zw], [-2, zw], [-5.7, zw]], 1.8, (x, z, k) => m.stelle(x, z, k, yk)); m.g.visible = false;
       },
     },

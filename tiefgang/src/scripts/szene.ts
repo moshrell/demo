@@ -7,21 +7,22 @@ import { Bagger } from './bagger';
 import { Lkw, Walze, Verdichter, Arbeiter, Auto, Dumper, geschnitten } from './fahrzeuge';
 import { Haus, HAUS } from './haus';
 import { RUHE, texte } from './texte';
-import { ARBEITEN, PFAD, type ArbeitId, type Kamera, type Lauf, type Schritt, type Wahl, type Welt } from './arbeiten';
+import { ARBEITEN, PFAD, abfahrt, type ArbeitId, type Kamera, type Lauf, type Schritt, type Wahl, type Welt } from './arbeiten';
 
 export type { ArbeitId, Wahl } from './arbeiten';
 export type Meldung = { arbeit: ArbeitId; titel: string[]; schritt: number; text: string; fertig: boolean; anteil: number };
 const { lerp, clamp } = THREE.MathUtils;
 
-export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { software: boolean; ruhig: boolean; melden: (m: Meldung) => void; hinweis: HTMLElement; gezeichnet: (p: P2[] | null) => void }) {
+export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { software: boolean; ruhig: boolean; melden: (m: Meldung) => void; hinweis: HTMLElement; gezeichnet: (p: P2[] | null) => void; gedreht?: () => void }) {
   const klein = Math.min(innerWidth, innerHeight) < 600;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  let dpr = opt.software ? 1 : Math.min(devicePixelRatio, klein ? 1.75 : 2);
+  // Schärfe: in Bewegung bis 2,5-fach (großer Schirm 2-fach), jedes stehende Bild so scharf, wie der Bildschirm kann
+  const voll = opt.software ? 1 : Math.min(devicePixelRatio, klein ? 3 : 2), mind = Math.min(voll, klein ? 1.75 : 1.25); let dpr = Math.min(voll, klein ? 2.5 : 2);
   renderer.setPixelRatio(dpr); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.localClippingEnabled = true;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 90);
 
-  const tl = new THREE.TextureLoader(), lade = async (n: string, srgb = false) => { const t = await tl.loadAsync(`${basis}tex/${n}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const tl = new THREE.TextureLoader(), lade = async (n: string, srgb = false) => { const t = await tl.loadAsync(`${basis}tex/${n}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const [erde, kies, gras, asphalt, klinker, himmel] = await Promise.all([lade('erde'), lade('kies'), lade('gras'), lade('asphalt'), lade('klinker', true), new HDRLoader().loadAsync(`${basis}tex/himmel.hdr`)]);
   himmel.mapping = THREE.EquirectangularReflectionMapping;
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(himmel).texture; scene.environmentIntensity = 1.15; pm.dispose(); himmel.dispose();
@@ -73,17 +74,19 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   const lKipper = spart('kipper', () => new Lkw('kipper', los), (o) => o.g), lMischer = spart('mischer', () => new Lkw('mischer', los), (o) => o.g), lWalze = spart('walze', () => new Walze(), (o) => o.g), lPlatte = spart('platte', () => new Verdichter(), (o) => o.g), lStampfer = spart('stampfer', () => new Verdichter(true), (o) => o.g), lMann = spart('mann', () => new Arbeiter(), (o) => o.g), lAuto = spart('auto', () => new Auto(), (o) => o.g), lDumper = spart('dumper', () => new Dumper(los), (o) => o.g);
   const tmp = new THREE.Group(); scene.add(tmp);
   const w: Welt = {
-    boden, haus, tmp, los, uhr: 0, immer: [], merk: {}, wahl: { leitungen: ['wasser', 'strom', 'glasfaser'], weg: null, stein: 'grau', daemmung: true, keller: false, platte: true },
+    boden, haus, tmp, los, uhr: 0, immer: [], merk: {}, schnell: false, wahl: { leitungen: ['wasser', 'strom', 'glasfaser'], weg: null, stein: 'grau', daemmung: true, keller: false, platte: true },
     bagger(a) { if (!bagger[a]) { const [s, b] = MASS[a], o = new Bagger(los, s, b); geschnitten(o.wurzel); o.wurzel.visible = false; scene.add(o.wurzel); bagger[a] = o; } return bagger[a]!; },
     get kipper() { return lKipper(); }, get mischer() { return lMischer(); }, get walze() { return lWalze(); }, get platte() { return lPlatte(); }, get stampfer() { return lStampfer(); }, get mann() { return lMann(); }, get auto() { return lAuto(); }, get dumper() { return lDumper(); }, blick(k) { ziel = { ...ziel, ...k }; },
-    kruemel(p, n, streu, runter = 0) { if (schnell) return; for (let i = 0; i < n; i++) { const k = kp[kn++ % KN]; k.a = true; k.s = 0.5 + rnd() * rnd() * 2.2; k.p.set(p.x + (rnd() - 0.5) * streu, p.y + (rnd() - 0.5) * 0.25, p.z + (rnd() - 0.5) * streu); k.v.set((rnd() - 0.5) * 0.9, -runter * rnd(), (rnd() - 0.5) * 0.9); } },
+    kruemel(p, n, streu, runter = 0) { if (w.schnell) return; for (let i = 0; i < n; i++) { const k = kp[kn++ % KN]; k.a = true; k.s = 0.5 + rnd() * rnd() * 2.2; k.p.set(p.x + (rnd() - 0.5) * streu, p.y + (rnd() - 0.5) * 0.25, p.z + (rnd() - 0.5) * streu); k.v.set((rnd() - 0.5) * 0.9, -runter * rnd(), (rnd() - 0.5) * 0.9); } },
     hinweis(t, x = 0, y = 0, z = 0) { hText = t; hOrt.set(x, y, z); },
   };
-  let hText: string | null = null; const hOrt = new THREE.Vector3(); let schnell = false;
+  let hText: string | null = null; const hOrt = new THREE.Vector3();
   const verstecke = () => { for (const b of Object.values(bagger)) b!.wurzel.visible = false; for (const g of gebaut) g.visible = false; };
 
   // ── Ablauf ──
   let id: ArbeitId = 'ruhe', schritte: (Schritt & { titel: string; text: string })[] = [], nr = 0, lauf: Lauf | null = null, fertig = false, t0 = 0;
+  /** pause: fertiges Bild stehen lassen, dann weiter (Infinity = stehen bleiben); gesehen: Arbeit lief schon einmal ganz durch; vorspann: die Wartenden fahren erst ab */
+  let pause = 0, gesehen = false, vorspann: Lauf | null = null;
   const melden = () => opt.melden({ arbeit: id, titel: schritte.map((s) => s.titel), schritt: nr, text: schritte[nr].text, fertig, anteil: 0 });
   const aufbau = () => {
     saat(4711); w.immer = []; w.uhr = 0; w.merk = {}; hText = null;
@@ -92,12 +95,14 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
     los.color.set(0x7a4c28); A.aufbau(w); const tx = id === 'ruhe' ? [RUHE] : texte(id, w.wahl); schritte = A.schritte(w.wahl).map((x, i) => ({ ...x, ...tx[i] }));
   };
   const beginne = (i: number) => { nr = i; lauf = schritte[i].lauf(w); lauf.next(); ziel = schritte[i].kam; t0 = 0; ruhend = 0; };
-  const durch = () => { schnell = true; let n = 0; while (lauf && n++ < 4000) { w.uhr += 1 / 14; if (lauf.next(1 / 14).done) lauf = null; } schnell = false; };
+  const durch = (schau = false) => { w.schnell = true; let n = 0; w.merk.schau = false; while (lauf && n++ < 4000 && !(schau && w.merk.schau)) { w.uhr += 1 / 14; if (lauf.next(1 / 14).done) lauf = null; } w.schnell = false; };
   /** zu einem Schritt springen: alles davor im Zeitraffer rechnen */
-  const springe = (i: number, bisEnde = false) => { aufbau(); fertig = false; if (i >= schritte.length) { nr = schritte.length; lauf = null; return; } for (let k = 0; k < i; k++) { beginne(k); durch(); } beginne(Math.min(i, schritte.length - 1)); if (bisEnde) { durch(); fertig = nr === schritte.length - 1; } melden(); };
+  const springe = (i: number, bisEnde: boolean | 'schau' = false) => { aufbau(); fertig = false; pause = 0; vorspann = null; if (i >= schritte.length) { nr = schritte.length; lauf = null; return; } for (let k = 0; k < i; k++) { beginne(k); durch(); } beginne(Math.min(i, schritte.length - 1)); if (bisEnde) { durch(bisEnde === 'schau'); fertig = !lauf && nr === schritte.length - 1; } melden(); };
   const schritt = (dt: number) => {
     w.uhr += dt; t0 += dt; boden.wind.value = w.uhr;
-    if (lauf && lauf.next(dt).done) { lauf = null; if (nr < schritte.length - 1 && !opt.ruhig) beginne(nr + 1); else fertig = nr === schritte.length - 1; melden(); }
+    if (vorspann) { if (vorspann.next(dt).done) { vorspann = null; beginne(0); } }
+    else if (pause > 0) { pause -= dt; if (pause <= 0 && !lauf && nr < schritte.length - 1) { beginne(nr + 1); melden(); } }
+    else if (lauf && lauf.next(dt).done) { lauf = null; if (nr < schritte.length - 1 && !opt.ruhig) beginne(nr + 1); else fertig = nr === schritte.length - 1; if (fertig) gesehen = true; melden(); }
     for (const f of w.immer) f(dt);
     for (let i = 0; i < KN; i++) { const k = kp[i]; if (k.a) { k.v.y -= 9.8 * dt; k.p.addScaledVector(k.v, dt); if (k.p.y < boden.hOder0(k.p.x, k.p.z) || k.p.y < -TIEFE) { k.a = false; k.p.y = -99; } } m4.compose(k.p, q.setFromEuler(eu.set(k.p.y * 9, i, k.p.x * 7)), v.setScalar(k.a ? k.s : 0.001)); kr.setMatrixAt(i, m4); }
     kr.instanceMatrix.needsUpdate = true;
@@ -120,18 +125,30 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   };
 
   // ── Schleife: läuft nur, wenn sichtbar und etwas passiert ──
-  let vorher = 0, mittel = 16, an = false, sichtbar = true, wartend = 0, ruhend = 0, halt = false;
+  // Bremse nur, wenn das Gerät dauerhaft unter 30 Bildern bleibt: erst Schatten jedes zweite Bild, dann Schärfe in Stufen. Bringt eine Stufe nichts, geht sie zurück.
+  let ruck: number[] = [], schonen = 0, vorStufe = 0, stufen = 0, gerade = false, istVoll = false;
+  const schaerfe = (d: number) => { if (renderer.getPixelRatio() === d) return; renderer.setPixelRatio(d); renderer.setSize(breite, hoehe, false); };
+  const bremse = (ms: number) => {
+    if (schonen > 0) { schonen -= ms; return; } if (ms > 250) return; ruck.push(ms); if (ruck.length < 70) return;
+    const m = ruck.sort((a, b) => a - b)[35]; ruck = []; schonen = 500;
+    if (vorStufe) { if (m > vorStufe * 0.92) { dpr = Math.min(voll, dpr + 0.25); stufen = 99; } vorStufe = 0; schaerfe(dpr); return; }
+    if (m < 35 || stufen >= 99) return; if (!stufen) { stufen = 1; renderer.shadowMap.autoUpdate = false; return; }
+    if (dpr > mind) { vorStufe = m; dpr = Math.max(mind, dpr - 0.25); schaerfe(dpr); }
+  };
+  /** Steht alles still, einmal in voller Schärfe zeichnen */
+  const standbild = () => { if (istVoll) return; istVoll = true; schaerfe(voll); renderer.shadowMap.needsUpdate = true; zeichne(); };
+  let vorher = 0, an = false, sichtbar = true, wartend = 0, ruhend = 0, halt = false;
   const bild = (t: number) => {
     wartend = 0; if (!an || !sichtbar || document.hidden || halt) { an = false; return; }
     const roh = t - vorher; vorher = t; const dt = Math.min(Math.max(roh, 0) / 1000, 0.05);
-    if (roh < 200) mittel += (roh - mittel) * 0.04;
-    if (!opt.software && mittel > 27 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); renderer.setSize(breite, hoehe, false); mittel = 18; }
-    schritt(dt); const m = kamera(1 - Math.exp(-dt * 1.9)); zeichne();
-    ruhend = lauf || m > 0.004 || zeichnet || w.immer.length ? 0 : ruhend + dt;
-    if (ruhend > 5) { an = false; return; }
+    if (!opt.software) bremse(roh);
+    schritt(dt); const m = kamera(1 - Math.exp(-dt * 1.9)), steht = !(lauf && pause !== Infinity) && !vorspann && !(pause > 0 && pause < 1) && m < 0.004 && !zeichnet && !wisch;
+    if (steht && ruhend > 0.25 && !w.immer.length && !(pause > 0 && pause !== Infinity)) { istVoll = false; standbild(); an = false; return; } // Regen im Keller hält die Schleife wach
+    { if (istVoll) { istVoll = false; schaerfe(dpr); schonen = Math.max(schonen, 300); } gerade = !gerade; if (gerade) renderer.shadowMap.needsUpdate = true; zeichne(); }
+    ruhend = steht ? ruhend + dt : 0;
     wartend = requestAnimationFrame(bild);
   };
-  const wecken = () => { if (opt.software) { if (!wartend) wartend = requestAnimationFrame(() => { wartend = 0; if (breite > 1 && sichtbar) { kamera(1); zeichne(); } }); return; } ruhend = 0; if (an || !sichtbar || halt) return; an = true; vorher = performance.now(); if (!wartend) wartend = requestAnimationFrame(bild); };
+  const wecken = () => { if (opt.software) { if (!wartend) wartend = requestAnimationFrame(() => { wartend = 0; if (breite > 1 && sichtbar) { kamera(1); zeichne(); } }); return; } ruhend = 0; if (an || !sichtbar || halt) return; an = true; vorher = performance.now(); schonen = Math.max(schonen, 700); ruck = []; vorStufe = 0; if (!wartend) wartend = requestAnimationFrame(bild); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wecken(); });
   new IntersectionObserver((e) => { sichtbar = e[e.length - 1].isIntersecting; if (sichtbar) wecken(); }, { rootMargin: '80px' }).observe(canvas);
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); an = false; }); canvas.addEventListener('webglcontextrestored', () => { boden.dirty = boden.dirtyF = true; wecken(); });
@@ -146,7 +163,7 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   });
   canvas.addEventListener('pointermove', (e) => {
     if (zeichnet) { const p = treffer(e), l = zeichnet[zeichnet.length - 1]; if (!p) return; const n = { x: lerp(l.x, p.x, 0.7), z: lerp(l.z, p.z, 0.7) }; if (Math.hypot(n.x - l.x, n.z - l.z) > 0.12 && zeichnet.length < 90) { zeichnet.push(n); boden.sprayen(l, n); wecken(); } return; }
-    if (wisch && e.pointerId === wisch.id) { const d = e.clientX - wisch.x; if (Math.abs(d) > 6) { dreh = clamp(wisch.d - d * 0.0055, -1.3 - ziel.az, 1.2 - ziel.az); wecken(); } }
+    if (wisch && e.pointerId === wisch.id) { const d = e.clientX - wisch.x; if (Math.abs(d) > 24) opt.gedreht?.(); if (Math.abs(d) > 6) { dreh = clamp(wisch.d - d * 0.0055, -1.3 - ziel.az, 1.2 - ziel.az); wecken(); } }
   });
   const los2 = () => {
     wisch = null; if (!zeichnet) return; const p = zeichnet; zeichnet = null;
@@ -159,8 +176,20 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   canvas.addEventListener('pointerup', los2); canvas.addEventListener('pointercancel', () => { wisch = null; if (zeichnet) los2(); });
 
   const api = {
-    zeige(a: ArbeitId, wahl: Partial<Wahl>, i = 0, bisEnde = false) { if (a !== id && !opt.ruhig && !opt.software && !halt) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); id = a; Object.assign(w.wahl, wahl); dreh = 0; springe(i, bisEnde || opt.ruhig || opt.software); wecken(); },
-    schritt(i: number) { springe(i, opt.ruhig || opt.software); dreh = 0; wecken(); },
+    /** Eine Antwort geändert: sofort das Ergebnis zeigen, nicht von vorn. Dort, wo man es am besten sieht, oder später, wenn der Ablauf schon weiter war */
+    aendern(wahl: Partial<Wahl>, was: string) {
+      const platteWeg = was === 'platte' && wahl.platte === false, letzter = (id === 'baugrube' && !wahl.platte ? 4 : 5) - 1; Object.assign(w.wahl, wahl);
+      const [i, art]: [number, true | 'schau'] = was === 'leitungen' || was === 'daemmung' ? [2, 'schau'] : [Math.min(letzter, Math.max(vorspann ? 0 : nr, platteWeg ? 3 : was === 'keller' ? 1 : 3)), true];
+      springe(i, art); if (!opt.ruhig && !opt.software) { pause = gesehen ? Infinity : 4; if (!halt) canvas.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); } wecken();
+    },
+    zeige(a: ArbeitId, wahl: Partial<Wahl>, i = 0, bisEnde = false) {
+      const bewegt = !opt.ruhig && !opt.software, wartet = id === 'ruhe' && a !== 'ruhe' && !i && bewegt ? ([w.bagger('mittel').wurzel, w.kipper.g, w.mann.g].filter((o) => o.visible)) : []; if (a !== id) gesehen = false;
+      if (wartet.length) { // die Wartenden fahren sichtbar ab, erst dann fängt die Arbeit an
+        const haus0 = haus.g.visible; id = a; Object.assign(w.wahl, wahl); dreh = 0; aufbau(); fertig = false; pause = 0; nr = 0; lauf = null; ziel = schritte[0].kam; for (const o of wartet) o.visible = true; vorspann = abfahrt(w, a === 'hausanschluss'); vorspann.next();
+        if (haus0 !== haus.g.visible && !halt) canvas.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); melden(); wecken(); return;
+      }
+      if (a !== id && bewegt && !halt) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); id = a; Object.assign(w.wahl, wahl); dreh = 0; springe(i, bisEnde || opt.ruhig || opt.software); wecken(); },
+    schritt(i: number) { springe(i,  opt.ruhig || opt.software); dreh = 0; wecken(); },
     zeichnen(anAus: boolean) { modus = anAus; canvas.classList.toggle('zeichnen', anAus); if (anAus) { springe(0); durch(); boden.sprayWeg(); w.mann.g.visible = false; lauf = null; fertig = false; ziel = { az: 0.16, el: 0.95, x: -2.2, y: 0, z: 0.7, b: 5.6, h: 6.2 }; dreh = 0; wecken(); } },
     pfad: PFAD, groesse,
     test: {
@@ -174,7 +203,7 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
         const eltern = o.parent!; o.visible = true; S2.add(o); o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o, true), g = bb.getSize(new THREE.Vector3()), m = bb.getCenter(new THREE.Vector3()), px = 640, hoch = Math.round((px * g.y) / g.z), k = new THREE.OrthographicCamera(-g.z / 2, g.z / 2, g.y / 2, -g.y / 2, 0.1, 60); k.position.set(30, m.y, m.z); k.lookAt(0, m.y, m.z);
         renderer.setPixelRatio(1); renderer.setSize(px, hoch, false); renderer.render(S2, k); const u = canvas.toDataURL('image/png'); eltern.add(o); o.visible = false; renderer.setPixelRatio(dpr); renderer.setSize(breite, hoehe, false); return { u, breite: g.z, hoch };
       },
-      nur: schritt, laeuft: () => !!lauf, scharf: (d: number) => { dpr = d; renderer.setPixelRatio(d); groesse(); }, halt: () => { halt = true; }, zeichne: () => { kamera(1); zeichne(); }, blick: (k: Partial<Kamera>) => { Object.assign(ziel, k); Object.assign(ist, ziel); },
+      nur: schritt, laeuft: () => !!lauf || !!vorspann, takt: () => ({ pause, gesehen, dpr, voll, stufen, an, echt: renderer.getPixelRatio() }), tickt: bremse, scharf: (d: number) => { dpr = d; renderer.setPixelRatio(d); groesse(); }, halt: () => { halt = true; }, zeichne: () => { kamera(1); zeichne(); }, blick: (k: Partial<Kamera>) => { Object.assign(ziel, k); Object.assign(ist, ziel); },
       lauf: (s: number, f = 30) => { for (let i = 0; i < s * f; i++) { schritt(1 / f); kamera(1 - Math.exp(-1.9 / f)); } return { nr, fertig, uhr: +w.uhr.toFixed(1) }; }, bisSchritt: (i: number) => { let n = 0; while (nr < i && n++ < 9000) schritt(1 / 30); return n / 30; },
       dauerSchritt: () => { if (nr >= schritte.length || !lauf) return null; const a = nr; let n = 0; while (nr === a && lauf && n++ < 4000) schritt(1 / 30); return n / 30; },
       ende: () => { let n = 0; while (!fertig && n++ < 9000) schritt(1 / 30); return +(n / 30).toFixed(1); }, pixel: (x: number, z: number) => { pv.set(x, 0, z).project(cam); return [((pv.x + 1) / 2) * breite, ((1 - pv.y) / 2) * hoehe]; }, info: () => ({ nr, titel: schritte[nr]?.titel, fertig, calls: renderer.info.render.calls, dreiecke: renderer.info.render.triangles, dpr }),

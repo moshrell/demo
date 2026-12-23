@@ -15,7 +15,7 @@ const page = await ctx.newPage(); const logs = [];
 page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) logs.push(m.type() + ': ' + m.text()); });
 page.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
 await page.goto(`http://127.0.0.1:${srv.address().port}/`, {waitUntil: 'load'});
-await page.waitForFunction(() => ['1', '0'].includes(document.querySelector('#sky')?.dataset.live), null, {timeout: 120000}).catch(() => logs.push('scene not live'));
+await page.waitForFunction(() => !!document.querySelector('#kino')?.stand, null, {timeout: 120000}).catch(() => logs.push('film not live'));
 fs.mkdirSync(out, {recursive: true});
 for (const s of list.split(',')) {
   const p = Number(s);
@@ -23,5 +23,5 @@ for (const s of list.split(',')) {
   await page.waitForTimeout(2600);
   await page.screenshot({path: `${out}/p${s.replace('.', '_')}.png`});
 }
-console.log(JSON.stringify({live: await page.evaluate(() => document.querySelector('#sky').dataset.live), logs}));
+console.log(JSON.stringify({live: await page.evaluate(() => !!document.querySelector('#kino').stand), logs}));
 await browser.close(); srv.close();

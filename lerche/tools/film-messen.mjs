@@ -1,9 +1,10 @@
-// Wie flüssig folgt der Film dem Finger? node tools/film-messen.mjs [url] [CPU-Drossel]
+// Wie flüssig folgt der Film dem Finger? node tools/film-messen.mjs [url] [CPU-Drossel] [WxH]
 // je Geschwindigkeit: neue Bilder je Sekunde, mittlerer/größter Abstand zwischen gezeigtem und verlangtem Bild, Bild am Ende genau getroffen?
 import { chromium } from 'playwright-core';
-const url = process.argv[2] || 'http://localhost:8101/demo/lerche/film/', drossel = +(process.argv[3] || 1);
+const url = process.argv[2] || 'http://localhost:8101/demo/lerche/', drossel = +(process.argv[3] || 1);
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const p = await b.newPage({ viewport: { width: 390, height: 700 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+const [vw, vh] = (process.argv[4] || '390x700').split('x').map(Number), tel = vw < 900;
+const p = await b.newPage({ viewport: { width: vw, height: vh }, isMobile: tel, hasTouch: tel, deviceScaleFactor: tel ? 2 : 1 });
 p.on('pageerror', (e) => console.log('Fehler:', e.message)); p.on('console', (m) => m.type() === 'error' && console.log('Konsole:', m.text()));
 await p.goto(url); await p.waitForTimeout(2500); await p.evaluate(() => scrollTo(0, 60)); await p.waitForTimeout(6000);
 if (drossel > 1) await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: drossel });

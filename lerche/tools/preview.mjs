@@ -17,7 +17,7 @@ const ctx = await browser.newContext({viewport: {width: W, height: H}, deviceSca
 const page = await ctx.newPage();
 await page.clock.install();
 await page.goto(`http://127.0.0.1:${srv.address().port}/`, {waitUntil: 'load'});
-await page.waitForFunction(() => document.querySelector('#sky')?.dataset.live === '1', null, {timeout: 120000});
+await page.waitForFunction(() => !!document.querySelector('#kino')?.stand, null, {timeout: 120000});
 await page.clock.pauseAt(new Date(Date.now() + 60000));
 const g = await page.evaluate(() => { const a = document.querySelector('#ascent'); const r = document.querySelector('#reserve').getBoundingClientRect();
   return {top: a.offsetTop, span: a.offsetHeight - innerHeight, vh: innerHeight, reserve: r.top + scrollY, hours: document.querySelector('#hours').getBoundingClientRect().top + scrollY, max: document.documentElement.scrollHeight - innerHeight}; });

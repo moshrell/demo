@@ -29,66 +29,37 @@
     {
       "label": "Startfeld",
       "title": "Mit der Sonne steigen.",
-      "body": "Sechs Stunden am Heliumballon, bis auf 25.000 Meter. Sechs Gäste, ein Pilot, keine Rakete.",
-      "bodyFilm": "Am Heliumballon auf 25.000 Meter. Sechs Gäste, ein Pilot, keine Rakete."
+      "body": "Am Heliumballon auf 25.000 Meter. Sechs Gäste, ein Pilot, keine Rakete."
     },
     {
       "label": "Abheben",
       "title": "Sie starten im Tempo eines Fahrrads.",
-      "body": "Fünf Meter pro Sekunde. Kein Schub, kein Lärm: Das Feld wird einfach kleiner. Die Hülle über Ihnen ist eine schlaffe Säule aus Folie, nur ganz oben steht eine Blase Helium.",
-      "bodyFilm": "Fünf Meter pro Sekunde, kein Schub, kein Lärm. Das Feld wird einfach kleiner."
+      "body": "Fünf Meter pro Sekunde, kein Schub, kein Lärm. Das Feld wird einfach kleiner."
     },
     {
       "label": "Frühstück",
       "title": "Frühstück über dem Wetter.",
-      "body": "Die Wolkendecke schließt sich unter Ihnen, und die Sonne geht darunter auf. Gedeckt wird auf fünftausend Metern, abgeräumt vor zehn.",
-      "bodyFilm": "Die Wolkendecke schließt sich, die Sonne geht darunter auf. Gedeckt wird auf fünftausend Metern."
+      "body": "Die Wolkendecke schließt sich, die Sonne geht darunter auf. Gedeckt wird auf fünftausend Metern."
     },
     {
       "label": "Über den Flugzeugen",
       "title": "Alle Flugzeuge fliegen jetzt unter Ihnen.",
-      "body": "Draußen sind es minus sechsundfünfzig Grad. Das Helium hat sich auf mehr als das Dreifache ausgedehnt, die Hülle füllt sich.",
-      "bodyFilm": "Draußen sind es minus sechsundfünfzig Grad. Das Helium dehnt sich aus, die Hülle füllt sich."
+      "body": "Draußen sind es minus sechsundfünfzig Grad. Das Helium dehnt sich aus, die Hülle füllt sich."
     },
     {
       "label": "Die Kapsel",
       "title": "Ein Raum, ein Fenster ringsum.",
-      "body": "",
-      "plate": [
-        [
-          "Kabine",
-          "Bodendruck, 21 °C"
-        ],
-        [
-          "Plätze",
-          "6 Gäste + 1 Pilot"
-        ],
-        [
-          "Verglasung",
-          "360°, 1,9 m hoch"
-        ],
-        [
-          "Traggas",
-          "Helium"
-        ],
-        [
-          "Abstieg",
-          "Ventil, Fallschirm"
-        ]
-      ],
-      "bodyFilm": "Sechs Gäste, ein Pilot, 360 Grad Glas, 1,9 Meter hoch. Innen Bodendruck und 21 °C."
+      "body": "Sechs Gäste, ein Pilot, 360 Grad Glas, 1,9 Meter hoch. Innen Bodendruck und 21 °C."
     },
     {
       "label": "Schwarzer Himmel",
       "title": "Der Himmel wird dunkel, während die Sonne scheint.",
-      "body": "Sechsundneunzig Prozent der Atmosphäre liegen unter Ihnen. Was bleibt, ist die dünne blaue Linie am Horizont.",
-      "bodyFilm": "Sechsundneunzig Prozent der Atmosphäre liegen unter Ihnen."
+      "body": "Sechsundneunzig Prozent der Atmosphäre liegen unter Ihnen."
     },
     {
       "label": "Schweben",
       "title": "Schweben.",
-      "body": "Zwei Stunden auf 25.000 Metern. Seitwärts wischen, um sich umzusehen.",
-      "bodyFilm": "Zwei Stunden auf 25.000 Metern. Unter Ihnen krümmt sich die Erde, über Ihnen ist es Nacht."
+      "body": "Zwei Stunden auf 25.000 Metern. Unter Ihnen krümmt sich die Erde, über Ihnen ist es Nacht."
     }
   ],
   "hours": {

@@ -1,4 +1,4 @@
-# Фильм «Aufstieg» (подъём) для lerche: вариант А «салон в центре» (решение Степана 22.12.2026), телефонная версия готова, ПК 16:9 впереди
+# Фильм «Aufstieg» (подъём) для lerche: вариант А «салон в центре» (решение Степана 22.12.2026), обе версии готовы: телефон 720×1280 и компьютер 1920×1080
 
 Цель: вместо рисованной сцены three.js настоящий фильм на прокрутке. Структура сайта (прокрутка = высота, приборы, станции, бронирование) остаётся. Новое и главное: посетитель попадает внутрь капсулы, до этого салон был только таблицей текста при цене 128 000 € за место.
 
@@ -10,7 +10,7 @@
 - `boden.h` + `boden.py` + `boden/`: **настоящая земля**, юго-запад Ганновера (старт в поле у Hemmingen, взгляд на 66°: пригород, Ricklinger Teiche, Maschsee). Аэрофото DOP20, высоты DOM1 минус DGM1, дома, вода и фонари по улицам из ALKIS (LGLN, CC BY 4.0, подпись стоит в Impressum сайта, не убирать). `boden_holen.py` скачал это один раз, `boden.py` на каждой машине пакует в `/tmp/lerche_boden.bin`. Параметры `himmel`: `boden=2` с рельефом, `bx bz` место в метрах от старта, `licht=0` днём.
 - `stills.py` + `bilder.py`: картинки страницы под фильмом (этапы, салон сверху, вид с каждого места, рассветы, посадка) → `lerche/public/bilder`.
 - `web.py`: кадры фильма → поток и данные для страницы.
-- На серверах: `render.yml` (ref main), `script=_blender/lerche/film.py`, `args='teil=film w=720 h=1280 spp=32 dicht=4'`, 1218 кадров (`auf`: 96), `vorher='pip install -q opencv-python-headless OpenEXR && python fetch_assets.py && python boden.py && gcc -O3 -march=native -ffast-math -fopenmp himmel.c -o /tmp/himmel -lm'`. Перед запуском убедиться, что push дошёл (`git status -sb`): рендер берёт main.
+- На серверах: `render.yml` (ref main), `script=_blender/lerche/film.py`, `args='teil=film w=720 h=1280 spp=32 dicht=4'`, 1218 кадров (`auf`: 96); компьютер: `w=1920 h=1080 spp=24`, камера сама берётся из `kamera_pc.py`, ~2,5 ч на 20 машинах; `vorher='pip install -q opencv-python-headless OpenEXR && python fetch_assets.py && python boden.py && gcc -O3 -march=native -ffast-math -fopenmp himmel.c -o /tmp/himmel -lm'`. Перед запуском убедиться, что push дошёл (`git status -sb`): рендер берёт main.
 - `fetch_assets.py`: кресла, сервиз, круассаны, трава, ели с Poly Haven (CC0).
 - Время в облаке, 720×1280 / 64 сэмпла: поле 7,5 мин, салон 4 мин, вершина 70 с, над облаками 30 с.
 - `proben/`: четыре принятых мной кадра.

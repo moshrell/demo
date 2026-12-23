@@ -27,7 +27,7 @@ if __name__ == '__main__':
     with ProcessPoolExecutor() as e: list(e.map(webp, [(B[k], f'{O}/t/{k // D:04d}.webp') for k in range(0, len(B), D)]))
     T = '/tmp/web_auf'; shutil.rmtree(T, True); os.makedirs(T); a = sorted(glob.glob(A['auf'] + '/0*.png'))
     for k, p in enumerate(a + [B[0]]): os.symlink(os.path.abspath(p), f'{T}/{k:04d}.png')       # endet auf Bild 0 des Films
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', T + '/%04d.png', '-vf', VF, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '20', '-x264-params', X, *BT, '-movflags', '+faststart', '-an', O + '/auf.mp4'], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', T + '/%04d.png', '-vf', VF, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '23' if Q else '20', '-x264-params', X, *BT, '-movflags', '+faststart', '-an', O + '/auf.mp4'], check=True)
     Image.open(a[0]).convert('RGB').save(O + '/auf.webp', quality=82)
     json.dump(dict(w=Image.open(B[0]).width, h=Image.open(B[0]).height, at=[0, 1.1, 3.4, 4.5, 5.6, 7.3, 8.3], end=8.3, fps=34 * D, n=n, post=post, dicht=D, gop=GOP, seg=SEG, codec=codec, gr=gr, altFps=34, alt=[round(ns['ALT'](k / 34)) for k in range(283)]), open(L + f'/src/data/{NAME}.json', 'w'), separators=(',', ':'))
     mb = lambda d: sum(os.path.getsize(f) for f in glob.glob(O + d)) / 1e6; print(codec, f"Strom {mb('/s/*'):.1f} MB, Raster {mb('/t/*'):.1f} MB, Vorspann {mb('/auf.*'):.2f} MB, größtes Teil {max(map(os.path.getsize, glob.glob(O + '/s/*'))) / 1e3:.0f} kB")

@@ -15,7 +15,7 @@ const page = await ctx.newPage(); const logs = []; const res = {};
 page.on('console', (m) => { if (m.type() === 'error') logs.push(m.text()); });
 page.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
 await page.goto(`http://127.0.0.1:${srv.address().port}/`, {waitUntil: 'load'});
-await page.waitForFunction(() => ['1', '0'].includes(document.querySelector('#sky')?.dataset.live));
+await page.waitForFunction(() => !!document.querySelector('#kino')?.stand);
 fs.mkdirSync(out, {recursive: true});
 const shot = (n) => page.screenshot({path: `${out}/${n}.png`});
 // план полёта

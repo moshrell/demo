@@ -7,7 +7,7 @@ import en from '../data/en.json';
 import de from '../data/de.json';
 import { tplus } from '../scripts/atmosphere';
 import { windowDates } from '../scripts/windows';
-const { lang = 'de', film = false } = Astro.props; // film: Hochformat zeigt den Film «Aufstieg» (_blender/lerche) statt der three.js-Szene
+const { lang = 'de' } = Astro.props;
 const t = lang === 'en' ? en : de;
 const base = import.meta.env.BASE_URL;
 const other = lang === 'en' ? base : `${base}en/`;
@@ -43,16 +43,18 @@ const strings = { locale: t.locale, lang, meta: b.meta, help0: b.help0, help1: b
   t={t}
   alternates={{ de: base, en: `${base}en/` }}
 >
-  <canvas id="sky" class="sky" aria-hidden="true"></canvas>
-  {film && (
-    <div class="kino" id="kino" data-base={`${base}film/`} aria-hidden="true">
+  <div class="kino" id="kino" data-base={base} aria-hidden="true">
+    <picture>
+      <source srcset={`${base}film-pc/auf.webp`} media="(orientation: landscape)" width="1920" height="1080" />
       <img class="kino__bild" src={`${base}film/auf.webp`} alt="" width="720" height="1280" fetchpriority="high" />
-      <canvas class="kino__bild" id="kinoBild"></canvas>
-      <video class="kino__bild" id="kinoAuf" muted playsinline autoplay preload="auto" disablepictureinpicture><source src={`${base}film/auf.mp4`} type="video/mp4" media="(orientation: portrait)" /></video>
-    </div>
-  )}
+    </picture>
+    <canvas class="kino__bild" id="kinoBild"></canvas>
+    <video class="kino__bild" id="kinoAuf" muted playsinline autoplay preload="auto" disablepictureinpicture>
+      <source src={`${base}film-pc/auf.mp4`} type="video/mp4" media="(orientation: landscape)" />
+      <source src={`${base}film/auf.mp4`} type="video/mp4" media="(orientation: portrait)" />
+    </video>
+  </div>
   <div class="scrim" aria-hidden="true"></div>
-  <div class="sky-limb" aria-hidden="true"></div>
 
   <header class="mast">
     <a class="brand" href={lang === 'en' ? `${base}en/` : base} aria-label={t.ui.home}>
@@ -89,18 +91,13 @@ const strings = { locale: t.locale, lang, meta: b.meta, help0: b.help0, help1: b
   </div>
 
   <main id="main">
-    <section class:list={["ascent", film && "ascent--film"]} id="ascent" aria-label={t.ui.ascent}>
+    <section class="ascent" id="ascent" aria-label={t.ui.ascent}>
       {stations.map((s, i) => (
         <article class={`station station--${s.id}`} id={s.id} data-i={i}>
           <div class="station__in">
             <p class="way"><span>{num(s.alt)} m</span><i></i><span>{tplus(s.alt)}</span><i></i><span>{s.label}</span></p>
             {i === 0 ? <h1>{s.title}</h1> : <h2>{s.title}</h2>}
-            {(s.body || film) && <p class="station__body">{(film && (s as { bodyFilm?: string }).bodyFilm) || s.body}</p>}
-            {s.plate && (
-              <dl class="spec">
-                {s.plate.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-              </dl>
-            )}
+            {s.body && <p class="station__body">{s.body}</p>}
             {i === 0 && (
               <div class="station__act">
                 <a class="tag" href="#reserve">{t.ui.reserveSeat}</a>

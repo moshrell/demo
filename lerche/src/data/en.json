@@ -29,66 +29,37 @@
     {
       "label": "Launch field",
       "title": "Rise with the sun.",
-      "body": "Six hours beneath a helium balloon, to 25,000 metres. Six guests, one pilot, no rocket.",
-      "bodyFilm": "By helium balloon to 25,000 metres. Six guests, one pilot, no rocket."
+      "body": "By helium balloon to 25,000 metres. Six guests, one pilot, no rocket."
     },
     {
       "label": "Lift-off",
       "title": "You leave at the pace of a bicycle.",
-      "body": "Five metres a second. No thrust and no noise: the field simply gets smaller. The envelope above you is a slack column of film, with a single bubble of helium at its crown.",
-      "bodyFilm": "Five metres a second, no thrust, no noise. The field simply gets smaller."
+      "body": "Five metres a second, no thrust, no noise. The field simply gets smaller."
     },
     {
       "label": "Breakfast",
       "title": "Breakfast above the weather.",
-      "body": "The cloud deck closes underneath and the sun comes up from below it. The table is laid at five thousand metres and cleared before ten.",
-      "bodyFilm": "The cloud deck closes and the sun comes up from below it. The table is laid at five thousand metres."
+      "body": "The cloud deck closes and the sun comes up from below it. The table is laid at five thousand metres."
     },
     {
       "label": "Above the airliners",
       "title": "Every airliner is now below you.",
-      "body": "Outside it is minus fifty-six. The helium has expanded to more than three times its launch volume, and the envelope is filling out.",
-      "bodyFilm": "Outside it is minus fifty-six. The helium expands and the envelope fills out."
+      "body": "Outside it is minus fifty-six. The helium expands and the envelope fills out."
     },
     {
       "label": "The capsule",
       "title": "A room with one continuous window.",
-      "body": "",
-      "plate": [
-        [
-          "Cabin",
-          "sea level, 21 °C"
-        ],
-        [
-          "Seats",
-          "6 guests + 1 pilot"
-        ],
-        [
-          "Glazing",
-          "360°, 1.9 m tall"
-        ],
-        [
-          "Lift gas",
-          "helium"
-        ],
-        [
-          "Descent",
-          "valve, parafoil"
-        ]
-      ],
-      "bodyFilm": "Six guests, one pilot, 360 degrees of glass, 1.9 metres tall. Sea-level pressure and 21 °C inside."
+      "body": "Six guests, one pilot, 360 degrees of glass, 1.9 metres tall. Sea-level pressure and 21 °C inside."
     },
     {
       "label": "Black sky",
       "title": "The sky goes dark while the sun is shining.",
-      "body": "Ninety-six per cent of the atmosphere is beneath you. What is left of it is the thin blue line on the horizon.",
-      "bodyFilm": "Ninety-six per cent of the atmosphere is beneath you."
+      "body": "Ninety-six per cent of the atmosphere is beneath you."
     },
     {
       "label": "Float",
       "title": "Float.",
-      "body": "Two hours at 25,000 metres. Drag sideways to look around.",
-      "bodyFilm": "Two hours at 25,000 metres. Below you the Earth curves, above you it is night."
+      "body": "Two hours at 25,000 metres. Below you the Earth curves, above you it is night."
     }
   ],
   "hours": {

@@ -1,6 +1,7 @@
 // Прокрутка → высота. От высоты зависят сцена, лента альтиметра, приборы и видимость станций.
 import film from '../data/film.json';
-import { APEX, altAt, altFilm, horizon, pressure, temperature, tplus } from './atmosphere';
+import filmPc from '../data/film-pc.json';
+import { APEX, altFilm, horizon, pressure, temperature, tplus } from './atmosphere';
 import { windowDates } from './windows';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -13,9 +14,8 @@ if (!location.hash) scrollTo(0, 0);
 
 const ascent = $('#ascent');
 const stations = [...document.querySelectorAll<HTMLElement>('.station')];
-const N = stations.length - 1;
-const kino = document.querySelector<HTMLElement>('#kino'); // Film-Fassung: Stationen liegen ungleichmäßig, Zeit statt Anteil
-const AT = kino ? film.at : stations.map((_, i) => i), ENDE = kino ? film.end : N;
+const N = stations.length - 1, AT = film.at, ENDE = film.end; // Stationen liegen ungleichmäßig: Zeit T statt Anteil
+const kino = $('#kino');
 const scale = $('#tapeScale');
 const odoCols = [...document.querySelectorAll<HTMLElement>('.odo__strip')];
 const gTime = $('#gTime'), gTemp = $('#gTemp'), gPress = $('#gPress'), gHor = $('#gHor');
@@ -24,13 +24,13 @@ const PX_KM = 130; // пикселей ленты на километр
 document.querySelectorAll<HTMLElement>('.tape__km').forEach((e) => { e.style.bottom = `${Number(e.dataset.km) * PX_KM}px`; });
 scale.style.height = `${(APEX / 1000) * PX_KM}px`;
 
-let target = 0, alt = 0, p = 0, post = 0, yaw = 0, yawTo = 0, zt = 0, postWeich = 0;
+let target = 0, alt = 0, p = 0, post = 0, zt = 0, postWeich = 0;
 
 function measure() {
   const r = ascent.getBoundingClientRect();
   const span = r.height - root.clientHeight; // clientHeight, nicht innerHeight: beim Einklappen der Adresszeile sonst ein Sprung im Film
   p = Math.min(1, Math.max(0, -r.top / span)); if (p > 0.9995) p = 1;
-  target = kino ? altFilm(zt) : altAt(p);
+  target = altFilm(zt);
   post = Math.min(1, Math.max(0, (-r.top - span) / (root.clientHeight * 0.7)));
 }
 
@@ -41,11 +41,11 @@ const vars: Record<string, string> = {};
 const setVar = (k: string, v: string) => { if (vars[k] !== v) { vars[k] = v; root.style.setProperty(k, v); } };
 
 // Фильм: на станции снизу (на широком экране слева) выезжает табличка с текстом и отодвигает картинку вверх (вправо). Текст никогда не лежит на картинке и не затемняет её.
-let filmAn = false, quer = false, mass: number[] = []; // mass: Höhe der Tafeln (hoch) oder Breite (quer)
+let quer = false, mass: number[] = []; // mass: Höhe der Tafeln (hoch) oder Breite (quer)
 const leiste = $('.gauges');
 // насколько картинка уезжает вверх на каждой станции, доля высоты таблички: так, чтобы главное в кадре осталось видно целиком
 const SCHUB = [0, 0, 0.8, 0.6, 0.75, 0.5, 0.85];
-function messen() { if (!filmAn) return; root.style.setProperty('--bar', `${leiste.offsetHeight}px`); mass = stations.map((s) => (quer ? s.offsetWidth : s.offsetHeight)); }
+function messen() { root.style.setProperty('--bar', `${leiste.offsetHeight}px`); mass = stations.map((s) => (quer ? s.offsetWidth : s.offsetHeight)); }
 const kopf0 = [...stations[0].querySelectorAll<HTMLElement>('.way, h1')], fuss0 = [...stations[0].querySelectorAll<HTMLElement>('.station__body, .station__act')];
 const weichS = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 function tafeln() {
@@ -55,7 +55,7 @@ function tafeln() {
     if (!i) { // старт: заголовок гаснет в небе, строка и кнопка уходят вниз вместе с землёй, раньше, чем капсула дойдёт до них
       const o = 1 - weichS((d - 0.05) / 0.16), u = 1 - weichS(d / 0.09);
       s.style.visibility = o < 0.02 ? 'hidden' : 'visible'; kopf0.forEach((k) => { k.style.opacity = o.toFixed(3); });
-      fuss0.forEach((k) => { k.style.opacity = u.toFixed(3); k.style.visibility = u < 0.02 ? 'hidden' : 'inherit'; if (!still) k.style.transform = `translate3d(0, ${(zt * 900).toFixed(1)}px, 0)`; });
+      fuss0.forEach((k) => { k.style.opacity = u.toFixed(3); k.style.visibility = u < 0.02 ? 'hidden' : 'inherit'; if (!still && !(quer && k.matches('.station__body'))) k.style.transform = `translate3d(0, ${(zt * 900).toFixed(1)}px, 0)`; });
       return;
     }
     let e = 1 - weichS((d - 0.26) / 0.22);
@@ -64,7 +64,7 @@ function tafeln() {
     s.style.transform = quer ? `translate3d(${((e - 1) * mass[i]).toFixed(1)}px, 0, 0)` : `translate3d(0, ${((1 - e) * mass[i]).toFixed(1)}px, 0)`;
     schub += e * mass[i] * (quer ? 0.5 : SCHUB[i]);
   });
-  kino!.style.transform = quer ? `translate3d(${schub.toFixed(1)}px, 0, 0)` : `translate3d(0, ${(-schub).toFixed(1)}px, 0)`;
+  kino.style.transform = quer ? `translate3d(${schub.toFixed(1)}px, 0, 0)` : `translate3d(0, ${(-schub).toFixed(1)}px, 0)`;
 }
 
 function paint() {
@@ -85,63 +85,44 @@ function paint() {
   setText(gPress, `${Math.round(pressure(m))} hPa`);
   setText(gHor, `${Math.round(horizon(m))} km`);
 
-  if (filmAn) tafeln(); else stations.forEach((s, i) => { // станции: видна та, чья высота сейчас в центре
-    const d = Math.abs((kino ? zt : p * N) - AT[i]);
-    let o = 1 - Math.min(1, Math.max(0, (d - 0.2) / 0.22));
-    if (i === N && p >= 0.999) o = Math.max(0, 1 - post * 3); // уходит раньше, чем первый лист доезжает до текста
-    s.style.opacity = o.toFixed(3);
-    s.style.visibility = o < 0.02 ? 'hidden' : 'visible';
-    if (!still) (s.firstElementChild as HTMLElement).style.transform = `translate3d(0, ${((AT[i] - (kino ? zt : p * N)) * 120).toFixed(1)}px, 0)`;
-  });
-  setVar('--alt', filmAn ? '0' : (alt / APEX).toFixed(4)); setVar('--post', post.toFixed(3));
+  tafeln();
+  setVar('--post', post.toFixed(3));
   root.classList.toggle('is-post', post > 0.5);
 }
 
 let prev = performance.now();
 function tick(now: number) {
   const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-  const weich = still ? 1 : 1 - Math.exp(-dt * (kino ? 9 : 7));
-  if (kino) { zt += (p * ENDE - zt) * weich; if (Math.abs(p * ENDE - zt) < 0.002) zt = p * ENDE; }
+  const weich = still ? 1 : 1 - Math.exp(-dt * 9);
+  zt += (p * ENDE - zt) * weich; if (Math.abs(p * ENDE - zt) < 0.002) zt = p * ENDE;
   measure();
   postWeich += (post - postWeich) * weich;
-  alt = kino ? target : alt + (target - alt) * weich;
-  if (Math.abs(target - alt) < 0.5) alt = target;
-  yaw += (yawTo - yaw) * (1 - Math.exp(-dt * 6));
+  alt = target;
   paint();
   requestAnimationFrame(tick);
 }
 measure(); zt = p * ENDE; measure(); alt = target; postWeich = post; paint();
 requestAnimationFrame(tick);
 
-// ── сцена ────────────────────────────────────────────────────────────────────
-const canvas = $('#sky') as unknown as HTMLCanvasElement;
-let live = false, laeuft = false;
-const hoch = matchMedia('(orientation: portrait)');
+// ── фильм: вертикальный или широкий; при повороте устройства меняется без вступления ──
+const breit = matchMedia('(orientation: landscape)');
+let stopp: (() => void) | null = null, lauf0 = 0;
 function buehne() {
-  const f = filmAn = !!kino && hoch.matches;
-  root.classList.toggle('kino-an', f);
-  stations.forEach((s) => { s.style.cssText = ''; (s.firstElementChild as HTMLElement).style.transform = ''; });
+  quer = breit.matches; root.classList.toggle('quer', quer);
+  stations.forEach((s) => { s.style.cssText = ''; });
   [...kopf0, ...fuss0].forEach((k) => { k.style.cssText = ''; });
-  messen();
-  if (f) { if (!laeuft) { laeuft = true; import('./kino').then(({ initKino }) => initKino(kino!, () => ({ T: zt, post: Math.min(1, postWeich * 1.9) }), still)).catch((e) => console.error('[kino]', e)); } return; }
-  if (live) return; live = true;
-  import('./scene').then(({ initScene }) => {
-    if (!initScene(canvas, () => ({ alt, yaw, post }), still)) { root.classList.add('no-gl'); canvas.dataset.live = '0'; }
-  }).catch(() => { root.classList.add('no-gl'); canvas.dataset.live = '0'; });
+  messen(); paint();
+  const nr = ++lauf0, base = kino.dataset.base!; stopp?.(); stopp = null;
+  import('./kino').then(({ initKino }) => {
+    if (nr === lauf0) stopp = initKino(kino, quer ? filmPc : film, `${base}${quer ? 'film-pc' : 'film'}/`, () => ({ T: zt, post: Math.min(1, postWeich * 1.9) }), nr === 1 && !still);
+  }).catch((e) => console.error('[kino]', e));
 }
-buehne(); hoch.addEventListener('change', buehne);
-addEventListener('resize', messen); document.fonts?.ready.then(messen);
-
-// на потолке: провести пальцем в сторону, чтобы осмотреться
-let dragX: number | null = null, dragY = 0, dragYaw = 0;
-addEventListener('pointerdown', (e) => { if (p > 0.97 && post < 0.3) { dragX = e.clientX; dragY = e.clientY; dragYaw = yawTo; } });
-addEventListener('pointermove', (e) => {
-  if (dragX === null) return;
-  const dx = e.clientX - dragX;
-  if (Math.abs(dx) > Math.abs(e.clientY - dragY)) yawTo = Math.max(-170, Math.min(170, dragYaw - dx * 0.35));
+buehne();
+breit.addEventListener('change', () => {
+  const da = p; buehne(); // beim Drehen ändert sich die Höhe des Films: auf derselben Stelle bleiben
+  if (da < 1) { scrollTo({ top: ascent.getBoundingClientRect().top + scrollY + da * (ascent.offsetHeight - root.clientHeight), behavior: 'instant' }); measure(); zt = p * ENDE; }
 });
-const drop = () => { dragX = null; };
-addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+addEventListener('resize', messen); document.fonts?.ready.then(messen);
 
 // ── план полёта ──────────────────────────────────────────────────────────────
 const plan = $('#plan') as unknown as HTMLDialogElement;

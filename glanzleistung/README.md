@@ -224,6 +224,7 @@ KLASSEN-PROMPTS.txt          промпты Gemini для фото классо�
 - Тест: `node tests/qs.cjs`; `?qsdebug=1` даёт `window.__qs` (`halt()`, `rennen()`, `vor(сек)`, `bot`) для съёмки кадров без реального времени.
 
 ## 8a. Карта Anfahrt
+После замены `karte.webp` поднять `?v=` в `index.astro`: хостинг не шлёт срок кеша для картинок, старая карта иначе висит у посетителей днями.
 `scripts/blender/karte.py roh.png` (Cycles, 1240×1960, ~9 мин на 2 ядрах): выдуманный ночной город, все координаты в точках карты 620×980. Затем `NODE_PATH=… node scripts/karte-text.mjs roh.png` накладывает подписи → `karte.webp` и `karte-klein.webp` (маленький плакат на стене бокса). Маршрут, машинка и кольцо поверх карты живые (`.route`, `.qs-hook` в `global.css`); центр кругов = 340/432.
 
 ## Что осталось сделать

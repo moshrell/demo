@@ -81,7 +81,7 @@ FELD = bpy.data.objects.new('Feld', None); sc.collection.objects.link(FELD); FO 
 for o in FO:
     if o.parent is None: o.parent = FELD
 if A.w > A.h:                                                # Breitbild: der vordere Scheinwerfermast stünde mitten im Bild
-    bpy.context.view_layer.update(); VORN = [o for o in FO if o.type == 'MESH' and not o.name.startswith(('Wiese', 'g', 'Nebel')) and max(abs(c[0]) for c in o.bound_box) < 6 and o.matrix_world.translation.y < -9]; print('vorn weg:', [o.name for o in VORN][:12])
+    bpy.context.view_layer.update(); VORN = [o for o in FO if o.type == 'MESH' and not o.name.startswith(('Wiese', 'g', 'Nebel')) and max(abs(c[0]) for c in o.bound_box) < 6 and o.matrix_world.translation.y < -9]; VORN += [c for o in FO if o.type == 'EMPTY' and o.name.split('.')[0] == 'M' and o.location.x > 3 for c in o.children]; print('vorn weg:', [o.name for o in VORN][:12])
     for o in VORN: FO.remove(o); bpy.data.objects.remove(o)
 # Feld blendet mit der Höhe in den Boden aus himmel.c über, außen sowieso
 wf = []

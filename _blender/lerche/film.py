@@ -80,6 +80,9 @@ alt_ = set(bpy.data.objects); mat_ = set(bpy.data.materials); exec(open(HERE + '
 FELD = bpy.data.objects.new('Feld', None); sc.collection.objects.link(FELD); FO = [o for o in bpy.data.objects if o not in alt_ and o is not FELD]
 for o in FO:
     if o.parent is None: o.parent = FELD
+if A.w > A.h:                                                # Breitbild: der vordere Scheinwerfermast stünde mitten im Bild
+    bpy.context.view_layer.update(); VORN = [o for o in FO if o.type == 'MESH' and not o.name.startswith(('Wiese', 'g', 'Nebel')) and max(abs(c[0]) for c in o.bound_box) < 6 and o.matrix_world.translation.y < -9]; print('vorn weg:', [o.name for o in VORN][:12])
+    for o in VORN: FO.remove(o); bpy.data.objects.remove(o)
 # Feld blendet mit der Höhe in den Boden aus himmel.c über, außen sowieso
 wf = []
 for m in [m for m in bpy.data.materials if m not in mat_ and m.node_tree]:
@@ -162,9 +165,9 @@ def bild(f, ziel):
     for n, e in LM: n.inputs[1].default_value = e * la
     for l, e in LL: l.energy = e * la
     for l, e in LS: l.energy = e * (1 - fk.ease(m / 5))
-    da = 3.85 < T < 6.6                                          # Flugzeug kommt links außerhalb des Bildes, zieht bei T 4,5 vorbei, rechts hinaus; der Streifen bleibt stehen und sinkt unter uns weg
+    pc = A.w > A.h; da = (3.45 if pc else 3.85) < T < 6.6                                          # Flugzeug kommt links außerhalb des Bildes, zieht bei T 4,5 vorbei, rechts hinaus; der Streifen bleibt stehen und sinkt unter uns weg
     for o in FLUG: o.hide_render = not da
-    u = 340 * (T - 4.5); z_ = -50 + 60 * max(0, 4.5 - T) - 110 * max(0, T - 4.6) ** 1.15; flug.location = (80 + .990 * u, 247 - .139 * u, z_); flug.rotation_euler = (0, 0, rad(-98)); spur.location = (80, 247, z_); spur.rotation_euler = (0, 0, rad(-98))
+    u = (440 if pc else 340) * (T - 4.5); z_ = -50 + 60 * max(0, 4.5 - T) - 110 * max(0, T - 4.6) ** 1.15; flug.location = (80 + .990 * u, 247 - .139 * u, z_); flug.rotation_euler = (0, 0, rad(-98)); spur.location = (80, 247, z_); spur.rotation_euler = (0, 0, rad(-98))
     # innen entspiegelt, sonst liegt die Decke als Fleck auf dem Himmel; beim Hinausfliegen (Scheibe bei T 5,96) wächst der Spiegel erst draußen, sonst springt er ins Bild
     SPIEGEL.outputs[0].default_value = 1 - .72 * fk.ease((T - 2.9) / .2) if T < 5.75 else .28 * (1 - fk.ease((T - 5.75) / .19)) if T < 5.97 else fk.ease((T - 5.97) / .38)
     voll = not nah                                               # Himmel gleich mitrendern: über die Deckung würde Glas und Nebel rauschen

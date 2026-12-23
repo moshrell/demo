@@ -27,8 +27,8 @@ def pfl(n):
         bpy.data.objects.remove(o)
     return aus
 G = pfl('grass_medium_01'); T = pfl('fir_sapling_medium')
-for k in range(5200):                                         # Halme vor der Kamera, nach hinten dünner
-    d = 1.1 + 46 * R.random() ** 1.9; x = A.x + d * R.uniform(-.62, .62); y = A.y + d; me, h = R.choice(G)
+for k in range(12000 if A.w > A.h else 5200):                                         # Halme vor der Kamera, nach hinten dünner
+    d = 1.1 + 46 * R.random() ** 1.9; x = A.x + d * R.uniform(*((-1.5, .75) if A.w > A.h else (-.62, .62))); y = A.y + d; me, h = R.choice(G)
     if math.hypot(x, y) < 8.9: continue
     o = neu('g', me, None, (x, y, BZ), (0, 0, R.uniform(0, 6.3))); s = R.uniform(.16, .38) / h; o.scale = (s * 1.3, s * 1.3, s)
 for k in range(1500):

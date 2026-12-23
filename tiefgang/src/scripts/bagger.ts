@@ -55,10 +55,10 @@ export class Bagger {
   spitze = new THREE.Vector3();
   h: Haltung = { th: 0.6, r: 4.6, y: 1.8, ph: -3.2 };
   /** bequeme Ruhehaltung, Löffel eingerollt vor der Maschine */
-  ruhe(th = this.kurs): Haltung { return { th, r: 3.6 * this.s, y: 1.0 * this.s, ph: -3.1 }; }
+  ruhe(th = this.kurs): Haltung { return { th, r: 2.7 * this.s, y: 1.0 * this.s, ph: -3.1 }; }
 
   /** s = Größe (1 = etwa 10 t), breite = Löffelbreite in m */
-  constructor(erde: THREE.Material, public s = 1, breite = 0.78) {
+  constructor(erde: THREE.Material, public s = 1, public breite = 0.78) {
     breite /= s; this.wurzel.scale.setScalar(s);
     const S = (c: number, r: number, me = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: me });
     const lack = new THREE.MeshPhysicalMaterial({ color: 0xe79a00, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.25 });
@@ -131,7 +131,7 @@ export class Bagger {
     const st = mitte(0.4); a.box(dunkel, 0.24, 0.22, 0.12, st[0], st[1] + 0.34, 0, 0.03);
     for (const s of [-0.04, 0.04]) a.rohr(gummi, [[0.1, 0.24, s], [0.7, 0.78, s], [st[0] - 0.1, st[1] + 0.37, s]], 0.02);
     for (const s of [-1, 1]) a.rohr(gummi, [[0.2, 0.1, s * 0.17], [1.2, 0.62, s * 0.17], [2.4, 0.62, s * 0.17], [3.4, 0.2, s * 0.17]], 0.016);
-    a.bau(this.ausleger); this.ausleger.position.set(FUSS[0], FUSS[1], ZB); this.ober.add(this.ausleger);
+    a.bau(this.ausleger); this.ausleger.name = 'arm'; this.stiel.name = 'stiel'; this.ober.name = 'ober'; this.wippe.name = this.koppel.name = 'gelenk'; this.ausleger.position.set(FUSS[0], FUSS[1], ZB); this.ober.add(this.ausleger);
 
     // Stiel
     const sl = new Teil().ext(lack, [[-0.56, -0.1], [-0.1, -0.23], [0.4, -0.17], [LS - 0.1, -0.1], [LS + 0.05, 0], [LS - 0.1, 0.1], [0.5, 0.21], [0.05, 0.27], [-0.56, 0.08]], 0.24, 0, 0.018);
@@ -148,7 +148,7 @@ export class Bagger {
     const zn = Math.max(3, Math.round(B / 0.2)); for (let k = 0; k < zn; k++) lf.ext(stahl, [[0.93, 0.07], [1.02, 0.06], [1.16, -0.01], [1.02, -0.03], [0.93, -0.01]], 0.085, (k / (zn - 1) - 0.5) * (B - 0.16), 0.008);
     for (const z of [-0.13, 0.13]) lf.ext(dunkel, [[-0.1, -0.08], [0.12, -0.08], [0.2, 0.4], [-0.06, 0.36], [-0.14, 0.2]], 0.045, z, 0.006);
     lf.zyl(stahl, 0.05, 0.36, 0, 0, 0).zyl(stahl, 0.04, 0.36, -0.04, 0.27, 0);
-    lf.bau(this.loeffel); this.stiel.add(this.loeffel); this.loeffel.position.set(LS, 0, 0);
+    this.loeffel.name = 'loeffel'; lf.bau(this.loeffel); this.stiel.add(this.loeffel); this.loeffel.position.set(LS, 0, 0);
     const lg = new THREE.SphereGeometry(1, 28, 18), lp = lg.attributes.position;
     for (let i = 0; i < lp.count; i++) { const x = lp.getX(i), y = lp.getY(i), z = lp.getZ(i), n = 1 + 0.09 * Math.sin(x * 9 + z * 7) * Math.sin(y * 8 + z * 11); lp.setXYZ(i, x * 0.43 * n, y * 0.3 * n, Math.sign(z) * Math.pow(Math.abs(z), 0.6) * B * 0.44); }
     lg.computeVertexNormals();
@@ -195,6 +195,14 @@ export class Bagger {
       this.schuhe.setMatrixAt(s * n + k, m);
     }
     this.schuhe.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Ausladung einer Haltung in m vom Drehkranz: Löffel samt Rücken und Gelenk zwischen Ausleger und Stiel */
+  ausladung(h: Haltung) {
+    const c = Math.cos(h.ph), n = Math.sin(h.ph), p = h.r / this.s - LK * c, q = p - FUSS[0], y = (h.y - this.wurzel.position.y) / this.s - LK * n - FUSS[1], dd = Math.hypot(q, y), d = THREE.MathUtils.clamp(dd, 1.9, LB + LS - 0.03), al = Math.atan2(y, q) + Math.acos((LB * LB + d * d - LS * LS) / (2 * LB * d));
+    const pp = FUSS[0] + (q / dd) * d; let u = pp + 0.16; for (const [a, b] of [[0.12, 0.46], [0.42, 0.52], [0.7, 0.45], [1.0, 0.27], [1.16, 0]]) u = Math.max(u, pp + a * c - b * n);
+    const bx = Math.cos(al) * LB, be = Math.atan2((y / dd) * d - Math.sin(al) * LB, (q / dd) * d - bx); // Stielende ragt hinter dem Gelenk heraus
+    return { unten: u * this.s, gelenk: (FUSS[0] + Math.max(bx + 0.3, bx - 0.6 * Math.cos(be) + 0.28 * Math.abs(Math.sin(be)))) * this.s };
   }
 
   /** th Schwenkwinkel, r/y Zahnspitze in der Auslegerebene (vom Drehkranz, Höhe über Rasen), ph Richtung des Löffels */

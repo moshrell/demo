@@ -5,11 +5,12 @@ import Anfrage from '../components/Anfrage.astro';
 import site from '../data/site.json';
 import daten from '../data/arbeiten.json';
 import park from '../data/fuhrpark.json';
-import { START, rechne, zeilen, euro } from '../scripts/rechner';
+import { START, rechne, euro } from '../scripts/rechner';
+import { RUHE } from '../scripts/texte';
 const base = import.meta.env.BASE_URL;
 const has = (f: string) => fs.existsSync(`public/${f}`);
 const fotos = (fs.existsSync('src/data/fotos.json') ? JSON.parse(fs.readFileSync('src/data/fotos.json', 'utf8')) : []).filter((f: { datei: string }) => has(`img/${f.datei}`));
-const e0 = rechne(START), z0 = zeilen(START);
+const e0 = rechne(START);
 const LEITUNGEN = [['wasser', 'Wasser'], ['strom', 'Strom'], ['glasfaser', 'Glasfaser'], ['abwasser', 'Abwasser']];
 const kante = 'M0 40V17C60 6 130 9 210 16S360 31 460 24 640 5 760 9s190 24 300 21 190-19 290-20 170 9 250 6 130-9 200-6v30z';
 const faq = [
@@ -41,16 +42,17 @@ const faq = [
         </div>
         <div class="ablauf">
           <div class="takte" id="takte" role="group" aria-label="Schritte ansehen"></div>
-          <div class="zeile"><p class="schritt" id="schritt">Graben ausheben</p><p class="ab" id="ab" aria-live="polite">ab {euro(e0.summe)}</p></div>
-          <p class="was" id="was">Der Minibagger passt durch 1,40 m. Tiefe: 1,2 m.</p>
+          <div class="zeile"><p class="schritt" id="schritt">{RUHE.titel}</p><p class="ab" id="ab" aria-live="polite" hidden></p></div>
+          <p class="was" id="was">{RUHE.text}</p>
         </div>
       </div>
 
       <form class="inhalt" id="planer" novalidate>
         <fieldset class="arbeiten">
           <legend><h2>Was brauchen Sie?</h2></legend>
-          {daten.arbeiten.map((a) => <label><input type="radio" name="arbeit" value={a.id} checked={a.id === START.arbeit} /><span><b>{a.name}</b><small>{a.kurz}</small></span></label>)}
+          {daten.arbeiten.map((a) => <label><input type="radio" name="arbeit" value={a.id} /><span><b>{a.name}</b><small>{a.kurz}</small></span></label>)}
         </fieldset>
+        <div id="rechner" hidden>
         <p class="modell">Das Modell zeigt, wie die Arbeit abläuft. Gerechnet wird mit Ihren Maßen:</p>
 
         <div data-fuer="hausanschluss" class="fragen">
@@ -89,14 +91,15 @@ const faq = [
           <p class="klein">Startpreis inkl. MwSt. Verbindlich erst nach der Besichtigung, die kostet Sie nichts.</p>
           {daten.arbeiten.map((a) => <div class="drin" data-drin={a.id} hidden={a.id !== START.arbeit}><div><h3>Schon drin</h3><ul>{a.drin.map((d) => <li>{d}</li>)}{a.id === 'keller' && <li data-wenn="daemmung">Dämmplatten vor der Abdichtung</li>}{a.id === 'baugrube' && <li data-wenn="platte">Bodenplatte mit Schalung und Bewehrung</li>}</ul></div><div class="extra"><h3>Kommt eventuell dazu</h3><ul>{a.extra.map((d) => <li>{d}</li>)}</ul></div></div>)}
         </section>
+        </div>
       </form>
     </section>
 
     <section class="anfragen" id="anfrage">
       <div class="breite anfragen__raster">
         <div class="plan">
-          <h2>Ihre Planung</h2>
-          <dl id="plan-zeilen">{z0.map(([k, v]) => <div data-summe={k === 'Preis' ? '' : undefined}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <h2 data-wahl="ja" hidden>Ihre Planung</h2>
+          <dl id="plan-zeilen" data-wahl="ja" hidden><div><dt>Arbeit</dt><dd>noch nicht gewählt</dd></div></dl>
           <h3>So geht es weiter</h3>
           <ol><li><b>Rückruf</b> am nächsten Werktag, meist vom Chef selbst.</li><li><b>Besichtigung</b> bei Ihnen, kostenlos, etwa eine halbe Stunde.</li><li><b>Festes Angebot</b> schriftlich. Dieser Preis gilt dann.</li></ol>
         </div>
@@ -155,14 +158,17 @@ const faq = [
   #schild span { position: absolute; left: 0; bottom: 26px; padding: 4px 9px; border-radius: 6px 6px 6px 0; background: var(--gelb); font-size: .8125rem; line-height: 1.2; font-weight: 650; white-space: nowrap; }
   #malen { position: absolute; inset: 10px 10px auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 14px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 620; font-size: .9375rem; line-height: 1.2; pointer-events: none; } #malen button { pointer-events: auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #fff; color: var(--ink); font-weight: 650; }
   .ablauf { padding: 0 20px 10px; }
-  .takte { display: flex; gap: 6px; margin-bottom: -12px; }
+  /* feste Höhe: die Balken kommen erst mit einer gewählten Arbeit, der Text darunter bleibt stehen */
+  .takte { display: flex; gap: 6px; height: 18px; }
   .takte :global(button) { flex: 1; min-width: 0; height: 44px; margin-top: -14px; padding: 0; border: 0; background: none; display: grid; align-items: center; cursor: pointer; position: relative; z-index: 1; }
   .takte :global(i) { display: block; height: 5px; border-radius: 3px; background: #b9b4aa; } .takte :global(button.war i) { background: var(--ink); } .takte :global(button.ist i) { background: var(--spray); }
   .zeile { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .schritt { font-weight: 720; font-stretch: 88%; font-size: 1.125rem; line-height: 1.2; } .ab { font-weight: 720; font-stretch: 84%; font-size: 1.25rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; } .ab:global(.lang) { font-size: 1rem; }
+  .zeile::before { content: '\200b'; width: 0; margin-right: -12px; font-size: var(--ab, 1.25rem); font-stretch: 84%; font-weight: 720; line-height: 1.2; } /* hält die Zeile gleich hoch, mit und ohne Preis */
+  .schritt { flex: 1; min-width: 0; font-weight: 720; font-stretch: 88%; font-size: 1.125rem; line-height: 1.2; } .ab { font-weight: 720; font-stretch: 84%; font-size: 1.25rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; } .ab:global(.lang) { font-size: 1rem; }
   .was { font-size: .9375rem; line-height: 1.35; color: #37332d; min-height: 2.7em; margin-top: 2px; }
 
-  .inhalt { padding: 20px var(--gutter) 40px; display: grid; gap: 28px; }
+  .inhalt { padding: 20px var(--gutter) 40px; display: grid; align-content: start; gap: 28px; }
+  #rechner { display: grid; gap: 28px; min-width: 0; }
   .arbeiten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .arbeiten legend { grid-column: 1 / -1; margin-bottom: 10px; } .arbeiten h2 { font-size: 1.5rem; }
   .arbeiten label { position: relative; display: block; cursor: pointer; }
   input[type=radio], input[type=checkbox] { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
@@ -221,17 +227,17 @@ const faq = [
     .buehne { grid-column: 2; grid-row: 1 / 3; align-self: start; height: 100svh; margin-top: -60px; display: flex; flex-direction: column; background: none; box-shadow: none; }
     .kopf { padding-right: calc(59% + 32px); }
     .bild { flex: 1; height: auto; min-height: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 11%); mask-image: linear-gradient(90deg, transparent, #000 11%); } .ablauf { padding: 0 max(var(--gutter), 24px) 22px 12px; }
-    .takte { margin-bottom: -6px; }
+    .takte { height: 24px; }
   }
   @media (min-width: 900px) {
-    h1 { font-size: clamp(2.5rem, 3.9vw, 3.9rem); } .schritt { font-size: 1.5rem; } .ab { font-size: 1.75rem; } .was { font-size: 1.0625rem; min-height: 1.4em; } .arbeiten h2, .ergebnis h2 { font-size: 1.75rem; } .ergebnis { padding: 28px; }
+    h1 { font-size: clamp(2.5rem, 3.9vw, 3.9rem); } .schritt { font-size: 1.5rem; } .ab { font-size: 1.75rem; } .zeile { --ab: 1.75rem; } .was { font-size: 1.0625rem; min-height: 1.4em; } .arbeiten h2, .ergebnis h2 { font-size: 1.75rem; } .ergebnis { padding: 28px; }
     .anfragen__raster { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 96px; }
     .park { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 80px; align-items: center; } .tor { --m: min(15vw, 190px); } .park__liste { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .faq { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 64px; } .leute { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; align-items: center; } .leute.ohne { grid-template-columns: 1fr; } .leute__fotos figure:first-child img { aspect-ratio: 16 / 9; }
   }
   @media (orientation: landscape) and (max-height: 560px) { .ruf span { display: none; } h1 { font-size: 1.6rem; } .buehne { min-height: 0; } .was { font-size: .875rem; } .ablauf { padding-bottom: 8px; } }
   @media (min-width: 600px) and (max-width: 899px) and (orientation: portrait) {
-    h1 { font-size: 3.1rem; } .bild { height: 44svh; max-height: 560px; } .arbeiten { grid-template-columns: repeat(4, minmax(0, 1fr)); } .schritt { font-size: 1.375rem; } .ab { font-size: 1.6rem; } .ablauf { padding-inline: var(--gutter); } .was { font-size: 1.0625rem; min-height: 1.4em; } .drin { grid-template-columns: 1fr 1fr; } .tor { --m: min(24vw, 170px); } .park__liste { grid-template-columns: 1fr 1fr; } 
+    h1 { font-size: 3.1rem; } .bild { height: 44svh; max-height: 560px; } .arbeiten { grid-template-columns: repeat(4, minmax(0, 1fr)); } .schritt { font-size: 1.375rem; } .ab { font-size: 1.6rem; } .zeile { --ab: 1.6rem; } .ablauf { padding-inline: var(--gutter); } .was { font-size: 1.0625rem; min-height: 1.4em; } .drin { grid-template-columns: 1fr 1fr; } .tor { --m: min(24vw, 170px); } .park__liste { grid-template-columns: 1fr 1fr; } 
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>

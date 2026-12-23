@@ -12,9 +12,9 @@ const live = endpoint !== '';
   <slot />
   <form class="of__form" id={id} novalidate data-of action={live ? `${base}${endpoint}` : undefined} method={live ? 'post' : undefined}>
     <fieldset class="of__group">
-      <legend>Brauchen Sie noch etwas? <span class="of__opt">(mehreres möglich)</span></legend>
+      <legend><span data-wahl="nein">Worum geht es?</span><span data-wahl="ja" hidden>Brauchen Sie noch etwas?</span> <span class="of__opt">(mehreres möglich)</span></legend>
       <div class="mehr">{daten.arbeiten.map((a) => <label data-mehr={a.id}><input type="checkbox" name="dazu" value={a.name} /><span>{a.name}</span></label>)}</div>
-      <p class="of__opt mehr__info">Das sehen wir uns bei derselben Besichtigung an. Im Preis oben ist es noch nicht enthalten.</p>
+      <p class="of__opt mehr__info" data-wahl="ja" hidden>Das sehen wir uns bei derselben Besichtigung an. Im Preis oben ist es noch nicht enthalten.</p>
     </fieldset>
 
     <fieldset class="of__group">
@@ -62,7 +62,7 @@ const live = endpoint !== '';
     )}
     <p class="of__err" data-send-err role="alert" hidden></p>
     <div class="of__bar">
-      <p class="of__total"><span data-arbeit>Hausanschluss</span><strong data-preis></strong></p>
+      <p class="of__total" hidden><span data-arbeit>Hausanschluss</span><strong data-preis></strong></p>
       <button class="of__btn" type="submit">{submitLabel}</button>
     </div>
   </form>
@@ -153,7 +153,7 @@ const live = endpoint !== '';
       const rows: [string, string, boolean?][] = [];
       document.querySelectorAll('#plan-zeilen > div').forEach((d) => rows.push([d.querySelector('dt')!.textContent!, d.querySelector('dd')!.textContent!, d.hasAttribute('data-summe')]));
       const dazu = [...form.querySelectorAll<HTMLInputElement>('input[name=dazu]:checked')].filter((i) => !i.closest('label')!.hidden).map((i) => i.value);
-      if (dazu.length) rows.push(['Außerdem', dazu.join(', ')]);
+      if (dazu.length) { if (document.querySelector('#planer input[name=arbeit]:checked')) rows.push(['Außerdem', dazu.join(', ')]); else rows[0] = ['Arbeit', dazu.join(', ')]; }
       rows.push(['Name', name.value.trim()], ['Telefon', tel.value.trim()], ['Ort', ort.value.trim()]);
       if (mail.value.trim()) rows.push(['E-Mail', mail.value.trim()]);
       if (field('note').value.trim()) rows.push(['Nachricht', field('note').value.trim()]);

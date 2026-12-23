@@ -1,12 +1,15 @@
 // Oberfläche: Auswahl → Preis → Szene → Anfrage. Alles, was eingegeben wird, bleibt in diesem Tab erhalten.
 import { START, rechne, zeilen, euro, preisText, dauerText, type Plan } from './rechner';
-import type { Meldung, Wahl } from './szene';
+import type { ArbeitId, Meldung, Wahl } from './szene';
+import { RUHE, texte } from './texte';
 import type { P2 } from './boden';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, alle = <T extends HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 const form = $<HTMLFormElement>('planer'), base = document.body.dataset.base!, KEY = 'tiefgang:plan';
 const wert = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | RadioNodeList | null), liste = (n: string) => alle<HTMLInputElement>(`#planer input[name="${n}"]:checked`).map((i) => i.value), feld = (n: string) => wert(n) as HTMLInputElement;
 let weg: P2[] | null = null;
+/** nichts ist vorausgewählt: erst wer wählt, sieht Ablauf und Preis */
+const gewaehlt = () => (liste('arbeit')[0] ?? null) as Plan['arbeit'] | null;
 
 const lies = (): Plan => ({
   arbeit: (liste('arbeit')[0] ?? START.arbeit) as Plan['arbeit'], zugang: (liste('zugang')[0] ?? 'offen') as Plan['zugang'],
@@ -20,6 +23,8 @@ const reihe = (k: string, v: string, summe = false) => { const d = document.crea
 const FOLGE = { schmal: 'Dann ersetzt Handarbeit oder ein Saugbagger an der Straße den Bagger im Modell. Preis und Dauer rechnen das schon mit.', mittel: 'Dann passt der Minibagger, ab 1,80 m auch der Kompaktbagger. Schotter und Erde fährt ein kleiner Raupendumper.', breit: 'Dann kommen auch der große Bagger und der Kipper direkt an die Baustelle.', offen: 'Kein Problem, das messen wir bei der Besichtigung.' };
 
 function anzeigen() {
+  const da = gewaehlt(); $('rechner').hidden = $('ab').hidden = !da; for (const s of alle('.of__total')) s.hidden = !da; for (const l of alle('[data-wahl]')) l.hidden = (l.dataset.wahl === 'ja') !== !!da;
+  if (!da) { $('plan-zeilen').replaceChildren(reihe('Arbeit', 'noch nicht gewählt')); for (const d of alle('[data-mehr]')) d.hidden = false; return; }
   const p = lies(), e = rechne(p), preis = preisText(e);
   for (const id of ['summe', 'ab']) $(id).textContent = preis;
   $('dauer').textContent = dauerText(e); for (const id of ['summe', 'ab']) $(id).classList.toggle('lang', e.offen); $('posten').hidden = e.offen;
@@ -39,13 +44,15 @@ try { const r = sessionStorage.getItem(KEY); if (r) { const { d, weg: g } = JSON
 
 // ── Szene ──
 type Api = Awaited<ReturnType<(typeof import('./szene'))['starte']>>; let api: Api | null = null;
-const wahl = (): Partial<Wahl> => { const p = lies(); return { leitungen: p.h.leitungen, weg, stein: p.e.stein, daemmung: p.k.daemmung, keller: p.b.keller === 'ja', platte: p.b.platte }; };
+const wahl = (): Wahl => { const p = lies(); return { leitungen: p.h.leitungen, weg, stein: p.e.stein, daemmung: p.k.daemmung, keller: p.b.keller === 'ja', platte: p.b.platte }; };
 const melden = (m: Meldung) => {
-  const t = $('takte');
-  if (t.childElementCount !== m.titel.length) t.replaceChildren(...m.titel.map((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.append(document.createElement('i')); b.addEventListener('click', () => api?.schritt(i)); return b; }));
+  const t = $('takte'); if (m.arbeit === 'ruhe') { t.replaceChildren(); $('schritt').textContent = RUHE.titel; $('was').textContent = RUHE.text; return; }
+  if (t.childElementCount !== m.titel.length) t.replaceChildren(...m.titel.map((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.append(document.createElement('i')); b.addEventListener('click', () => (api ? api.schritt(i) : vorab(i))); return b; }));
   [...t.children].forEach((b, i) => { b.className = i < m.schritt || m.fertig ? 'war' : i === m.schritt ? 'ist' : ''; b.setAttribute('aria-label', `Schritt ${i + 1}: ${m.titel[i]}`); if (i === m.schritt) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-  $('schritt').textContent = m.titel[m.schritt]; $('was').textContent = m.text.replace(/(\d) (c?m)\b/g, '$1\u00a0$2');
+  $('schritt').textContent = m.titel[m.schritt]; $('was').textContent = m.text;
 };
+/** Schritte und Text ohne Modell: steht sofort da, auch wenn 3D noch lädt oder fehlt */
+const vorab = (i = 0) => { const a = gewaehlt(); if (!a) return; const t = texte(a, wahl()); melden({ arbeit: a, titel: t.map((x) => x.titel), schritt: i, text: t[i].text, fertig: false, anteil: 0 }); };
 /** Welche Änderung im Modell bei welchem Schritt sichtbar wird */
 const STELLE: Record<string, number> = { leitungen: 1, stein: 3, daemmung: 2, keller: 1, platte: 3 };
 let warte = 0;
@@ -53,7 +60,7 @@ form.addEventListener('input', (e) => {
   const i = e.target as HTMLInputElement;
   if ((i.name === 'leitungen' || i.name === 'flaeche') && !liste(i.name).length) i.checked = true; // mindestens eine Antwort
   anzeigen(); merken(); document.dispatchEvent(new Event('plan-neu'));
-  if (i.name === 'arbeit') { malen(false); clearTimeout(warte); api?.zeige(lies().arbeit, wahl(), 0); }
+  if (i.name === 'arbeit') { malen(false); clearTimeout(warte); if (api) api.zeige(lies().arbeit, wahl(), 0); else vorab(); }
   else if (i.name in STELLE) { clearTimeout(warte); warte = window.setTimeout(() => api?.zeige(lies().arbeit, wahl(), i.name === 'platte' && i.value === 'nein' ? 2 : STELLE[i.name]), 380); }
 });
 form.addEventListener('submit', (e) => e.preventDefault());
@@ -72,11 +79,12 @@ async function los() {
   const q = new URLSearchParams(location.search), software = q.has('halt') || q.has('echt') ? false : softwareGL(); if (software === null) return; // das Standbild bleibt stehen
   const { starte } = await import('./szene');
   const a = await starte($<HTMLCanvasElement>('grube'), base, { software, ruhig: matchMedia('(prefers-reduced-motion: reduce)').matches, melden, hinweis: $('schild'), gezeichnet });
-  api = a; if (q.has('halt')) a.test.halt();
-  const p = lies(), erst = p.arbeit === 'hausanschluss'; a.zeige(p.arbeit, wahl(), erst ? 1 : 0); if (erst && !software) a.vor(8.5);
-  await a.bereit(); document.querySelector('.bild')!.classList.add('da'); (window as unknown as { __grube: unknown }).__grube = a; a.groesse();
+  if (q.has('halt')) a.test.halt();
+  const id: ArbeitId = gewaehlt() ?? 'ruhe'; a.zeige(id, wahl(), 0);
+  await a.bereit(); document.querySelector('.bild')!.classList.add('da'); (window as unknown as { __grube: unknown }).__grube = a; a.groesse(); api = a;
+  if ((gewaehlt() ?? 'ruhe') !== id) a.zeige(gewaehlt() ?? 'ruhe', wahl(), 0);
 }
-anzeigen(); requestAnimationFrame(() => setTimeout(() => los().catch((e) => console.error('[szene]', e)), 30));
+anzeigen(); vorab(); requestAnimationFrame(() => setTimeout(() => los().catch((e) => console.error('[szene]', e)), 30));
 
 // ── Passt der Bagger durch? ──
 {

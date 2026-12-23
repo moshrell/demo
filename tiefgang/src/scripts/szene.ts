@@ -4,8 +4,9 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Boden, X0, X1, Z0, Z1, TIEFE, STRASSE, rnd, saat, type P2 } from './boden';
 import { Bagger } from './bagger';
-import { Lkw, Walze, Verdichter, Arbeiter, Auto, geschnitten } from './fahrzeuge';
+import { Lkw, Walze, Verdichter, Arbeiter, Auto, Dumper, geschnitten } from './fahrzeuge';
 import { Haus, HAUS } from './haus';
+import { RUHE, texte } from './texte';
 import { ARBEITEN, PFAD, type ArbeitId, type Kamera, type Lauf, type Schritt, type Wahl, type Welt } from './arbeiten';
 
 export type { ArbeitId, Wahl } from './arbeiten';
@@ -51,7 +52,7 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
     lm.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = normalize((viewMatrix * vec4(instanceMatrix[3].xyz * vec3(1., .8, 1.) + vec3(0., .25, 0.), 0.)).xyz);'); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); };
     const n = klein ? 2400 : 4000, l = new THREE.InstancedMesh(lg, lm, n), k = [[0, 3.0, 0, 0.75], [0.35, 2.7, 0.2, 0.5], [-0.42, 2.85, 0.15, 0.55], [0.1, 2.55, 0.55, 0.5], [0.1, 3.5, 0.05, 0.5], [0.05, 2.7, -0.35, 0.45]]; l.position.set(bx, 2.95, bz);
     for (let i = 0; i < n; i++) { const c = k[i % k.length], a = rnd() * 6.283, u = rnd() * 2 - 1, r = c[3] * Math.pow(rnd(), 0.28), w = Math.sqrt(1 - u * u); m4.compose(v.set(c[0] + Math.cos(a) * w * r, c[1] - 2.95 + u * r * 0.85, c[2] + Math.sin(a) * w * r), q.setFromEuler(eu.set(rnd() * 1.6 - 0.8, rnd() * 6.28, rnd() * 1.6 - 0.8)), new THREE.Vector3().setScalar(0.85 + rnd() * 0.6)); l.setMatrixAt(i, m4); l.setColorAt(i, col.setHSL(0.245 + rnd() * 0.05, 0.5 + rnd() * 0.12, 0.09 + rnd() * 0.07 + (r / c[3]) * 0.035)); }
-    l.castShadow = true; garten.add(l);
+    l.name = 'laub'; l.castShadow = true; garten.add(l);
   }
   { // Tiefborde an der Grundstücksgrenze
     const n = 10, b = new THREE.InstancedMesh(new THREE.BoxGeometry(0.988, 0.24, 0.1), new THREE.MeshStandardMaterial({ color: 0xaaa8a1, roughness: 0.9 }), n); for (let i = 0; i < n; i++) b.setMatrixAt(i, m4.makeTranslation(X0 + 0.5 + i, -0.095, STRASSE + 0.045)); b.castShadow = b.receiveShadow = true; scene.add(b);
@@ -67,14 +68,14 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
 
   // ── Fuhrpark, erst bei Bedarf gebaut ──
   const gebaut: THREE.Object3D[] = [];
-  const spart = <T extends object>(f: () => T, g: (o: T) => THREE.Object3D) => { let o: T | null = null; return () => { if (!o) { o = f(); const k = g(o); k.visible = false; gebaut.push(k); scene.add(k); } return o; }; };
+  const spart = <T extends object>(name: string, f: () => T, g: (o: T) => THREE.Object3D) => { let o: T | null = null; return () => { if (!o) { o = f(); const k = g(o); k.name = name; k.visible = false; geschnitten(k); gebaut.push(k); scene.add(k); } return o; }; };
   const bagger: Partial<Record<string, Bagger>> = {}, MASS = { mini: [0.6, 0.42], mittel: [0.78, 0.75], breit: [0.78, 1.3], gross: [0.98, 1.05] } as const;
-  const lKipper = spart(() => new Lkw('kipper', los), (o) => o.g), lMischer = spart(() => new Lkw('mischer', los), (o) => o.g), lWalze = spart(() => new Walze(), (o) => o.g), lPlatte = spart(() => new Verdichter(), (o) => o.g), lStampfer = spart(() => new Verdichter(true), (o) => o.g), lMann = spart(() => new Arbeiter(), (o) => o.g), lAuto = spart(() => new Auto(), (o) => o.g);
+  const lKipper = spart('kipper', () => new Lkw('kipper', los), (o) => o.g), lMischer = spart('mischer', () => new Lkw('mischer', los), (o) => o.g), lWalze = spart('walze', () => new Walze(), (o) => o.g), lPlatte = spart('platte', () => new Verdichter(), (o) => o.g), lStampfer = spart('stampfer', () => new Verdichter(true), (o) => o.g), lMann = spart('mann', () => new Arbeiter(), (o) => o.g), lAuto = spart('auto', () => new Auto(), (o) => o.g), lDumper = spart('dumper', () => new Dumper(los), (o) => o.g);
   const tmp = new THREE.Group(); scene.add(tmp);
   const w: Welt = {
     boden, haus, tmp, los, uhr: 0, immer: [], merk: {}, wahl: { leitungen: ['wasser', 'strom', 'glasfaser'], weg: null, stein: 'grau', daemmung: true, keller: false, platte: true },
-    bagger(a) { if (!bagger[a]) { const [s, b] = MASS[a], o = new Bagger(los, s, b); geschnitten(o.wurzel); scene.add(o.wurzel); bagger[a] = o; } return bagger[a]!; },
-    get kipper() { return lKipper(); }, get mischer() { return lMischer(); }, get walze() { return lWalze(); }, get platte() { return lPlatte(); }, get stampfer() { return lStampfer(); }, get mann() { return lMann(); }, get auto() { return lAuto(); },
+    bagger(a) { if (!bagger[a]) { const [s, b] = MASS[a], o = new Bagger(los, s, b); geschnitten(o.wurzel); o.wurzel.visible = false; scene.add(o.wurzel); bagger[a] = o; } return bagger[a]!; },
+    get kipper() { return lKipper(); }, get mischer() { return lMischer(); }, get walze() { return lWalze(); }, get platte() { return lPlatte(); }, get stampfer() { return lStampfer(); }, get mann() { return lMann(); }, get auto() { return lAuto(); }, get dumper() { return lDumper(); }, blick(k) { ziel = { ...ziel, ...k }; },
     kruemel(p, n, streu, runter = 0) { if (schnell) return; for (let i = 0; i < n; i++) { const k = kp[kn++ % KN]; k.a = true; k.s = 0.5 + rnd() * rnd() * 2.2; k.p.set(p.x + (rnd() - 0.5) * streu, p.y + (rnd() - 0.5) * 0.25, p.z + (rnd() - 0.5) * streu); k.v.set((rnd() - 0.5) * 0.9, -runter * rnd(), (rnd() - 0.5) * 0.9); } },
     hinweis(t, x = 0, y = 0, z = 0) { hText = t; hOrt.set(x, y, z); },
   };
@@ -82,13 +83,13 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   const verstecke = () => { for (const b of Object.values(bagger)) b!.wurzel.visible = false; for (const g of gebaut) g.visible = false; };
 
   // ── Ablauf ──
-  let id: ArbeitId = 'hausanschluss', schritte: Schritt[] = [], nr = 0, lauf: Lauf | null = null, fertig = false, t0 = 0;
+  let id: ArbeitId = 'ruhe', schritte: (Schritt & { titel: string; text: string })[] = [], nr = 0, lauf: Lauf | null = null, fertig = false, t0 = 0;
   const melden = () => opt.melden({ arbeit: id, titel: schritte.map((s) => s.titel), schritt: nr, text: schritte[nr].text, fertig, anteil: 0 });
   const aufbau = () => {
     saat(4711); w.immer = []; w.uhr = 0; w.merk = {}; hText = null;
     for (const o of [...tmp.children]) { tmp.remove(o); o.traverse((k) => { const m = k as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material)?.dispose?.(); }); }
     const A = ARBEITEN[id]; boden.neu(A.haus ? { x1: HAUS.x1 - 0.05, z1: HAUS.z1 - 0.05, y: HAUS.sohle } : null); haus.g.visible = garten.visible = A.haus; haus.neu(); verstecke(); for (const k of kp) { k.a = false; k.p.y = -99; }
-    los.color.set(0x7a4c28); A.aufbau(w); schritte = A.schritte(w.wahl);
+    los.color.set(0x7a4c28); A.aufbau(w); const tx = id === 'ruhe' ? [RUHE] : texte(id, w.wahl); schritte = A.schritte(w.wahl).map((x, i) => ({ ...x, ...tx[i] }));
   };
   const beginne = (i: number) => { nr = i; lauf = schritte[i].lauf(w); lauf.next(); ziel = schritte[i].kam; t0 = 0; ruhend = 0; };
   const durch = () => { schnell = true; let n = 0; while (lauf && n++ < 4000) { w.uhr += 1 / 14; if (lauf.next(1 / 14).done) lauf = null; } schnell = false; };
@@ -158,14 +159,14 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   canvas.addEventListener('pointerup', los2); canvas.addEventListener('pointercancel', () => { wisch = null; if (zeichnet) los2(); });
 
   const api = {
-    zeige(a: ArbeitId, wahl: Partial<Wahl>, i = 0, bisEnde = false) { id = a; Object.assign(w.wahl, wahl); dreh = 0; springe(i, bisEnde || opt.ruhig || opt.software); wecken(); },
+    zeige(a: ArbeitId, wahl: Partial<Wahl>, i = 0, bisEnde = false) { if (a !== id && !opt.ruhig && !opt.software && !halt) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); id = a; Object.assign(w.wahl, wahl); dreh = 0; springe(i, bisEnde || opt.ruhig || opt.software); wecken(); },
     schritt(i: number) { springe(i, opt.ruhig || opt.software); dreh = 0; wecken(); },
     zeichnen(anAus: boolean) { modus = anAus; canvas.classList.toggle('zeichnen', anAus); if (anAus) { springe(0); durch(); boden.sprayWeg(); w.mann.g.visible = false; lauf = null; fertig = false; ziel = { az: 0.16, el: 0.95, x: -2.2, y: 0, z: 0.7, b: 5.6, h: 6.2 }; dreh = 0; wecken(); } },
-    /** vorspulen, damit beim Öffnen schon gearbeitet wird */
-    vor(s: number) { for (let i = 0; i < s * 20; i++) schritt(1 / 20); Object.assign(ist, ziel); wecken(); },
     pfad: PFAD, groesse,
     test: {
       welt: w, id: () => id, szene: scene, renderer,
+      /** alles, was sich nicht durchdringen darf (tools/kollision.mjs) */
+      koerper: () => [...Object.entries(bagger).map(([n, b]) => ['bagger-' + n, b!.wurzel]), ...gebaut.map((g) => [g.name, g]), ['haus', haus.g], ['garten', garten], ['material', tmp]] as [string, THREE.Object3D][],
       /** Frontansicht einer Maschine, freigestellt, für „Passt der Bagger durch?“ */
       portraet(n: string) {
         const S2 = new THREE.Scene(); S2.environment = scene.environment; S2.environmentIntensity = 1.2; const l = new THREE.DirectionalLight(0xfff0dc, 3.4); l.position.set(6, 7, 4); S2.add(l, new THREE.HemisphereLight(0xdfeaf2, 0x6b5a48, 0.8));
@@ -173,7 +174,7 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
         const eltern = o.parent!; o.visible = true; S2.add(o); o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o, true), g = bb.getSize(new THREE.Vector3()), m = bb.getCenter(new THREE.Vector3()), px = 640, hoch = Math.round((px * g.y) / g.z), k = new THREE.OrthographicCamera(-g.z / 2, g.z / 2, g.y / 2, -g.y / 2, 0.1, 60); k.position.set(30, m.y, m.z); k.lookAt(0, m.y, m.z);
         renderer.setPixelRatio(1); renderer.setSize(px, hoch, false); renderer.render(S2, k); const u = canvas.toDataURL('image/png'); eltern.add(o); o.visible = false; renderer.setPixelRatio(dpr); renderer.setSize(breite, hoehe, false); return { u, breite: g.z, hoch };
       },
-      scharf: (d: number) => { dpr = d; renderer.setPixelRatio(d); groesse(); }, halt: () => { halt = true; }, zeichne: () => { kamera(1); zeichne(); }, blick: (k: Partial<Kamera>) => { Object.assign(ziel, k); Object.assign(ist, ziel); },
+      nur: schritt, laeuft: () => !!lauf, scharf: (d: number) => { dpr = d; renderer.setPixelRatio(d); groesse(); }, halt: () => { halt = true; }, zeichne: () => { kamera(1); zeichne(); }, blick: (k: Partial<Kamera>) => { Object.assign(ziel, k); Object.assign(ist, ziel); },
       lauf: (s: number, f = 30) => { for (let i = 0; i < s * f; i++) { schritt(1 / f); kamera(1 - Math.exp(-1.9 / f)); } return { nr, fertig, uhr: +w.uhr.toFixed(1) }; }, bisSchritt: (i: number) => { let n = 0; while (nr < i && n++ < 9000) schritt(1 / 30); return n / 30; },
       dauerSchritt: () => { if (nr >= schritte.length || !lauf) return null; const a = nr; let n = 0; while (nr === a && lauf && n++ < 4000) schritt(1 / 30); return n / 30; },
       ende: () => { let n = 0; while (!fertig && n++ < 9000) schritt(1 / 30); return +(n / 30).toFixed(1); }, pixel: (x: number, z: number) => { pv.set(x, 0, z).project(cam); return [((pv.x + 1) / 2) * breite, ((1 - pv.y) / 2) * hoehe]; }, info: () => ({ nr, titel: schritte[nr]?.titel, fertig, calls: renderer.info.render.calls, dreiecke: renderer.info.render.triangles, dpr }),

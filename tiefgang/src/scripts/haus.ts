@@ -85,14 +85,14 @@ export class Haus {
     const ng = new THREE.CylinderGeometry(0.016, 0.026, 0.02, 8).rotateX(Math.PI / 2), nn = 48 * 21, ni = new THREE.InstancedMesh(ng, nm, nn); for (let i = 0; i < nn; i++) { m.makeTranslation(0.05 + (i % 48) * 0.11 + (Math.floor(i / 48) % 2) * 0.055, hU + 0.06 + Math.floor(i / 48) * 0.112, 0.014); ni.setMatrixAt(i, m); }
     ni.castShadow = true; this.noppen.add(ni); this.noppen.position.set(x0 - 0.004, 0, zw + 0.13); this.g.add(this.noppen);
     // Tropfen im Schnitt: laufen durch den Boden zur Wand
-    const tg = new THREE.SphereGeometry(0.034, 12, 10); tg.scale(1, 1.35, 1); this.tropfen = new THREE.InstancedMesh(tg, new THREE.MeshPhysicalMaterial({ color: 0x1580d8, roughness: 0.08, clearcoat: 1, emissive: 0x0a4a86, emissiveIntensity: 0.45 }), 34); this.tropfen.frustumCulled = false; this.g.add(this.tropfen);
+    const tg = new THREE.SphereGeometry(0.034, 12, 10); tg.scale(1, 1.35, 1); this.tropfen = new THREE.InstancedMesh(tg, new THREE.MeshPhysicalMaterial({ color: 0x1580d8, roughness: 0.08, clearcoat: 1, emissive: 0x0a4a86, emissiveIntensity: 0.45 }), 34); this.tropfen.name = 'tropfen'; this.tropfen.frustumCulled = false; this.g.add(this.tropfen);
     this.neu();
   }
   neu() { this.feucht(0); this.licht(0); this.dichten(0); this.daemmen(0); this.noppe(0); this.tropfen.visible = false; }
   licht(v: number) { this.fenster.emissiveIntensity = v * 0.95; this.birne.emissiveIntensity = v * 3; this.lampe.intensity = v * 9; }
   feucht(v: number) { this.nass.opacity = v; this.pfuetze.opacity = v * 0.75; }
   dichten(u: number) { this.bitumen.visible = u > 0.001; this.bitumen.scale.x = Math.max(0.001, u); }
-  daemmen(u: number) { this.daemm.forEach((o, i) => { const k = THREE.MathUtils.clamp(u * (this.daemm.length + 3) - i, 0, 3) / 3; o.visible = k > 0; o.position.z = HAUS.z1 + 0.076 + (1 - k) ** 2 * 0.5; }); }
+  daemmen(u: number) { this.daemm.forEach((o, i) => { const k = THREE.MathUtils.clamp(u * (this.daemm.length + 3) - i, 0, 3) / 3; o.visible = k > 0; o.userData.y ??= o.position.y; o.position.set(o.position.x, o.userData.y + (1 - k) ** 2 * 0.7, HAUS.z1 + 0.076); }); }
   /** z-Versatz: ohne Dämmung liegt die Noppenbahn direkt auf dem Bitumen */
   noppe(u: number, ohneDaemmung = false) { this.noppen.visible = u > 0.001; this.noppen.scale.x = Math.max(0.001, u); this.noppen.position.z = HAUS.z1 + 0.012 + (ohneDaemmung ? 0.024 : 0.13); }
   /** wand: 1 = Wasser drückt in die Wand, 0 = läuft außen zur Drainage */

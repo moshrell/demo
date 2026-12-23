@@ -15,7 +15,7 @@ const mat = {
 const kanteMat = new Map<THREE.Material, THREE.Material>();
 export const geschnitten = (g: THREE.Object3D) => g.traverse((o) => {
   const m = o as THREE.Mesh; if (!m.isMesh) return; const a = m.material as THREE.Material;
-  if (!kanteMat.has(a)) { const c = a.clone(); c.clippingPlanes = kante; c.clipShadows = true; kanteMat.set(a, c); }
+  if (!kanteMat.has(a)) { const c = a.clone(); c.clippingPlanes = kante; c.clipShadows = true; kanteMat.set(a, c); kanteMat.set(c, c); }
   m.material = kanteMat.get(a)!;
 });
 
@@ -133,6 +133,32 @@ export class Arbeiter {
     this.g.position.set(x, y + Math.abs(Math.sin(this.phase)) * 0.02, z); this.g.rotation.y = -k;
     const w = Math.sin(this.phase) * 0.5; this.bein[0].rotation.z = w * schwung; this.bein[1].rotation.z = -w * schwung;
   }
+}
+
+/** Raupendumper mit Kippmulde vorn, Fahrer steht hinten auf dem Tritt */
+export class Dumper extends Fahrzeug {
+  private mulde = new THREE.Group(); private last: THREE.Mesh; private f = new Arbeiter(); private stollen: THREE.InstancedMesh; private weg = 0;
+  constructor(erde: THREE.Material) {
+    super(); const t = new Teil(), oval = (l: number, r: number): V2[] => [...Array.from({ length: 11 }, (_, i): V2 => { const a = Math.PI / 2 + (i / 10) * Math.PI; return [-l + Math.cos(a) * r, r + Math.sin(a) * r]; }), ...Array.from({ length: 11 }, (_, i): V2 => { const a = -Math.PI / 2 + (i / 10) * Math.PI; return [l + Math.cos(a) * r, r + Math.sin(a) * r]; })];
+    for (const s of [-1, 1]) { t.ext(mat.gummi, oval(0.62, 0.2), 0.24, s * 0.4, 0.012); for (const x of [-0.62, 0.62]) t.zyl(mat.stahl, 0.13, 0.27, x, 0.2, s * 0.4); for (const x of [-0.3, 0, 0.3]) t.zyl(mat.stahl, 0.08, 0.27, x, 0.13, s * 0.4); }
+    t.box(mat.dunkel, 1.5, 0.2, 0.56, 0, 0.36, 0, 0.04).ext(mat.gelb, [[-0.72, 0.42], [-0.12, 0.42], [-0.12, 0.86], [-0.3, 0.98], [-0.72, 0.98]], 0.86, 0, 0.05).box(mat.dunkel, 0.03, 0.26, 0.5, -0.1, 0.66, 0, 0.01).box(mat.dunkel, 0.36, 0.05, 0.7, -0.95, 0.24, 0, 0.02).box(mat.dunkel, 0.16, 0.16, 0.5, -0.62, 1.05, 0, 0.03);
+    for (const s of [-1, 1]) t.rohr(mat.dunkel, [[-0.62, 1.05, s * 0.16], [-0.68, 1.2, s * 0.18], [-0.74, 1.26, s * 0.2]], 0.018); t.bau(this.g);
+    const m = new Teil(); for (const s of [-1, 1]) m.ext(mat.lade, [[-1.0, 0.1], [-0.05, 0], [0.32, 0.42], [0.28, 0.5], [-1.06, 0.56]], 0.045, s * 0.5, 0.008);
+    m.ext(mat.lade, [[-1.0, 0.1], [-0.05, 0], [0.32, 0.42], [0.28, 0.44], [-0.07, 0.05], [-0.97, 0.15], [-1.03, 0.56], [-1.07, 0.56]], 0.98, 0, 0.004); m.bau(this.mulde); this.mulde.position.set(0.82, 0.5, 0); this.g.add(this.mulde);
+    const lg = new THREE.SphereGeometry(1, 28, 14), p = lg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = (v: number) => Math.sign(v) * Math.abs(v) ** 0.6, n = 1 + 0.08 * Math.sin(x * 11 + z * 6) * Math.sin(z * 9 + x * 4); p.setXYZ(i, q(x) * 0.56 - 0.4, 0.34 + Math.max(y, 0) * n * 0.34, q(z) * 0.44); } lg.computeVertexNormals();
+    this.last = new THREE.Mesh(lg, (erde as THREE.MeshStandardMaterial).clone()); (this.last.material as THREE.MeshStandardMaterial).color.set(0x9a9791); this.last.castShadow = this.last.receiveShadow = true; this.mulde.add(this.last);
+    this.stollen = new THREE.InstancedMesh(new THREE.BoxGeometry(0.035, 0.03, 0.24), mat.gummi, 60); this.stollen.frustumCulled = false; this.stollen.castShadow = true; this.g.add(this.stollen); this.ketten();
+    this.f.steh(); this.f.arme(0.75); this.f.g.position.set(-0.98, 0.27, 0); this.g.add(this.f.g);
+  }
+  private ketten() {
+    const l = 0.62, r = 0.215, um = 4 * l + 2 * Math.PI * r, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    for (let s = 0; s < 2; s++) for (let k = 0; k < 30; k++) { let u = (((k / 30) * um + this.weg) % um + um) % um, x: number, y: number, w: number; if (u < 2 * l) { x = l - u; y = 0; w = 0; } else if ((u -= 2 * l) < Math.PI * r) { const a = u / r; x = -l - Math.sin(a) * r; y = r - Math.cos(a) * r; w = -a; } else if ((u -= Math.PI * r) < 2 * l) { x = -l + u; y = 2 * r; w = 0; } else { const a = (u - 2 * l) / r; x = l + Math.sin(a) * r; y = r + Math.cos(a) * r; w = -a; } m.compose(new THREE.Vector3(x, y - 0.01, s ? 0.4 : -0.4), q.setFromEuler(e.set(0, 0, w)), new THREE.Vector3(1, 1, 1)); this.stollen.setMatrixAt(s * 30 + k, m); }
+    this.stollen.instanceMatrix.needsUpdate = true;
+  }
+  stelle(x: number, z: number, k: number, y = 0, nick = 0) { const d = (x - this.x) * Math.cos(k) + (z - this.z) * Math.sin(k); if (Math.abs(d) < 1) { this.weg += d; this.ketten(); } super.stelle(x, z, k, y, nick); }
+  laden(v: number) { this.last.visible = v > 0.02; this.last.scale.y = 0.55 + 0.45 * v; }
+  /** 0 flach, 1 ganz nach vorn gekippt */
+  kippen(u: number) { this.mulde.rotation.z = -u * 1.05; }
 }
 
 /** Rüttelplatte oder Stampfer mit dem, der sie führt */

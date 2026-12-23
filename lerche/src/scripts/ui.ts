@@ -40,12 +40,12 @@ const setText = (el: HTMLElement, v: string) => { if (el.textContent !== v) el.t
 const vars: Record<string, string> = {};
 const setVar = (k: string, v: string) => { if (vars[k] !== v) { vars[k] = v; root.style.setProperty(k, v); } };
 
-// Фильм: на станции снизу выезжает табличка с текстом и отодвигает картинку вверх. Текст никогда не лежит на картинке и не затемняет её.
-let filmAn = false, hoehe: number[] = [];
+// Фильм: на станции снизу (на широком экране слева) выезжает табличка с текстом и отодвигает картинку вверх (вправо). Текст никогда не лежит на картинке и не затемняет её.
+let filmAn = false, quer = false, mass: number[] = []; // mass: Höhe der Tafeln (hoch) oder Breite (quer)
 const leiste = $('.gauges');
 // насколько картинка уезжает вверх на каждой станции, доля высоты таблички: так, чтобы главное в кадре осталось видно целиком
 const SCHUB = [0, 0, 0.8, 0.6, 0.75, 0.5, 0.85];
-function messen() { if (!filmAn) return; root.style.setProperty('--bar', `${leiste.offsetHeight}px`); hoehe = stations.map((s) => s.offsetHeight); }
+function messen() { if (!filmAn) return; root.style.setProperty('--bar', `${leiste.offsetHeight}px`); mass = stations.map((s) => (quer ? s.offsetWidth : s.offsetHeight)); }
 const kopf0 = [...stations[0].querySelectorAll<HTMLElement>('.way, h1')], fuss0 = [...stations[0].querySelectorAll<HTMLElement>('.station__body, .station__act')];
 const weichS = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 function tafeln() {
@@ -61,10 +61,10 @@ function tafeln() {
     let e = 1 - weichS((d - 0.26) / 0.22);
     if (i === N && p >= 0.999) e = 1 - weichS(post * 4.4); // weg, bevor die Überschrift des nächsten Blatts über die Leiste steigt
     s.style.visibility = e < 0.002 ? 'hidden' : 'visible';
-    s.style.transform = `translate3d(0, ${((1 - e) * hoehe[i]).toFixed(1)}px, 0)`;
-    schub += e * hoehe[i] * SCHUB[i];
+    s.style.transform = quer ? `translate3d(${((e - 1) * mass[i]).toFixed(1)}px, 0, 0)` : `translate3d(0, ${((1 - e) * mass[i]).toFixed(1)}px, 0)`;
+    schub += e * mass[i] * (quer ? 0.5 : SCHUB[i]);
   });
-  kino!.style.transform = `translate3d(0, ${(-schub).toFixed(1)}px, 0)`;
+  kino!.style.transform = quer ? `translate3d(${schub.toFixed(1)}px, 0, 0)` : `translate3d(0, ${(-schub).toFixed(1)}px, 0)`;
 }
 
 function paint() {
@@ -206,6 +206,7 @@ const total = (n: number) => (n === seats.length ? CAPSULE : n * SEAT);
     if (dateEl) dateEl.textContent = label;
     if (metaEl) metaEl.textContent = T.meta.replace('{liftoff}', lift).replace('{sunrise}', d.sunrise);
   });
+  const frei = windows.find((w) => !w.disabled); if (frei) $('#heimDatum').textContent = frei.dataset.label!;
 })();
 
 function applyWindow() {

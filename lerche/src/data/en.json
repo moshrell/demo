@@ -259,6 +259,12 @@
     "imprint": "Imprint (Impressum)",
     "privacy": "Privacy (Datenschutz)",
     "demo": "Demo site: this operator does not exist and all details are fictional.",
-    "cta": "A website like this for your company? Get in touch"
+    "cta": "A website like this for your company? Get in touch",
+    "contact": "Talk to us"
+  },
+  "home": {
+    "place": "Landing field",
+    "title": "Back on the ground.",
+    "next": "The next morning with free seats:"
   }
 }

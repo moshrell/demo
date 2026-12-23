@@ -25,6 +25,7 @@ export function initKino(box: HTMLElement, state: () => { T: number; post: numbe
     }
     return -1;
   };
+  const bild0 = new Image(); bild0.src = `${base}t/0000.webp`; bild0.decode().then(() => { bild[0] ??= bild0; }).catch((e) => console.error('[kino] Bild 0', e)); // sofort; der Rest wartet, bis der scharfe Strom Vorsprung hat
   async function rasterLader() {
     rasterLaeuft++;
     for (let i = naechstesRaster(); i >= 0; i = naechstesRaster()) {
@@ -99,7 +100,7 @@ export function initKino(box: HTMLElement, state: () => { T: number; post: numbe
   }
 
   const ohne = () => nurRaster();
-  if ('VideoDecoder' in window) VideoDecoder.isConfigSupported(cfg).then((s) => { if (!s.supported) return ohne(); start(); teileLaden(); rasterLader(); rasterLader(); }).catch(ohne);
+  if ('VideoDecoder' in window) VideoDecoder.isConfigSupported(cfg).then((s) => { if (!s.supported) return ohne(); start(); teileLaden(); setTimeout(() => { rasterLader(); rasterLader(); }, 1500); }).catch(ohne);
   else ohne();
 
   function size() {

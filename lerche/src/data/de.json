@@ -259,6 +259,12 @@
     "imprint": "Impressum",
     "privacy": "Datenschutz",
     "demo": "Demo-Seite: Dieses Unternehmen gibt es nicht, alle Angaben sind fiktiv.",
-    "cta": "Eine solche Website für Ihr Unternehmen? Jetzt anfragen"
+    "cta": "Eine solche Website für Ihr Unternehmen? Jetzt anfragen",
+    "contact": "Persönlich sprechen"
+  },
+  "home": {
+    "place": "Landewiese",
+    "title": "Wieder am Boden.",
+    "next": "Der nächste Morgen mit freien Plätzen:"
   }
 }

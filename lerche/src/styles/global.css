@@ -176,7 +176,7 @@ main { position: relative; z-index: 2; }
 .lede { margin-top: 18px; max-width: 38ch; color: var(--muted); }
 
 /* ── Abstieg: vom Nachtschwarz oben bis zum Mittagsblau über der Wiese ── */
-.abstieg { position: relative; z-index: 2; background: linear-gradient(rgba(6, 10, 20, 0), #060a14 55svh, #070d1b 34%, #0b1a34 58%, #123558 84%, #1a4a78 94%, #2f6da6); }
+.abstieg { position: relative; z-index: 2; background: linear-gradient(rgba(6, 10, 20, 0), #060a14 55svh, #070d1b 34%, #0b1a34 55%, #123558 78%, #1a4a78 87%, #2f6da6 94%); }
 .fahrt__titel { max-width: 47rem; margin: 0 auto; padding: 22svh var(--gutter) 34px; }
 .fahrt__lauf { height: 440svh; }
 .fahrt__buehne { position: sticky; top: 0; height: 100svh; max-width: 47rem; margin: 0 auto; padding-top: 72px; display: flex; flex-direction: column; }
@@ -252,6 +252,8 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
 .field label { display: block; font: 400 0.75rem/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .field label em { font-style: normal; text-transform: none; letter-spacing: 0; }
 .field input { width: 100%; height: 48px; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; font-size: 1.08rem; }
+/* Autofill des Browsers unsichtbar: seine Fläche wird auf die Buchstaben beschnitten, die Schrift behält unsere Farbe */
+.field input:-webkit-autofill, .field input:-webkit-autofill:hover, .field input:-webkit-autofill:focus, .field input:-webkit-autofill:active { background-color: transparent; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: var(--ink); caret-color: var(--ink); box-shadow: none; transition: background-color 99999s 99999s; }
 .field input::placeholder { color: rgba(244, 240, 232, 0.42); }
 .field input:focus-visible { outline: none; border-bottom: 2px solid var(--dawn); }
 .field input[aria-invalid='true'] { border-bottom-color: var(--alert); }
@@ -282,9 +284,9 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
 .incl { margin-top: 56px; }
 .incl__bild { width: calc(100% + 2 * var(--gutter)); max-width: none; height: auto; margin: 0 calc(var(--gutter) * -1) 28px; }
 /* gelandet */
-.landung { margin-top: 72px; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
-.landung img { width: 100%; height: auto; max-height: 92svh; object-fit: cover; object-position: 50% 100%; }
-main:has(.abstieg) ~ .plate { background: #11180c; }
+.landung { position: relative; margin-top: 72px; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+.landung::after { content: ''; position: absolute; inset: auto 0 0; height: 26%; background: linear-gradient(rgba(11, 16, 8, 0), #0b1008); }
+.landung img { display: block; width: 100%; height: auto; max-height: 92svh; object-fit: cover; object-position: 50% 100%; }
 .incl li { padding: 13px 0 13px 26px; border-top: 1px solid var(--line); background: linear-gradient(var(--dawn), var(--dawn)) 0 1.5em / 12px 1px no-repeat; }
 
 .faq { margin-top: 30px; border-bottom: 1px solid var(--line); }
@@ -312,15 +314,30 @@ main:has(.abstieg) ~ .plate { background: #11180c; }
 .plan__more a { display: flex; align-items: center; min-height: 46px; text-decoration: none; font: 400 0.76rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
 
 /* ── подвал: заводская табличка аппарата ── */
-.plate { position: relative; z-index: 2; padding: 72px var(--gutter) max(28px, env(safe-area-inset-bottom)); }
-.plate__in { max-width: 47rem; margin: 0 auto; padding: 26px 24px; border: 1px solid var(--line); border-radius: 6px; background: radial-gradient(circle at 10px 10px, var(--ink) 1.4px, transparent 1.9px), radial-gradient(circle at calc(100% - 10px) 10px, var(--ink) 1.4px, transparent 1.9px), radial-gradient(circle at 10px calc(100% - 10px), var(--ink) 1.4px, transparent 1.9px), radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), var(--ink) 1.4px, transparent 1.9px), rgba(6, 10, 20, 0.6); }
-.plate__name { font: 400 0.82rem/1.3 var(--mono); letter-spacing: 0.3em; text-transform: uppercase; }
-.plate__data { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin: 20px 0; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.plate dt { font: 400 0.75rem/1.5 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.plate dd { font: 400 0.86rem/1.4 var(--mono); }
-.plate__links { display: flex; flex-wrap: wrap; gap: 2px 22px; font-size: 0.9rem; }
+.plate { position: relative; z-index: 2; padding: 64px var(--gutter) max(28px, env(safe-area-inset-bottom)); background: #0b1008; }
+.plate__in { max-width: 47rem; margin: 0 auto; display: grid; gap: 44px; }
+.plate__kontakt h2 { margin-bottom: 8px; font: 400 0.82rem/1.4 var(--mono); color: var(--muted); }
+.plate__kontakt a { display: flex; align-items: center; min-height: 52px; width: fit-content; font: 400 clamp(1.45rem, 6.4vw, 2.1rem)/1.2 var(--serif); }
+@media (hover: hover) { .plate__kontakt a:hover { color: var(--dawn); } }
+.schild { padding: 30px 26px 26px; border-radius: 9px; color: #1d1a14; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  background:
+    radial-gradient(circle at 15px 15px, #6d6656 0 1px, #efe8da 1.5px 3px, #8d8574 4.2px, transparent 5px), radial-gradient(circle at calc(100% - 15px) 15px, #6d6656 0 1px, #efe8da 1.5px 3px, #8d8574 4.2px, transparent 5px),
+    radial-gradient(circle at 15px calc(100% - 15px), #6d6656 0 1px, #efe8da 1.5px 3px, #8d8574 4.2px, transparent 5px), radial-gradient(circle at calc(100% - 15px) calc(100% - 15px), #6d6656 0 1px, #efe8da 1.5px 3px, #8d8574 4.2px, transparent 5px),
+    repeating-linear-gradient(0deg, rgba(40, 34, 22, 0.05) 0 1px, transparent 1px 3px), linear-gradient(104deg, #c6beae, #ece5d7 24%, #c9c1b1 50%, #e9e1d2 72%, #bbb2a1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 18px 40px rgba(0, 0, 0, 0.45); }
+.schild__name { padding-bottom: 16px; border-bottom: 1px solid rgba(29, 26, 20, 0.45); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); font: 400 1.7rem/1.1 var(--serif); }
+.schild dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-top: 18px; }
+.schild dt { font: 400 0.75rem/1.5 var(--mono); color: #4a4434; }
+.schild dd { font: 700 0.95rem/1.4 var(--mono); }
+.plate__fuss { padding-top: 18px; border-top: 1px solid var(--line); }
+.plate__links { display: flex; flex-wrap: wrap; gap: 2px 26px; font-size: 0.95rem; }
 .plate__links a { display: inline-flex; align-items: center; min-height: 44px; }
-.plate__demo { margin-top: 14px; font-size: 0.8rem; color: var(--muted); }
+.plate__demo { margin-top: 10px; font-size: 0.86rem; color: var(--muted); }
+/* Schlusswort unter der gelandeten Kapsel, Gegenstück zur Startzeile des Films */
+.heim { padding: 28px max(var(--gutter), (100% - 47rem) / 2) 8px; background: #0b1008; }
+.heim h2 { font-size: clamp(2.3rem, 11vw, 4rem); line-height: 1; }
+.heim__satz { margin: 16px 0 26px; max-width: 34ch; color: var(--muted); }
+.heim__satz b { font-weight: 400; color: var(--ink); }
 
 /* ── текстовые страницы ── */
 .plain main { max-width: 44rem; margin: 0 auto; padding: 120px var(--gutter) 24px; }
@@ -381,7 +398,7 @@ main:has(.abstieg) ~ .plate { background: #11180c; }
   .sum { position: static; grid-template-columns: 1fr auto; align-items: end; margin: 0; padding: 26px 0 0; background: none; }
   .sum > div { flex-direction: column; align-items: flex-start; gap: 8px; }
   .sum__total { font-size: 2.6rem; }
-  .plate__data { grid-template-columns: repeat(3, 1fr); }
+  .schild dl { grid-template-columns: repeat(3, 1fr); }
   .plan__in { max-width: 44rem; margin: 0 auto; }
 }
 @media (max-height: 520px) {

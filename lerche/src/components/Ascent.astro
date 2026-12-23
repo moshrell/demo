@@ -22,6 +22,7 @@ const liftoff = (sunrise: string) => {
 };
 const dates = windowDates(new Date(), flight.windows.length); // плавающие даты: всегда в будущем (браузер пересчитывает ещё раз, ui.ts)
 const windows = flight.windows.map((w0, i) => ({ ...w0, ...dates[i] })).map((w) => ({ ...w, label: dateFmt.format(new Date(w.date + 'T00:00:00Z')), liftoff: liftoff(w.sunrise), free: flight.seats - w.taken.length }));
+const naechster = windows.find((w) => w.free) ?? windows[0]; // Schlusszeile: nächster Morgen mit freien Plätzen
 // профиль полёта: минуты → x, высота → y
 const FX = (m: number) => +(6 + m / 338 * 328).toFixed(1), FY = (a: number) => +(66 - a / flight.apex * 58).toFixed(1);
 const hm = (m: number) => `T+${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -242,6 +243,12 @@ const strings = { locale: t.locale, lang, meta: b.meta, help0: b.help0, help1: b
       <p class="talk">{t.faq.talk} <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></p>
     </section>
       <figure class="landung"><img src={`${base}bilder/landung.webp`} alt={t.hours.legs[4].alt} width="1440" height="1200" loading="lazy" decoding="async" /></figure>
+      <section class="heim">
+        <p class="way">0 m<i></i>T+05:38<i></i>{t.home.place}</p>
+        <h2>{t.home.title}</h2>
+        <p class="heim__satz">{t.home.next} <b id="heimDatum">{naechster.label}</b>, <span id="heimFrei">{fill(b.free, { n: naechster.free, all: flight.seats })}</span>.</p>
+        <a class="tag" href="#reserve"><span>{t.ui.floatCta}</span></a>
+      </section>
     </div>
   </main>
 

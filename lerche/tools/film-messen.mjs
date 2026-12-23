@@ -7,7 +7,7 @@ const p = await b.newPage({ viewport: { width: 390, height: 700 }, isMobile: tru
 p.on('pageerror', (e) => console.log('Fehler:', e.message)); p.on('console', (m) => m.type() === 'error' && console.log('Konsole:', m.text()));
 await p.goto(url); await p.waitForTimeout(2500); await p.evaluate(() => scrollTo(0, 60)); await p.waitForTimeout(6000);
 if (drossel > 1) await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: drossel });
-for (const [name, von, bis, v] of [['langsam', 1000, 2200, 250], ['Finger', 2200, 5200, 700], ['zurück', 5200, 2800, 700], ['Wisch', 2800, 9000, 3500], ['Wisch zurück', 9000, 1500, 3500]]) {
+for (const [name, von, bis, v] of [['Start', 0, 1000, 500], ['langsam', 1000, 2200, 250], ['Finger', 2200, 5200, 700], ['zurück', 5200, 2800, 700], ['Wisch', 2800, 9000, 3500], ['Wisch zurück', 9000, 1500, 3500]]) {
   const r = await p.evaluate(async ([von, bis, v]) => {
     const k = document.querySelector('#kino'), s = Math.sign(bis - von); scrollTo({ top: von, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 1500));
     return await new Promise((fertig) => {

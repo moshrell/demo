@@ -69,17 +69,23 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
     <slot />
     <footer class="plate">
       <div class="plate__in">
-        <p class="plate__name">{site.name}</p>
-        <dl class="plate__data">
-          {t.plate.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-        </dl>
-        <p class="plate__links">
+        <div class="plate__kontakt">
+          <h2>{t.legal.contact}</h2>
           <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a>
           <a href={`mailto:${site.email}`}>{site.email}</a>
-          <a href={`${legal}impressum/`}>{t.legal.imprint}</a>
-          <a href={`${legal}datenschutz/`}>{t.legal.privacy}</a>
-        </p>
-        {!index && <p class="plate__demo">{t.legal.demo} <a href="https://kravets-webdesign.de/kontakt/">{t.legal.cta}</a></p>}
+        </div>
+        {/* Typenschild: graviertes Metall wie an einem echten Luftfahrzeug */}
+        <div class="schild">
+          <p class="schild__name">{site.name}</p>
+          <dl>{t.plate.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+        <div class="plate__fuss">
+          <p class="plate__links">
+            <a href={`${legal}impressum/`}>{t.legal.imprint}</a>
+            <a href={`${legal}datenschutz/`}>{t.legal.privacy}</a>
+          </p>
+          {!index && <p class="plate__demo">{t.legal.demo} <a href="https://kravets-webdesign.de/kontakt/">{t.legal.cta}</a></p>}
+        </div>
       </div>
     </footer>
   </body>

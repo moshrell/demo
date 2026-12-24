@@ -6,8 +6,17 @@ from scipy.interpolate import PchipInterpolator
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import geo
-A = dict(out='/tmp/z/out', frames='0', nur='', w=640, h=360, cam='', spp=48, moos=1., fein=1., box='', himmel='welt', dreh=290., sonne=12., welt=.30, blende=9., az=90., el=31., regen=1, raum=16.)
+A = dict(out='/tmp/z/out', frames='0', nur='', w=640, h=360, cam='', los=1, spp=48, moos=1., fein=1., box='', himmel='welt', dreh=290., sonne=12., welt=.30, blende=9., az=90., el=31., regen=1, raum=16.)
 for a in sys.argv[1:]: k, v = a.split('=', 1); A[k] = type(A[k])(v)
+if A['los'] and (A['frames'] == 'all' or '-' in A['frames'] or ',' in A['frames']):      # Blender gibt den Speicher zwischen den Bildern nicht frei: je 3 Bilder ein eigener Prozess
+    import subprocess; L_ = []
+    for x in ('0-195' if A['frames'] == 'all' else A['frames']).split(','): a, d, b = x.partition('-'); b, _, st = b.partition(':'); L_ += range(int(a), int(b) + 1, int(st or 1)) if d else [int(a)]
+    L_ = [f for f in L_ if not os.path.exists(f"{A['out']}/{f:04d}.exr")]
+    for i in range(0, len(L_), 3):
+        for versuch in range(2):
+            c = subprocess.run([sys.executable, os.path.abspath(__file__)] + [f'{k}={v}' for k, v in A.items() if k not in ('frames', 'los') and v != ''] + ['los=0', 'frames=' + ','.join(map(str, L_[i:i + 3]))]).returncode
+            if not c: break
+    fehlt = [f for f in L_ if not os.path.exists(f"{A['out']}/{f:04d}.exr")]; print('DONE alle, fehlt:', fehlt, flush=True); sys.exit(1 if fehlt else 0)
 t0 = time.time(); g = np.random.default_rng(7); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 PITCH = math.radians(40); ROOF = Matrix.Rotation(PITCH, 4, 'X'); RI = np.array(ROOF.to_3x3()); DOWN = RI.T @ np.array([0, 0, -1.])     # Schwerkraft im Dachsystem
 # ------------------------------------------------------------ Hilfen
@@ -224,7 +233,7 @@ for r in range(-2, 9):                                                          
     if r == 8: y -= .02
     while x < 1.66:
         l = min(g.uniform(1.0, 1.9), 1.665 - x); l = 1.665 - x if 1.665 - x - l < .4 else l; o_ = bohle('Latte', l - .003, .050, .030, (x + l / 2, y, LZ - .015), 0); k = ('L', r, st); M = ROOF.inverted() @ o_.matrix_world; o_.parent = traeger(k); o_.matrix_basis = M
-        fr0 = max(FLUG[q] for q in FLUG if q[0] in (r, r + 1) and x - .1 < (q[1] + .5) * .2 < x + l + .1); LATTEN[k] = (Vector((x + l / 2, y, LZ - .015)), max(fr0, 118) + g.uniform(3, 13)); x += l; st += 1
+        fr0 = max(FLUG[q] for q in FLUG if q[0] in (r, r + 1) and x - .1 < (q[1] + .5) * .2 < x + l + .1); LATTEN[k] = (Vector((x + l / 2, y, LZ - .015)), (lambda v: 128 + (v - 128) * .62 if x + l > -1.2 and v > 128 else v)(max(fr0, 118) + g.uniform(3, 13))); x += l; st += 1
 X_SP = [-.95 + .75 * i for i in range(-6, 4)]
 HOLZ2 = HOLZ.copy(); HOLZ2.name = 'Sparrenholz'; h_ = HOLZ2.node_tree; b_ = next(x for x in h_.nodes if x.type == 'BSDF_PRINCIPLED'); q_ = b_.inputs['Base Color'].links[0].from_socket; n_ = h_.nodes.new('ShaderNodeHueSaturation'); n_.inputs['Saturation'].default_value = .74; n_.inputs['Value'].default_value = .72; h_.links.new(q_, n_.inputs['Color']); h_.links.new(n_.outputs[0], b_.inputs['Base Color'])
 for x in X_SP: bohle('Sparren', FL + .1, .080, .180, dl(x, (FL - .1) / 2, .067), 1).data.materials[0] = HOLZ2
@@ -460,7 +469,7 @@ for i, f in enumerate(range(-1, NF + 1)):
     cd.lens = float(np.exp(np.log(L0) * (1 - zo[i]) + np.log(L1) * zo[i])); cd.keyframe_insert('lens', frame=f); cd.shift_x, cd.shift_y = SX * float(zo[i]), SY * float(zo[i]); cd.keyframe_insert('shift_x', frame=f); cd.keyframe_insert('shift_y', frame=f)
 # ------------------------------------------------------------ Rechnen
 sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = A['spp']; c.use_adaptive_sampling = True; c.adaptive_threshold = .012 if A['spp'] > 60 else .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_prefilter = 'ACCURATE'; c.max_bounces = 10; c.diffuse_bounces = 3; c.glossy_bounces = 4; c.transmission_bounces = 8; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 8; c.blur_glossy = .3
-r = sc.render; r.resolution_x, r.resolution_y = A['w'], A['h']; r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'DWAA'; r.use_persistent_data = False; r.use_motion_blur = True; r.motion_blur_shutter = SH; r.motion_blur_position = 'CENTER'; vk = r.motion_blur_shutter_curve; vk.curves[0].points[0].location = (0, 0); vk.curves[0].points[-1].location = (1, 0); [vk.curves[0].points.new(a_, b_) for a_, b_ in ((.22, .75), (.5, 1), (.78, .75))]; vk.update(); os.makedirs(A['out'], exist_ok=True)
+r = sc.render; r.resolution_x, r.resolution_y = A['w'], A['h']; r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'DWAA'; r.use_persistent_data = True; r.use_motion_blur = True; r.motion_blur_shutter = SH; r.motion_blur_position = 'CENTER'; vk = r.motion_blur_shutter_curve; vk.curves[0].points[0].location = (0, 0); vk.curves[0].points[-1].location = (1, 0); [vk.curves[0].points.new(a_, b_) for a_, b_ in ((.22, .75), (.5, 1), (.78, .75))]; vk.update(); os.makedirs(A['out'], exist_ok=True)
 if A['box']: r.use_border = True; r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = map(float, A['box'].split(','))
 L = []
 for x in (f'0-{NF - 1}' if A['frames'] == 'all' else A['frames']).split(','): a, d, b = x.partition('-'); b, _, st = b.partition(':'); L += range(int(a), int(b) + 1, int(st or 1)) if d else [int(a)]

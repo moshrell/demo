@@ -207,6 +207,7 @@ export class Bagger {
   private tempo = 0; private v0 = 0; private th0 = 0; private vt0 = 0; private fed = { x: 0, vx: 0, z: 0, vz: 0 };
   /** Trägheit: beim Anfahren, Bremsen und Schwenken nickt und wankt der Oberwagen ein wenig nach */
   schwinge(dt: number) {
+    if (dt < 1e-3) return; // Handys liefern auch Nullschritte: 0 / 0 = NaN ließ den Oberwagen für immer verschwinden
     const v = this.tempo / dt, vt = Math.atan2(Math.sin(this.h.th - this.th0), Math.cos(this.h.th - this.th0)) / dt, k = Math.cos(this.h.th - this.kurs), c = (n: number, m: number) => THREE.MathUtils.clamp(n, -m, m), F = this.fed;
     const az = c(((v - this.v0) / dt) * 0.0009 * k, 0.02), ax = c(((vt - this.vt0) / dt) * 0.0008, 0.016); this.v0 = v; this.vt0 = vt; this.th0 = this.h.th; this.tempo = 0;
     F.vz += ((az - F.z) * 170 - F.vz * 11) * dt; F.z += F.vz * dt; F.vx += ((ax - F.x) * 170 - F.vx * 11) * dt; F.x += F.vx * dt; this.ober.rotation.z = c(F.z, 0.02); this.ober.rotation.x = c(F.x, 0.02);

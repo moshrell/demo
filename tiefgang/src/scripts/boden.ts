@@ -1,8 +1,9 @@
 // Boden: Höhenfeld (5 cm Raster) mit Schichten, Aushub, Verfüllung und Haufen. Meter, y = 0 ist die Rasenfläche.
 import * as THREE from 'three';
+import { AUS, RAND_GLSL, mischen } from './kante';
+import { X0, X1, Z0, Z1, TIEFE, STRASSE } from './masse';
 
-export const X0 = -5, X1 = 5, Z0 = -4, Z1 = 5, TIEFE = 3.0;
-export const STRASSE = 2.72;                    // ab hier (z) Asphalt
+export { X0, X1, Z0, Z1, TIEFE, STRASSE };
 const C = 0.05, NX = Math.round((X1 - X0) / C) + 1, NZ = Math.round((Z1 - Z0) / C) + 1, N = NX * NZ;
 export type P2 = { x: number; z: number };
 /** Herkunft von losem Material = Tiefe, aus der es stammt */
@@ -184,7 +185,7 @@ export class Boden {
         float det = dot(sx, r1); vec3 g = sign(det) * (dFdx(h) * s * r1 + dFdy(h) * s * r2);
         return normalize(abs(det) * n - g);
       }`;
-    const mat = (seite: boolean) => {
+    const mat = (seite: boolean, fluegel = false) => {
       const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
       m.onBeforeCompile = (s) => {
         Object.assign(s.uniforms, { tH, tF, tErde: { value: tx.erde }, tKies: { value: tx.kies }, tGras: { value: tx.gras }, tAsphalt: { value: tx.asphalt } });
@@ -244,7 +245,8 @@ export class Boden {
           .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = buckel(-vViewPosition, normal, gBuckel, .022);')
           .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gAo; reflectedLight.indirectSpecular *= gAo * .3;');
       };
-      m.customProgramCacheKey = () => 'boden' + seite;
+      if (fluegel) { const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f(s, r); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${RAND_GLSL}`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\nfloat rs = randSicht(vec3(vW.xy, 9.)); if (rs < .004) discard; gl_FragColor = vec4(gl_FragColor.rgb * rs, rs);'); }; }
+      m.customProgramCacheKey = () => 'boden' + seite + fluegel;
       return m;
     };
     const g = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), idx: number[] = [];
@@ -266,6 +268,14 @@ export class Boden {
     wand(NX, (k) => [k * C + X0, Z1], 0, 1); wand(NZ, (k) => [X1, Z1 - k * C], 1, 0); wand(NX, (k) => [X1 - k * C, Z0], 0, -1); wand(NZ, (k) => [X0, k * C + Z0], -1, 0);
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('normal', new THREE.Float32BufferAttribute(sn, 3)); sg.setIndex(si);
     const seiten = new THREE.Mesh(sg, mat(true)); seiten.frustumCulled = false; seiten.receiveShadow = seiten.castShadow = true; seiten.customDepthMaterial = schatten(true); this.gruppe.add(seiten);
+
+    // Straße läuft über die Kante hinaus weiter, darunter läuft das Erdreich schräg aus; beides blendet weich aus
+    for (const r of [-1, 1]) {
+      const x0 = r < 0 ? X0 : X1, n = 14, op: number[] = [], on: number[] = [], oi: number[] = [], wp: number[] = [], wn: number[] = [], wi: number[] = [];
+      for (let k = 0; k <= n; k++) { const x = x0 + (r * AUS * k) / n; op.push(x, 0, STRASSE + 0.08, x, 0, Z1); on.push(0, 1, 0, 0, 1, 0); const u = k / n, unten = 0.86 * Math.pow(u, 0.7); wp.push(x, unten, Z1, x, 1, Z1); wn.push(0, 0, 1, 0, 0, 1); }
+      for (let k = 0; k < n; k++) { const a = k * 2, v = r > 0; for (const [ix, f] of [[oi, !v], [wi, v]] as [number[], boolean][]) f ? ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3) : ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      for (const [p, nn, ix, s] of [[op, on, oi, false], [wp, wn, wi, true]] as [number[], number[], number[], boolean][]) { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); q.setIndex(ix); const o = new THREE.Mesh(q, mischen(mat(s, true))); o.renderOrder = 1; (o.material as THREE.Material).side = THREE.DoubleSide; o.frustumCulled = false; o.receiveShadow = true; this.gruppe.add(o); }
+    }
 
     const hp: number[] = [], hc: number[] = [];
     for (let b = 0; b < 4; b++) {

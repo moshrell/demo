@@ -4,7 +4,8 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Boden, X0, X1, Z0, Z1, TIEFE, STRASSE, rnd, saat, type P2 } from './boden';
 import { Bagger } from './bagger';
-import { Lkw, Walze, Verdichter, Arbeiter, Auto, Dumper, geschnitten } from './fahrzeuge';
+import { Lkw, Walze, Verdichter, Arbeiter, Auto, Dumper } from './fahrzeuge';
+import { ausblenden } from './kante';
 import { Haus, HAUS } from './haus';
 import { RUHE, texte } from './texte';
 import { ARBEITEN, PFAD, abfahrt, dauern, type ArbeitId, type Kamera, type Lauf, type Schritt, type Wahl, type Welt } from './arbeiten';
@@ -24,7 +25,7 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   // Schärfe: in Bewegung bis 2,5-fach (großer Schirm 2-fach), jedes stehende Bild so scharf, wie der Bildschirm kann
   const voll = opt.software ? 1 : Math.min(devicePixelRatio, klein ? 3 : 2), mind = Math.min(voll, klein ? 1.75 : 1.25); let dpr = Math.min(voll, klein ? 2.5 : 2);
   renderer.setPixelRatio(dpr); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.localClippingEnabled = true;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 90);
 
   const tl = new THREE.TextureLoader(), lade = async (n: string, srgb = false) => { const t = await tl.loadAsync(`${basis}tex/${n}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -74,9 +75,11 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
     const e = new THREE.Mesh(mergeGeometries(ge.map((q) => { const n = q.toNonIndexed(); n.deleteAttribute('uv'); return n; }))!, eisen); e.receiveShadow = true; g.add(e); const r = new THREE.Mesh(new THREE.BoxGeometry(10, 0.012, 0.16).translate(0, y - 0.002, STRASSE + 0.18), rinne); r.receiveShadow = true; g.add(r); scene.add(g);
   }
   { // Schatten unter dem Modell
+    // zuerst gezeichnet, damit die ausblendende Straße sie nicht verdeckt
+    const unten = { transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor } as const;
     const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!; x.filter = 'blur(16px)'; x.fillStyle = 'rgba(30,24,18,.75)'; x.fillRect(52, 52, 152, 152);
-    const o = new THREE.Mesh(new THREE.PlaneGeometry((X1 - X0) * 1.62, (Z1 - Z0) * 1.62).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); o.position.set(0.12, -TIEFE - 0.01, 0.5); scene.add(o);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(50, 50).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: 0x2a2018, opacity: 0.2 })); s.position.y = -TIEFE - 0.005; s.receiveShadow = true; scene.add(s);
+    const o = new THREE.Mesh(new THREE.PlaneGeometry((X1 - X0) * 1.62, (Z1 - Z0) * 1.62).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), ...unten, depthWrite: false, toneMapped: false })); o.position.set(0.12, -TIEFE - 0.01, 0.5); scene.add(o);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(50, 50).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: 0x2a2018, opacity: 0.2, ...unten, depthWrite: false })); s.position.y = -TIEFE - 0.005; s.receiveShadow = true; o.renderOrder = -2; s.renderOrder = -1; scene.add(s);
   }
   // ── Krümel ──
   const KN = 260, kr = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.03, 0), los, KN); kr.frustumCulled = false; kr.castShadow = true; scene.add(kr);
@@ -84,13 +87,13 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
 
   // ── Fuhrpark, erst bei Bedarf gebaut ──
   const gebaut: THREE.Object3D[] = [];
-  const spart = <T extends object>(name: string, f: () => T, g: (o: T) => THREE.Object3D) => { let o: T | null = null; return () => { if (!o) { o = f(); const k = g(o); k.name = name; k.visible = false; geschnitten(k); gebaut.push(k); scene.add(k); } return o; }; };
+  const spart = <T extends object>(name: string, f: () => T, g: (o: T) => THREE.Object3D) => { let o: T | null = null; return () => { if (!o) { o = f(); const k = g(o); k.name = name; k.visible = false; ausblenden(k); gebaut.push(k); scene.add(k); } return o; }; };
   const bagger: Partial<Record<string, Bagger>> = {}, MASS = { mini: [0.6, 0.42], mittel: [0.78, 1.0], gross: [0.98, 1.05] } as const;
   const lKipper = spart('kipper', () => new Lkw('kipper', los), (o) => o.g), lMischer = spart('mischer', () => new Lkw('mischer', los), (o) => o.g), lWalze = spart('walze', () => new Walze(), (o) => o.g), lPlatte = spart('platte', () => new Verdichter(), (o) => o.g), lStampfer = spart('stampfer', () => new Verdichter(true), (o) => o.g), lMann = spart('mann', () => new Arbeiter(), (o) => o.g), lAuto = spart('auto', () => new Auto(), (o) => o.g), lDumper = spart('dumper', () => new Dumper(los), (o) => o.g);
   const tmp = new THREE.Group(); scene.add(tmp);
   const w: Welt = {
     boden, haus, tmp, los, uhr: 0, immer: [], merk: {}, schnell: false, wahl: { leitungen: ['wasser', 'strom', 'glasfaser'], weg: null, stein: 'grau', daemmung: true, keller: false, platte: true },
-    bagger(a) { if (!bagger[a]) { const [s, b] = MASS[a], o = new Bagger(los, s, b); geschnitten(o.wurzel); o.wurzel.visible = false; scene.add(o.wurzel); bagger[a] = o; } return bagger[a]!; },
+    bagger(a) { if (!bagger[a]) { const [s, b] = MASS[a], o = new Bagger(los, s, b); ausblenden(o.wurzel); o.wurzel.visible = false; scene.add(o.wurzel); bagger[a] = o; } return bagger[a]!; },
     get kipper() { return lKipper(); }, get mischer() { return lMischer(); }, get walze() { return lWalze(); }, get platte() { return lPlatte(); }, get stampfer() { return lStampfer(); }, get mann() { return lMann(); }, get auto() { return lAuto(); }, get dumper() { return lDumper(); }, blick(k) { ziel = { ...ziel, ...k }; },
     kruemel(p, n, streu, runter = 0) { if (w.schnell) return; for (let i = 0; i < n; i++) { const k = kp[kn++ % KN]; k.a = true; k.s = 0.5 + rnd() * rnd() * 2.2; k.p.set(p.x + (rnd() - 0.5) * streu, p.y + (rnd() - 0.5) * 0.25, p.z + (rnd() - 0.5) * streu); k.v.set((rnd() - 0.5) * 0.9, -runter * rnd(), (rnd() - 0.5) * 0.9); } },
     hinweis(t, x = 0, y = 0, z = 0) { hText = t; hOrt.set(x, y, z); },

@@ -2,23 +2,14 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Teil, type V2 } from './bagger';
-import { X0, X1 } from './boden';
+import { ausblenden } from './kante';
 
-// Was von der Straße kommt, wird an der Kante des Modells abgeschnitten
-const kante = [new THREE.Plane(new THREE.Vector3(1, 0, 0), -X0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), X1)];
 const S = (color: number, roughness: number, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 const mat = {
   weiss: S(0xf1efe9, 0.38), gelb: S(0xe79a00, 0.42), dunkel: S(0x23262a, 0.55, 0.2), gummi: S(0x17181a, 0.85), stahl: S(0x777a7c, 0.42, 0.75), blank: S(0xc9cdd0, 0.24, 0.95),
   kabine: new THREE.MeshPhysicalMaterial({ color: 0xe9e5da, roughness: 0.34, clearcoat: 0.6, clearcoatRoughness: 0.2 }), gruen: S(0x3c7a35, 0.4), ocker: S(0xc98a3a, 0.45), scheibe: new THREE.MeshPhysicalMaterial({ color: 0x14202a, roughness: 0.03, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.02 }), beton: S(0xb9b7b0, 0.55), glas: S(0x18242a, 0.06, 0.5), licht: S(0xfff2d0, 0.3, 0, { emissive: 0xffe2a8, emissiveIntensity: 0.6 }), rot: S(0xb3140c, 0.35, 0, { emissive: 0x7a0a04, emissiveIntensity: 0.5 }),
   orange: S(0xff5a10, 0.8), hose: S(0x26313d, 0.9), haut: S(0xb98262, 0.7), helm: S(0xf4f3ee, 0.35), reflex: S(0xeef2e2, 0.3, 0, { emissive: 0x9aa08a, emissiveIntensity: 0.25 }), stiefel: S(0x5a3c22, 0.8), handschuh: S(0xd9c08a, 0.85), auge: S(0x1c1512, 0.4), lade: S(0xd8562a, 0.5),
 };
-const kanteMat = new Map<THREE.Material, THREE.Material>();
-export const geschnitten = (g: THREE.Object3D) => g.traverse((o) => {
-  const m = o as THREE.Mesh; if (!m.isMesh) return; const a = m.material as THREE.Material;
-  if (!kanteMat.has(a)) { const c = a.clone(); c.clippingPlanes = kante; c.clipShadows = true; kanteMat.set(a, c); kanteMat.set(c, c); }
-  m.material = kanteMat.get(a)!;
-});
-
 class Fahrzeug {
   g = new THREE.Group();
   protected raeder: THREE.Object3D[] = [];
@@ -99,9 +90,9 @@ export class Lkw extends Fahrzeug {
       const dreh = new THREE.Group(); dg.bau(dreh); this.trommel.add(dreh); this.trommel.position.set(-0.85, 2.05, 0); this.trommel.rotation.z = Math.PI / 2 - 0.24; this.g.add(this.trommel);
       const ru = new Teil(); ru.ext(mat.stahl, [[-0.24, 0.16], [-0.2, 0], [0.2, 0], [0.24, 0.16], [0.2, 0.16], [0.17, 0.04], [-0.17, 0.04], [-0.2, 0.16]], 3.1, 1.5, 0.004); ru.bau(this.rutsche); this.rutsche.position.set(-3.0, 2.1, 0); this.g.add(this.rutsche);
     }
-    this.g.scale.setScalar(0.78); geschnitten(this.g);
+    this.g.scale.setScalar(0.78); ausblenden(this.g);
   }
-  /** Ladung: eigene, an der Modellkante geschnittene Farbe, folgt dem Material im Löffel */
+  /** Ladung: eigene Farbe, folgt dem Material im Löffel */
   laden(v: number) { if (this.last) { (this.last.material as THREE.MeshStandardMaterial).color.copy((this.erde as THREE.MeshStandardMaterial).color); this.last.visible = v > 0.02; this.last.scale.y = 0.2 + v * 1.15; } }
   /** Winkel der Mulde */
   kippen(a: number) { this.mulde.rotation.z = a; this.klappe.rotation.z = -Math.min(1.1, a * 1.7); }
@@ -160,13 +151,15 @@ export class Arbeiter {
   arme(w: number) { this.armZiel = w; const e = w === 0.12 ? 0.22 : 0.75; this.arm.forEach((a, i) => { a.rotation.z = w === 0.12 ? 0.02 : w - e * 0.48; this.ellen[i].rotation.z = e; }); }
   /** kniet (Pflastern) */
   knien(an: boolean) { this.kniet = an; }
+  private tief = 0;
   steh() { this.phase = this.gang = 0; this.bein.forEach((b, i) => { b.rotation.z = 0; this.knie[i].rotation.z = 0; }); this.arme(0.12); }
   /** Wie weit die Beine gerade auseinander sind (Prüfwerkzeug) */
-  get spreiz() { return this.kniet ? 0 : Math.abs(this.bein[0].rotation.z - this.bein[1].rotation.z); }
+  get spreiz() { return this.tief > 0.05 ? 0 : Math.abs(this.bein[0].rotation.z - this.bein[1].rotation.z); }
   /** jedes Bild: wer nicht mehr geht, stellt die Füße zusammen */
   lebe(dt: number) {
-    if (this.fest) return; if (this.kniet) { this.bein.forEach((b, i) => { b.rotation.z = i ? 0.15 : 1.35; this.knie[i].rotation.z = i ? -1.62 : -1.4; }); this.g.position.y = this.y0 - 0.415; this.los = false; this.gang = 0; return; } this.gang += ((this.los ? 1 : 0) - this.gang) * (1 - Math.exp(-dt * (this.los ? 14 : 9))); this.los = false; const w = Math.sin(this.phase) * 0.5 * this.gang * this.schwung;
+    if (this.fest) return; this.tief += ((this.kniet ? 1 : 0) - this.tief) * (1 - Math.exp(-dt * 11)); if (this.tief < 0.004) this.tief = 0; this.gang += ((this.los ? 1 : 0) - this.gang) * (1 - Math.exp(-dt * (this.los ? 14 : 9))); this.los = false; const w = Math.sin(this.phase) * 0.5 * this.gang * this.schwung;
     this.bein[0].rotation.z = w; this.bein[1].rotation.z = -w; const kn = Math.cos(this.phase) * this.gang * this.schwung; this.knie[0].rotation.z = -Math.max(0, kn) * 0.75 - 0.05 * this.gang; this.knie[1].rotation.z = -Math.max(0, -kn) * 0.75 - 0.05 * this.gang; this.g.position.y = this.y0 + Math.abs(Math.sin(this.phase)) * 0.02 * this.gang; if (this.armZiel === 0.12) { this.arm[0].rotation.z = 0.02 - w * 0.75; this.arm[1].rotation.z = 0.02 + w * 0.75; }
+    if (this.tief) { const k = this.tief, L = THREE.MathUtils.lerp; this.bein.forEach((b, i) => { b.rotation.z = L(b.rotation.z, i ? 0.15 : 1.35, k); this.knie[i].rotation.z = L(this.knie[i].rotation.z, i ? -1.62 : -1.4, k); }); this.g.position.y -= 0.415 * k; } // hinknien und aufstehen
   }
   festStehen() { this.fest = true; }
   sitzen() { this.fest = true; this.bein.forEach((b, i) => { b.rotation.z = 1.4; this.knie[i].rotation.z = -1.25; }); this.arme(1.0); }
@@ -239,6 +232,6 @@ export class Auto extends Fahrzeug {
     t.box(mat.dunkel, 0.1, 0.13, 1.1, 2.03, 0.42, 0, 0.04).box(mat.blank, 0.02, 0.03, 0.5, 2.07, 0.57, 0, 0.008).box(mat.weiss, 0.02, 0.1, 0.46, -2.075, 0.62, 0, 0.005).box(mat.dunkel, 0.1, 0.14, 1.3, -2.02, 0.36, 0, 0.04).box(mat.dunkel, 3.5, 0.12, 1.4, 0, 0.29, 0, 0.03);
     t.bau(this.g);
     for (const x of R) for (const s of [-1, 1]) { const r = rad(0.33, 0.21, true); r.position.set(x, 0.33, s * 0.765); this.g.add(r); this.raeder.push(r); }
-    geschnitten(this.g);
+    ausblenden(this.g);
   }
 }

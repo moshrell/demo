@@ -24,10 +24,10 @@ description: Use when starting, building, checking, or publishing any demo or cl
 ## 3. CSP и публикация
 - `npm run build` запускает `scripts/htaccess.mjs`: хэширует все inline `<script>`, `<style>`, `style=""` и пишет `dist/.htaccess` (CSP + noindex). Нужен WASM: `'wasm-unsafe-eval'`; blob: в `img-src`/`worker-src`. Правится этот скрипт, а не ослаблением через `unsafe-inline`.
 - Просмотр: push в `main` → GitHub Pages собирает каждую папку с `astro.config.mjs`.
-- В портфолио: клонировать `moshrell/kravets-site` рядом, в папке демо `KRAVETS_SITE=/путь/к/kravets-site npm run publish` (кладёт `dist` в `public/vorschau/<категория>/<slug>`; если старый проект не знает `KRAVETS_SITE`, взять `scripts/publish.mjs` из `_template`). Затем в kravets-site: запись в `src/config/works.ts` и превью `public/works/<slug>.webp` (16:10), `python3 scripts/demo-og.py <slug>`, проверки по скиллу `verify` kravets-site, коммит и push в `master` (push делаешь сам, Степан разрешил).
+- В портфолио: клонировать `moshrell/kravets-site` рядом, в папке демо `KRAVETS_SITE=/путь/к/kravets-site npm run publish` (кладёт `dist` в `public/vorschau/<категория>/<slug>`; если старый проект не знает `KRAVETS_SITE`, взять `scripts/publish.mjs` из `_template`). Затем в kravets-site: запись в `src/config/works.ts` и превью `public/works/<slug>.webp` (16:10), `python3 scripts/demo-og.py <slug>`, проверки по скиллу `verify` kravets-site, коммит и push в `master`. Push делаешь сам, но новое демо или большую переделку только после «да» Степана (`site-polish`, раздел 1).
 
-## 4. Фото: `PROMPTS.txt`
-Сайт с фото получает `PROMPTS.txt` в папке проекта. Степан копирует промпты по одному в один и тот же чат Gemini с телефона, поэтому:
+## 4. Фото: сначала найти, потом `PROMPTS.txt`
+Сначала настоящие фото и видео со свободной коммерческой лицензией (Unsplash, Coverr), источник в README. Чего не нашлось, идёт в `PROMPTS.txt` в папке проекта. Степан копирует промпты по одному в один и тот же чат Gemini с телефона, поэтому:
 - формат `.txt`, каждый промпт полный (не «как в прошлом, но…»), по порядку; в заголовке имя файла (jpg) и формат кадра. Референсы прикреплять не просить;
 - кнопки форматов в Gemini: 1:1, 9:16, 16:9, 3:4, 4:3 (4:5 и 3:2 нет);
 - список кадров под нишу и единый стиль; без заглушек и повторов одного изображения. Люди одетые и нейтральные; без настоящих людей, брендов, текста и логотипов;

@@ -169,10 +169,11 @@ const faq = [
   /* feste Höhe: die Balken kommen erst mit einer gewählten Arbeit, der Text darunter bleibt stehen */
   .takte { display: flex; gap: 6px; height: 18px; }
   .takte :global(button) { flex: 1; min-width: 0; height: 44px; margin-top: -14px; padding: 0; border: 0; background: none; display: grid; align-items: center; cursor: pointer; position: relative; z-index: 1; }
-  .takte :global(i) { display: block; height: 5px; border-radius: 3px; background: #b9b4aa; } .takte :global(button.war i) { background: var(--ink); } .takte :global(button.ist i) { background: var(--spray); }
+  .takte :global(i) { display: block; height: 5px; border-radius: 3px; background: #b9b4aa; } .takte :global(button.war i) { background: var(--ink); } .takte :global(button.ist i) { background: linear-gradient(90deg, var(--spray) var(--f, 0%), #b9b4aa var(--f, 0%)); }
   .zeile { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .zeile::before { content: '\200b'; width: 0; margin-right: -12px; font-size: var(--ab, 1.25rem); font-stretch: 84%; font-weight: 720; line-height: 1.2; } /* hält die Zeile gleich hoch, mit und ohne Preis */
   .schritt { flex: 1; min-width: 0; font-weight: 720; font-stretch: 88%; font-size: 1.125rem; line-height: 1.2; } .ab { font-weight: 720; font-stretch: 84%; font-size: 1.25rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; } .ab:global(.lang) { font-size: 1rem; }
+  .was:global(.notiz) { font-weight: 650; color: var(--ink); }
   .was { font-size: .9375rem; line-height: 1.35; color: #37332d; min-height: 2.7em; margin-top: 2px; }
 
   .inhalt { padding: 20px var(--gutter) 40px; display: grid; align-content: start; gap: 28px; }

@@ -8,6 +8,9 @@ const LB = 3.65, LS = 1.95, LK = 1.08;           // Ausleger, Stiel, Löffel (Dr
 export const FUSS: V2 = [0.42, 1.38];            // Auslegerfuß im Oberwagen
 const ZB = 0.2;                                  // Auslegerebene, rechts neben der Kabine
 
+/** Umriss von Löffel und Ladung für die Luft zum Arm */
+const RAND: V2[] = [[-0.1, 0.3], [0.12, 0.46], [0.42, 0.52], [0.7, 0.45], [0.9, 0.27], [1.0, 0.03], [1.16, -0.01], [0.62, -0.05], [0.3, -0.18], [0.46, -0.24], [0.66, -0.18]];
+
 export type Haltung = { th: number; r: number; y: number; ph: number };
 
 export class Teil {
@@ -233,6 +236,19 @@ export class Bagger {
     const pp = FUSS[0] + (q / dd) * d; let u = pp + 0.16; for (const [a, b] of [[0.12, 0.46], [0.42, 0.52], [0.7, 0.45], [1.0, 0.27], [1.16, 0]]) u = Math.max(u, pp + a * c - b * n);
     const bx = Math.cos(al) * LB, be = Math.atan2((y / dd) * d - Math.sin(al) * LB, (q / dd) * d - bx); // Stielende ragt hinter dem Gelenk heraus
     return { unten: u * this.s, gelenk: (FUSS[0] + Math.max(bx + 0.3, bx - 0.6 * Math.cos(be) + 0.28 * Math.abs(Math.sin(be)))) * this.s };
+  }
+
+  /** Luft in m zwischen Löffel (samt Ladung) und Ausleger oder Stiel in dieser Haltung; negativ = steckt drin */
+  luft(h: Haltung) {
+    const px = h.r / this.s - LK * Math.cos(h.ph) - FUSS[0], py = (h.y - this.wurzel.position.y) / this.s - LK * Math.sin(h.ph) - FUSS[1], dd = Math.hypot(px, py), d = THREE.MathUtils.clamp(dd, 1.9, LB + LS - 0.03);
+    const al = Math.atan2(py, px) + Math.acos((LB * LB + d * d - LS * LS) / (2 * LB * d)), Qx = (px / dd) * d, Qy = (py / dd) * d, be = Math.atan2(Qy - Math.sin(al) * LB, Qx - Math.cos(al) * LB);
+    const c = Math.cos(h.ph), n = Math.sin(h.ph), ca = Math.cos(al), sa = Math.sin(al), cb = Math.cos(be), sb = Math.sin(be); let m = 9;
+    for (const [x, y] of RAND) {
+      const X = Qx + x * c - y * n, Y = Qy + x * n + y * c, u = X * ca + Y * sa, v = -X * sa + Y * ca, t = u / LB;
+      if (t > 0 && t < 1) m = Math.min(m, Math.abs(v - 0.62 * Math.sin(Math.PI * Math.pow(t, 0.82))) - (0.17 + 0.13 * Math.sin(Math.PI * Math.min(1, t * 1.05)) - 0.045 * t));
+      if (Math.hypot(x, y) > 0.5) { const sx = (X - ca * LB) * cb + (Y - sa * LB) * sb, sy = -(X - ca * LB) * sb + (Y - sa * LB) * cb; if (sx > -0.56 && sx < LS) m = Math.min(m, Math.abs(sy) - 0.2); }
+    }
+    return m * this.s;
   }
 
   /** th Schwenkwinkel, r/y Zahnspitze in der Auslegerebene (vom Drehkranz, Höhe über Rasen), ph Richtung des Löffels */

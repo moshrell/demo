@@ -7,13 +7,18 @@ import { Bagger } from './bagger';
 import { Lkw, Walze, Verdichter, Arbeiter, Auto, Dumper, geschnitten } from './fahrzeuge';
 import { Haus, HAUS } from './haus';
 import { RUHE, texte } from './texte';
-import { ARBEITEN, PFAD, abfahrt, type ArbeitId, type Kamera, type Lauf, type Schritt, type Wahl, type Welt } from './arbeiten';
+import { ARBEITEN, PFAD, abfahrt, dauern, type ArbeitId, type Kamera, type Lauf, type Schritt, type Wahl, type Welt } from './arbeiten';
 
 export type { ArbeitId, Wahl } from './arbeiten';
 export type Meldung = { arbeit: ArbeitId; titel: string[]; schritt: number; text: string; fertig: boolean; anteil: number };
 const { lerp, clamp } = THREE.MathUtils;
 
-export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { software: boolean; ruhig: boolean; melden: (m: Meldung) => void; hinweis: HTMLElement; gezeichnet: (p: P2[] | null) => void; gedreht?: () => void }) {
+/** In welchem Schritt man eine Antwort im Modell zuerst sieht */
+const SICHTBAR: Record<ArbeitId, Partial<Record<keyof Wahl, number>>> = { ruhe: {}, hausanschluss: { leitungen: 2 }, einfahrt: { stein: 3 }, keller: { daemmung: 2 }, baugrube: { keller: 1, platte: 3 } };
+/** Zeitraffer: so viel schneller als gerechnet läuft eine Arbeit auf der Seite */
+const TEMPO = 1.4;
+
+export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { software: boolean; ruhig: boolean; melden: (m: Meldung) => void; hinweis: HTMLElement; gezeichnet: (p: P2[] | null) => void; gedreht?: () => void; /** Anteil des laufenden Schritts, 0 bis 1 */ fort?: (u: number) => void }) {
   const klein = Math.min(innerWidth, innerHeight) < 600;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   // Schärfe: in Bewegung bis 2,5-fach (großer Schirm 2-fach), jedes stehende Bild so scharf, wie der Bildschirm kann
@@ -95,24 +100,24 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
 
   // ── Ablauf ──
   let id: ArbeitId = 'ruhe', schritte: (Schritt & { titel: string; text: string })[] = [], nr = 0, lauf: Lauf | null = null, fertig = false, t0 = 0;
-  /** pause: fertiges Bild stehen lassen, dann weiter (Infinity = stehen bleiben); gesehen: Arbeit lief schon einmal ganz durch; neben: was die Arbeit nicht braucht, fährt ab, während sie schon läuft */
-  let pause = 0, gesehen = false, neben: Lauf | null = null;
+  /** was nebenher läuft: Maschinen, die die Arbeit nicht braucht, fahren ab; Steine werden getauscht */
+  let neben: Lauf | null = null;
   const melden = () => opt.melden({ arbeit: id, titel: schritte.map((s) => s.titel), schritt: nr, text: schritte[nr].text, fertig, anteil: 0 });
   const aufbau = () => {
     saat(4711); w.immer = []; w.uhr = 0; w.merk = {}; hText = null;
     for (const o of [...tmp.children]) { tmp.remove(o); o.traverse((k) => { const m = k as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material)?.dispose?.(); }); }
     const A = ARBEITEN[id]; boden.neu(A.haus ? { x1: HAUS.x1 - 0.05, z1: HAUS.z1 - 0.05, y: HAUS.sohle } : null); haus.g.visible = garten.visible = A.haus; haus.neu(); verstecke(); for (const k of kp) { k.a = false; k.p.y = -99; }
-    los.color.set(0x7a4c28); A.aufbau(w); const tx = id === 'ruhe' ? [RUHE] : texte(id, w.wahl); schritte = A.schritte(w.wahl).map((x, i) => ({ ...x, ...tx[i] }));
+    los.color.set(0x7a4c28); A.aufbau(w); bauplan();
   };
+  const bauplan = () => { const tx = id === 'ruhe' ? [RUHE] : texte(id, w.wahl); schritte = ARBEITEN[id].schritte(w.wahl).map((x, i) => ({ ...x, ...tx[i] })); };
   const beginne = (i: number) => { nr = i; lauf = schritte[i].lauf(w); lauf.next(); ziel = schritte[i].kam; t0 = 0; ruhend = 0; };
   const durch = (schau = false) => { w.schnell = true; let n = 0; w.merk.schau = false; while (lauf && n++ < 4000 && !(schau && w.merk.schau)) { w.uhr += 1 / 14; if (lauf.next(1 / 14).done) lauf = null; } w.schnell = false; };
   /** zu einem Schritt springen: alles davor im Zeitraffer rechnen */
-  const springe = (i: number, bisEnde: boolean | 'schau' = false) => { aufbau(); fertig = false; pause = 0; neben = null; if (i >= schritte.length) { nr = schritte.length; lauf = null; return; } for (let k = 0; k < i; k++) { beginne(k); durch(); } beginne(Math.min(i, schritte.length - 1)); if (bisEnde) { durch(bisEnde === 'schau'); fertig = !lauf && nr === schritte.length - 1; } melden(); };
+  const springe = (i: number, bisEnde: boolean | 'schau' = false) => { aufbau(); fertig = false; neben = null; if (i >= schritte.length) { nr = schritte.length; lauf = null; return; } for (let k = 0; k < i; k++) { beginne(k); durch(); } beginne(Math.min(i, schritte.length - 1)); if (bisEnde) { durch(bisEnde === 'schau'); fertig = !lauf && nr === schritte.length - 1; } melden(); };
   const schritt = (dt: number) => {
     w.uhr += dt; t0 += dt; boden.wind.value = w.uhr;
     if (neben && neben.next(dt).done) neben = null;
-    if (pause > 0) { pause -= dt; if (pause <= 0 && !lauf && nr < schritte.length - 1) { beginne(nr + 1); melden(); } }
-    else if (lauf && lauf.next(dt).done) { lauf = null; if (nr < schritte.length - 1 && !opt.ruhig) beginne(nr + 1); else fertig = nr === schritte.length - 1; if (fertig) gesehen = true; melden(); }
+    if (lauf && lauf.next(dt).done) { lauf = null; if (nr < schritte.length - 1 && !opt.ruhig) beginne(nr + 1); else fertig = nr === schritte.length - 1; melden(); }
     for (const f of w.immer) f(dt); for (const b of Object.values(bagger)) if (b!.wurzel.visible) b!.schwinge(dt); Arbeiter.alle.forEach((a) => a.lebe(dt));
     for (let i = 0; i < KN; i++) { const k = kp[i]; if (k.a) { k.v.y -= 9.8 * dt; k.p.addScaledVector(k.v, dt); if (k.p.y < boden.hOder0(k.p.x, k.p.z) || k.p.y < -TIEFE) { k.a = false; k.p.y = -99; } } m4.compose(k.p, q.setFromEuler(eu.set(k.p.y * 9, i, k.p.x * 7)), v.setScalar(k.a ? k.s : 0.001)); kr.setMatrixAt(i, m4); }
     kr.instanceMatrix.needsUpdate = true;
@@ -152,8 +157,8 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
     wartend = 0; if (!an || !sichtbar || document.hidden || halt) { an = false; return; }
     const roh = t - vorher; vorher = t; const dt = Math.min(Math.max(roh, 0) / 1000, 0.05);
     if (!opt.software) bremse(roh);
-    schritt(dt); const m = kamera(1 - Math.exp(-dt * 1.9)), steht = !(lauf && pause !== Infinity) && !neben && !(pause > 0 && pause < 1) && m < 0.004 && !zeichnet && !wisch;
-    if (steht && ruhend > 0.25 && !w.immer.length && !(pause > 0 && pause !== Infinity)) { istVoll = false; standbild(); an = false; return; } // Regen im Keller hält die Schleife wach
+    schritt(dt * (id === 'ruhe' ? 1 : TEMPO)); if (id !== 'ruhe') opt.fort?.(fertig ? 1 : Math.min(0.98, t0 / dauern(id, w.wahl)[nr])); const m = kamera(1 - Math.exp(-dt * 1.9)), steht = !lauf && !neben && m < 0.004 && !zeichnet && !wisch;
+    if (steht && ruhend > 0.25 && !w.immer.length) { istVoll = false; standbild(); an = false; return; } // Regen im Keller hält die Schleife wach
     { if (istVoll) { istVoll = false; schaerfe(dpr); schonen = Math.max(schonen, 300); } gerade = !gerade; if (gerade) renderer.shadowMap.needsUpdate = true; zeichne(); }
     ruhend = steht ? ruhend + dt : 0;
     wartend = requestAnimationFrame(bild);
@@ -166,7 +171,7 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   // ── Finger: waagerecht wischen dreht; im Zeichenmodus entsteht der Leitungsweg ──
   const strahl = new THREE.Raycaster(), ebene = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ndc = new THREE.Vector2();
   const treffer = (e: PointerEvent): P2 | null => { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); strahl.setFromCamera(ndc, cam); const p = strahl.ray.intersectPlane(ebene, new THREE.Vector3()); return p ? { x: clamp(p.x, -4.4, -0.55), z: clamp(p.z, HAUS.z1, STRASSE) } : null; };
-  let modus = false, zeichnet: P2[] | null = null, wisch: null | { x: number; d: number; id: number } = null;
+  let modus = false, vorMalen = 0, zeichnet: P2[] | null = null, wisch: null | { x: number; d: number; id: number } = null;
   canvas.addEventListener('pointerdown', (e) => {
     if (modus) { const p = treffer(e); if (!p) return; try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetisch */ } boden.sprayWeg(); zeichnet = [p]; boden.sprayen(p, p); wecken(); return; }
     wisch = { x: e.clientX, d: dreh, id: e.pointerId };
@@ -186,21 +191,26 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
   canvas.addEventListener('pointerup', los2); canvas.addEventListener('pointercancel', () => { wisch = null; if (zeichnet) los2(); });
 
   const api = {
-    /** Eine Antwort geändert: sofort das Ergebnis zeigen, nicht von vorn. Dort, wo man es am besten sieht, oder später, wenn der Ablauf schon weiter war */
-    aendern(wahl: Partial<Wahl>, was: string) {
-      const platteWeg = was === 'platte' && wahl.platte === false, letzter = (id === 'baugrube' && !wahl.platte ? 4 : 5) - 1; Object.assign(w.wahl, wahl);
-      const [i, art]: [number, true | 'schau'] = was === 'leitungen' || was === 'daemmung' ? [2, 'schau'] : [Math.min(letzter, Math.max(nr, platteWeg ? 3 : was === 'keller' ? 1 : 3)), true];
-      springe(i, art); if (!opt.ruhig && !opt.software) { pause = gesehen ? Infinity : 4; if (!halt) canvas.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); } wecken();
+    /** Eine Antwort geändert. Nie vorspulen: ist ihr Ergebnis noch nicht dran, läuft die Arbeit mit der neuen Antwort weiter; war es schon dran, wird genau dieser Schritt noch einmal gezeigt.
+     *  Rückgabe: Schritt, in dem man die Antwort später sieht, oder null */
+    aendern(wahl: Partial<Wahl>): { schritt: number; titel: string } | null {
+      const neu = (Object.keys(SICHTBAR[id]) as (keyof Wahl)[]).filter((k) => k in wahl && String(wahl[k]) !== String(w.wahl[k])); if (!neu.length) return null;
+      Object.assign(w.wahl, wahl); const i = Math.min(...neu.map((k) => SICHTBAR[id][k]!)), spaeter = () => { ARBEITEN[id].anpassen?.(w, nr); bauplan(); melden(); wecken(); return { schritt: i, titel: schritte[i].titel }; };
+      if (opt.ruhig || opt.software) { springe(i, neu.includes('leitungen') || neu.includes('daemmung') ? 'schau' : true); wecken(); return null; }
+      if (nr < i || (nr === i && w.merk.offen)) return spaeter();
+      const tausch = w.merk.steinWechsel as (() => Lauf) | undefined; if (neu.includes('stein') && tausch) { bauplan(); melden(); while (neben && !neben.next(1).done); neben = tausch(); if (neben.next().done) neben = null; wecken(); return null; }
+      if (!halt) canvas.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); springe(i); wecken(); return null;
     },
     zeige(a: ArbeitId, wahl: Partial<Wahl>, i = 0, bisEnde = false) {
-      const bewegt = !opt.ruhig && !opt.software, wartet = id === 'ruhe' && a !== 'ruhe' && !i && bewegt ? ([w.bagger('mini').wurzel, w.bagger('mittel').wurzel, w.kipper.g, w.mann.g].filter((o) => o.visible)) : []; if (a !== id) gesehen = false;
+      const bewegt = !opt.ruhig && !opt.software, wartet = id === 'ruhe' && a !== 'ruhe' && !i && bewegt ? ([w.bagger('mini').wurzel, w.bagger('mittel').wurzel, w.kipper.g, w.mann.g].filter((o) => o.visible)) : [];
       if (wartet.length) { // wer gebraucht wird, bleibt und fängt an, die anderen fahren sichtbar ab
-        const haus0 = haus.g.visible; id = a; Object.assign(w.wahl, wahl); dreh = 0; aufbau(); fertig = false; pause = 0; for (const o of wartet) o.visible = true; neben = abfahrt(w, a as 'keller'); beginne(0); neben.next();
+        const haus0 = haus.g.visible; id = a; Object.assign(w.wahl, wahl); dreh = 0; aufbau(); fertig = false; for (const o of wartet) o.visible = true; neben = abfahrt(w, a as 'keller'); beginne(0); neben.next();
         if (haus0 !== haus.g.visible && !halt) canvas.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); melden(); wecken(); return;
       }
       if (a !== id && bewegt && !halt) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); id = a; Object.assign(w.wahl, wahl); dreh = 0; springe(i, bisEnde || opt.ruhig || opt.software); wecken(); },
     schritt(i: number) { springe(i,  opt.ruhig || opt.software); dreh = 0; wecken(); },
-    zeichnen(anAus: boolean) { modus = anAus; canvas.classList.toggle('zeichnen', anAus); if (anAus) { springe(0); durch(); boden.sprayWeg(); w.mann.g.visible = false; lauf = null; fertig = false; ziel = { az: 0.16, el: 0.95, x: -2.2, y: 0, z: 0.7, b: 5.6, h: 6.2 }; dreh = 0; wecken(); } },
+    zeichnen(anAus: boolean) { modus = anAus; canvas.classList.toggle('zeichnen', anAus); if (anAus) { vorMalen = nr; springe(0); durch(); boden.sprayWeg(); w.mann.g.visible = false; lauf = null; fertig = false; ziel = { az: 0.16, el: 0.95, x: -2.2, y: 0, z: 0.7, b: 5.6, h: 6.2 }; dreh = 0; wecken(); } },
+    /** Zeichnen abgebrochen: dort weiter, wo man war */ zurueck() { springe(vorMalen); wecken(); },
     pfad: PFAD, groesse,
     test: {
       welt: w, id: () => id, szene: scene, renderer,
@@ -213,7 +223,7 @@ export async function starte(canvas: HTMLCanvasElement, basis: string, opt: { so
         const eltern = o.parent!; o.visible = true; S2.add(o); o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o, true), g = bb.getSize(new THREE.Vector3()), m = bb.getCenter(new THREE.Vector3()), px = 640, hoch = Math.round((px * g.y) / g.z), k = new THREE.OrthographicCamera(-g.z / 2, g.z / 2, g.y / 2, -g.y / 2, 0.1, 60); k.position.set(30, m.y, m.z); k.lookAt(0, m.y, m.z);
         renderer.setPixelRatio(1); renderer.setSize(px, hoch, false); renderer.render(S2, k); const u = canvas.toDataURL('image/png'); eltern.add(o); o.visible = false; renderer.setPixelRatio(dpr); renderer.setSize(breite, hoehe, false); return { u, breite: g.z, hoch };
       },
-      nur: schritt, laeuft: () => !!lauf || !!neben, takt: () => ({ pause, gesehen, dpr, voll, stufen, an, echt: renderer.getPixelRatio() }), tickt: bremse, scharf: (d: number) => { dpr = d; renderer.setPixelRatio(d); groesse(); }, halt: () => { halt = true; }, zeichne: () => { kamera(1); zeichne(); }, blick: (k: Partial<Kamera>) => { Object.assign(ziel, k); Object.assign(ist, ziel); },
+      dauern: () => dauern(id, w.wahl), tempo: TEMPO, nur: schritt, laeuft: () => !!lauf || !!neben, takt: () => ({ dpr, voll, stufen, an, echt: renderer.getPixelRatio() }), tickt: bremse, scharf: (d: number) => { dpr = d; renderer.setPixelRatio(d); groesse(); }, halt: () => { halt = true; }, zeichne: () => { kamera(1); zeichne(); }, blick: (k: Partial<Kamera>) => { Object.assign(ziel, k); Object.assign(ist, ziel); },
       lauf: (s: number, f = 30) => { for (let i = 0; i < s * f; i++) { schritt(1 / f); kamera(1 - Math.exp(-1.9 / f)); } return { nr, fertig, uhr: +w.uhr.toFixed(1) }; }, bisSchritt: (i: number) => { let n = 0; while (nr < i && n++ < 9000) schritt(1 / 30); return n / 30; },
       dauerSchritt: () => { if (nr >= schritte.length || !lauf) return null; const a = nr; let n = 0; while (nr === a && lauf && n++ < 4000) schritt(1 / 30); return n / 30; },
       ende: () => { let n = 0; while (!fertig && n++ < 9000) schritt(1 / 30); return +(n / 30).toFixed(1); }, pixel: (x: number, z: number) => { pv.set(x, 0, z).project(cam); return [((pv.x + 1) / 2) * breite, ((1 - pv.y) / 2) * hoehe]; }, info: () => ({ nr, titel: schritte[nr]?.titel, fertig, calls: renderer.info.render.calls, dreiecke: renderer.info.render.triangles, dpr }),

@@ -12,7 +12,7 @@ import site from '../data/site.json';
 import regen from '../data/regen.json';
 import { N, ranges } from '../scripts/schnitt-daten';
 const base = import.meta.env.BASE_URL;
-// film: vor dem Schichtaufbau läuft einmal der Film «Sturm» (_blender/dachfilm). Sein letztes Bild = erstes Bild der Schichten.
+// film: vor dem Schichtaufbau läuft einmal der Film «Der erste Ziegel» (_blender/ziegelnah): Tropfen, Böe, das ganze Dach fliegt weg. Sein letztes Bild = erstes Bild der Schichten.
 const { film = true } = Astro.props as { film?: boolean };
 const layers = preise.schichten.map((s) => ({ ...s, f: ranges[s.k] }));
 // Texte über dem Dach: 7 Schichten, danach die drei Phasen des Regentests. Alle liegen übereinander, damit nichts springt.
@@ -28,8 +28,8 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   <div class="stick">
     {film && (
       <div class="film" data-film aria-hidden="true">
-        <picture><source srcset={`${base}film/sturm_tel.webp`} media="(orientation: portrait)" /><img src={`${base}film/sturm_pc.webp`} alt="" /></picture>
-        <video muted playsinline autoplay preload="auto" disablepictureinpicture ><source src={`${base}film/sturm_tel.mp4`} type="video/mp4" media="(orientation: portrait)" /><source src={`${base}film/sturm_pc.mp4`} type="video/mp4" media="(orientation: landscape)" /></video>
+        <picture><source srcset={`${base}film/dach_tel.webp`} media="(orientation: portrait)" /><img src={`${base}film/dach_pc.webp`} alt="" /></picture>
+        <video muted playsinline autoplay preload="auto" disablepictureinpicture ><source src={`${base}film/dach_tel.mp4`} type="video/mp4" media="(orientation: portrait)" /><source src={`${base}film/dach_pc.mp4`} type="video/mp4" media="(orientation: landscape)" /></video>
       </div>
     )}
     <div class="kopfz">
@@ -402,13 +402,13 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     }
     rbtn.addEventListener('click', () => { load(N - 1); regenStart(); });
 
-    // ---------- Film «Sturm»: läuft einmal beim Öffnen. Scrollen, reduzierte Bewegung oder kein Autoplay → sofort die Sparren.
+    // ---------- Film: läuft einmal beim Öffnen. Scrollen, reduzierte Bewegung oder kein Autoplay → sofort die Sparren.
     if (filmBox) {
       const v = filmBox.querySelector('video')!;
       const bilder = [v, filmBox.querySelector('img')!]; // Standbild liegt unter dem Video, bis das erste Bild da ist
-      const AUS = 3.8, ENDE = 4.5; // Sekunden: Ränder sind Papier, ab hier rückt der Film auf seinen Platz; danach steht das Schlussbild
+      const AUS = 5.95, ENDE = 6.45; // Sekunden: Ränder sind Papier, ab hier rückt der Film auf seinen Platz; danach steht das Schlussbild
       const quer = matchMedia('(orientation: landscape)');
-      // Breite des Films im Verhältnis zu den Schichtbildern, Seitenverhältnis, Dachmitte im Film (wie BR, MX in _blender/dachfilm)
+      // Breite des Films im Verhältnis zu den Schichtbildern, Seitenverhältnis, Dachmitte im Film (wie BR, MX in _blender/ziegelnah/schluss.py)
       const [FB, FV, MX] = quer.matches ? [2400 / 1300, 9 / 16, 0.29] : [1, 16 / 9, 0.5];
       for (const el of bilder) el.style.transformOrigin = `${MX * 100}% 50%`;
       let fertig = false, raf = 0;

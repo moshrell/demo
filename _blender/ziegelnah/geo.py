@@ -58,7 +58,7 @@ def ziegel(seed, fein=1.0):
         e = nah[i] / rr + .42 * fbm(S[i], .9 / rr, 4, 60 + j, .62); w = (1 - ss(.80, 1.0, e)) * (.80 + .2 * ss(.4, .85, e)); w *= 1 - .75 * ss(.25, .6, fbm(S[i], 150, 3, 77)) * (rr > .006)
         if j % 6 == 0: fo[i] = np.maximum(fo[i], w)
         else: fl[i] = np.maximum(fl[i], w)
-    kr = np.abs(fbm(S, 520, 2, 90)); f = np.maximum(fl, fo); d += f * (.00035 + .0009 * kr); d *= (1 - .6 * bruch); d += bruch * (.0011 * fbm(S, 190, 4, 33, .62))
+    kr = np.abs(fbm(S, 520, 2, 90)); f = np.maximum(fl, fo); d += f * (.0006 + .0017 * kr + .0007 * fbm(S, 210, 2, 95)); d *= (1 - .6 * bruch); d += bruch * (.0011 * fbm(S, 190, 4, 33, .62))
     P = P + Nn * (d * top)[:, None]
     # Wölbung des Brandes, jeder etwas anders
     P[:, 2] += g.normal(0, .0016) * (X / W - .5) * (YY / LEN) * 4 + g.normal(0, .0012) * np.cos(np.pi * YY / LEN)

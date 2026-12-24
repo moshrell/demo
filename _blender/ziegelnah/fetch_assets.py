@@ -2,7 +2,7 @@
 import json, os, subprocess
 H = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets'); os.makedirs(H, exist_ok=True)
 c = ['curl', '-sSfL', '--retry', '4', '-A', 'Mozilla/5.0']
-for n in ('farm_field_puresky', 'kloppenheim_06', 'evening_road_01_puresky'):
+for n in ('farm_field_puresky',):
     p = f'{H}/{n}.hdr'
     if os.path.exists(p): continue
     j = json.loads(subprocess.run(c + [f'https://api.polyhaven.com/files/{n}'], check=True, capture_output=True).stdout)

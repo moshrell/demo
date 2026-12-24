@@ -6,7 +6,7 @@ from scipy.interpolate import PchipInterpolator
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import geo
-A = dict(out='/tmp/z/out', frames='0', nur='', w=640, h=360, cam='', spp=48, moos=1., fein=1., box='', himmel='welt', dreh=290., sonne=12., welt=.30, blende=9., az=90., el=31., regen=1, raum=4.)
+A = dict(out='/tmp/z/out', frames='0', nur='', w=640, h=360, cam='', spp=48, moos=1., fein=1., box='', himmel='welt', dreh=290., sonne=12., welt=.30, blende=9., az=90., el=31., regen=1, raum=16.)
 for a in sys.argv[1:]: k, v = a.split('=', 1); A[k] = type(A[k])(v)
 t0 = time.time(); g = np.random.default_rng(7); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 PITCH = math.radians(40); ROOF = Matrix.Rotation(PITCH, 4, 'X'); RI = np.array(ROOF.to_3x3()); DOWN = RI.T @ np.array([0, 0, -1.])     # Schwerkraft im Dachsystem
@@ -207,10 +207,12 @@ def altholz():
     f = t.noise(la, 260, 5, .6, w); gr = t.noise(la, 45, 4, .6, w); fl = t.noise(ob, 14, 5, .65, w); c = t.mix(t.rng(f, .35, .65), (.085, .050, .027), (.235, .150, .085)); c = t.mix(t.rng(gr, .40, .68, 0, .6), c, (.150, .115, .080)); c = t.mix(t.rng(fl, .50, .66, 0, .75), c, (.040, .027, .018)); c = t.mix(t.rng(t.noise(ob, 1400, 2, .6), .60, .70, 0, .4), c, (.30, .25, .20))
     b = t.bump(f, .0012, .8); return t.out(t.n('BsdfPrincipled', {'Base Color': c, 'Roughness': .82, 'Specular IOR Level': .25, 'Normal': b}))
 HOLZ = altholz()
+def mesh_t(name, V, F, mat):
+    me = bpy.data.meshes.new(name); me.from_pydata(V.tolist(), [], [tuple(dict.fromkeys(f)) for f in F.tolist()]); me.polygons.foreach_set('use_smooth', np.ones(len(F), bool)); me.attributes.new('lx', 'FLOAT', 'POINT').data.foreach_set('value', np.full(len(V), .045, np.float32)); me.update(); me.materials.append(mat); return me
 def bohle(name, L, b, h, ort, laengs):
     """Balken mit runder, unregelmäßig gewetzter Kante; laengs: 0 = x, 1 = y"""
     n = int(L / .006); s = np.linspace(-L / 2, L / 2, n); k = 28; a = np.linspace(0, 2 * np.pi, k, endpoint=False) + np.pi / k; e = .14; q = np.stack([np.sign(np.cos(a)) * np.abs(np.cos(a)) ** e * b / 2, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** e * h / 2], 1); V = np.stack([np.repeat(s, k), np.tile(q[:, 0], n), np.tile(q[:, 1], n)], 1); sd = g.uniform(0, 50)
-    V[:, 1:] *= 1 + .035 * geo.fbm(V * [1, 1, 1] + sd, 9, 3, 2)[:, None] + .012 * geo.fbm(V * [.1, 1, 1] + sd, 160, 2, 5)[:, None]; m = np.arange(n * k).reshape(n, k); F = np.stack([m[:-1], m[1:], np.roll(m, -1, 1)[1:], np.roll(m, -1, 1)[:-1]], -1).reshape(-1, 4); me = mesh(name, V, F, {'lx': np.full(len(V), .045)}, HOLZ); return obj(me, Matrix.Translation(ort) @ Matrix.Rotation(math.pi / 2 * laengs + g.normal(0, .004), 4, 'Z'))
+    V[:, 1:] *= 1 + .035 * geo.fbm(V * [1, 1, 1] + sd, 9, 3, 2)[:, None] + .012 * geo.fbm(V * [.1, 1, 1] + sd, 160, 2, 5)[:, None]; m = np.arange(n * k).reshape(n, k); F = np.stack([m[:-1], m[1:], np.roll(m, -1, 1)[1:], np.roll(m, -1, 1)[:-1]], -1).reshape(-1, 4); V = np.concatenate([V, V[:k], V[-k:], [V[:k].mean(0)], [V[-k:].mean(0)]]); e0 = n * k; j = np.arange(k); jn = (j + 1) % k; c0 = np.full(k, e0 + 2 * k); F = np.concatenate([F, np.stack([e0 + jn, e0 + j, c0, c0], 1), np.stack([e0 + k + j, e0 + k + jn, c0 + 1, c0 + 1], 1)]); me = mesh_t(name, V, F, HOLZ); return obj(me, Matrix.Translation(ort) @ Matrix.Rotation(math.pi / 2 * laengs + g.normal(0, .004), 4, 'Z'))
 LZ = min(BV[(np.abs(BV[:, 1] - .325) < .01) & (BV[:, 0] > .03) & (BV[:, 0] < .15)][:, 2]) - .001
 # ab hier zusätzlich das System von «Dach im Schnitt» (firstlinie/build.py): theirs = unser Dachsystem + VS
 VS = Vector((-.325, .52, .157 - (LZ - .031))); OW = (ROOF.to_3x3() @ (-VS)); FL = 3.46
@@ -247,7 +249,7 @@ hy = lambda t: (fy + t * c4, fz - t * s4 + .15); koerper('Rueckseite', [(XL_, *h
 for i, x in enumerate(X_SP): koerper('SpH', [(x - .04, *hy(0)), (x + .04, *hy(0)), (x + .04, *hy(FL + .1)), (x - .04, *hy(FL + .1))], -.17, (0, s4, c4), HOLZ)
 for i in range(int(2 * fy / .175)):                                                 # Dielen des Dachbodens, waagerecht
     o_ = bohle('Diele', 6.5, .172, .026, (0, 0, 0), 0); o_.matrix_world = Matrix.Translation(OW) @ Matrix.Translation((-2.05, .30 + i * .175, -.32 + g.normal(0, .002)))
-for x in X_SP[1:-1:2]: o_ = bohle('Kehlbalken', 2.6, .08, .15, (0, 0, 0), 1); o_.matrix_world = Matrix.Translation(OW) @ Matrix.Translation((x + .08, fy, 1.25)) @ Matrix.Rotation(math.pi / 2, 4, 'Z')
+for x in X_SP[1:-1]: o_ = bohle('Kehlbalken', 2.0, .08, .15, (0, 0, 0), 1); o_.matrix_world = Matrix.Translation(OW) @ Matrix.Translation((x + .081, fy, 1.25)) @ Matrix.Rotation(math.pi / 2, 4, 'Z')
 fl = bpy.data.lights.new('Dachraum', 'AREA'); fl.energy = A['raum']; fl.size = 1.8; fl.color = (1, .80, .58); fo = bpy.data.objects.new('Dachraum', fl); sc.collection.objects.link(fo); fo.matrix_world = Matrix.Translation(OW) @ Matrix.Translation((-1.2, 1.9, .15)) @ Vector((0, .5, 1.)).to_track_quat('Z', 'Y').to_matrix().to_4x4(); fo.visible_camera = False
 # First: halbrunde Ziegel, gehen mit der Welle
 FIRST = {}
@@ -257,7 +259,7 @@ def firstz(i):
     R = [np.stack([w[:-1], w[1:], w[1:] + 2400, w[:-1] + 2400], -1) for w in (q[0], q[-1], q[:, 0], q[:, -1])]; F = np.concatenate([F, F[:, ::-1] + 2400, *R]); return mesh('First', V, F, {'alge': .5 + .4 * geo.fbm(V + i, 20, 4, 7), 'flechte': np.clip(geo.fbm(V + i, 45, 3, 8) * 2 - .5, 0, 1)}, TON)
 FZ = [firstz(i) for i in range(3)]; x = XL_; i = 0
 while x < XR_ - .05:
-    M = lage(Matrix.Translation((x, fy + .02, fz + .235))) @ Matrix(); k = ('F', i, 0); obj(FZ[i % 3], M, traeger(k)); m_ = M @ Vector((.2, 0, 0)); FIRST[k] = (m_, 101 + 12.5 * math.hypot(m_.x, m_.y - .3) + g.normal(0, 2)); x += .36; i += 1
+    M = lage(Matrix.Translation((x, fy + .02, fz + .235))) @ Matrix(); k = ('F', i, 0); obj(FZ[i % 3], M, traeger(k)); m_ = M @ Vector((.2, 0, 0)); FIRST[k] = (m_, max([FLUG[8, c] for c in CN if abs((c + .5) * .2 - m_.x) < .3] or [150]) + g.uniform(-1.5, 1.0)); x += .36; i += 1
 # ------------------------------------------------------------ Haus im Detail: jeder Stein ein eigener Körper
 ss = geo.ss
 def dachp(P): return np.asarray(P, float) @ np.array(LH.to_3x3()).T + np.array(LH.translation)
@@ -294,7 +296,7 @@ def rahmen(o, eu, aussen, a, b, z0, z1, tief=.10, kreuz=True):
     o, eu, au = (np.array(v, float) for v in (o, eu, aussen)); q = lambda u, z, t: tuple(o + eu * u + np.array([0, 0, z]) + au * t); br = lambda p, r, s, t, d0, d, m: koerper('Fenster', [q(p, s, d0), q(r, s, d0), q(r, t, d0), q(p, t, d0)], d, tuple(-au), m)
     br(a, b, z0, z1, -tief - .035, .01, GLAS.m); mi = (a + b) / 2
     for p, r, s, t in ((a, a + .065, z0, z1), (b - .065, b, z0, z1), (a, b, z0, z0 + .075), (a, b, z1 - .065, z1)) + (((mi - .05, mi + .05, z0, z1), (a, b, z1 - .42, z1 - .375)) if kreuz else ((mi - .018, mi + .018, z0, z1),)): br(p, r, s, t, -tief + gh.uniform(0, .001), .06, LACK.m)
-    for p, r, s, t in ((a - .002, a, z0, z1), (b, b + .002, z0, z1), (a, b, z1, z1 + .002)): br(p, r, s, t, -.004, .2, FUGE)
+    for p, r, s, t in ((a, a + .004, z0, z1), (b - .004, b, z0, z1), (a, b, z1 - .004, z1)): br(p, r, s, t, -.002, .2, KLINKER)
     u = a - .04
     while u < b + .02: SP_.append(o + eu * (u + .036) + np.array([0, 0, z0 - .055]) + au * .035); SX_.append(np.array([0, 0, 1.]) + au * .22); SZ_.append(au + np.array([0, 0, .1])); SS_.append((.5, 1, 1.3)); u += .081
     u = a - .02
@@ -345,9 +347,13 @@ def pflanze(n):
 def setzen(name, ms, xy, s, neig=.10):
     xy = np.asarray(xy, float); n = len(xy); z = np.tile([0, 0, 1.], (n, 1)) + gh.normal(0, neig, (n, 3)) + np.array([.12, .07, 0]); a = gh.uniform(0, 6.283, n); return streu(name, ms, dachp(np.column_stack([xy, np.full(n, GR - .02)])), z @ LR, s, np.column_stack([np.cos(a), np.sin(a), 0 * a]) @ LR)
 def draussen(p): return ~((p[:, 0] > XL_ - .08) & (p[:, 0] < XR_ + .06) & (p[:, 1] > yv - .06) & (p[:, 1] < 2 * fy - yv + .1))
-p = np.concatenate([gh.uniform([-6.5, -5.5], [8.5, 8.5], (5200, 2)), np.column_stack([gh.uniform(XL_, XR_ + .2, 420), yv - np.abs(gh.normal(.10, .16, 420))]), np.column_stack([XR_ + np.abs(gh.normal(.10, .16, 420)), gh.uniform(yv, 2 * fy, 420)])]); p = p[draussen(p)]; setzen('Gras', pflanze('grass_medium_02'), p, gh.uniform(.8, 1.7, len(p)), .13)
+p = np.concatenate([gh.uniform([-6.5, -5.5], [8.5, 8.5], (5200, 2)), np.column_stack([gh.uniform(XL_, XR_ + .2, 420), yv - np.abs(gh.normal(.10, .16, 420))]), np.column_stack([XR_ + np.abs(gh.normal(.10, .16, 420)), gh.uniform(yv, 2 * fy, 420)])]); p = p[draussen(p)]; GRM = pflanze('grass_medium_02'); setzen('Gras', GRM, p, gh.uniform(.8, 1.7, len(p)), .13)
+rw = gh.uniform(0, 1, 15000) ** .75 * 34 + 5; aw = gh.uniform(math.radians(28), math.radians(150), 15000); p = np.column_stack([2.95 + rw * np.cos(aw), -2.6 + rw * np.sin(aw)]); hz_ = geo.fbm(np.column_stack([p, 0 * p[:, 0]]), .16, 3, 5); q = draussen(p) & (gh.uniform(-1, 1, len(p)) < .35 + 1.6 * hz_); p = p[q]; setzen('GrasFern', GRM, p, (.9 + .07 * rw[q]) * gh.uniform(.7, 1.5, len(p)), .16)
 p = np.concatenate([np.column_stack([gh.uniform(-5.2, .9, 46), yv - .12 - np.abs(gh.normal(0, .30, 46))]), np.column_stack([XR_ + .12 + np.abs(gh.normal(0, .34, 44)), gh.uniform(1.2, 2 * fy, 44)])]); setzen('Strauch', pflanze('shrub_03') + pflanze('shrub_04'), p, gh.uniform(.9, 1.7, len(p)), .16)
 p = np.concatenate([np.column_stack([gh.uniform(-5, 1.0, 16), yv - gh.uniform(.15, .55, 16)]), np.column_stack([XR_ + gh.uniform(.15, .6, 14), gh.uniform(.9, 5, 14)])]); setzen('Nessel', pflanze('nettle_plant'), p, gh.uniform(2.6, 4.2, len(p)))
+x = XL_; i = 0                                                                        # Firstlatte mit Mörtelbrocken: darauf sitzen die Firstziegel
+while x < XR_ - .05:
+    l = min(g.uniform(1.3, 2.2), XR_ - x); o_ = bohle('Firstlatte', l - .003, .045, .075, (0, 0, 0), 0); o_.matrix_world = Matrix.Translation(OW) @ Matrix.Translation((x + l / 2, fy + .02, fz + .262)); k = ('L', 40 + i, 0); M = ROOF.inverted() @ o_.matrix_world; o_.parent = traeger(k); o_.matrix_basis = M; m_ = M.to_translation(); LATTEN[k] = (m_, max(v[1] for v in FIRST.values() if abs(v[0].x - m_.x) < l / 2 + .2) + g.uniform(3, 8)); x += l; i += 1
 # Wiese: Foto von oben auf den Boden gelegt, im selben Licht wie das Haus
 WI = NT('Wiese'); po = WI.n('NewGeometry').outputs['Position']; CPJ = Matrix.Translation(OW) @ Vector((2.95, -2.6, 1.35)); ri = WI.n('VectorMath', {0: po, 1: tuple(CPJ)}, operation='SUBTRACT').outputs[0]; ma = WI.n('Mapping', {'Vector': ri, 'Rotation': (0, 0, math.radians(A['dreh']))}); im = bpy.data.images.load(f'{HERE}/assets/welt.hdr'); wt = WI.n('TexEnvironment', {0: ma}, image=im).outputs[0]
 WI.out(WI.n('BsdfDiffuse', {'Color': WI.mix(1., WI.hsv(wt, .5, .74, .17), (.92, .95, 1.), 'MULTIPLY')})); r_ = np.concatenate([[0], np.geomspace(.5, 400, 60)]); th = np.linspace(0, 2 * np.pi, 48, endpoint=False); v = np.stack([np.outer(r_, np.cos(th)).ravel(), np.outer(r_, np.sin(th)).ravel(), 0 * np.outer(r_, th).ravel()], 1); q = np.arange(len(v)).reshape(-1, 48); wi_ = obj(mesh('Wiese', v, np.stack([q[:-1], q[1:], np.roll(q, -1, 1)[1:], np.roll(q, -1, 1)[:-1]], -1).reshape(-1, 4), mat=WI.m), lage(Matrix.Translation((0, 0, GR)))); wi_.visible_diffuse = wi_.visible_glossy = False      # der Boden soll das abgenommene Licht der Nahaufnahme nicht verändern
@@ -360,16 +366,39 @@ T3, T4 = tau(168), tau(188)
 def boe(t): return .10 + ss(T1, T2, t) * (.85 + .22 * wackel(t, 3.1, 5))                                       # Windstärke 0..~1.2
 TT = np.linspace(-.1, TA[-1] + .1, 4000); WEG = np.cumsum(boe(TT)) * (TT[1] - TT[0])                             # zurückgelegter Wind
 WR = np.array([.80, .42, .10]); WR /= np.linalg.norm(WR)                                                          # Windrichtung im Dachsystem: von links unten nach rechts oben
+# ------------------------------------------------------------ Kamerabahn
+END = RI.T @ np.array(OW + Vector((2.95, -2.6, 1.35))); ZIEL = RI.T @ np.array(OW + Vector((-.06, 1.08, .72)))        # letztes Bild = erstes Bild von «Dach im Schnitt»
+HOCH = (A['cam'] == 'tel') if A['cam'] else A['h'] > A['w']; BRW, MX = (1300, .5) if HOCH else (2400, .29)              # wie _blender/dachfilm/build.py
+KF = [0, 40, 70, 92, 106, 124, 144, 166, NF - 1]; KP_ = np.array([(.026, -.160, .046), (.016, -.178, .055), (-.030, -.225, .085), (-.090, -.292, .130), (-.070, -.400, .270), (.75, -.98, 1.02), (2.35, -1.52, 2.05), END, END]); KT = np.array([(.108, 0, -.006), (.112, 0, -.003), (.114, .002, .006), (.112, .020, .020), (.13, .16, .03), (.30, .62, -.02), (.29, .80, -.22), ZIEL, ZIEL])
+from scipy.ndimage import gaussian_filter1d
+ff = np.arange(-12, NF + 12); glatt = lambda K, si=4.: gaussian_filter1d(PchipInterpolator(KF, K, axis=0)(np.clip(ff, 0, NF - 1)), si, axis=0)[11:-11]
+CPs, CTs = glatt(KP_), glatt(KT); foc = np.linalg.norm(PchipInterpolator(KF, np.array([(.119, 0, -.012)] * 3 + [(.115, 0, .0), (.11, .10, .0), (.25, .5, -.03), (.3, .8, -.05), ZIEL, ZIEL]), axis=0)(np.clip(np.arange(-1, NF + 1), 0, NF - 1)) - CPs, axis=1); foc = gaussian_filter1d(foc, 2.5)
 # ------------------------------------------------------------ alles, was abreißt
-def riss(t, t0, P, M, ruck, sd, hebel, gross=1.):
-    """Lage eines Stücks mit Drehachse P (Dachsystem): klappert in der Böe, hebt ab, wird vom Wind nach rechts oben getragen"""
-    b = max(0., float(boe(min(t, t0))) - .35); s = max(0., t - t0); steig = float(ss(t0 - .16, t0, t)); th = -math.radians(ruck * b * (.35 + .65 * abs(float(wackel(min(t, t0), 8, sd)))) + 7 * steig ** 2) if hebel else -math.radians(1.2 * steig ** 2); u1, u2, u3 = math.sin(sd * 2.1), math.cos(sd * 1.3), math.sin(sd * .7 + 1); s = min(s, 1.1); th -= (5.5 + 1.5 * u1) * s + 26 * gross * s * s * (1 if s < .25 else .25 / s)
-    wo = Vector((.5 * (34 + 14 * u2 * (gross < 1)) * s * s, (-.055 * float(ss(0, .05, s)) if hebel else 0) + .5 * (20 + 12 * u3 * (gross < 1)) * s * s, .5 * 62 * s * s + .25 * s)); C = Vector((0, -geo.LEN * .5 * float(ss(.02, .14, s)) if hebel else 0, 0)); D = P + C
-    return Matrix.Translation(wo) @ Matrix.Translation(D) @ Matrix.Rotation((3.2 + u1) * s * s * 5 * gross, 4, 'Z') @ Matrix.Rotation(-2.6 * s * float(ss(.02, .1, s)) * (1 + .4 * u2), 4, 'Y') @ Matrix.Rotation(th, 4, 'X') @ Matrix.Translation(-D)
+TR_Y = -.62                                                                          # Traufe im Dachsystem
+def riss(t, t0, P, art, sd, key):
+    """Lage eines Stücks mit Drehachse P (Dachsystem). art: 'erst' die vier abgenommenen, 'ziegel', 'latte', 'first'. Klappert in der Böe, hebt ab; jedes mit eigener Bahn, manche rutschen nur ab"""
+    q_ = np.random.default_rng(abs(hash_(key))); b = max(0., float(boe(min(t, t0))) - .35); s = max(0., t - t0); hebel = art in ('erst', 'ziegel')
+    if art == 'erst': steig = float(np.clip((t - t0 + .11) / .11, 0, 1)) ** 2.2; ruck = (2.6 if key == (0, 0) else 1.5) * (.35 + .65 * abs(float(wackel(min(t, t0), 8, sd)))) + 2.2 * steig * abs(float(wackel(min(t, t0), 16, sd + 5))); th = -math.radians(ruck * b + 6 * steig)
+    elif hebel: steig = float(ss(t0 - .10, t0, t)); th = -math.radians(.9 * b * (.35 + .65 * abs(float(wackel(min(t, t0), 8, sd)))) + 6 * steig ** 2)
+    else: steig = float(ss(t0 - .06, t0, t)); th = -math.radians(1.0 * steig)
+    if s <= 0: D = P; return Matrix.Translation(D) @ Matrix.Rotation(th, 4, 'X') @ Matrix.Translation(-D)
+    if art == 'erst':
+        u1, u2 = math.sin(sd * 2.1), math.cos(sd * 1.3); th -= (5.5 + 1.5 * u1) * s + 26 * s * s * (1 if s < .25 else .25 / s); wo = Vector((17 * s * s, -.055 * float(ss(0, .05, s)) + 10 * s * s, 31 * s * s + .25 * s)); gier = (3.2 + u1) * s * s * 5; roll = -2.6 * s * float(ss(.02, .1, s)) * (1 + .4 * u2)
+        D = P + Vector((0, -geo.LEN * .5 * float(ss(.02, .14, s)), 0)); return Matrix.Translation(wo) @ Matrix.Translation(D) @ Matrix.Rotation(gier, 4, 'Z') @ Matrix.Rotation(roll, 4, 'Y') @ Matrix.Rotation(th, 4, 'X') @ Matrix.Translation(-D)
+    C = Vector((0, -geo.LEN * .5 * float(ss(.0, .10, s)), 0)) if hebel else Vector((0, 0, 0)); D = P + C; ein = float(ss(0, .12, s))
+    if art == 'ziegel' and t0 > float(tau(112)) and q_.random() < .20:                 # rutscht über die Latten ab und fällt über die Rinne
+        a_ = q_.uniform(3.5, 5.5); y0_ = P.y - .3; weg = .5 * a_ * s * s; bis = max(.05, y0_ - TR_Y); sT = math.sqrt(2 * bis / a_); z_ = .05 * ein + .05 * abs(math.sin(s * 13 + sd)) * ein; wo = Vector((q_.normal(0, .35) * s, -min(weg, bis), z_))
+        if s > sT: r_ = s - sT; v_ = a_ * sT; wo += Vector(RI.T @ np.array([0, -v_ * .766 * r_, -v_ * .643 * r_ - 4.9 * r_ * r_]))
+        return Matrix.Translation(wo) @ Matrix.Translation(D) @ Matrix.Rotation(q_.normal(0, 2.2) * s, 4, 'Z') @ Matrix.Rotation(th - q_.uniform(.2, 1.4) * s - 5 * max(0., s - sT), 4, 'X') @ Matrix.Translation(-D)
+    lt = art == 'latte'; k_ = q_.uniform(.45, 1.25); wi = np.array([q_.normal(30, 13), q_.normal(16, 15), q_.uniform(26, 70)]) * k_ * (.62 if lt else 1.); v0 = np.array([q_.normal(.3, .9), q_.normal(0, .8), q_.uniform(.5, 2.2)]) * (.5 if lt else 1.); lw = q_.uniform(.9, 2.2)      # lw: Luftwiderstand, danach nur noch Wind und Schwerkraft
+    e_ = (1 - math.exp(-lw * s)) / lw; vt = wi / lw * .55; wo = Vector(vt * s + (v0 + vt * 0 - vt) * e_ + np.array(DOWN) * 2.2 * s * s)
+    ax = Vector(q_.normal(0, 1, 3) * ([.5, 1., .7] if lt else [1.3, .6, .6])).normalized(); w_ = (q_.choice([-1, 1]) * (q_.uniform(1.5, 5) if q_.random() < .30 else q_.uniform(6, 19))) * (.45 if lt else 1.); dreh = Matrix.Rotation(w_ * s * ein, 4, ax)
+    return Matrix.Translation(wo) @ Matrix.Translation(D) @ dreh @ Matrix.Rotation(th - (4.5 * s * ein if hebel else 0), 4, 'X') @ Matrix.Translation(-D)
+def hash_(k): return int(sum((ord(c) if isinstance(c, str) else c + 500) * m for c, m in zip(k, (7919, 104729, 1299709))))
 def tpose(k, t):
-    if k[0] == 'L': m, f0 = LATTEN[k]; return riss(t, float(tau(f0)), m, None, 0, 31 + k[1] * 3.7 + k[2] * 1.9, False, .55)
-    if k[0] == 'F': m, f0 = FIRST[k]; return riss(t, float(tau(f0)), m, None, .5, 77 + k[1] * 2.3, False, .8)
-    return riss(t, float(tau(FLUG[k])), M0[k] @ Vector((geo.W / 2, geo.LEN, 0)), None, 2.6 if k == (0, 0) else 1.5 if FLUG[k] < 99 else .9, int(11 + k[0] * 7 + k[1]) % 97 + 40 * (k[1] < 0), True, 1. if FLUG[k] < 99 else .85)
+    if k[0] == 'L': m, f0 = LATTEN[k]; return riss(t, float(tau(f0)), m, 'latte', 31 + k[1] * 3.7 + k[2] * 1.9, k)
+    if k[0] == 'F': m, f0 = FIRST[k]; return riss(t, float(tau(f0)), m, 'first', 77 + k[1] * 2.3, k)
+    return riss(t, float(tau(FLUG[k])), M0[k] @ Vector((geo.W / 2, geo.LEN, 0)), 'erst' if FLUG[k] < 99 else 'ziegel', int(11 + k[0] * 7 + k[1]) % 97 + 40 * (k[1] < 0), k)
 from bpy_extras import anim_utils
 def kurven(o, frames, loc, quat):
     """alle Schlüssel auf einmal, linear; Nachbar-Quaternionen auf derselben Halbkugel"""
@@ -379,18 +408,24 @@ def kurven(o, frames, loc, quat):
 def schluessel(o, f, M): q0 = o.rotation_quaternion.copy(); o.location, q, _ = M.decompose(); q.make_compatible(q0); o.rotation_quaternion = q; o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)
 bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'; BF_ = np.arange(-1, NF + 1); BT_ = tau(BF_)
 for k, e in TRAG.items():
-    Ms = [(ROOF @ tpose(k, float(t))).decompose() for t in BT_]; kurven(e, BF_, np.array([m[0] for m in Ms]), np.array([list(m[1]) for m in Ms]))
+    Tm = [tpose(k, float(t)) for t in BT_]
+    if FLUG.get(k, 200) > 99:                                                        # nichts fliegt durch das Objektiv: weicher Bogen um die Kamera
+        m_ = LATTEN[k][0] if k[0] == 'L' else FIRST[k][0] if k[0] == 'F' else M0[k] @ Vector((.11, .18, 0)); ab_ = .95 if k[0] == 'L' else .62
+        for i_, (T_, f_) in enumerate(zip(Tm, BF_)):
+            d_ = np.array(T_ @ m_) - CPs[i_]; r_ = float(np.linalg.norm(d_)); an_ = float(ss(0, 5, f_ - (LATTEN[k][1] if k[0] == 'L' else FIRST[k][1] if k[0] == 'F' else FLUG[k])))
+            if r_ < 3 and an_ > 0: Tm[i_] = Matrix.Translation(Vector(d_ / r_ * ((r_ ** 4 + ab_ ** 4) ** .25 - r_) * an_)) @ T_
+    Ms = [(ROOF @ T_).decompose() for T_ in Tm]; kurven(e, BF_, np.array([m[0] for m in Ms]), np.array([list(m[1]) for m in Ms]))
 for f in range(-1, NF + 1): so.data.energy = A['sonne'] * (1 - .52 * float(ss(108, 150, f))); so.data.keyframe_insert('energy', frame=f)      # eine Wolke zieht vor die Sonne
 print('Flug', len(TRAG), 'Teile', round(time.time() - t0), 's', flush=True)
 # ------------------------------------------------------------ der eine Tropfen
 DX = .119; h = BVH.ray_cast(Vector((DX, -.03, geo.profil(DX) + HUB - .0116)), Vector((0, 1, 0)), .06); DP = np.array(h[0]) + DOWN * .0006 + [0, .0003, 0]; h = BVH.ray_cast(Vector(DP + DOWN * .0075), Vector(DOWN), .2); AUF = np.array(h[0]); AN = np.array(h[1]) * (1 if h[1].z > 0 else -1); print('Tropfen fällt', round(1000 * float(np.linalg.norm(AUF - DP))), 'mm', flush=True)
-FA = 38; tF = tau(FA); R0 = .0033; fall = float(np.linalg.norm(AUF - DP)) - .0065; TD = tF + math.sqrt(2 * fall / 9.81); Rz = Vector(-DOWN).to_track_quat('Z', 'Y').to_matrix().to_4x4()
+FA = 38; tF = tau(FA); R0 = .0033; fall = float(np.linalg.norm(AUF - DP)) - .0062 - .0024; TD = tF + math.sqrt(2 * fall / 9.81); Rz = Vector(-DOWN).to_track_quat('Z', 'Y').to_matrix().to_4x4()
 haeng = obj(TR); frei = obj(KG.copy() if 0 else KG); fleck = obj(KU); Qz = Vector(AN).to_track_quat('Z', 'Y').to_matrix().to_4x4()
 def tropfenpose(f):
     t = tau(f)
     if f < FA: u = max(0, f / FA); R = .0021 + (R0 - .0021) * u ** .7; z = 1. + .30 * float(ss(.72, 1., u)); haeng.matrix_basis = ROOF @ Matrix.Translation(DP) @ Rz @ Matrix.Diagonal((R * (1 - .10 * float(ss(.72, 1, u))), R * (1 - .10 * float(ss(.72, 1, u))), R * z, 1))
-    else: s = t - tF; R = .0015 + .0004 * s; z = .75 + .5 * math.exp(-s * 22) * math.cos(s * 150); haeng.matrix_basis = ROOF @ Matrix.Translation(DP) @ Rz @ Matrix.Diagonal((R, R, R * z, 1))
-    s = max(0., t - tF); weg = .5 * 9.81 * s * s; da = f >= FA and t < TD; e = .10 * math.exp(-s * 25) * math.cos(s * 170); R = R0 * .93; frei.matrix_basis = ROOF @ Matrix.Translation(DP + DOWN * (.0052 + weg) if da else (0, 0, -1.2)) @ Rz @ Matrix.Diagonal((R * (1 - e), R * (1 - e), R * (1 + 2 * e), 1))
+    else: s = t - tF; R = .0015 + .0004 * s; z = .80 + 1.5 * math.exp(-s * 75) + .25 * math.exp(-s * 22) * math.cos(s * 150); haeng.matrix_basis = ROOF @ Matrix.Translation(DP) @ Rz @ Matrix.Diagonal((R, R, R * z, 1))
+    s = max(0., t - tF); weg = .5 * 9.81 * s * s; da = f >= FA and t < TD; e = .10 * math.exp(-s * 25) * math.cos(s * 170); R = R0 * .93; frei.matrix_basis = ROOF @ Matrix.Translation(DP + DOWN * (.0062 + weg) if da else (0, 0, -1.2)) @ Rz @ Matrix.Diagonal((R * (1 - e), R * (1 - e), R * (1 + 2 * e), 1))
     s = t - TD; R = .0012 + .0052 * float(ss(0, .035, s)); fleck.matrix_basis = ROOF @ Matrix.Translation(AUF if s > 0 else (0, 0, -1.2)) @ Qz @ Matrix.Diagonal((R, R, .0009 + .0016 * math.exp(-max(s, 0) * 40), 1))
 # ------------------------------------------------------------ fliegendes Wasser und Krümel: Punkte je Bild gesetzt, Streifen = Weg in der Verschlusszeit
 SH = .5; q = np.random.default_rng(91); KR = KG.copy(); KR.materials.clear(); KR.materials.append(wasser('Regen', .30)); FP = np.array([.1, .1, 0])
@@ -401,10 +436,10 @@ def spritzer(n, m, orte, normalen, zeiten, v, rad):
     P = np.repeat(orte, m, 0); Nn = np.repeat(normalen, m, 0); V = Nn * q.uniform(.35, 1., (n * m, 1)) * v + q.normal(size=(n * m, 3)) * v * .42; return P, V, np.repeat(zeiten, m) + q.uniform(0, .004, n * m), rad * q.uniform(.45, 1.2, n * m)
 E = [(lot(*q.uniform([-.25, -.3], [.75, .75])), q.uniform(0, TA[-1])) for _ in range(int(330 * TA[-1]))]; E = [(h, t) for h, t in E if h and t < tau(FLUG[h[2]]) - .05]
 SP = [spritzer(len(E), 7, np.array([h[0] for h, _ in E]), np.array([h[1] for h, _ in E]), np.array([t for _, t in E]), .62, .00033), spritzer(1, 34, AUF[None], AN[None], np.array([TD]), .50, .00052)]
-ERST = [(1, -1), (1, 0), (0, -1), (0, 0)]; SICHT = [k for k in FLUG if k[1] > -9]; nw, nx = 520, 5200; kk = np.concatenate([np.array(ERST)[q.integers(0, 4, nw)], np.array(SICHT)[q.integers(0, len(SICHT), nx)]]); nw += nx; ort = np.stack([kk[:, 1] * .2 + q.uniform(0, .22, nw), kk[:, 0] * geo.STEP + q.uniform(0, .33, nw), q.uniform(-.01, .02, nw)], 1); zt = np.array([tau(FLUG[tuple(a)]) for a in kk]) + q.exponential(.035, nw); vv = WR * q.uniform(.6, 3.2, (nw, 1)) + [0, 0, 1.4] * q.uniform(.3, 1.6, (nw, 1)) + q.normal(0, .5, (nw, 3)); SP.append((ort, vv, zt, .00042 * q.uniform(.4, 1.5, nw) * np.where(np.arange(nw) < 520, 1, 2.6)))
+ERST = [(1, -1), (1, 0), (0, -1), (0, 0)]; SICHT = [k for k in FLUG if k[1] > -9]; nw, nx = 520, 3600; kk = np.concatenate([np.array(ERST)[q.integers(0, 4, nw)], np.array(SICHT)[q.integers(0, len(SICHT), nx)]]); nw += nx; ort = np.stack([kk[:, 1] * .2 + q.uniform(0, .22, nw), kk[:, 0] * geo.STEP + q.uniform(0, .33, nw), q.uniform(-.01, .02, nw)], 1); zt = np.array([tau(FLUG[tuple(a)]) for a in kk]) + q.exponential(.035, nw); vv = WR * q.uniform(.6, 3.2, (nw, 1)) + [0, 0, 1.4] * q.uniform(.3, 1.6, (nw, 1)) + q.normal(0, .5, (nw, 3)); SP.append((ort, vv, zt, .00042 * q.uniform(.4, 1.5, nw) * np.where(np.arange(nw) < 520, 1, 2.6)))
 SP = [np.concatenate(a) for a in zip(*SP)]; SO = wolke('Spritzer', [KG], len(SP[0]))
-nd, nx = 420, 4200; kk = np.concatenate([np.array(ERST)[q.integers(0, 4, nd)], np.array(SICHT)[q.integers(0, len(SICHT), nx)]]); nd += nx; ort = np.stack([kk[:, 1] * .2 + q.uniform(0, .22, nd), kk[:, 0] * geo.STEP + q.choice([0., .31], nd) + q.normal(0, .02, nd), q.uniform(-.03, .015, nd)], 1); BR2 = BR.copy(); BR2.materials.clear(); BR2.materials.append(einfach('Splitter', (.20, .075, .035), (.42, .19, .09), 300, .85)); MB = mesh('Moosflocke', *(lambda z: (np.concatenate([(z['v'] - [0, 0, .5]) @ np.array(Matrix.Rotation(a, 3, b)) + d for a, b, d in ((0, 'X', (0, 0, 0)), (1.2, 'X', (.3, .1, 0)), (-1.1, 'Y', (-.2, .2, .1)), (2.2, 'X', (0, -.3, .2)))]), np.concatenate([z['f'] + i * len(z['v']) for i in range(4)])))(geo.trieb(3)), {'u': np.tile(geo.trieb(3)['a']['u'], 4)}, MOOS)
-DB = (ort, WR * q.uniform(.5, 2.6, (nd, 1)) + [0, 0, 1.2] * q.uniform(.2, 1.7, (nd, 1)) + q.normal(0, .45, (nd, 3)), np.array([tau(FLUG[tuple(a)]) for a in kk]) + q.exponential(.03, nd), (.0006 + .0034 * q.random(nd) ** 3) * np.where(np.arange(nd) < 420, 1, 2.8)); DO = wolke('Splitter', [BR2, BR, MB], nd); DR = (q.normal(size=(nd, 3)), q.normal(size=(nd, 3)), q.normal(0, 14, nd))
+nd, nx = 420, 850; kk = np.concatenate([np.array(ERST)[q.integers(0, 4, nd)], np.array(SICHT)[q.integers(0, len(SICHT), nx)]]); nd += nx; ort = np.stack([kk[:, 1] * .2 + q.uniform(0, .22, nd), kk[:, 0] * geo.STEP + q.choice([0., .31], nd) + q.normal(0, .02, nd), q.uniform(-.03, .015, nd)], 1); BR2 = BR.copy(); BR2.materials.clear(); BR2.materials.append(einfach('Splitter', (.20, .075, .035), (.42, .19, .09), 300, .85)); MB = mesh('Moosflocke', *(lambda z: (np.concatenate([(z['v'] - [0, 0, .5]) @ np.array(Matrix.Rotation(a, 3, b)) + d for a, b, d in ((0, 'X', (0, 0, 0)), (1.2, 'X', (.3, .1, 0)), (-1.1, 'Y', (-.2, .2, .1)), (2.2, 'X', (0, -.3, .2)))]), np.concatenate([z['f'] + i * len(z['v']) for i in range(4)])))(geo.trieb(3)), {'u': np.tile(geo.trieb(3)['a']['u'], 4)}, MOOS)
+DB = (ort, WR * q.uniform(.5, 2.6, (nd, 1)) + [0, 0, 1.2] * q.uniform(.2, 1.7, (nd, 1)) + q.normal(0, .45, (nd, 3)), np.array([tau(FLUG[tuple(a)]) for a in kk]) + q.exponential(.03, nd), (.0006 + .0034 * q.random(nd) ** 3) * np.where(np.arange(nd) < 420, 1, q.uniform(.5, 6., nd) ** 1.15)); DO = wolke('Splitter', [BR2, BR, MB], nd); DR = (q.normal(size=(nd, 3)), q.normal(size=(nd, 3)), q.normal(0, 14, nd))
 G_ = DOWN * 9.81
 def flug(o, d, f, zieh, leben, streif=True):
     P, V, t0, r = d; s = tau(f) - t0; an = (s > 0) & (s < leben); s = np.clip(s, 0, leben)[:, None]; w = WR * 7. * float(boe(tau(f))); e = (1 - np.exp(-zieh * s)) / zieh; vt = w + G_ / zieh; pos = P + vt * s + (V - vt) * e; v = vt + (V - vt) * np.exp(-zieh * s); L = np.linalg.norm(v, axis=1) * rt(f) / FPS * SH / 2; cp = np.array(RI.T @ np.array(CAM[f][0])); an &= np.linalg.norm(pos - cp, axis=1) > .13; rr = np.where(an, r, 1e-6); return pos * an[:, None] + (1 - an[:, None]) * [0, 0, -1.2], v, rr, L * an
@@ -412,18 +447,12 @@ def fluessig(f):
     t = float(tau(f)); wg = np.interp(t, TT, WEG); P = RP + DOWN * (RV * t)[:, None] + WR * 5.5 * wg; cp = np.array(RI.T @ np.array(CAM[f][0])); lo = np.tile(RL, (NR, 1)); hi = np.tile(RH, (NR, 1)); lo[1300:] = cp - [3.4, 1.2, 2.6]; hi[1300:] = cp + [1.6, 5., 2.4]; P[1300:] *= [1.8, 3., 3.]; P = lo + (P - lo) % (hi - lo); v = DOWN * RV[:, None] + WR * 5.5 * float(boe(t)); L = np.linalg.norm(v, axis=1) * rt(f) / FPS * SH / 2; cp = np.array(RI.T @ np.array(CAM[f][0])); ab = np.linalg.norm(P - cp, axis=1); nah = (ab > .14) & ((P[:, 2] > -.01) | (P[:, 1] < -.75)); nah[1300:] &= (ab[1300:] > .5) & (f > 96); dick = .00042 * np.clip(ab / .9, 1, 2.2)
     setze(RO, P, achsen(v, np.tile([.3, .9, .2], (NR, 1))), np.where(nah[:, None], np.stack([dick, dick, L + .0004], 1), 1e-6))
     P, v, r, L = flug(SO, SP, f, 2.2, .16); setze(SO, P, achsen(v + 1e-6, np.tile([.3, .9, .2], (len(P), 1))), np.stack([r, r, r + L], 1))
-    P, v, r, L = flug(DO, DB, f, 3.5, 1.2); a = DR[2] * (t - DB[2]); Zd = DR[0] * np.cos(a)[:, None] + DR[1] * np.sin(a)[:, None]; setze(DO, P, achsen(Zd, DR[1] - DR[0] * .3), np.repeat(r[:, None], 3, 1))
+    P, v, r, L = flug(DO, DB, f, 1.7, .8); a = DR[2] * (t - DB[2]); Zd = DR[0] * np.cos(a)[:, None] + DR[1] * np.sin(a)[:, None]; setze(DO, P, achsen(Zd, DR[1] - DR[0] * .3), np.repeat(r[:, None], 3, 1))
     for ob, P, Z, X in SPORN:                                                # Sporenstiele biegen sich im Wind, die Böe läuft über das Dach
         tt = t - P @ WR / 7.; w = boe(tt); a = w * .62 + w * .26 * np.sin(2 * np.pi * 11 * tt + P[:, 0] * 300) + .05 * np.sin(2 * np.pi * 5 * t + P[:, 1] * 900); setze(ob, None, achsen(Z / np.linalg.norm(Z, axis=1, keepdims=True) + WR * a[:, None], X))
 # ------------------------------------------------------------ Kamera
-END = RI.T @ np.array(OW + Vector((2.95, -2.6, 1.35))); ZIEL = RI.T @ np.array(OW + Vector((-.06, 1.08, .72)))        # letztes Bild = erstes Bild von «Dach im Schnitt»
-HOCH = (A['cam'] == 'tel') if A['cam'] else A['h'] > A['w']; BR, MX = (1300, .5) if HOCH else (2400, .29)              # wie _blender/dachfilm/build.py
-KF = [0, 40, 70, 92, 106, 124, 144, 166, NF - 1]; KP_ = np.array([(.026, -.160, .046), (.016, -.178, .055), (-.030, -.225, .085), (-.090, -.292, .130), (-.070, -.400, .270), (.75, -.98, 1.02), (2.35, -1.52, 2.05), END, END]); KT = np.array([(.108, 0, -.006), (.112, 0, -.003), (.114, .002, .006), (.112, .020, .020), (.13, .16, .03), (.30, .62, -.02), (.29, .80, -.22), ZIEL, ZIEL])
-from scipy.ndimage import gaussian_filter1d
-ff = np.arange(-12, NF + 12); glatt = lambda K, si=4.: gaussian_filter1d(PchipInterpolator(KF, K, axis=0)(np.clip(ff, 0, NF - 1)), si, axis=0)[11:-11]
-CPs, CTs = glatt(KP_), glatt(KT); foc = np.linalg.norm(PchipInterpolator(KF, np.array([(.119, 0, -.012)] * 3 + [(.115, 0, .0), (.11, .10, .0), (.25, .5, -.03), (.3, .8, -.05), ZIEL, ZIEL]), axis=0)(np.clip(np.arange(-1, NF + 1), 0, NF - 1)) - CPs, axis=1); foc = gaussian_filter1d(foc, 2.5)
 cd = bpy.data.cameras.new('K'); cam = bpy.data.objects.new('K', cd); sc.collection.objects.link(cam); sc.camera = cam; cam.rotation_mode = 'QUATERNION'; cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36; cd.clip_start = .005; cd.clip_end = 2000; cd.dof.use_dof = True; cd.dof.aperture_blades = 9; CAM = {}
-L0 = 35 * 16 / 9 if HOCH else 35.; L1 = 35.5 * 1440 / BR; SX, SY = -5 / BR + (.5 - MX), 25 / BR; zo = ss(96, 160, np.arange(-1, NF + 1))
+L0 = 35 * 16 / 9 if HOCH else 35.; L1 = 35.5 * 1440 / BRW; SX, SY = -5 / BRW + (.5 - MX), 25 / BRW; zo = ss(96, 160, np.arange(-1, NF + 1))
 for i, f in enumerate(range(-1, NF + 1)):
     t = float(tau(f)); b = max(0, float(boe(t)) - .1) * (1 - float(ss(140, 164, f))); st = (.0006 + .0022 * b) * (1 - float(ss(140, 164, f))) * (1 + 3 * float(ss(104, 125, f))); cp = ROOF @ Vector(CPs[i]) + Vector((float(wackel(t, 1.3, 61)), float(wackel(t, 1.1, 62)), float(wackel(t, 1.5, 63)))) * st; ct = ROOF @ Vector(CTs[i]) + Vector((float(wackel(t, 7, 64)), float(wackel(t, 8, 65)), float(wackel(t, 7, 66)))) * .0009 * b * (1 + 5 * float(ss(104, 130, f)))
     rq = (ct - cp).to_track_quat('-Z', 'Y') @ Matrix.Rotation(.006 * b * float(wackel(t, 4, 67)), 3, 'Z').to_quaternion(); schluessel(cam, f, Matrix.Translation(cp) @ rq.to_matrix().to_4x4()); CAM[f] = (cp, ct)
@@ -431,11 +460,11 @@ for i, f in enumerate(range(-1, NF + 1)):
     cd.lens = float(np.exp(np.log(L0) * (1 - zo[i]) + np.log(L1) * zo[i])); cd.keyframe_insert('lens', frame=f); cd.shift_x, cd.shift_y = SX * float(zo[i]), SY * float(zo[i]); cd.keyframe_insert('shift_x', frame=f); cd.keyframe_insert('shift_y', frame=f)
 # ------------------------------------------------------------ Rechnen
 sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = A['spp']; c.use_adaptive_sampling = True; c.adaptive_threshold = .012 if A['spp'] > 60 else .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_prefilter = 'ACCURATE'; c.max_bounces = 10; c.diffuse_bounces = 3; c.glossy_bounces = 4; c.transmission_bounces = 8; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 8; c.blur_glossy = .3
-r = sc.render; r.resolution_x, r.resolution_y = A['w'], A['h']; r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'DWAA'; r.use_persistent_data = True; r.use_motion_blur = True; r.motion_blur_shutter = SH; r.motion_blur_position = 'CENTER'; os.makedirs(A['out'], exist_ok=True)
+r = sc.render; r.resolution_x, r.resolution_y = A['w'], A['h']; r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'DWAA'; r.use_persistent_data = False; r.use_motion_blur = True; r.motion_blur_shutter = SH; r.motion_blur_position = 'CENTER'; vk = r.motion_blur_shutter_curve; vk.curves[0].points[0].location = (0, 0); vk.curves[0].points[-1].location = (1, 0); [vk.curves[0].points.new(a_, b_) for a_, b_ in ((.22, .75), (.5, 1), (.78, .75))]; vk.update(); os.makedirs(A['out'], exist_ok=True)
 if A['box']: r.use_border = True; r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = map(float, A['box'].split(','))
 L = []
 for x in (f'0-{NF - 1}' if A['frames'] == 'all' else A['frames']).split(','): a, d, b = x.partition('-'); b, _, st = b.partition(':'); L += range(int(a), int(b) + 1, int(st or 1)) if d else [int(a)]
 L = [f for f in L if f < NF and not os.path.exists(f"{A['out']}/{f:04d}.exr")]; print('Aufbau', round(time.time() - t0), 's', flush=True); t1 = time.time()
 for n, f in enumerate(L, 1):
     sc.frame_set(f); tropfenpose(f); fluessig(f); bpy.context.view_layer.update(); r.filepath = f"{A['out']}/{f:04d}.part.exr"; bpy.ops.render.render(write_still=True); os.replace(r.filepath, f"{A['out']}/{f:04d}.exr"); p = (time.time() - t1) / n; print(f'FRAME {n}/{len(L)} #{f} {p:.0f} s/kadr', flush=True)
-print('DONE', flush=True)
+import resource; print('DONE Speicher', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MB', flush=True)

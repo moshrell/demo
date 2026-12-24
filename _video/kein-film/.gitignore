@@ -1,0 +1,5 @@
+assets/*.mp4
+assets/*.wav
+assets/*.jpg
+.hyperframes/
+node_modules/

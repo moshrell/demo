@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Kein Film</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:Hanken;src:url(assets/hanken.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{background:#0A0E0C}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0A0E0C;font-family:Hanken,sans-serif;color:#F4EFE4}
+.bg{position:absolute;inset:0;opacity:0}
+.phone{position:absolute;left:180px;top:640px;width:720px;height:1477px;transform-origin:50% 0;will-change:transform}
+.phone::before{content:"";position:absolute;inset:-16px;border-radius:92px;background:#050706;box-shadow:0 0 0 2px #59605b,0 50px 120px rgba(0,0,0,.6)}
+.scr{position:absolute;inset:0;border-radius:76px;overflow:hidden;background:#000}
+.scr video,.scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.touch{position:absolute;left:0;top:0;width:104px;height:104px;margin:-52px;border-radius:50%;background:rgba(255,255,255,.5);border:4px solid rgba(255,255,255,.95);box-shadow:0 6px 30px rgba(0,0,0,.45);opacity:0}
+.scrim{position:absolute;left:0;right:0;top:0;height:1050px;background:linear-gradient(rgba(5,8,12,.9) 45%,rgba(5,8,12,0));}
+.t{position:absolute;left:124px;right:130px;top:290px;opacity:0}
+.h{font-weight:800;font-size:104px;line-height:1.02;letter-spacing:-.03em;text-wrap:balance}
+.s{font-weight:600;font-size:50px;line-height:1.2;margin-top:24px}
+.d{font-size:44px;font-weight:600;letter-spacing:0;opacity:.75;margin-left:10px}
+.g{color:#E8C98A}
+.film{position:absolute;left:0;top:-148px;width:1080px;height:2216px}
+#cta b{display:inline-block;margin-top:30px;padding:16px 44px 22px;border-radius:28px;background:#E8C98A;color:#12100A;font-size:120px;font-weight:850;letter-spacing:-.02em;line-height:1.05}
+</style></head><body>
+<div id="root" data-composition-id="root" data-start="0" data-duration="21" data-width="1080" data-height="1920" data-fps="30">
+ <div class="bg" id="b1" style="background:#24180f"></div>
+ <div class="bg" id="b2" style="background:#8E3322"></div>
+ <div class="bg" id="b3" style="background:#12454A"></div>
+ <div class="phone" id="p0"><div class="scr" id="s0">
+   <img id="a0" src="assets/treppauf-a.jpg" alt=""><img id="z0" src="assets/treppauf-z.jpg" alt="" style="opacity:0"><video id="v0" src="assets/treppauf.mp4" muted playsinline data-start="2.4" data-duration="3.9" data-track-index="1"></video>
+   <video id="vf" src="assets/film.mp4" muted playsinline data-start="0" data-duration="3.4" data-track-index="2"></video>
+   <div class="touch" id="t0"></div></div></div>
+ <div class="phone" id="p1"><div class="scr"><img id="a1" src="assets/gegenlauf-a.jpg" alt=""><img id="z1" src="assets/gegenlauf-z.jpg" alt="" style="opacity:0"><video id="v1" src="assets/gegenlauf.mp4" muted playsinline data-start="6" data-duration="2" data-track-index="3"></video><div class="touch" id="t1"></div></div></div>
+ <div class="phone" id="p2"><div class="scr"><img id="a2" src="assets/firstlinie-a.jpg" alt=""><img id="z2" src="assets/firstlinie-z.jpg" alt="" style="opacity:0"><video id="v2" src="assets/firstlinie.mp4" muted playsinline data-start="8" data-duration="2" data-track-index="4"></video><div class="touch" id="t2"></div></div></div>
+ <div class="phone" id="p3"><div class="scr"><img id="a3" src="assets/wandlung-a.jpg" alt=""><img id="z3" src="assets/wandlung-z.jpg" alt="" style="opacity:0"><video id="v3" src="assets/wandlung.mp4" muted playsinline data-start="10" data-duration="2.3" data-track-index="5"></video><div class="touch" id="t3"></div></div></div>
+ <div id="fin" style="position:absolute;inset:0;opacity:0"><div id="finz" style="position:absolute;inset:0;transform-origin:50% 70%">
+   <img src="assets/ende.jpg" class="film" alt=""><video id="v4" class="film" src="assets/finale.mp4" muted playsinline data-start="12.3" data-duration="2.9" data-track-index="6"></video></div></div>
+ <div class="scrim" id="sc"></div>
+ <div class="t" id="h1"><div class="h" style="font-size:150px">Das ist<br>kein Film.</div></div>
+ <div class="t" id="h2"><div class="h">Das ist eine <span class="g">Website.</span></div></div>
+ <div class="t" id="m1"><div class="h">Werkstatt <span class="d">Demo</span></div><div class="s">Preise schon vor dem Anruf.</div></div>
+ <div class="t" id="m2"><div class="h">Dachdecker <span class="d">Demo</span></div><div class="s">Das Dach wächst beim Scrollen.</div></div>
+ <div class="t" id="m3"><div class="h">Renovierung <span class="d">Demo</span></div><div class="s">Kunden bauen den Raum selbst um.</div></div>
+ <div class="t" id="q"><div class="h" style="font-size:150px">Und Ihr<br>Betrieb?</div></div>
+ <div class="t" id="o"><div class="h">Ich entwerfe Ihre Startseite. <span class="g">Kostenlos.</span></div><div class="s">Die ganze Website: 340 €. Bezahlt wird erst am Ende.</div></div>
+ <div class="t" id="cta"><div class="h" style="font-size:88px">Schreiben Sie mir:</div><b>ENTWURF</b><div class="s" style="margin-top:40px">kravets-webdesign.de<br>Gehrden bei Hannover</div></div>
+ <audio id="au" src="assets/ton.wav" data-start="0" data-duration="21" data-track-index="9" data-volume="1"></audio>
+</div>
+<script>
+const tl=gsap.timeline({paused:true}),W=1080;
+const S=(q,v,t)=>tl.set(q,v,t);
+const auf=(id,t)=>tl.fromTo(id,{opacity:0,y:44},{opacity:1,y:0,duration:.28,ease:'power3.out'},t);
+const zu=(id,t)=>tl.to(id,{opacity:0,duration:.12},t);
+// Film füllt das Bild, dann fährt die Kamera zurück: Es war ein Handy
+S('#h1',{opacity:1},0);zu('#h1',2.62);
+tl.fromTo('#p0',{scale:1.5,y:-788},{scale:1,y:0,duration:.75,ease:'power3.inOut'},2.55);
+tl.fromTo('#s0',{borderRadius:0},{borderRadius:76,duration:.4},2.6);
+tl.to('#vf',{opacity:0,duration:.12},3.24);[[0,4],[1,7],[2,9],[3,11]].forEach(([i,t])=>tl.set('#z'+i,{opacity:1},t));tl.to('#sc',{opacity:0,duration:.4},2.8);
+auf('#h2',2.95);
+// Finger: zurück bis zum Klingelbrett, dann wieder hinein
+const f=(id,a,b,t,d)=>{S(id,{x:a[0],y:a[1]},t-.12);tl.to(id,{opacity:1,duration:.1},t-.12);tl.to(id,{x:b[0],y:b[1],duration:d,ease:'power2.inOut'},t);tl.to(id,{opacity:0,duration:.12},t+d);};
+f('#t0',[390,480],[430,1120],3.65,.8);f('#t0',[430,1080],[390,440],5.05,.7);
+// Drei Gewerke
+const P=['#p0','#p1','#p2','#p3'],B=[null,'#b1','#b2','#b3'];
+gsap.set(['#p1','#p2','#p3'],{x:W});
+[6,8,10].forEach((t,i)=>{tl.to(P[i],{x:-W,duration:.36,ease:'power3.inOut'},t-.2);tl.fromTo(P[i+1],{x:W},{x:0,duration:.36,ease:'power3.inOut'},t-.2);
+ tl.to(B[i+1],{opacity:1,duration:.25},t-.15);auf('#m'+(i+1),t-.02);});
+zu('#h2',5.8);zu('#m1',7.8);zu('#m2',9.8);zu('#m3',12.15);
+f('#t1',[400,1080],[380,520],6.15,.7);
+const tap=(id,x,y,t)=>{S(id,{x,y,scale:1.25},t-.09);tl.to(id,{opacity:1,scale:.85,duration:.09},t-.09);tl.to(id,{opacity:0,scale:1.1,duration:.12},t+.02);};
+tap('#t1',480,512,7.2);
+f('#t2',[400,1150],[380,560],8.15,.6);f('#t2',[400,1150],[380,560],9.0,.6);
+[[3,120,1110],[10,350,1110],[17,590,1110],[22,120,1236],[26,350,1236],[30,590,1236],[46,610,730]].forEach(([k,x,y])=>tap('#t3',x,y,10+k/30));
+// Finale: aus dem Dachfenster über Hannover
+tl.to('#fin',{opacity:1,duration:.16},12.3);tl.to('#sc',{opacity:1,duration:.16},12.3);
+auf('#q',12.45);zu('#q',14.7);
+tl.fromTo('#finz',{scale:1},{scale:1.07,duration:6.2,ease:'none'},14.8);
+auf('#o',14.85);zu('#o',18.35);auf('#cta',18.5);
+tl.set({},{},21);
+window.__timelines=window.__timelines||{};window.__timelines.root=tl;
+</script></body></html>

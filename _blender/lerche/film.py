@@ -191,7 +191,10 @@ def bild(f, ziel):
         for l in list(mx.inputs[0].links): nt.links.remove(l)
     sc.render.filepath = TMP + '.exr'; bpy.ops.render.render(write_still=True); fg, a = compose.exr(TMP + '.exr')
     if voll:                                                     # wo nichts davor ist, den ungefilterten Himmel nehmen (Wolkendetail)
-        ab_ = np.abs(fg - him).max(-1) / (him.max(-1) + .004); g_ = cv2.GaussianBlur((cv2.dilate(ab_, np.ones((5, 5))) < .10).astype('f4'), (0, 0), 1.2)[..., None]; x_ = fg if feld else fg * (1 - g_) + him * g_
+        ab_ = np.abs(fg - him).max(-1) / (him.max(-1) + .004); g_ = cv2.GaussianBlur((cv2.dilate(ab_, np.ones((5, 5))) < .10).astype('f4'), (0, 0), 1.2)[..., None]; m_ = cv2.erode((ab_ < .24).astype('f4'), np.ones((3, 3)))
+        if T > 5.7 and not feld:                                     # zwei Scheiben tönen den Himmel um rund 10 %: genau an der Schwelle, das gab Flecken. Darum Himmel mal weich gezeichnete Tönung statt entweder/oder
+            k_ = lambda b: cv2.GaussianBlur(b, (0, 0), max(1.5, W_ / 160)); r_ = np.clip((fg + 1e-4) / (him + 1e-4), .7, 1.4) * m_[..., None]; n_ = k_(m_)[..., None]; him = him * (k_(r_) / np.maximum(n_, 1e-3)); g_ = cv2.GaussianBlur((cv2.dilate(ab_, np.ones((5, 5))) < .24).astype('f4'), (0, 0), 1.2)[..., None]
+        x_ = fg if feld else fg * (1 - g_) + him * g_
     elif nah:
         a = cv2.bilateralFilter(a.astype("f4").squeeze(), 7, .45, 2.5)[..., None]   # Hülle ist durchscheinend: die Deckung kommt ungefiltert und punktiert
         n4 = cv2.resize(np.fromfile(TMP + '.raw.nah', 'f4').reshape(H_ // 4, W_ // 4, 4), (W_, H_), interpolation=cv2.INTER_CUBIC); x_ = him * (1 - a) + fg * n4[..., 3:4] + n4[..., :3] * a

@@ -11,4 +11,4 @@ for i, (dx, dy, z, rz, sc_) in enumerate(((-.035, 0, .02, 20, 1), (.04, .02, .02
 # Glas mit Orangensaft
 SAFT = fk.material('Saft', (.95, .42, .04), .12, Subsurface_Weight=.4)
 for w, r in ((B - 14, .47), (B + 34, .46)):
-    x, y = pol(w, r); dreh('Glas', [(.030, .0), (.034, .115), (.0325, .115), (.0285, .006), (0, .006)], GLAS).location = (x, y, TZ + .004); dreh('Saft', [(0, .007), (.028, .007), (.031, .078), (0, .078)], SAFT).location = (x, y, TZ + .004)
+    x, y = pol(w, r); dreh('Glas', [(.030, .0), (.034, .115), (.0325, .115), (.0285, .006), (0, .006)], TRINKGLAS).location = (x, y, TZ + .004); dreh('Saft', [(0, .007), (.028, .007), (.031, .078), (0, .078)], SAFT).location = (x, y, TZ + .004)

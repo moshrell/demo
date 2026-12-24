@@ -22,7 +22,8 @@ DUNKEL = fk.material('Dunkel', (.035, .036, .04), .45)
 FILZ = fk.material('Filz', (.70, .68, .64), .95, Sheen_Weight=.4)
 LEINEN = fk.material('Leinen', (.80, .77, .71), .9, Sheen_Weight=.3)
 NUSS = fk.material('Nuss', (.105, .055, .030), .32, Coat_Weight=.3)
-TEPPICH = fk.material('Teppich', (.075, .10, .17), .98, Sheen_Weight=.6)
+TEPPICH = fk.material('Teppich', (.045, .062, .115), 1.0)      # ohne Schimmer: der machte den Teppich in der Höhensonne zur weißen Platte
+TEPPICH.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = .08
 def licht(name, c, s):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (*c, 1); e.inputs[1].default_value = s; o = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(e.outputs[0], o.inputs[0]); return m
 WARM = licht('Warm', (1, .62, .30), 5 * A.lampe)
@@ -38,10 +39,10 @@ def glas():
             else: K(q, n.inputs[i])
         return n.outputs[0]
     do.operation = 'DOT_PRODUCT'; K(ge.outputs['Incoming'], do.inputs[0]); K(ge.outputs['Normal'], do.inputs[1]); c = ma('ABSOLUTE', do.outputs['Value']); f = ma('ADD', ma('MULTIPLY', ma('POWER', ma('SUBTRACT', 1, c, True), 5), .96), .04); f = ma('DIVIDE', ma('MULTIPLY', f, 2), ma('ADD', f, 1))   # Schlick, zwei Flächen
-    global SPIEGEL; SPIEGEL = N('ShaderNodeValue'); SPIEGEL.outputs[0].default_value = 1; f = ma('MULTIPLY', f, SPIEGEL.outputs[0])
+    global SPIEGEL, GLANZ; SPIEGEL = N('ShaderNodeValue'); SPIEGEL.outputs[0].default_value = 1; f = ma('MULTIPLY', f, SPIEGEL.outputs[0]); GLANZ = g.inputs['Roughness']
     t.inputs[0].default_value = (.95, .97, .975, 1); g.inputs['Roughness'].default_value = .0
     K(f, x.inputs[0]); K(t.outputs[0], x.inputs[1]); K(g.outputs[0], x.inputs[2]); K(x.outputs[0], o.inputs[0]); return m
-GLAS = glas()
+TRINKGLAS = glas(); GLAS = glas()                              # Trinkgläser glänzen immer, die Scheiben steuert film.py
 def folie():
     """dünne Ballonfolie: glänzt am Rand, leuchtet im Gegenlicht, lässt den Himmel durch"""
     m = bpy.data.materials.new('Folie'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; K = nt.links.new

@@ -31,6 +31,9 @@ for k in range(12000 if A.w > A.h else 5200):                                   
     d = 1.1 + 46 * R.random() ** 1.9; x = A.x + d * R.uniform(*((-1.5, .75) if A.w > A.h else (-.62, .62))); y = A.y + d; me, h = R.choice(G)
     if math.hypot(x, y) < 8.9: continue
     o = neu('g', me, None, (x, y, BZ), (0, 0, R.uniform(0, 6.3))); s = R.uniform(.16, .38) / h; o.scale = (s * 1.3, s * 1.3, s)
+R2 = random.Random(7)
+for k in range(3600):                                          # auch hinter der Kamera: das Feld treibt beim Abheben nach vorn, sonst endet die Wiese an einer kahlen Kante
+    x, y = A.x + R2.uniform(*((-13, 8) if A.w > A.h else (-5, 5))), A.y + 1.6 - 15 * R2.random(); me, h = R2.choice(G); o = neu('g', me, None, (x, y, BZ), (0, 0, R2.uniform(0, 6.3))); s = R2.uniform(.16, .38) / h; o.scale = (s * 1.3, s * 1.3, s)
 for k in range(1500):
     a = rad(R.uniform(-62, 62) if k < 620 else R.uniform(0, 360)); d = 210 + 90 * R.random(); me, h = R.choice(T); o = neu('t', me, None, (d * math.sin(a), d * math.cos(a), BZ - .3), (0, 0, R.uniform(0, 6.3))); s = R.uniform(10, 19) / h; o.scale = (s * 1.2, s * 1.2, s)
 vm = bpy.data.materials.new('Nebel'); vm.use_nodes = True; nt = vm.node_tree; nt.nodes.clear(); vs = nt.nodes.new('ShaderNodeVolumeScatter'); vs.inputs['Color'].default_value = (.92, .94, 1, 1); vs.inputs['Anisotropy'].default_value = .35; o_ = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(vs.outputs[0], o_.inputs['Volume'])

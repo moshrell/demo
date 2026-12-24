@@ -329,7 +329,10 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
 /* телефон, первый экран как афиша: заголовок в небе, шар посередине, текст и кнопка у земли */
 @media (max-width: 899px) and (orientation: portrait) {
   .station--field { padding-top: 88px; padding-right: var(--gutter); }
-  .station--field h1 { font-size: min(13.6vw, 8.4svh); letter-spacing: -0.03em; }
+  /* rechts neben der Hülle, die links der Mitte hängt: der Titel steht im freien Himmel */
+  .station--field .way { display: none; }
+  .station--field h1 { width: calc(48vw - 14px); margin-left: calc(52vw - var(--gutter)); font-size: min(12.4vw, 7.4svh); line-height: 1.02; letter-spacing: -0.03em; }
+  .station--field h1 br { display: none; }
   .station--field .station__in { display: flex; flex-direction: column; height: 100%; }
   .station--field .station__body { margin-top: auto; }
 }
@@ -422,3 +425,12 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
 }
 @media (orientation: landscape) and (max-height: 720px) { .js .station--field .hint { display: none; } }
 @media (orientation: landscape) and (max-height: 340px) { .js .station .way { display: none; } }
+/* kurze Telefone und Tablets: unter den Lampen bleibt kein dunkles Gras, der Satz steht auf der Tafel wie an den Stationen */
+@media (orientation: portrait) and (min-aspect-ratio: 53/100) {
+  .js .station--field { padding-bottom: calc(var(--bar, 58px) + 12px); }
+  .js .station--field .station__in { max-width: none; }
+  .js .station--field .station__body { position: relative; font-size: 0.92rem; line-height: 1.35; text-shadow: none; }
+  .js .station--field .station__body::before { content: ''; position: absolute; z-index: -1; inset: -12px calc(var(--gutter) * -1) -50vh; background: var(--tafel); border-top: 1px solid var(--line); }
+  .js .station--field .station__act { margin-top: 12px; }
+  .js .station--field .hint { display: none; }
+}

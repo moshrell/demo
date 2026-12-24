@@ -15,8 +15,8 @@ if (!location.hash) scrollTo(0, 0);
 const ascent = $('#ascent');
 const stations = [...document.querySelectorAll<HTMLElement>('.station')];
 const N = stations.length - 1, AT = film.at, ENDE = film.end; // Stationen liegen ungleichmäßig: Zeit T statt Anteil
-const kino = $('#kino');
-const scale = $('#tapeScale');
+const kino = $('#kino'); const kurz = matchMedia('(orientation: portrait) and (min-aspect-ratio: 53/100)');
+const scale = $('#tapeScale'), tape = scale.closest<HTMLElement>('.tape')!;
 const odoCols = [...document.querySelectorAll<HTMLElement>('.odo__strip')];
 const gTime = $('#gTime'), gTemp = $('#gTemp'), gPress = $('#gPress'), gHor = $('#gHor');
 const PX_KM = 130; // пикселей ленты на километр
@@ -64,11 +64,13 @@ function tafeln() {
     s.style.transform = quer ? `translate3d(${((e - 1) * mass[i]).toFixed(1)}px, 0, 0)` : `translate3d(0, ${((1 - e) * mass[i]).toFixed(1)}px, 0)`;
     schub += e * mass[i] * (quer ? 0.5 : SCHUB[i]);
   });
+  if (kurz.matches) schub += 30 * Math.max(0, 1 - zt / 0.12); // kurze Telefone: Platz für die Tafel am Start
   kino.style.transform = quer ? `translate3d(${schub.toFixed(1)}px, 0, 0)` : `translate3d(0, ${(-schub).toFixed(1)}px, 0)`;
 }
 
 function paint() {
   // лента и счётчик
+  tape.style.opacity = quer || zt > 0.12 ? '' : (zt / 0.12).toFixed(2); // auf dem Telefon steht am Start der Titel an dieser Stelle
   scale.style.transform = `translate3d(0, ${(alt / 1000) * PX_KM}px, 0)`;
   const v = Math.round(alt / 5) / 2; // младший разряд счётчика: десятки метров
   let carry = Math.max(0, (v % 1 - 0.7) / 0.3); // разряд стоит на месте и проворачивается только в конце шага

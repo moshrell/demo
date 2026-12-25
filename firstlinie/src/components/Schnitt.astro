@@ -208,7 +208,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
 </style>
 
 <script>
-  import { N, satz, M, type Satz } from '../scripts/schnitt-daten';
+  import { N, V, satz, M, type Satz } from '../scripts/schnitt-daten';
   const sec = document.querySelector<HTMLElement>('.schnitt');
   if (sec) {
     const cv = sec.querySelector<HTMLCanvasElement>('canvas.mat')!;
@@ -240,7 +240,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     let set: Satz = M, key = '', imgs: (HTMLImageElement | null)[] = [], want = 0, shown = -1, k = 0;
     const filmBox = sec.querySelector<HTMLElement>('[data-film]');
     let fuell = 0; // 0 = nur Plan, 1 = Material sichtbar
-    const url = (i: number) => `${BASE}${set.p}${String(i + 1).padStart(4, '0')}.webp`;
+    const url = (i: number) => `${BASE}${set.p}${String(i + 1).padStart(4, '0')}.webp${V}`;
     const load = (i: number) => {
       if (i < 0 || i >= N || imgs[i]) return;
       const im = new Image(); im.decoding = 'async'; im.src = url(i);
@@ -274,7 +274,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       if (s.p === key) return;
       key = s.p; set = s; imgs = Array(N).fill(null); shown = -1; k = 0;
       for (const c of [cv, rc, plan]) { c.width = s.w; c.height = s.h; }
-      const bp = new Image(); bp.decoding = 'async'; bp.src = `${BASE}bp_${s.b}.webp`;
+      const bp = new Image(); bp.decoding = 'async'; bp.src = `${BASE}bp_${s.b}.webp${V}`;
       bp.onload = () => { if (key === s.p) { pctx.clearRect(0, 0, plan.width, plan.height); pctx.drawImage(bp, 0, 0, s.w, s.h); } };
       bp.onerror = () => console.error('[schnitt] Plan fehlt', bp.src);
       maske = null; ladeMaske();
@@ -317,7 +317,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     let ohne: HTMLImageElement | null = null;
     function ladeMaske() {
       const b = set.b;
-      const im = new Image(); im.src = `${BASE}regen_${b}.png`;
+      const im = new Image(); im.src = `${BASE}regen_${b}.png${V}`;
       im.onload = () => {
         const o = document.createElement('canvas'); o.width = im.naturalWidth; o.height = im.naturalHeight;
         const c = o.getContext('2d')!; c.drawImage(im, 0, 0);
@@ -327,7 +327,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
         maske = { w: o.width, h: o.height, d };
       };
       im.onerror = () => console.error('[regen] Maske fehlt', im.src);
-      ohne = new Image(); ohne.src = `${BASE}oz_${b}.webp`;
+      ohne = new Image(); ohne.src = `${BASE}oz_${b}.webp${V}`;
     }
     const aufDach = (x: number, y: number) => {
       if (!maske) return false;

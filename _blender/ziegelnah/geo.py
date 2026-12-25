@@ -18,8 +18,8 @@ def profil(x):
     u = np.linspace(-.03, W + .03, 900); z = np.where(u < .155, -.030 * np.sin(np.pi * u / .155), .025 * np.sin(np.pi * (u - .155) / .080))
     k = np.exp(-.5 * (np.arange(-40, 41) / 14.) ** 2); z = np.convolve(np.pad(z, 40, 'edge'), k / k.sum(), 'valid'); return np.interp(x, u, z)
 
-def ziegel(seed, fein=1.0):
-    """geschlossener Körper; y = 0 Unterkante (vorn), +y Dachneigung aufwärts, z = Oberseite. Attribute je Punkt."""
+def ziegel(seed, fein=1.0, neu=False):
+    """neu: frisch gebrannt, ohne Abplatzer und Flechten, kaum Poren (Dach im Schnitt). geschlossener Körper; y = 0 Unterkante (vorn), +y Dachneigung aufwärts, z = Oberseite. Attribute je Punkt."""
     g = np.random.default_rng(seed); st = .001 / fein; x = np.linspace(0, W, int(W / st)); r = T / 2
     oben = np.concatenate([np.arange(LEN, .012, -st), np.arange(.012, r * .75, -st * .6)]); a = np.linspace(np.pi / 2, -np.pi / 2, int(20 * fein) + 4); unten = np.linspace(r * .75, LEN, 60)
     # Querschnitt in (y, n): oben, runde Nase, unten
@@ -38,19 +38,19 @@ def ziegel(seed, fein=1.0):
     d = .0008 * fbm(S, 11, 2, 1) + .00010 * fbm(S, 70, 3, 5) + .00016 * fbm(S, 480, 2, 9)
     d += .00022 * fbm(S * [1, .06, 1], 260, 2, 12) * (ART == 0)                                      # Ziehspuren vom Strangpressen
     # Poren und kleine Krater
-    pit = np.zeros(len(P)); k = 230
+    pit = np.zeros(len(P)); k = 45 if neu else 230
     from scipy.spatial import cKDTree
     c = P[g.choice(np.flatnonzero(top), k)]; rad = .0007 + .0026 * g.random(k) ** 4; tr = cKDTree(P)
     for cc, rr in zip(c, rad):
         i = tr.query_ball_point(cc, rr * 1.7); e = np.linalg.norm(P[i] - cc, axis=1) / rr * (1 + .35 * fbm(S[i], 500, 1, 3)); d[i] -= rr * .36 * (1 - ss(.35, 1.15, e)); pit[i] = np.maximum(pit[i], 1 - ss(.5, 1.2, e))
     # Abplatzer an der Vorderkante: Kugeln mit rauem Rand
     bruch = np.zeros(len(P))
-    for j in range(g.integers(4, 8)):
+    for j in range(0 if neu else g.integers(4, 8)):
         rr = g.uniform(.004, .011) if j else g.uniform(.010, .017); cc = np.array([g.uniform(.01, W - .01), -rr * .42, 0]); cc[2] = profil(cc[0]) + g.choice([0., -T * .9], p=[.75, .25]) + rr * .25
         e = np.linalg.norm(P - cc, axis=1) - rr * (1 + .30 * fbm(S, 130, 3, 40 + j)); t = np.clip(-e, 0, .006); v = (P - cc) / (np.linalg.norm(P - cc, axis=1, keepdims=True) + 1e-9); P = P + v * t[:, None]; bruch = np.maximum(bruch, ss(.0000, .0012, t))
     # Flechten: Krusten mit lappigem Rand
     fl = np.zeros(len(P)); fo = np.zeros(len(P)); ti = np.flatnonzero(top); gruppen = P[g.choice(ti, 4)]
-    for j in range(g.integers(34, 60)):
+    for j in range(0 if neu else g.integers(34, 60)):
         cc = P[g.choice(ti)] if j % 3 == 0 else None
         if cc is None: q0 = gruppen[g.integers(4)] + g.normal(0, .017, 3); cc = P[tr.query(q0)[1]] if g.random() < .9 else P[g.choice(ti)]
         rr = .0014 + .013 * g.random() ** 2.6; nah = np.linalg.norm(P - cc, axis=1); i = np.flatnonzero(nah < rr * 1.7)

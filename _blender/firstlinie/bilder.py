@@ -1,4 +1,4 @@
-"""Gerenderte PNG (out/f_0001…0150.png + out/oz.png, 1440×1200, transparent) → alles, was die Website braucht:
+"""Gerenderte PNG (out/f_0001…0168.png + out/oz.png, 1440×1200, transparent) → alles, was die Website braucht:
 - m_XXXX.webp (845×715, Telefon) und d_XXXX.webp (1300×1100, ab Tablet), gleicher Ausschnitt
 - bp_<s>.webp Strichplan (erster Bildschirm), oz_<s>.webp Dach ohne Ziegel (Regentest), regen_<s>.png Ziegelmaske 1/4, src/data/regen.json Gefälle
 Schatten: warm, halb so stark, läuft zu den Bildrändern weich aus.
@@ -47,7 +47,7 @@ if __name__ == '__main__':
     os.makedirs(WEB, exist_ok=True)
     for f in glob.glob(f'{WEB}/*'): os.remove(f)
     fs = sorted(glob.glob(f'{OUT}/f_*.png'))
-    assert len(fs) == 150, f'{len(fs)} von 150 Bildern'
+    assert len(fs) == 168, f'{len(fs)} von 168 Bildern'
     with ProcessPoolExecutor() as ex: list(ex.map(bild, fs))
     fertig, sh = lade(fs[-1])
     ohne, _ = lade(f'{OUT}/oz.png')

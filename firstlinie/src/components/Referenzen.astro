@@ -71,13 +71,5 @@ const set = (n: string) => `${base}img/_opt/${n}-800.webp 800w, ${base}img/_opt/
     const ende = (e: PointerEvent) => { if (zieht && !entschieden && e.type === 'pointerup') ausX(e.clientX); zieht = false; };
     box.addEventListener('pointerup', ende); box.addEventListener('pointercancel', ende);
     griff.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { setze(p - 5); e.preventDefault(); } if (e.key === 'ArrowRight') { setze(p + 5); e.preventDefault(); } });
-    // Wow beim ersten Sichtkontakt: Schieber gleitet einmal kurz hin und her
-    const io = new IntersectionObserver(([en]) => {
-      if (!en.isIntersecting) return; io.disconnect();
-      const t0 = performance.now();
-      const step = (t: number) => { if (zieht) return; const k = Math.min(1, (t - t0) / 1600); setze(50 + Math.sin(k * Math.PI * 2) * 22 * (1 - k)); if (k < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-    }, { threshold: 0.6 });
-    io.observe(box);
   });
 </script>

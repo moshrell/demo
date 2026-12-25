@@ -1,7 +1,7 @@
 ---
 // Erster Bildschirm und Hauptmechanik «Dach im Schnitt» (Brief: _briefs/dach/01_dachdecker_firstlinie.txt).
-// Beim Öffnen läuft sofort der Film «Sturm» (Wow ohne Antippen), am Ende bleiben die vier Sparren. Ab dann steuert NUR das Scrollen:
-// das Dach füllt sich Schicht für Schicht mit Material, jede Schicht hat etwa einen Bildschirm Scrollweg, mit ab-Preis
+// Beim Öffnen läuft sofort der Film «Der erste Ziegel» (Wow ohne Antippen), am Ende bleiben die vier Sparren. Ab dann steuert NUR das Scrollen:
+// das Dach füllt sich Schicht für Schicht mit Material, jede Schicht hat gut einen halben Bildschirm Scrollweg, mit ab-Preis
 // und laufender Summe. Am Ende: Knopf «Regentest» (Brief: zweiter Effekt, nur auf Knopfdruck).
 // Aufbau (Stepan 21.12.2026): erst Überschrift, dann das Dach. Beim Bauen steht über dem Dach die aktuelle Schicht mit Erklärung,
 // darunter die Preisliste. Der Knopf sitzt im Bild und kommt, sobald First und Rinne sitzen (nicht erst am Ende des Scrollwegs).
@@ -15,7 +15,7 @@ const base = import.meta.env.BASE_URL;
 // film: vor dem Schichtaufbau läuft einmal der Film «Der erste Ziegel» (_blender/ziegelnah): Tropfen, Böe, das ganze Dach fliegt weg. Sein letztes Bild = erstes Bild der Schichten.
 const { film = true } = Astro.props as { film?: boolean };
 const layers = preise.schichten.map((s) => ({ ...s, f: ranges[s.k] }));
-// Texte über dem Dach: 7 Schichten, danach die drei Phasen des Regentests. Alle liegen übereinander, damit nichts springt.
+// Texte über dem Dach: 9 Schichten, danach die drei Phasen des Regentests. Alle liegen übereinander, damit nichts springt.
 const texte = [
   ...layers.map((l) => ({ n: l.name, w: l.was })),
   { n: 'Regen', w: 'Das Wasser läuft über die Ziegel in die Rinne. Jede Reihe überdeckt die nächste.' },
@@ -40,7 +40,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     </div>
 
     <div class="bild" data-bild>
-      <canvas class="mat" width="845" height="715" role="img" aria-label="Ein Steildach im Schnitt, das Schicht für Schicht entsteht: Sparren, Dämmung, Unterdeckbahn, Lattung, Ziegel, First und Rinne"></canvas>
+      <canvas class="mat" width="845" height="715" role="img" aria-label="Ein Steildach im Schnitt, das Schicht für Schicht entsteht: Sparren, Schalung, Dampfbremse, Dämmung, Unterdeckbahn, Lattung, Ziegel, First und Rinne"></canvas>
       <canvas class="plan" data-plan width="845" height="715" aria-hidden="true"></canvas>
       <canvas class="regen" data-regen-cv width="845" height="715" aria-hidden="true"></canvas>
       <button type="button" class="rbtn" data-regen-btn>Regentest starten</button>
@@ -81,8 +81,8 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
 <p class="fuss">Mindestpreise als Richtwert, inkl. 19 % MwSt. Was es teurer machen kann: {preise.teurer.join(', ')}. Verbindlich erst nach dem kostenlosen Dach-Check vor Ort.</p>
 
 <style>
-  /* Scrollweg in svh: Einstieg 60 + je Schicht 75 + Halt 70 (dieselben Zahlen im Skript) */
-  .schnitt { height: calc(100svh + 60svh + var(--lagen) * 75svh + 70svh); position: relative; }
+  /* Scrollweg in svh: Einstieg 60 + je Schicht 60 + Halt 70 (dieselben Zahlen im Skript) */
+  .schnitt { height: calc(100svh + 60svh + var(--lagen) * 60svh + 70svh); position: relative; }
   /* Überschrift, Dach, Text: das Dach bekommt den ganzen Platz, den die Texte übrig lassen, auf jedem Bildschirm */
   .stick { position: sticky; top: 64px; height: calc(100svh - 64px); height: calc(100dvh - 64px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
   .kopfz, .text { display: grid; padding: 0 var(--gutter); }
@@ -124,12 +124,12 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   .rbtn { position: absolute; right: var(--gutter); bottom: 6px; min-height: 48px; padding: 0 18px; font: 700 16px/1 var(--head); color: #fff; background: #2d5f86; border: 0; border-radius: var(--radius); box-shadow: 0 6px 18px rgba(31, 26, 23, .22); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .25s, transform .25s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .25s; }
   .schnitt.ende .rbtn { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .25s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
   .schnitt.ende .rbtn:active { transform: scale(.97); }
-  .rbtn::before { content: ''; width: 10px; height: 14px; background: #cfe3f2; clip-path: polygon(50% 0, 100% 60%, 85% 100%, 15% 100%, 0 60%); }
+  .rbtn::before { content: ''; width: 14px; height: 21px; background: #cfe3f2; clip-path: path('M7 0C7 0 14 8.2 14 13A7 7 0 0 1 0 13C0 8.2 7 0 7 0Z'); } /* Tropfen */
   .rbtn:disabled { background: #46627a; cursor: default; }
 
   /* Telefon: ganze Preisliste kompakt (kurze Namen), aktuelle Schicht hervorgehoben */
   .sch { list-style: none; margin: 0; padding: 0; display: grid; }
-  .sch li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 4px 0 4px 10px; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 15px; line-height: 1.5; transition: color .2s, box-shadow .2s; }
+  .sch li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 2px 0 2px 10px; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 15px; line-height: 1.5; transition: color .2s, box-shadow .2s; }
   .sch li:last-child { border-bottom: 0; } /* darunter kommt die Summenlinie */
   .sch li.da, .sch li.jetzt { color: var(--ink); }
   .sch li.jetzt { box-shadow: inset 3px 0 0 var(--accent); font-weight: 700; }
@@ -168,7 +168,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     .lead { font-size: 15px; margin-bottom: 8px; }
     .btn { min-height: 44px; font-size: 15px; padding: 0 12px; }
     .vertrauen li:nth-child(2), .hinweis { display: none; }
-    .sch li { padding: 1px 0 1px 10px; font-size: 14px; }
+    .sch li { padding: 1px 0 1px 10px; font-size: 14px; line-height: 1.38; }
     .summe { margin-top: 4px; }
     .rbtn { min-height: 44px; font-size: 15px; bottom: 8px; }
     .bild canvas { height: calc(100% - 28px); } /* unten Platz für den Regentest-Knopf, nie nach oben in den Text schieben */
@@ -232,8 +232,8 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // 1 svh wie im CSS (innerHeight wächst, wenn die Adressleiste verschwindet): aus der Höhe des Abschnitts gerechnet
     const vh = () => sec.offsetHeight / (100 + EIN + JE * L + 70);
-    // Scrollweg in svh-Einheiten, wie im CSS: Einstieg 60, je Schicht 85, Halt 70
-    const EIN = 60, JE = 75;
+    // Scrollweg in svh-Einheiten, wie im CSS: Einstieg 60, je Schicht 60, Halt 70
+    const EIN = 60, JE = 60;
     // letzte Schicht: First und Rinne sitzen nach 35 % ihres Wegs, dann kommt sofort der Regentest-Knopf
     const FERTIG = 0.35;
 

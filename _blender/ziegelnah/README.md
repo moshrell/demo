@@ -8,7 +8,7 @@
 - `geo.py`: черепица (износ, сколы, поры, лишайник), мох, капли. Без Blender.
 - `szene.py`: вся сцена → EXR по кадрам. `python szene.py out=/tmp/z/pc w=640 h=360 spp=10 frames=0,100,150` (bpy 5.0.1, numpy, scipy, opencv). Вертикальный: `w=360 h=640`. `box=x0,x1,y0,y1` кусок, `moos=0 fein=.3` быстрый свет.
 - `nach.py EXR_ПАПКА PNG_ПАПКА`: ореол, AgX, виньетка, зерно.
-- `schluss.py PNG_ПАПКА leer_tel.png ЦЕЛЬ.mp4 0 24`: растворение в стропила и mp4 + webp. `leer_*.png` из `_blender/dachfilm` (`teil=leer`, кадр 118).
+- `schluss.py PNG_ПАПКА leer_tel.png ЦЕЛЬ.mp4 0 24`: растворение в стропила и mp4 + webp. `leer_*.png`: стропила из `_blender/firstlinie` (`LEER=tel|pc`).
 
 Чистовой: `render.yml`, `args=w=1600 h=900 spp=40` (телефон `w=900 h=1600`), `total=196 teile=18`, `vorher=pip install -q scipy opencv-python-headless && python fetch_assets.py`. Около 4 минут на кадр, оба формата вместе около 3 часов.
 

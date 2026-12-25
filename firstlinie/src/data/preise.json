@@ -18,11 +18,25 @@
       "was": "Morsche Stellen ergänzen wir. Wie viele es sind, zeigt erst das offene Dach."
     },
     {
+      "k": "schalung",
+      "name": "Holzschalung auf den Sparren",
+      "kurz": "Schalung",
+      "ab": 28,
+      "was": "Bretter über die ganze Fläche. Sie tragen alles, was jetzt darüber kommt."
+    },
+    {
+      "k": "bremse",
+      "name": "Dampfbremse, luftdicht verklebt",
+      "kurz": "Dampfbremse",
+      "ab": 7,
+      "was": "Hält feuchte Raumluft von der Dämmung fern, damit im Dach nichts schimmelt."
+    },
+    {
       "k": "daemm",
       "name": "Dämmung über den Sparren, 18 cm",
       "kurz": "Dämmung",
-      "ab": 110,
-      "was": "Liegt auf Schalung und Dampfbremse. Bei großen Arbeiten am Dach meist Pflicht."
+      "ab": 75,
+      "was": "Hält im Winter warm und im Sommer kühl. Bei großen Arbeiten meist Pflicht."
     },
     {
       "k": "folie",

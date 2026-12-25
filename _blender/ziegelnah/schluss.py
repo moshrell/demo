@@ -1,5 +1,5 @@
 """python schluss.py PNG_ORDNER LEER.png ZIEL.mp4 [breite] [crf]: Film, dann löst sich die Welt von außen her in die Seitenfarbe auf, übrig bleiben die vier Sparren
-von «Dach im Schnitt» (LEER = _blender/dachfilm teil=leer, Bild 118, gleiche Kamera). Letztes Bild = Bild 1 der Schichten. Dazu ZIEL.webp (Standbild) und ZIEL_ende.png."""
+von «Dach im Schnitt» (LEER = _blender/firstlinie, LEER=tel|pc, gleiche Kamera). Letztes Bild = Bild 1 der Schichten. Dazu ZIEL.webp (Standbild) und ZIEL_ende.png."""
 import os, subprocess, sys, cv2, numpy as np
 film, leer, ziel = sys.argv[1:4]; q0 = cv2.imread(f'{film}/0000.png'); H0, W0 = q0.shape[:2]; W = (int(sys.argv[4]) if len(sys.argv) > 4 else 0) or W0; H = round(W * H0 / W0 / 2) * 2; CRF = sys.argv[5] if len(sys.argv) > 5 else '22'
 PC = W > H; BR, MX = (2400, .29) if PC else (1300, .5); N, A0, A1 = 196, 160, 189; PAPIER = np.array([230, 238, 243], np.float32)

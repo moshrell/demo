@@ -1,6 +1,6 @@
-// Gemeinsame Daten für die 3D-Bilder (public/schnitt): ab welchem Bild jede Schicht sichtbar wird (passt zu _blender/firstlinie/build.py)
-export const N = 150;
-export const ranges: Record<string, number> = { abriss: 0, sparren: 12, daemm: 24, folie: 46, latt: 64, ziegel: 92, anschluss: 132 };
+// Gemeinsame Daten für die 3D-Bilder (public/schnitt): ab welchem Bild jede Schicht sichtbar wird (dieselben Zahlen wie S in _blender/firstlinie/build.py)
+export const N = 168;
+export const ranges: Record<string, number> = { abriss: 0, sparren: 3, schalung: 16, bremse: 32, daemm: 46, folie: 62, latt: 80, ziegel: 109, anschluss: 150 };
 // Zwei Größen derselben Bilder (gleicher Ausschnitt 13:11, zugeschnitten in _blender/firstlinie/bilder.py): m_ Telefon, d_ ab Tablet
 export type Satz = { p: string; b: string; w: number; h: number };
 export const M: Satz = { p: 'm_', b: 'm', w: 845, h: 715 };

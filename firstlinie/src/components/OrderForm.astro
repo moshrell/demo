@@ -202,7 +202,7 @@ const live = endpoint !== '';
   .of input:-webkit-autofill, .of input:-webkit-autofill:focus, .of textarea:-webkit-autofill {
     -webkit-box-shadow: 0 0 0 1000px #fff inset; box-shadow: 0 0 0 1000px #fff inset; -webkit-text-fill-color: var(--ink); caret-color: var(--ink); transition: background-color 9999s;
   }
-  .of input:autofill { background: #fff; }
+  .of input:autofill { box-shadow: 0 0 0 1000px #fff inset; -webkit-text-fill-color: var(--ink); }
   .of__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   [data-send-err] { margin-bottom: var(--space-md); }
   .of__consent { display: grid; gap: var(--space-xs); margin-bottom: var(--space-lg); }

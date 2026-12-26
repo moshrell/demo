@@ -43,6 +43,11 @@ const WORST = {
   text: 'Wir sind eine Familie mit drei Kindern und brauchen den Termin möglichst am späten Nachmittag, weil wir beide bis 16 Uhr arbeiten. Bitte rufen Sie nicht vor 17 Uhr an. 😊',
 };
 
+// Штампы, которые стоят на каждом втором сайте. Только устойчивые обороты: отдельные слова (Leidenschaft) бывают к месту.
+const FLOSKEL = ['herzlich willkommen (auf|bei)', 'Ihr (zuverlässiger|kompetenter|starker) Partner', 'Ihr Partner (für|in Sachen)', 'Rundum-?sorglos', 'Qualität, die (überzeugt|begeistert)',
+  'mit Herz und (Hand|Verstand|Seele)', '(höchste|beste)[rn]? Qualität', 'tauchen Sie ein', 'lassen Sie sich (verzaubern|begeistern|inspirieren|verwöhnen)', 'zögern Sie nicht',
+  'stehen (wir )?Ihnen (jederzeit )?gerne? zur Verfügung', 'mehr als nur ein', 'steht (bei uns )?(im|an erster) (Mittelpunkt|Stelle)', 'auf ein neues Level', 'Ihre Zufriedenheit ist'];
+
 const browser = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const ctx = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 1, hasTouch: true, isMobile: true});
 const found = [];
@@ -135,7 +140,7 @@ for (const p of pages) {
   await page.goto(`http://127.0.0.1:${port}${p}`, {waitUntil: 'load'}).catch(() => {});
   await page.waitForTimeout(800);
 
-  const r = await page.evaluate(() => {
+  const r = await page.evaluate((FLOSKEL) => {
     const out = [];
     // 1. Длинные тире в тексте: на телефоне плохо переносятся (правило Степана, 20.11.2026).
     const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -143,6 +148,9 @@ for (const p of pages) {
       const n = tw.currentNode; const t = n.nodeValue;
       if (n.parentElement?.closest('script,style,code,pre,.ki-hinweis')) continue;
       if (/—|\s–\s/.test(t)) out.push(['тире', t.trim().slice(0, 70)]);
+      // 1b. Немецкие штампы: подходят любой фирме, значит ничего не говорят (references/texte.md).
+      const fl = FLOSKEL.find((re) => new RegExp(re, 'i').test(t));
+      if (fl) out.push(['штамп в тексте', t.trim().replace(/\s+/g, ' ').slice(0, 90)]);
     }
     // 2. Подсветка нажатия (серая/синяя вспышка при тапе)
     const tapEl = document.querySelector('a[href],button') || document.documentElement;
@@ -167,7 +175,7 @@ for (const p of pages) {
     };
     for (const sh of document.styleSheets) { try { walk(sh.cssRules, false); } catch (e) { console.error('[polish] css', e.message); } }
     return out;
-  });
+  }, FLOSKEL);
   const seen = new Set();
   for (const [k, w] of r) { const key = k + w; const s = CSS_KINDS.has(k) ? cssSeen : seen; if (!s.has(key)) { s.add(key); add(p, k, w); } }
 
@@ -179,6 +187,35 @@ for (const p of pages) {
     await dp.waitForTimeout(500);
     for (const [k, w] of await dp.evaluate(UI, true)) add(p, k + ' (тёмная)', w);
     await dp.close();
+  }
+
+  // 3c. Крупный шрифт в настройках телефона (Android 130 %, часто у людей 50+): узкий экран, весь текст ×1,3.
+  // Одинаковая находка с разных страниц (общая шапка, плитка) попадает в отчёт один раз.
+  // Сообщается только то, что сломалось от увеличения: до него этот элемент был цел.
+  {
+    const gp = await ctx.newPage(); await gp.setViewportSize({width: 360, height: 800});
+    await gp.goto(`http://127.0.0.1:${port}${p}`, {waitUntil: 'load'}).catch(() => {});
+    await gp.waitForTimeout(500);
+    const big = await gp.evaluate(async () => {
+      const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
+      const els = [...document.querySelectorAll('body *')].filter((e) => !e.closest('svg,canvas,video,[aria-hidden=true],.ki-hinweis') && e.checkVisibility({opacityProperty: true, visibilityProperty: true}));
+      const name = (e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '') + ' «' + e.textContent.trim().replace(/\s+/g, ' ').slice(0, 30) + '»';
+      const scrolls = (e) => { for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(n).overflowX)) return true; return false; };
+      const broken = () => { const m = new Map(); for (const e of els) {
+        const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (r.width < 3 || r.height < 3) continue;
+        const has = e.textContent.trim(); if (!has) continue;
+        if (own(e) && r.right > innerWidth + 1 && !scrolls(e)) m.set(e, 'за краем экрана');
+        else if (/hidden|clip/.test(s.overflowY) && e.scrollHeight > e.clientHeight + parseFloat(s.fontSize) * 0.6 && s.webkitLineClamp === 'none') m.set(e, 'текст обрезан снизу');
+        else if (e.matches('a,button,label') && e.clientWidth && e.scrollWidth > e.clientWidth + 2 && s.display !== 'inline') m.set(e, 'надпись вылезает из кнопки');
+      } return m; };
+      const before = broken();
+      const sizes = els.filter((e) => own(e) || e.matches('input,select,textarea')).map((e) => [e, parseFloat(getComputedStyle(e).fontSize)]);
+      for (const [e, f] of sizes) e.style.setProperty('font-size', f * 1.3 + 'px', 'important');
+      await new Promise((r) => setTimeout(r, 400));
+      return [...broken()].filter(([e]) => !before.has(e)).map(([e, w]) => `${w}: ${name(e)}`);
+    }).catch((e) => { console.error('[polish] крупный шрифт', e.message); return []; });
+    for (const w of [...new Set(big)].filter((w) => !cssSeen.has(w)).slice(0, 8)) { cssSeen.add(w); add(p, 'крупный шрифт', w); }
+    await gp.close();
   }
 
   // 4a. Инвариант «Summe»: 40 случайных нажатий +/−, после каждого итог на экране = Σ количество × цена,

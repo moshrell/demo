@@ -1,6 +1,6 @@
 ---
 name: site-polish
-description: Use while building, changing or reviewing any demo, client site or kravets-webdesign.de, and before saying "готово". Степан's standing rules for sites, then UI/UX by topic (spacing, lines, contrast, type, tap targets, states, phone feel, worst-case form data, layout shift, motion, anti-template), variants when a choice is open, and turning his corrections into rules or checks in polish.mjs.
+description: Use while building, changing or reviewing any demo, client site or kravets-webdesign.de, and before saying "готово". Степан's standing rules for sites, then UI/UX by topic (German copy, spacing, lines, contrast, type, tap targets, states, phone feel, worst-case form data, layout shift, motion, anti-template), variants when a choice is open, and turning his corrections into rules or checks in polish.mjs.
 ---
 
 # Site polish: сайт продуманный, а не «сайт в браузере»
@@ -39,6 +39,7 @@ description: Use while building, changing or reviewing any demo, client site or 
 | контраст, шрифты, размеры, переносы, форматы чисел и дат | `references/type-contrast.md` |
 | кнопки, зоны нажатия, состояния, hover и тап, прыжки, анимации | `references/touch-motion.md` |
 | формы, калькуляторы, итог, худшие данные | `references/forms-data.md` |
+| любой текст на сайте: заголовки, кнопки, описания, ошибки | `references/texte.md` |
 | концепт, герой, «чтобы было красиво», проверка на шаблон | `references/anti-template.md` |
 | разведка перед концептом или сложным блоком (запись, калькулятор, меню) | `references/research.md` |
 | открытый выбор вида или механики | `references/variants.md` |
@@ -80,4 +81,4 @@ description: Use while building, changing or reviewing any demo, client site or 
 - Хуки и deny-правила из `.claude/settings.json` в чатах Степана не срабатывают (проверено 17.12.2026: чат стартует не из папки репозитория). Поэтому то, что нельзя нарушить, живёт в скриптах проверки и CI.
 
 ---
-Источники идей (переписаны своими словами, MIT): Emil Kowalski `ui-research`, `mobile-native`, `break-ui`, `fix-layout-shift`, `animation-performance`, `prototype`, `learn-taste`; Meng To `no-ai-design-slop`, `optimize-web-animations`; Together AI `hallmark` (структура страницы, шапка и подвал). Лицензии: `THIRD_PARTY_LICENSES.txt`. Правила разметки, линий и контраста — из аудитов демо Kravets (Kamm, Mittwoch, Nelke, Nuance, Zuckerfaden, Hallbach, hautnahtur, kravets-webdesign.de).
+Источники идей (переписаны своими словами, MIT): Emil Kowalski `ui-research`, `mobile-native`, `break-ui`, `fix-layout-shift`, `animation-performance`, `prototype`, `learn-taste`; Meng To `no-ai-design-slop`, `optimize-web-animations`; Together AI `hallmark` (структура страницы, шапка и подвал); Leonxlnx `taste-skill` (тексты, крупный шрифт). Прочитаны 26.12.2026 и не взяты: `impeccable` (почти всё уже есть здесь), `ui-ux-pro-max` (готовые стили по нише дают одинаковые сайты), `affectui` (React-компоненты для ИИ-приложений). Лицензии: `THIRD_PARTY_LICENSES.txt`. Правила разметки, линий и контраста — из аудитов демо Kravets (Kamm, Mittwoch, Nelke, Nuance, Zuckerfaden, Hallbach, hautnahtur, kravets-webdesign.de).

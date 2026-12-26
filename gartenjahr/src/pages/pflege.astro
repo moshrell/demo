@@ -138,7 +138,7 @@ const rows = [
   .pintro__lead { font-size: var(--text-lg); max-width: var(--measure); }
   .pintro__jump { display: grid; gap: var(--space-sm); margin-top: var(--space-sm); }
   .pintro__jump a { display: grid; gap: 0.1rem; padding: var(--space-smd) var(--space-md); border: 1px solid var(--color-ink); border-radius: var(--radius); text-decoration: none; }
-  .pintro__jump a:hover { background: var(--color-paper-2); }
+  @media (hover: hover) { .pintro__jump a:hover { background: var(--color-paper-2); } }
   .pintro__jump span { font-size: var(--text-sm); color: var(--color-muted); }
   @media (min-width: 40rem) { .pintro__jump { grid-template-columns: 1fr 1fr; } }
 

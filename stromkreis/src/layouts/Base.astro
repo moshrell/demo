@@ -135,7 +135,7 @@ const path = Astro.url.pathname;
 
   @media (max-width: 30rem) { .head { gap: var(--space-sm); } .head__sub { display: none; } .status { font-size: 0.75rem; gap: 0.3rem; line-height: 1.15; } .status [data-status-text] { white-space: normal; overflow: visible; text-overflow: clip; } }
   .menu { flex: none; cursor: pointer; min-height: 2.75rem; display: inline-flex; align-items: center; padding: 0 0.75rem; background: transparent; border: 1px solid var(--color-rule); border-radius: var(--radius); font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-ink); }
-  .menu:hover { background: var(--color-paper-3); }
+  @media (hover: hover) { .menu:hover { background: var(--color-paper-3); } }
 
   /* Menü = Stromkreisverzeichnis (wie der Zettel im Sicherungskasten) */
   .vz { position: fixed; inset: 0; z-index: 70; background: var(--color-paper); color: var(--color-ink); overflow-y: auto; overscroll-behavior: contain; }
@@ -148,7 +148,8 @@ const path = Astro.url.pathname;
   .vz__list li { border-bottom: 1px solid var(--color-rule); }
   .vz__list a { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-smd); min-height: 4rem; padding: var(--space-md) 0; color: var(--color-ink); text-decoration: none; position: relative; }
   .vz__list a::before { content: ''; position: absolute; left: -0.75rem; top: 50%; width: 0.4rem; height: 0.4rem; margin-top: -0.2rem; border-radius: 50%; background: var(--color-led-off); }
-  .vz__list a:hover::before, .vz__list a:focus-visible::before { background: var(--color-amber); box-shadow: 0 0 0.6rem var(--color-amber-glow); }
+  .vz__list a:focus-visible::before { background: var(--color-amber); box-shadow: 0 0 0.6rem var(--color-amber-glow); }
+  @media (hover: hover) { .vz__list a:hover::before { background: var(--color-amber); box-shadow: 0 0 0.6rem var(--color-amber-glow); } }
   .vz__f { font: 600 var(--text-xs)/1 var(--font-mono); color: var(--color-amber-hi); }
   .vz__n { font: 750 clamp(1.3rem, 5vw, 1.9rem)/1.05 var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; }
   .vz__p { font: 500 var(--text-xs)/1.2 var(--font-mono); font-stretch: 87.5%; color: var(--color-ink-2); text-align: right; white-space: nowrap; }

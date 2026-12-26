@@ -4,7 +4,7 @@
     "label": "Hausanschluss",
     "temp": "kalt",
     "title": "Hier kommt das Wasser ins Haus.",
-    "lead": "Bevor wir über Bad oder Heizung reden: Liegt Ihr Haus an unserer Leitung? Wir fahren im Westen und Norden der Region Hannover – höchstens 35 km, damit Sie keine Stauzeit bezahlen.",
+    "lead": "Bevor wir über Bad oder Heizung reden: Liegt Ihr Haus an unserer Leitung? Wir fahren im Westen und Norden der Region Hannover, höchstens 35 km, damit Sie keine Stauzeit bezahlen.",
     "tool": "plz",
     "services": [
       {
@@ -26,7 +26,7 @@
     "label": "Heizung",
     "temp": "warm",
     "title": "Ab hier wird das Wasser warm.",
-    "lead": "Wärmepumpe, Hybrid oder neuer Gaskessel: Was zu Ihrem Haus passt, hängt von Dämmung, Heizkörpern und Vorlauftemperatur ab – nicht von der Werbung. Der Heizungs-Check sortiert das in zwei Minuten vor.",
+    "lead": "Wärmepumpe, Hybrid oder neuer Gaskessel: Was zu Ihrem Haus passt, hängt von Dämmung, Heizkörpern und Vorlauftemperatur ab, nicht von der Werbung. Der Heizungs-Check sortiert das in zwei Minuten vor.",
     "cta": {
       "label": "Heizungs-Check starten",
       "href": "heizung/"
@@ -94,7 +94,7 @@
     "label": "Bad",
     "temp": "warm",
     "title": "Ein Bad, eine Mannschaft, ein Ansprechpartner.",
-    "lead": "Wir bauen Bäder komplett: Rückbau, Leitungen, Fliesen, Montage – ohne wechselnde Subunternehmer. Barrierefrei heißt bei uns: keine Stufe in die Dusche, Halt, wo man ihn braucht, und das WC auf richtiger Höhe.",
+    "lead": "Wir bauen Bäder komplett: Rückbau, Leitungen, Fliesen, Montage, ohne wechselnde Subunternehmer. Barrierefrei heißt bei uns: keine Stufe in die Dusche, Halt, wo man ihn braucht, und das WC auf richtiger Höhe.",
     "cta": {
       "label": "Bad zusammenstellen",
       "href": "bad/"

@@ -51,13 +51,13 @@ button { font: inherit; color: inherit; }
   font-size: .95rem; font-weight: 700; text-decoration: none; cursor: pointer;
   box-shadow: 4px 4px 0 var(--ink); transition: transform .25s var(--pop), box-shadow .25s var(--pop), background .25s;
 }
-.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+@media (hover: hover) { .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); } }
 .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 .btn--solid { background: var(--coral); }
 .btn--light { background: var(--butter); }
 .btn:disabled { opacity: .4; pointer-events: none; box-shadow: none; }
 .btn .arr { display: inline-block; transition: transform .3s var(--ease); }
-.btn:hover .arr { transform: translateX(4px); }
+@media (hover: hover) { .btn:hover .arr { transform: translateX(4px); } }
 
 /* Появление при скролле: «выпрыгивает» с лёгким перелётом */
 .reveal { opacity: 0; transform: translateY(30px) rotate(var(--r, 0deg)); transition: opacity .6s var(--ease), transform .9s var(--pop); transition-delay: var(--d, 0s); }
@@ -75,3 +75,13 @@ button { font: inherit; color: inherit; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .split .w > span { transform: none; transition: none; }
 }
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  header nav, nav { flex-wrap: wrap; }
+}
+
+@media (max-width: 370px) { .nav { flex-wrap: wrap; } }

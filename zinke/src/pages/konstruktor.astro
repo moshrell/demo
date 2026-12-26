@@ -109,7 +109,7 @@ const base = import.meta.env.BASE_URL;
   .kon__pop dl > div, .kon__abn-price dl > div { display: flex; justify-content: space-between; gap: var(--space-md); padding: 0.3rem 0; border-bottom: 1px solid var(--rule); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
   .kon__pop dd, .kon__abn-price dd { margin: 0; }
   .kon__ib { min-height: 44px; min-width: 44px; padding: 0 0.6rem; border: 1.5px solid var(--ink); border-radius: var(--radius); background: transparent; font-weight: 700; font-size: var(--text-sm); cursor: pointer; white-space: nowrap; }
-  .kon__ib:hover { background: var(--paper-2); }
+  @media (hover: hover) { .kon__ib:hover { background: var(--paper-2); } }
   .kon__ib:disabled { opacity: 0.35; cursor: default; }
   .kon__stage { position: relative; min-height: 0; background: linear-gradient(#dde7f4 0%, #c6d6ea 72%, #b7c9e0 100%); overflow: hidden; }
   .kon__svg { position: absolute; inset: 0; box-sizing: border-box; padding: var(--space-md) var(--space-lg); display: flex; align-items: center; justify-content: center; }

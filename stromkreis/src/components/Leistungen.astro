@@ -51,7 +51,7 @@ const cards = [
   .lz__from { margin-top: var(--space-sm); align-self: end; display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); font-size: var(--text-xs); color: var(--color-ink-2); }
   .lz__from strong { font-size: var(--text-md); color: var(--color-amber-hi); white-space: nowrap; }
   .lz__card--nd .lz__from strong, .lz__card--nd .lz__no { color: var(--color-alert); }
-  .lz__card:hover { border-color: var(--color-amber-deep); }
+  @media (hover: hover) { .lz__card:hover { border-color: var(--color-amber-deep); } }
   @media (min-width: 48rem) {
     .lz__track { display: grid; align-items: stretch; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; width: min(100% - 2 * var(--gutter), 72rem); margin-inline: auto; padding: var(--space-xs) 0 var(--space-lg); gap: var(--space-lg); }
     .lz__item { flex: none; }
@@ -62,6 +62,6 @@ const cards = [
   }
   @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
     .lz__card { transition: transform var(--dur-mid) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out); }
-    .lz__card:hover { transform: translateY(-4px); }
+    @media (hover: hover) { .lz__card:hover { transform: translateY(-4px); } }
   }
 </style>

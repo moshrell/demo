@@ -52,3 +52,11 @@ button { font: inherit; color: inherit; }
   .fuss__zeile { grid-column: 2; grid-row: 2; text-align: right; justify-self: end; margin-top: 0.6rem; }
   .fuss__unten, .fuss__demo { grid-column: 1 / -1; }
 }
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  .kz { flex-wrap: wrap; }
+}

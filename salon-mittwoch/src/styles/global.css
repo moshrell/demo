@@ -54,13 +54,13 @@ button { font: inherit; color: inherit; }
   font-size: .8rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; text-decoration: none;
   cursor: pointer; transition: background .3s var(--ease), color .3s var(--ease), transform .3s var(--ease);
 }
-.btn:hover { background: var(--b); color: var(--f); }
+@media (hover: hover) { .btn:hover { background: var(--b); color: var(--f); } }
 .btn--solid { background: var(--b); color: var(--f); }
-.btn--solid:hover { background: var(--brass-deep); border-color: var(--brass-deep); }
+@media (hover: hover) { .btn--solid:hover { background: var(--brass-deep); border-color: var(--brass-deep); } }
 .btn--light { --b: var(--cream); --f: var(--ink); }
 .btn:disabled { opacity: .35; pointer-events: none; }
 .btn .arr { transition: transform .3s var(--ease); }
-.btn:hover .arr { transform: translateX(4px); }
+@media (hover: hover) { .btn:hover .arr { transform: translateX(4px); } }
 
 /* Появление при скролле */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0s); }
@@ -68,3 +68,8 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+/* край поля ввода должен читаться (3:1) */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([aria-invalid=true]):not(:focus), select:not([aria-invalid=true]):not(:focus), textarea:not([aria-invalid=true]):not(:focus) { border-color: color-mix(in srgb, currentColor 62%, transparent); }

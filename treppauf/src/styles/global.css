@@ -23,3 +23,10 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.
 img { max-width: 100%; display: block; }
 
 html { -webkit-tap-highlight-color: transparent; }
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  a.btn { white-space: normal !important; min-width: 0 !important; max-width: 100%; }
+  a.btn.gross { font-size: 1.1rem !important; padding-inline: 0.6rem; }
+}

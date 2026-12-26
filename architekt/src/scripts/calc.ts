@@ -54,7 +54,7 @@ export function compute(s: CalcState) {
   };
 }
 
-export const rangeText = (r: ReturnType<typeof compute>) => `ca. ${nf.format(r.lo)} – ${eur(r.hi)}`;
+export const rangeText = (r: ReturnType<typeof compute>) => `ca. ${nf.format(r.lo)} bis ${eur(r.hi)}`;
 export const summaryText = (s: CalcState) => {
   const r = compute(s);
   return `${r.typeLabel}, ${s.area} m², ${r.levelLabel}, ${r.scopeLabel} (LPH ${r.scope.lp}): ${rangeText(r)} netto`;

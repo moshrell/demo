@@ -24,7 +24,7 @@ h2 { font-size: var(--text-2xl); }
 h3 { font-size: var(--text-lg); font-weight: 600; }
 p { margin: 0; }
 a { overflow-wrap: anywhere; color: var(--color-copper-ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
+@media (hover: hover) { a:hover { text-decoration-thickness: 2px; } }
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .num, .price { font-variant-numeric: tabular-nums; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -70,3 +70,11 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* «← Zurück» auf Impressum/Datenschutz: Fingerfläche ≥ 44 px */
 .back { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  .hd__mark, .hd__mark *, a.btn { white-space: normal !important; min-width: 0 !important; max-width: 100%; overflow-wrap: anywhere; }
+}

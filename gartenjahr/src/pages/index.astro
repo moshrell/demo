@@ -162,7 +162,7 @@ const faq = [
   .mast__sub { font-family: var(--font-ui); font-size: var(--text-xs); letter-spacing: 0.22em; text-transform: uppercase; font-weight: 500; margin-top: var(--space-sm); color: var(--color-ink-2); }
   .mast__nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-lg); margin-top: var(--space-xs); font-size: var(--text-sm); font-weight: 600; }
   .mast__nav a { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: none; white-space: nowrap; }
-  .mast__nav a:hover { text-decoration: underline; text-decoration-color: var(--color-terra); }
+  @media (hover: hover) { .mast__nav a:hover { text-decoration: underline; text-decoration-color: var(--color-terra); } }
   .mast__status { font-size: var(--text-xs); color: var(--color-muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.4em; }
   .mast__status a { color: var(--color-ink); font-weight: 600; }
 
@@ -257,7 +257,7 @@ const faq = [
 
   .b2 { display: grid; gap: var(--rule-hair); background: var(--color-rule); border-block: var(--rule-hair) solid var(--color-rule); }
   .b2__card { display: grid; gap: var(--space-sm); padding: var(--space-xl) var(--gutter); background: var(--color-paper); text-decoration: none; }
-  .b2__card:hover { background: var(--color-paper-2); }
+  @media (hover: hover) { .b2__card:hover { background: var(--color-paper-2); } }
   .b2__who { font-size: var(--text-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-terra); font-weight: 600; }
   .b2__what { font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.2; max-width: 30rem; }
   @media (min-width: 48rem) { .b2 { grid-template-columns: 1fr 1fr; } }

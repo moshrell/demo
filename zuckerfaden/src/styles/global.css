@@ -51,7 +51,7 @@ p { margin: 0; }
 p + p { margin-top: 0.8em; }
 strong, b { font-weight: var(--strong-weight); }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-a:hover { text-decoration-thickness: 2px; }
+@media (hover: hover) { a:hover { text-decoration-thickness: 2px; } }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 .num, .preis { font-variant-numeric: tabular-nums lining-nums; }
 .wrap { max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
@@ -69,12 +69,12 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Кнопки: два вида. Основная — тёмная на белом и медовая на тёмном; вторичная — контур. */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 3.25rem; padding: 0.8rem 1.5rem; border-radius: 999px; border: 1.5px solid var(--tinte); background: var(--tinte); color: var(--weiss); font: inherit; font-weight: var(--strong-weight); text-decoration: none; cursor: pointer; white-space: normal; text-align: center; line-height: 1.2; transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s; }
-.btn:hover { text-decoration: none; transform: translateY(-1px); }
+@media (hover: hover) { .btn:hover { text-decoration: none; transform: translateY(-1px); } }
 .btn--ghost { background: transparent; color: var(--tinte); }
-.btn--ghost:hover { background: rgba(27, 17, 11, 0.05); }
+@media (hover: hover) { .btn--ghost:hover { background: rgba(27, 17, 11, 0.05); } }
 .dunkel .btn:not(.btn--ghost) { border-color: transparent; color: var(--tinte); background: linear-gradient(180deg, #FFD983 0%, #F0AE34 48%, #D58C1D 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -6px 12px rgba(150, 80, 0, 0.25), 0 10px 24px -12px rgba(227, 162, 31, 0.6); }
 .dunkel .btn--ghost { color: var(--licht); border-color: rgba(246, 239, 231, 0.55); }
-.dunkel .btn--ghost:hover { background: rgba(246, 239, 231, 0.08); }
+@media (hover: hover) { .dunkel .btn--ghost:hover { background: rgba(246, 239, 231, 0.08); } }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--space-smd); }
 @media (max-width: 26rem) { .btn-row .btn { flex: 1 1 100%; } }
 
@@ -87,7 +87,7 @@ a:hover { text-decoration-thickness: 2px; }
 .chip { position: relative; display: inline-flex; }
 .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .chip span { display: inline-flex; align-items: center; min-height: 3rem; padding: 0.55rem 1.15rem; border-radius: 999px; border: 1.5px solid var(--linie); background: var(--weiss); font-weight: 500; line-height: 1.25; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
-.chip:hover span { border-color: var(--tinte-2); }
+@media (hover: hover) { .chip:hover span { border-color: var(--tinte-2); } }
 .chip input:checked + span { background: var(--tinte); border-color: var(--tinte); color: var(--weiss); }
 .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
 .chip input:disabled + span { opacity: 0.4; cursor: not-allowed; }
@@ -131,3 +131,8 @@ a:hover { text-decoration-thickness: 2px; }
 .terminkarte dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .terminkarte .summe dt, .terminkarte .summe dd { color: var(--tinte); font-weight: var(--strong-weight); font-size: var(--text-lg); }
 .demo-hinweis { margin-top: 1rem; font-size: var(--text-sm); color: var(--tinte-2); }
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+/* край поля ввода должен читаться (3:1) */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([aria-invalid=true]):not(:focus), select:not([aria-invalid=true]):not(:focus), textarea:not([aria-invalid=true]):not(:focus) { border-color: color-mix(in srgb, currentColor 62%, transparent); }

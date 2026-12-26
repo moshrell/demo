@@ -24,7 +24,7 @@
       { "v": "teil", "l": "Teilweise", "s": "z. B. neue Fenster oder Dach gedämmt" },
       { "v": "kaum", "l": "Kaum", "s": "weitgehend Originalzustand vor 1980" }
     ] },
-    { "id": "flaechen", "q": "Wie wird es in den Räumen warm?", "hint": "Große Heizflächen brauchen weniger heißes Wasser – wichtig für Wärmepumpen.", "options": [
+    { "id": "flaechen", "q": "Wie wird es in den Räumen warm?", "hint": "Große Heizflächen brauchen weniger heißes Wasser, wichtig für Wärmepumpen.", "options": [
       { "v": "fbh", "l": "Fußbodenheizung", "s": "" },
       { "v": "gross", "l": "Große Heizkörper", "s": "flach, breit, mehrlagig" },
       { "v": "gemischt", "l": "Gemischt", "s": "" },
@@ -32,7 +32,7 @@
     ] }
   ],
   "anlage": {
-    "a30": { "badge": "Jetzt planen", "t": "Ihre Anlage ist über 30 Jahre alt. Ersatzteile werden knapp, und ein Ausfall im Winter lässt wenig Zeit zum Vergleichen. Ob für Ihren Kessel gesetzliche Pflichten gelten, hängt vom Kesseltyp und Ihrer Situation ab – die offiziellen Informationen sind unten verlinkt." },
+    "a30": { "badge": "Jetzt planen", "t": "Ihre Anlage ist über 30 Jahre alt. Ersatzteile werden knapp, und ein Ausfall im Winter lässt wenig Zeit zum Vergleichen. Ob für Ihren Kessel gesetzliche Pflichten gelten, hängt vom Kesseltyp und Ihrer Situation ab, die offiziellen Informationen sind unten verlinkt." },
     "a20": { "badge": "Jetzt planen", "t": "Mit 20 bis 30 Jahren hat Ihre Anlage die übliche Lebensdauer erreicht. Wer jetzt plant, kann in Ruhe vergleichen und den Tausch in den Sommer legen." },
     "a10": { "badge": "In Ruhe beobachten", "t": "Ihre Anlage ist mitten im Leben. Eine Wartung und ein hydraulischer Abgleich bringen häufig mehr als ein Tausch." },
     "a0": { "badge": "Kein Handlungsbedarf erkennbar", "t": "Ihre Anlage ist jung. Regelmäßige Wartung hält sie effizient." },
@@ -40,7 +40,7 @@
   },
   "technik": {
     "hoch": "Eine Wärmepumpe ist in Häusern wie Ihrem häufig gut machbar. Ob es passt, zeigt eine Heizlastberechnung vor Ort.",
-    "mittel": "Eine Wärmepumpe ist oft möglich, wenn die nötige Vorlauftemperatur passt – das prüfen wir mit einer Heizlastberechnung. Eine Alternative kann eine Hybridheizung sein.",
+    "mittel": "Eine Wärmepumpe ist oft möglich, wenn die nötige Vorlauftemperatur passt, das prüfen wir mit einer Heizlastberechnung. Eine Alternative kann eine Hybridheizung sein.",
     "niedrig": "Vor einer Wärmepumpe lohnt der Blick auf Heizkörper und Dämmung. Häufig sind ein Hybrid oder ein Weg in Schritten sinnvoll, z. B. erst einzelne Heizkörper tauschen.",
     "strom": "Bei Nachtspeicherheizung fehlt meist ein Heizungsnetz mit Heizkörpern. Das ist ein größerer Umbau, den wir gern vor Ort einschätzen.",
     "fern": "Bei Fernwärme ist zuerst Ihr Versorger zuständig. Wir helfen bei Übergabestation, Heizkörpern und Warmwasser.",

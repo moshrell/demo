@@ -266,7 +266,7 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
     .kz.auf-film .kz__menue { border-color: var(--hell-2); }
     .kz.auf-film .krone__zeiger, .kz.auf-film .kz__logo circle:last-of-type { stroke: var(--rose-hell); }
     .kz.auf-film .kz__logo circle:last-of-type { fill: var(--rose-hell); stroke: none; }
-    .kz.auf-film .kz__nav a:hover { border-bottom-color: var(--hell); }
+    @media (hover: hover) { .kz.auf-film .kz__nav a:hover { border-bottom-color: var(--hell); } }
     .kz.auf-film :focus-visible { outline-color: var(--hell); }
   }
   .kz__logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; font-family: var(--display); font-size: 1.55rem; line-height: 1; white-space: nowrap; margin-right: auto; padding: 0.5rem 0; min-height: 44px; }
@@ -278,18 +278,18 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
   .menue[hidden] { display: none; }
   .menue a { display: block; padding: 1rem 0; border-bottom: 1px solid var(--linie); text-decoration: none; font-family: var(--display); font-size: 1.7rem; line-height: 1.15; }
   .knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0.7rem 1.4rem; border: 1px solid var(--stahl); border-radius: var(--r); background: var(--stahl); color: var(--weiss); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
-  .knopf:hover { background: var(--stahl-tief); border-color: var(--stahl-tief); }
+  @media (hover: hover) { .knopf:hover { background: var(--stahl-tief); border-color: var(--stahl-tief); } }
   .knopf:active { transform: translateY(1px); }
   .knopf--klein { min-height: 44px; padding: 0.4rem 1rem; }
   .knopf--linie { background: transparent; color: var(--tinte); border-color: var(--tinte); }
-  .knopf--linie:hover { background: var(--tinte); color: var(--weiss); border-color: var(--tinte); }
+  @media (hover: hover) { .knopf--linie:hover { background: var(--tinte); color: var(--weiss); border-color: var(--tinte); } }
   .textlink { display: inline-block; max-width: 100%; padding: 0.6rem 0; color: var(--stahl); font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
   @media (max-width: 420px) { .nur-breit { display: none; } .nur-schmal { display: inline; } }
   @media (max-width: 370px) { .kz { gap: 0.5rem; } .kz__logo svg { display: none; } .kz__logo { font-size: 1.4rem; } .kz .knopf--klein, .kz__menue { padding-inline: 0.7rem; } }
   @media (min-width: 960px) {
     .kz__nav { display: flex; gap: clamp(1rem, 2.4vw, 2.4rem); margin-right: clamp(1rem, 3vw, 3rem); }
     .kz__nav a { text-decoration: none; padding: 0.8rem 0; white-space: nowrap; border-bottom: 1px solid transparent; }
-    .kz__nav a:hover { border-bottom-color: var(--tinte); }
+    @media (hover: hover) { .kz__nav a:hover { border-bottom-color: var(--tinte); } }
     .kz__menue, .menue { display: none; }
   }
 
@@ -313,7 +313,7 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
   .weiter::before { content: '↓'; display: inline-block; margin-right: 0.5rem; color: var(--stahl); animation: runter 1.8s ease-in-out 3; /* WCAG 2.2.2: ~5 s */ }
   @keyframes runter { 50% { transform: translateY(4px); } }
   .held__pause { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.25rem; padding: 0; border: 0; background: none; color: var(--tinte-2); font: inherit; font-size: 0.92rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
-  .held__pause:hover { color: var(--stahl); }
+  @media (hover: hover) { .held__pause:hover { color: var(--stahl); } }
   html:not(.js) .held__pause { display: none; }
   .station h2 { font-size: clamp(1.75rem, 7.4vw, 3rem); }
   .station__txt { margin-top: 0.6rem; color: var(--tinte-2); max-width: 34em; }
@@ -527,7 +527,7 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
   .f__farbe { position: relative; display: block; width: 52px; height: 52px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px var(--kante), inset -5px -7px 12px var(--kante); outline: 2px solid transparent; outline-offset: 4px; transition: outline-color 0.15s; }
   .f__opt b { font-weight: 600; font-size: 0.95rem; }
   .f__opt i { font-style: normal; color: var(--tinte-2); font-size: 0.85rem; white-space: nowrap; }
-  .f__opt:hover .f__farbe { outline-color: var(--linie); }
+  @media (hover: hover) { .f__opt:hover .f__farbe { outline-color: var(--linie); } }
   .f__opt input:checked + .f__opt-in .f__farbe { outline-color: var(--stahl); }
   .f__opt input:checked + .f__opt-in .f__farbe::after { content: ''; position: absolute; right: -3px; top: -3px; width: 20px; height: 20px; border-radius: 50%; background: var(--stahl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23f8f8f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
   .f__opt input:focus-visible + .f__opt-in { outline: 2px solid var(--fokus); outline-offset: 2px; border-radius: var(--r); }

@@ -24,7 +24,7 @@ body {
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--color-amber-hi); text-underline-offset: 0.18em; }
-a:hover { color: var(--color-amber); }
+@media (hover: hover) { a:hover { color: var(--color-amber); } }
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 h1, h2, h3 { font-family: var(--font-display); font-style: normal; font-weight: 750; line-height: 1.2; letter-spacing: -0.005em; margin: 0; overflow-wrap: anywhere; min-width: 0; }
 h1 { font-size: var(--text-display); }
@@ -54,9 +54,9 @@ button { font: inherit; color: inherit; }
   border: 1px solid transparent; cursor: pointer;
 }
 .btn--amber { background: var(--color-amber); color: var(--color-cream-ink); }
-.btn--amber:hover { background: oklch(86% 0.14 78); color: var(--color-cream-ink); }
+@media (hover: hover) { .btn--amber:hover { background: oklch(86% 0.14 78); color: var(--color-cream-ink); } }
 .btn--line { border-color: var(--color-ink-2); color: var(--color-ink); background: transparent; }
-.btn--line:hover { border-color: var(--color-ink); color: var(--color-ink); }
+@media (hover: hover) { .btn--line:hover { border-color: var(--color-ink); color: var(--color-ink); } }
 .btn:active { transform: translateY(1px); }
 .btn[disabled], .btn[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
 @media (prefers-reduced-motion: no-preference) {
@@ -98,3 +98,19 @@ button { font: inherit; color: inherit; }
 .legal h2 { font-size: var(--text-xl); margin-top: var(--space-lg); }
 .legal p { margin: var(--space-sm) 0; color: var(--color-ink-2); }
 .legal strong { color: var(--color-ink); }
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  a.btn, a.btn * { white-space: normal !important; min-width: 0 !important; max-width: 100%; overflow-wrap: anywhere; }
+  .ausbildung *, main p { min-width: 0; overflow-wrap: anywhere; }
+}
+
+/* край поля ввода должен читаться (3:1) */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([aria-invalid=true]):not(:focus), select:not([aria-invalid=true]):not(:focus), textarea:not([aria-invalid=true]):not(:focus) { border-color: color-mix(in srgb, currentColor 62%, transparent); }
+
+/* крупный шрифт в настройках телефона: ничего не уезжает за край */
+.wir__facts li, .wir__facts span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 370px) { .wir__facts { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)) !important; } .tool__total, .tool__run, .tool p { flex-wrap: wrap; } .tool, .tool * { min-width: 0; } .ab__item, .ab__item * { min-width: 0; overflow-wrap: anywhere; } }

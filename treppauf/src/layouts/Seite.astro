@@ -73,7 +73,8 @@ const tel = (s: string) => 'tel:' + s.replace(/\s/g, '');
   .rot .sk-schild { color: #a3200f; }
   .sk-knopf { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f1d29a, #8a6a38); box-shadow: 0 0 0 3px #3a2c14 inset, 0 1px 2px rgba(0, 0, 0, .4); }
   .rot .sk-knopf { background: radial-gradient(circle at 40% 35%, #ff8a70, #b8200c); }
-  .sk-brett a:hover .sk-schild, .sk-brett a:focus-visible .sk-schild { outline: 2px solid #17150f; }
+  .sk-brett a:focus-visible .sk-schild { outline: 2px solid #17150f; }
+  @media (hover: hover) { .sk-brett a:hover .sk-schild { outline: 2px solid #17150f; } }
   .sk-weitere { margin: .8rem 0 0; font-size: .85rem; color: #2b2010; } .sk-weitere a { display: inline; color: #1a1408; }
   .sk-notdienst { display: block; padding: .55rem clamp(1rem, 4vw, 3rem); background: #c8321f; color: #fff; text-decoration: none; font-size: .9rem; }
   .papier { background: #f3eee4; padding: 2rem clamp(1.1rem, 5vw, 3rem) 4rem; min-height: 70vh; }

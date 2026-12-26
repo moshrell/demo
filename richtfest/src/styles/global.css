@@ -22,7 +22,7 @@ body {
 @media (min-width: 64rem) { body { padding-bottom: 0; } }
 img { max-width: 100%; display: block; height: auto; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-a:hover { text-decoration-color: var(--color-accent); }
+@media (hover: hover) { a:hover { text-decoration-color: var(--color-accent); } }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 button { font: inherit; color: inherit; }
 
@@ -189,3 +189,23 @@ p { margin: 0; }
 
 html { -webkit-tap-highlight-color: transparent; }
 a:active, button:active { opacity: .75; }
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  .chip > span { white-space: normal !important; min-width: 0 !important; max-width: 100%; overflow-wrap: anywhere; }
+}
+
+/* крупный шрифт в настройках телефона: ничего не уезжает за край */
+@media (max-width: 370px) {
+  .hd__brand { min-width: 0; flex-wrap: wrap; white-space: normal !important; }
+  .planen__grid * { min-width: 0; overflow-wrap: anywhere; }
+  .hc__in, .hc__in * { min-width: 0; overflow-wrap: break-word; }
+}
+@media (max-width: 370px) { .hc h2 { overflow-wrap: anywhere; } main a.btn { white-space: normal !important; max-width: 100%; } }
+
+@media (max-width: 370px) {
+  .ba__panel, .ba__panel * { min-width: 0; }
+  .ba__panel { grid-template-columns: minmax(0, 1fr) !important; overflow-wrap: break-word; }
+  .ba__panel h2, .ba__panel p, .ba__panel span, .ba__panel strong { overflow-wrap: anywhere; white-space: normal !important; }
+}

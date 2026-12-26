@@ -14,7 +14,7 @@ img, svg { max-width: 100%; display: block; }
 h1, h2, h3, p, ul, ol, dl, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 a { color: inherit; text-decoration-color: var(--color-rule-strong); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-color: var(--color-accent); }
+@media (hover: hover) { a:hover { text-decoration-color: var(--color-accent); } }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 ::selection { background: var(--color-accent); color: var(--color-accent-ink); }
@@ -49,8 +49,8 @@ h3 { font-size: var(--text-xl); line-height: 1.2; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 @media (prefers-reduced-motion: no-preference) {
   .btn { transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
-  .btn:hover { background: var(--color-ink); color: var(--color-paper); }
-  .btn--primary:hover { background: var(--color-ink); border-color: var(--color-ink); }
+  @media (hover: hover) { .btn:hover { background: var(--color-ink); color: var(--color-paper); } }
+  @media (hover: hover) { .btn--primary:hover { background: var(--color-ink); border-color: var(--color-ink); } }
   .btn:active { transform: translateY(1px); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -61,14 +61,14 @@ h3 { font-size: var(--text-xl); line-height: 1.2; }
 .wordmark { font-family: var(--font-display); font-size: 1.375rem; font-weight: 400; letter-spacing: 0.01em; text-decoration: none; white-space: nowrap; margin-right: auto; padding-block: 0.3rem; margin-block: -0.3rem; }
 .wordmark span { color: var(--color-muted); font-family: var(--font-body); font-size: var(--text-sm); margin-left: var(--space-xs); }
 .top__tel { display: none; min-height: 2.75rem; align-items: center; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.top__tel:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
+@media (hover: hover) { .top__tel:hover { text-decoration: underline; text-decoration-color: var(--color-accent); } }
 .menu summary { list-style: none; cursor: pointer; min-height: 2.75rem; display: inline-flex; align-items: center; padding-inline: var(--space-xs); font-weight: 600; font-size: var(--text-base); }
 .menu summary::-webkit-details-marker { display: none; }
 .menu summary::after { content: '+'; margin-left: var(--space-xs); font-size: 1.25rem; line-height: 1; }
 .menu[open] summary::after { content: '–'; }
 .menu__list { position: absolute; left: 0; right: 0; top: var(--header-h); background: var(--color-paper); border-bottom: 1px solid var(--color-ink); padding: var(--space-sm) max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter))) var(--space-lg); }
 .menu__list a { display: block; padding: var(--space-sm) 0; font-family: var(--font-display); font-size: var(--text-xl); text-decoration: none; }
-.menu__list a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
+@media (hover: hover) { .menu__list a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); } }
 @media (min-width: 48rem) {
   .top__tel { display: inline-flex; margin-right: var(--space-sm); }
   .menu__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--space-xl); padding-block: var(--space-lg); }
@@ -397,4 +397,13 @@ h3 { font-size: var(--text-xl); line-height: 1.2; }
 /* планшет (портрет): чертёж по центру колонки, без пустого поля справа */
 @media (min-width: 48rem) and (max-width: 59.99rem) and (orientation: portrait) {
   .hero__grid .plan { margin-inline: auto; }
+}
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  .calc__range, .calc__label, .calc__basis, .calc .btn { white-space: normal !important; min-width: 0 !important; max-width: 100%; overflow-wrap: anywhere; }
+  .calc * { min-width: 0; }
 }

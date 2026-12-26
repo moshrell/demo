@@ -201,7 +201,8 @@ const wa = `https://wa.me/${site.whatsapp}`;
     .kopf__nav { display: flex; gap: 0.2rem; }
     .kopf__kapsel .kopf__nav a { position: relative; display: inline-flex; align-items: center; white-space: nowrap; min-height: 2.75rem; padding: 0 0.7rem; text-decoration: none; font-weight: 500; color: var(--licht); }
     .kopf__nav a::after { content: ''; position: absolute; left: 0.7rem; right: 0.7rem; bottom: 0.45rem; height: 2px; border-radius: 2px; background: var(--honig); transform: scaleX(0); transition: transform 0.2s; }
-    .kopf__nav a:hover::after, .kopf__nav a[aria-current='page']::after { transform: scaleX(1); }
+    .kopf__nav a[aria-current='page']::after { transform: scaleX(1); }
+    @media (hover: hover) { .kopf__nav a:hover::after { transform: scaleX(1); } }
     .kopf__nav a[aria-current='page'] { color: var(--honig-hell); }
     .kopf__kapsel .leiste__haupt { min-height: 2.6rem; padding: 0 1.2rem; font-size: 0.95rem; background: linear-gradient(180deg, #FFD983, #E9A52C 60%, #CF8A22); color: var(--tinte); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 16px -8px rgba(227, 162, 31, 0.7); }
     .kopf__kapsel .kopf__tel { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; text-decoration: none; font-weight: 600; color: var(--licht); white-space: nowrap; }

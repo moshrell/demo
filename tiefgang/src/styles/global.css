@@ -49,3 +49,18 @@ input:-webkit-autofill, textarea:-webkit-autofill { -webkit-text-fill-color: var
 .recht h2 { font-size: 1.35rem; margin: 32px 0 8px; }
 .recht p + p { margin-top: 12px; }
 .recht .zurueck { display: inline-block; padding-block: 11px; }
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  .ruf { white-space: normal !important; min-width: 0 !important; max-width: 100%; overflow-wrap: anywhere; }
+}
+
+/* крупный шрифт в настройках телефона: ничего не уезжает за край */
+@media (max-width: 370px) { .mehr label, .mehr span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; } }
+
+@media (max-width: 370px) {
+  .mehr, .mehr * { min-width: 0; }
+  .mehr label { flex: 0 1 auto; }
+  .mehr span { flex-wrap: wrap; overflow-wrap: anywhere; }
+}

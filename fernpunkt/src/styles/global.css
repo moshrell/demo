@@ -117,3 +117,5 @@ button { font: inherit; color: inherit; }
 
 /* Revision 29.11: Textlinks im Fuß (Serviettentuch), «Zur Startseite», «Fassungen erst anprobieren» — Trefferfläche ≥ 44 px */
 .tuch__spalten a, .legal-zurueck, .klein > a[href*="#anprobe"] { display: inline-flex; align-items: center; min-height: 44px; }
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }

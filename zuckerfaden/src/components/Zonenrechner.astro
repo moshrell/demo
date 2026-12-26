@@ -210,9 +210,10 @@ const gesichtIds = zonenData.zonen.filter(istGesicht).map((z) => z.id);
   .g__lippe { fill: #C98F84; opacity: 0.7; }
   .g__linie { fill: none; stroke: #5A4538; stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; }
   .zr__kopf { fill: transparent; cursor: pointer; outline: none; }
-  .zr__kopf:hover, .zr__kopf:focus-visible { fill: rgba(227, 162, 31, 0.14); }
+  .zr__kopf:focus-visible { fill: rgba(227, 162, 31, 0.14); }
+  @media (hover: hover) { .zr__kopf:hover { fill: rgba(227, 162, 31, 0.14); } }
   /* Einladung: beim ersten Sichtbarwerden leuchten die Zonen einmal nacheinander auf */
-  :global(.zr.einladen .fig[data-on='1'] .zone[aria-checked='false']:not(:hover):not(:focus-visible) .zone__glanz) { display: inline; animation: einladen 1.2s ease-in-out both; animation-delay: calc(var(--i) * 0.14s + 0.15s); }
+  @media (hover: hover) { :global(.zr.einladen .fig[data-on='1'] .zone[aria-checked='false']:not(:hover):not(:focus-visible) .zone__glanz) { display: inline; animation: einladen 1.2s ease-in-out both; animation-delay: calc(var(--i) * 0.14s + 0.15s); } }
   @keyframes einladen { 0%, 100% { opacity: 0; } 45% { opacity: 0.32; } }
   @keyframes ein { from { opacity: 0; } }
   .haar { fill: #8B5A3C; }
@@ -223,8 +224,10 @@ const gesichtIds = zonenData.zonen.filter(istGesicht).map((z) => z.id);
   :global(.zone[aria-checked='true'] .zone__glanz) { display: inline; animation: glasur 0.35s ease-out; }
   @keyframes glasur { from { opacity: 0; } }
   /* Наведение и фокус подсвечивают саму зону (мёд вполсилы), а не увеличенную невидимую область нажатия */
-  :global(.zone:hover .zone__glanz), :global(.zone:focus-visible .zone__glanz) { display: inline; opacity: 0.45; }
-  :global(.zone[aria-checked='true']:hover .zone__glanz), :global(.zone[aria-checked='true']:focus-visible .zone__glanz) { opacity: 1; }
+  :global(.zone:focus-visible .zone__glanz) { display: inline; opacity: 0.45; }
+  @media (hover: hover) { :global(.zone:hover .zone__glanz) { display: inline; opacity: 0.45; } }
+  :global(.zone[aria-checked='true']:focus-visible .zone__glanz) { opacity: 1; }
+  @media (hover: hover) { :global(.zone[aria-checked='true']:hover .zone__glanz) { opacity: 1; } }
   /* Фокус с клавиатуры: светлое кольцо вокруг зоны, видно и на выбранной (медовой) зоне */
   :global(.zone:focus-visible) { filter: drop-shadow(0 0 1.5px #FFF6E2) drop-shadow(0 0 1.5px #FFF6E2) drop-shadow(0 0 5px rgba(255, 210, 122, 0.9)); }
   :global(.zone__umriss) { fill: rgba(227, 162, 31, 0.08); stroke: #C08A3E; stroke-width: 0.6; stroke-dasharray: 2 1.6; pointer-events: none; }
@@ -275,7 +278,7 @@ const gesichtIds = zonenData.zonen.filter(istGesicht).map((z) => z.id);
     .zr__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: 'buehne kopf' 'buehne steuer' 'buehne seite' 'fuss seite'; grid-template-rows: auto auto 1fr auto; column-gap: var(--space-2xl); row-gap: 1rem; align-items: start; }
     .zr__app { display: contents; }
     .zr__kopf { grid-area: kopf; } .zr__steuer { grid-area: steuer; } .zr__fuss { grid-area: fuss; } .zr__seite { grid-area: seite; }
-    .zr__buehne { grid-area: buehne; height: min(calc(100vh - 11rem), 50rem); min-height: 30rem; position: sticky; top: 5.5rem; }
+    .zr__buehne { grid-area: buehne; height: min(calc(100vh - 11rem), 50rem); height: min(calc(100svh - 11rem), 50rem); min-height: 30rem; position: sticky; top: 5.5rem; }
   }
 </style>
 

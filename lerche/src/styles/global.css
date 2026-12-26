@@ -48,7 +48,7 @@ h3 { font: 400 1.36rem/1.2 var(--serif); color: var(--ink); }
 .brand svg { flex: none; width: 16px; height: 22px; }
 .mast__right { display: flex; align-items: center; gap: 14px; }
 .lang { display: grid; place-items: center; min-width: 40px; min-height: 44px; text-decoration: none; font: 400 0.75rem/1 var(--mono); letter-spacing: 0.12em; }
-.lang:hover { color: var(--dawn); }
+@media (hover: hover) { .lang:hover { color: var(--dawn); } }
 .plan-open { min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; font: 400 0.75rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
 .plan-open { display: inline-flex; align-items: center; gap: 8px; }
 .plan-open::before { content: ''; display: inline-block; width: 14px; height: 9px; border-top: 1px solid; border-bottom: 1px solid; background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; }
@@ -433,4 +433,11 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
   .js .station--field .station__body::before { content: ''; position: absolute; z-index: -1; inset: -12px calc(var(--gutter) * -1) -50vh; background: var(--tafel); border-top: 1px solid var(--line); }
   .js .station--field .station__act { margin-top: 12px; }
   .js .station--field .hint { display: none; }
+}
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  .dawn, .dawn * { white-space: normal !important; min-width: 0 !important; max-width: 100%; overflow-wrap: anywhere; }
+  .dawn { grid-template-columns: minmax(0, 96px) minmax(0, 1fr) !important; }
 }

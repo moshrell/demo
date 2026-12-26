@@ -53,12 +53,12 @@ const tilt = [-2.5, 1.8, -1.2, 2.6, -2, 1.4, -1.6];
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 14px; background: var(--ink); color: var(--cream); }
   .price { font-weight: 700; font-size: .92rem; white-space: nowrap; }
   .book { border: 0; border-radius: 999px; padding: 7px 12px; min-height: 36px; background: var(--coral); color: var(--ink); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform .25s var(--pop); }
-  .book:hover { transform: translateY(-2px) rotate(-2deg); }
-  .card:hover { transform: translateY(-8px) rotate(-1.5deg); box-shadow: 9px 12px 0 var(--ink); }
+  @media (hover: hover) { .book:hover { transform: translateY(-2px) rotate(-2deg); } }
+  @media (hover: hover) { .card:hover { transform: translateY(-8px) rotate(-1.5deg); box-shadow: 9px 12px 0 var(--ink); } }
   .pin { position: absolute; top: 10px; left: 50%; translate: -50% 0; font-size: 1.3rem; color: var(--ink); z-index: 2; }
   .pic { padding: 26px 18px 0; display: block; }
   .pic :global(.face) { transition: transform .5s var(--pop); transform-origin: 50% 80%; }
-  .card:hover .pic :global(.face) { transform: scale(1.06) rotate(2deg); }
+  @media (hover: hover) { .card:hover .pic :global(.face) { transform: scale(1.06) rotate(2deg); } }
   .cap { display: grid; padding: 12px 16px 14px; background: var(--cream); border-top: 2px solid var(--ink); }
   .cap b { font-family: var(--serif); font-size: 1.1rem; font-weight: 650; font-variation-settings: "SOFT" 100; }
   .cap small { font-size: .78rem; font-weight: 650; color: var(--ink-soft); }

@@ -84,7 +84,7 @@ const base = import.meta.env.BASE_URL;
   .h3__foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: var(--space-sm); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); transition: opacity 0.4s; }
   .h3__hint { margin: 0; font: 500 var(--text-xs) / 1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-2); white-space: nowrap; }
   .h3__skip { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 2.75rem; padding: 0 var(--space-md); border: 1px solid var(--color-rule); border-radius: 999px; background: oklch(14% 0.01 260 / 0.7); color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; text-decoration: none; white-space: nowrap; }
-  .h3__skip:hover { border-color: var(--color-amber); }
+  @media (hover: hover) { .h3__skip:hover { border-color: var(--color-amber); } }
   .h3__card { position: absolute; left: var(--gutter); right: var(--gutter); bottom: var(--space-sm); background: oklch(14% 0.01 260 / 0.88); backdrop-filter: blur(8px); border: 1px solid var(--color-rule); border-radius: var(--radius-lg); padding: var(--space-md); display: grid; gap: var(--space-sm); justify-items: start; }
   .h3__card[hidden] { display: none; }
   .h3__card h2 { font-size: var(--text-2xl); }

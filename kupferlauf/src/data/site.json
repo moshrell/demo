@@ -14,7 +14,7 @@
     { "days": [5], "from": "07:00", "to": "13:00" }
   ],
   "hoursText": "Mo–Do 7:00–16:30 · Fr 7:00–13:00",
-  "notdienstText": "Notdienst rund um die Uhr bei Wasserschaden und Heizungsausfall – für Haushalte in unserem Einsatzgebiet.",
+  "notdienstText": "Notdienst rund um die Uhr bei Wasserschaden und Heizungsausfall, für Haushalte in unserem Einsatzgebiet.",
   "notdienstPreis": { "tag": 149, "nacht": 219, "hinweis": "Anfahrt und erste halbe Stunde, Material extra. Nachts (20–7 Uhr), am Wochenende und an Feiertagen gilt der zweite Preis." },
   "besichtigung": "Besichtigung für Bad und Heizung: 89 €, wird bei Auftrag voll angerechnet.",
   "berufsbezeichnung": "Installateur- und Heizungsbauermeister",

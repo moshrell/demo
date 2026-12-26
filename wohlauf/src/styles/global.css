@@ -57,7 +57,7 @@ small { font-size: var(--text-xs); }
   .mark__c { display: none; }
   .head__nav { display: flex; gap: clamp(0.9rem, 2vw, 2rem); margin-right: auto; margin-left: clamp(1rem, 3vw, 3rem); font-size: var(--text-sm); font-weight: 550; }
   .head__nav a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; white-space: nowrap; color: var(--ink-2); transition: color 0.18s; }
-  .head__nav a:hover { color: var(--ink); }
+  @media (hover: hover) { .head__nav a:hover { color: var(--ink); } }
   .mark { margin-right: 0; }
   .head__tel { display: inline-flex; align-items: center; min-height: 2.75rem; font-family: var(--font-print); font-weight: 700; font-size: var(--text-sm); white-space: nowrap; text-decoration: none; }
   .head__cta { display: inline-flex; min-height: 2.75rem; padding-inline: 1.25rem; font-size: var(--text-sm); }
@@ -411,3 +411,19 @@ body.is-app { padding-bottom: 0; }
 .slip .slip__top { padding: 1.35rem 1.7rem 0.75rem; }
 .karte .karte__brand { padding-left: 1.4rem; }
 .slip, .karte { position: relative; }
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  .dock { gap: 0.35rem; padding-inline: 0.5rem; }
+  .dock > * { min-width: 0; padding: 0 0.6rem; }
+  .dock__menu span { display: none; }
+}
+
+/* крупный шрифт в настройках телефона: ничего не уезжает за край */
+.bon, .bon * { min-width: 0; }
+.calc, .calc > * { min-width: 0; }
+@media (max-width: 370px) { .calc { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 370px) { .bon, .bon * { overflow-wrap: anywhere; } .bon a.btn { white-space: normal !important; } .dock { flex-wrap: wrap; display: flex; } .dock__cta { flex: 1 0 auto; } }

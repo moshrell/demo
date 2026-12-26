@@ -156,7 +156,7 @@ const hasPrices = items.length > 0;
   .of__sum { font-weight: 700; }
   .of__demo { margin: var(--space-md) 0 0; font-size: var(--text-sm); color: var(--muted); }
   @media (max-width: 30rem) { .of__bar { flex-wrap: wrap; } .of__btn { flex: 1 1 100%; } }
-  @media (prefers-reduced-motion: no-preference) { .of__btn { transition: filter 0.15s; } .of__btn:hover { filter: brightness(0.95); } }
+  @media (prefers-reduced-motion: no-preference) { .of__btn { transition: filter 0.15s; } @media (hover: hover) { .of__btn:hover { filter: brightness(0.95); } } }
 </style>
 
 <script>

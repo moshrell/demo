@@ -170,7 +170,7 @@ const kon = mode === 'konstruktor';
   .af__zone[data-z='maybe'] { color: var(--ink); font-weight: 700; }
   .af__zone[data-z='no'] { color: var(--alert); font-weight: 700; }
   .af__file { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: var(--space-sm); border: 1.5px dashed var(--ink-2); border-radius: var(--radius); background: var(--paper-2); font-weight: 700; cursor: pointer; text-align: center; }
-  .af__file:hover { background: var(--paper-3); }
+  @media (hover: hover) { .af__file:hover { background: var(--paper-3); } }
   input[data-foto]:focus-visible + .af__thumbs, .af__file:focus-within { outline: 3px solid var(--focus); }
   .af__thumbs { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-xs); flex-wrap: wrap; }
   .af__thumbs li { position: relative; width: 72px; height: 72px; }

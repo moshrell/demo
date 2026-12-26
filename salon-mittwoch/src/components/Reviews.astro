@@ -31,7 +31,7 @@ const r = site.reviews;
   .top { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 48px; }
   .arrows { display: flex; gap: 10px; }
   .arrows button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(246,239,228,.3); background: none; font-size: 1.2rem; cursor: pointer; transition: background .3s, color .3s; }
-  .arrows button:hover { background: var(--cream); color: var(--ink); }
+  @media (hover: hover) { .arrows button:hover { background: var(--cream); color: var(--ink); } }
   .track { list-style: none; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter) 8px; display: grid; grid-auto-flow: column; grid-auto-columns: min(78vw, 460px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-inline: var(--gutter); }
   .track::-webkit-scrollbar { display: none; }
   .quote { scroll-snap-align: start; border: 1px solid rgba(246,239,228,.14); border-radius: var(--radius); padding: 30px 28px; display: grid; align-content: space-between; gap: 22px; min-height: 290px; background: rgba(246,239,228,.03); }

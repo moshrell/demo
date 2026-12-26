@@ -36,7 +36,7 @@ const tilts = [-3, 2, -1.5, 3, -2.5];
   .board { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 3vw, 36px); }
   .note-card { position: relative; background: var(--bgc); border: 2px solid var(--ink); padding: 30px 22px 20px; box-shadow: 4px 5px 0 rgba(28, 37, 65, .85); transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot)); transition: transform .35s var(--pop), box-shadow .3s; cursor: grab; touch-action: none; user-select: none; display: grid; gap: 16px; align-content: space-between; }
   .note-card:nth-child(4) { grid-column: 1 / span 1; }
-  .note-card:hover { --rot: 0deg; box-shadow: 7px 9px 0 rgba(28, 37, 65, .85); }
+  @media (hover: hover) { .note-card:hover { --rot: 0deg; box-shadow: 7px 9px 0 rgba(28, 37, 65, .85); } }
   .note-card.drag { transition: none; cursor: grabbing; z-index: 10; box-shadow: 10px 14px 0 rgba(28, 37, 65, .85); }
   .tape { position: absolute; top: -13px; left: 50%; width: 76px; height: 24px; translate: -50% 0; rotate: -3deg; background: rgba(255, 255, 255, .6); border: 1.5px dashed rgba(28, 37, 65, .35); }
   blockquote { margin: 0; font-family: var(--serif); font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.25; font-weight: 500; font-variation-settings: "SOFT" 100; }

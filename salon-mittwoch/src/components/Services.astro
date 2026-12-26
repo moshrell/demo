@@ -79,7 +79,7 @@ const arr = (v: number | number[]) => (Array.isArray(v) ? v : [v, v, v]);
   .dur { font-size: .82rem; opacity: .55; white-space: nowrap; }
   .price { font-family: var(--serif); font-size: 1.45rem; color: var(--brass); white-space: nowrap; min-width: 4ch; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
   .add { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(246,239,228,.3); background: none; cursor: pointer; font-size: 1.3rem; line-height: 1; display: grid; place-items: center; transition: background .3s, color .3s, transform .4s var(--ease); }
-  .add:hover { border-color: var(--brass); }
+  @media (hover: hover) { .add:hover { border-color: var(--brass); } }
   .add[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: var(--ink); transform: rotate(45deg); }
 
   .summary { position: sticky; top: 100px; background: rgba(246,239,228,.05); border: 1px solid rgba(246,239,228,.14); border-radius: var(--radius); padding: 26px; }

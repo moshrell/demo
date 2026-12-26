@@ -93,10 +93,10 @@ const services = Object.fromEntries(site.services.categories.flatMap((c) => c.it
   .lbl { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
   .chips, .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips button { min-height: 42px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--ink); background: var(--cream); font-size: .9rem; font-weight: 650; cursor: pointer; transition: transform .25s var(--pop), background .2s, box-shadow .2s; }
-  .chips button:hover { transform: translateY(-3px) rotate(-2deg); }
+  @media (hover: hover) { .chips button:hover { transform: translateY(-3px) rotate(-2deg); } }
   .chips button[aria-checked="true"] { background: var(--ink); color: var(--cream); box-shadow: 3px 3px 0 var(--coral); transform: translate(-1px, -1px); }
   .swatches button { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--ink); background: var(--c); cursor: pointer; transition: transform .3s var(--pop), box-shadow .2s; position: relative; }
-  .swatches button:hover { transform: scale(1.18) rotate(8deg); }
+  @media (hover: hover) { .swatches button:hover { transform: scale(1.18) rotate(8deg); } }
   .swatches button[aria-checked="true"] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); transform: scale(1.08); }
 
   .stage { aspect-ratio: 1 / 1.08; display: grid; place-items: end center; border: 3px solid var(--ink); border-radius: 200px 200px var(--radius) var(--radius); background: var(--bg, var(--butter)); overflow: hidden; transition: background .5s var(--ease); box-shadow: var(--shadow); }

@@ -319,3 +319,11 @@ html:not(.js) .p-num { opacity: 0.6; }
 .dock__speed { font-size: .76rem; }
 /* WCAG 2.2.2: Ring am Schalthebel pulsiert ~5 s, nicht endlos */
 .knob.is-tease { animation-iteration-count: 4; }
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  header, header nav { flex-wrap: wrap; }
+}

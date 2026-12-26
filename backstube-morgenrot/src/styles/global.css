@@ -715,3 +715,8 @@ html[data-dev] .pic-missing::after {
 /* ---------- Ohne JavaScript ---------- */
 .no-js .layer { display: none; }
 .no-js .layer:first-child { display: block; opacity: 1; }
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+/* край поля ввода должен читаться (3:1) */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([aria-invalid=true]):not(:focus), select:not([aria-invalid=true]):not(:focus), textarea:not([aria-invalid=true]):not(:focus) { border-color: color-mix(in srgb, currentColor 62%, transparent); }

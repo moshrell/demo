@@ -45,7 +45,7 @@ body {
 @media (max-width: 69.99rem) { body.has-nav { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); } }
 img { max-width: 100%; display: block; }
 a { color: var(--pen); text-underline-offset: 0.18em; }
-a:hover { text-decoration-thickness: 2px; }
+@media (hover: hover) { a:hover { text-decoration-thickness: 2px; } }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 p { margin: 0 0 0.9em; max-width: var(--measure); }
 h1, h2, h3 { margin: 0 0 0.5em; font-stretch: 80%; font-weight: 650; line-height: 1.2; letter-spacing: -0.005em; overflow-wrap: anywhere; text-wrap: balance; }
@@ -59,11 +59,11 @@ h3 { font-size: 1.2rem; font-stretch: 85%; }
 
 /* ——— Seite = Blatt ——— */
 .page { max-width: 72rem; margin: 0 auto; }
-.sheet { background: var(--paper); min-height: 100vh; min-width: 0; }
+.sheet { background: var(--paper); min-height: 100vh; min-height: 100svh; min-width: 0; }
 @media (min-width: 70rem) {
   body { padding: 2rem 0 3rem; }
   .page { display: grid; grid-template-columns: minmax(0, 1fr) 8.75rem; max-width: 76rem; }
-  .sheet { min-height: calc(100vh - 5rem); border: 1px solid var(--rule); }
+  .sheet { min-height: calc(100vh - 5rem); min-height: calc(100svh - 5rem); border: 1px solid var(--rule); }
 }
 
 .kopf { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem var(--gx); }
@@ -100,7 +100,7 @@ main { counter-reset: zeile; }
 @media (min-width: 70rem) {
   .register { position: sticky; top: 2rem; align-self: start; margin-top: 7rem; display: flex; flex-direction: column; gap: 3px; }
   .register a { display: block; padding: 0.7rem 0.9rem; margin-left: -1px; background: var(--field); border-radius: 0 6px 6px 0; font-size: 0.95rem; font-stretch: 90%; }
-  .register a:hover { background: color-mix(in srgb, var(--field) 70%, var(--pen) 30%); }
+  @media (hover: hover) { .register a:hover { background: color-mix(in srgb, var(--field) 70%, var(--pen) 30%); } }
   .register a[aria-current='page'] { background: var(--paper); border: 1px solid var(--rule); border-left: 0; margin-left: -2px; padding-left: calc(0.9rem + 1px); color: var(--pen); font-weight: 700; box-shadow: -2px 0 0 var(--paper); }
 }
 
@@ -123,15 +123,15 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .chip { position: relative; display: block; }
 .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; width: 100%; height: 100%; }
 .chip span { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 0.4rem 1rem; background: var(--field); border: 2px solid transparent; border-radius: var(--radius); white-space: nowrap; font-weight: 500; }
-.chip:hover span { border-color: var(--pen); }
+@media (hover: hover) { .chip:hover span { border-color: var(--pen); } }
 .chip input:checked + span { background: var(--pen); color: var(--paper); font-weight: 600; }
 .chip input:checked + span::before { content: ''; width: 0.55rem; height: 0.3rem; margin-right: 0.55rem; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-1px) rotate(-45deg); }
 .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: 0.5rem 1.2rem; border: 0; border-radius: var(--radius); background: var(--pen); color: var(--paper); font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; white-space: nowrap; }
-.btn:hover { background: color-mix(in srgb, var(--pen) 85%, var(--ink)); }
+@media (hover: hover) { .btn:hover { background: color-mix(in srgb, var(--pen) 85%, var(--ink)); } }
 .btn--ghost { background: var(--field); color: var(--ink); }
-.btn--ghost:hover { background: color-mix(in srgb, var(--field) 70%, var(--pen) 30%); }
+@media (hover: hover) { .btn--ghost:hover { background: color-mix(in srgb, var(--field) 70%, var(--pen) 30%); } }
 
 /* ——— Startseite: Blatt ——— */
 .kopf-z p { margin-bottom: 0.6rem; }
@@ -158,7 +158,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .monat li { border-bottom: 1px solid var(--rule-soft); }
 .termin summary { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.6rem; align-items: baseline; min-height: 2.9rem; padding: 0.55rem 0; cursor: pointer; list-style: none; }
 .termin summary::-webkit-details-marker { display: none; }
-.termin summary:hover .termin__n { text-decoration: underline; text-decoration-color: var(--pen); }
+@media (hover: hover) { .termin summary:hover .termin__n { text-decoration: underline; text-decoration-color: var(--pen); } }
 .termin__d { font-stretch: 75%; font-weight: 750; font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; text-align: right; }
 .termin__n { font-weight: 600; line-height: 1.25; }
 .termin__n small { display: block; font-weight: 400; color: var(--muted); font-size: 0.875rem; }
@@ -214,7 +214,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .lz summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 1rem; min-height: 2.75rem; cursor: pointer; list-style: none; }
 .lz summary::-webkit-details-marker { display: none; }
 .lz__n { font-stretch: 85%; font-weight: 700; font-size: 1.3rem; line-height: 1.15; }
-.lz summary:hover .lz__n { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; }
+@media (hover: hover) { .lz summary:hover .lz__n { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; } }
 .lz__r { color: var(--muted); font-size: 0.95rem; }
 .lz[open] summary { margin-bottom: 0.6rem; }
 .dl { margin: 0; display: grid; gap: 0.75rem 2rem; grid-template-columns: minmax(0, 1fr); max-width: 52rem; }
@@ -264,3 +264,11 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   .z { break-inside: avoid; }
 }
 .btn--ghost { white-space: normal; text-align: center; }
+
+a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+/* крупный шрифт в настройках телефона: ничего не уезжает за край */
+@media (max-width: 370px) {
+  main ul, main ol, main li { min-width: 0; overflow-wrap: break-word; }
+}
+@media (max-width: 370px) { main li { overflow-wrap: anywhere; } .tab th { overflow-wrap: anywhere; hyphens: auto; } }

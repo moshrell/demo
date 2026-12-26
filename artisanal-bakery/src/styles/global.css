@@ -327,3 +327,19 @@ h2 { font-size: clamp(38px, 5.6vw, 88px); }
 .done__fine { margin-top: 20px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 @media (max-width: 560px) { .done__facts div { grid-template-columns: 1fr; gap: 2px; } }
 .order[hidden] { display: none; }
+
+
+/* крупный шрифт: то, что не переносилось и уезжало за край */
+@media (max-width: 370px) {
+  a.btn, label { white-space: normal !important; min-width: 0 !important; max-width: 100%; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 370px) { label input, label select, label textarea { width: 100%; min-width: 0; max-width: 100%; } }
+
+/* крупный шрифт в настройках телефона: ничего не уезжает за край */
+@media (max-width: 370px) { .step { flex-shrink: 0; } :has(> .step) { flex-wrap: wrap; } }
+
+@media (max-width: 370px) {
+  .rows .row { grid-template-columns: minmax(0, 1fr) auto !important; flex-wrap: wrap; }
+  .rows .row > * { min-width: 0; }
+}

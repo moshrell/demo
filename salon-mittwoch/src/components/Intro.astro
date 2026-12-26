@@ -62,7 +62,7 @@ const i = site.intro;
   .welcome h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2.3rem, 6vw, 5rem); line-height: 1.05; letter-spacing: -.02em; }
 
   .skip { position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top)); z-index: 3; border: 1px solid rgba(246,239,228,.25); background: rgba(11,8,7,.4); border-radius: 999px; padding: 8px 14px; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; opacity: calc(1 - var(--word)); transition: background .3s; }
-  .skip:hover { background: rgba(11,8,7,.8); }
+  @media (hover: hover) { .skip:hover { background: rgba(11,8,7,.8); } }
 
   .loader { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 14px; letter-spacing: .4em; text-transform: uppercase; font-size: .75rem; background: var(--bg); transition: opacity .6s ease; }
   .loader i { width: 90px; height: 1px; background: currentColor; opacity: .5; transform-origin: left; animation: load 1.4s ease-in-out infinite; }

@@ -224,12 +224,12 @@ for (const p of pages) {
     const hp = await ctx.newPage(); await hp.setViewportSize({width: w, height: h});
     await hp.goto(`http://127.0.0.1:${port}${p}`, {waitUntil: 'load'}).catch(() => {});
     await hp.waitForTimeout(700);
-    const luft = await hp.evaluate(() => {
+    const messen = () => hp.evaluate(() => {
       const out = [], cv = document.createElement('canvas').getContext('2d'), nm = (t) => '«' + t.trim().replace(/\s+/g, ' ').slice(0, 40) + '»';
       const sichtbar = (e) => { const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && e.checkVisibility({opacityProperty: true, visibilityProperty: true}); };
       const zeilen = (H) => { const L = [], t = document.createTreeWalker(H, 4); while (t.nextNode()) { const n = t.currentNode, s = getComputedStyle(n.parentElement); if (n.parentElement.closest('[aria-hidden=true]')) continue;
         cv.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
-        for (let i = 0; i < n.length; i++) { let ch = n.nodeValue[i]; const R = document.createRange(); R.setStart(n, i); R.setEnd(n, i + 1); const q = R.getBoundingClientRect(); if (!q.width) continue;
+        for (let i = 0; i < n.length; i++) { let ch = n.nodeValue[i]; if (ch === '\u00ad') continue; const R = document.createRange(); R.setStart(n, i); R.setEnd(n, i + 1); const q = [...R.getClientRects()].filter((x) => x.width > .5).pop(); if (!q) continue; // на переносе у буквы два прямоугольника
           if (s.textTransform === 'uppercase') ch = ch.toUpperCase();
           const m = cv.measureText(ch), base = q.top + (q.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
           let l = L.find((l) => Math.abs(l.base - base) < 4); if (!l) { if (!ch.trim()) continue; L.push(l = {base, t: '', g: [], f: parseFloat(s.fontSize)}); }
@@ -253,11 +253,15 @@ for (const p of pages) {
           .map((e) => ({e, q: e.getBoundingClientRect()})).filter(({q}) => q.right > r.left && q.left < r.right && !(q.top <= r.top && q.bottom >= r.bottom) && q.height < innerHeight * .9);
         const kopf = document.querySelector('header'), k = kopf && !kopf.contains(H) && sichtbar(kopf) ? kopf.getBoundingClientRect() : null;
         if (k && k.bottom < oben + 2 && k.height < innerHeight * .4 && !teile.some(({e, q}) => !kopf.contains(e) && q.bottom <= oben + 2 && q.top >= k.bottom - 2) && oben - k.bottom < (tel ? 24 : 32)) out.push(['заголовок у шапки', `${Math.round(oben - k.bottom)} px от шапки (нужно от ${tel ? 24 : 32}): ${nm(H.textContent)}`]);
-        const unter = teile.filter(({e, q}) => q.top >= r.bottom - 4 && !e.closest('header')).map(({q}) => q.top).sort((a, b) => a - b)[0];
-        if (unter && unter - r.bottom > (tel ? 96 : 120)) out.push(['дыра под заголовком', `${Math.round(unter - r.bottom)} px пустоты до текста или кнопок: ${nm(H.textContent)}`]);
+        const unter = teile.filter(({e, q}) => q.top >= r.bottom - 4 && !(k && kopf.contains(e))).map(({q}) => q.top).sort((a, b) => a - b)[0];
+        // Картинка, сцена или фон в этом промежутке: не дыра (смотреть глазами)
+        const bild = unter && [...document.querySelectorAll('body *')].some((e) => { if (!sichtbar(e) || !(e.matches('img,video,canvas,svg') || /url\(/.test(getComputedStyle(e).backgroundImage))) return false; const q = e.getBoundingClientRect(); return q.right > r.left + 40 && q.left < r.right - 40 && Math.min(q.bottom, unter) - Math.max(q.top, r.bottom) > (unter - r.bottom) * .4; });
+        if (unter && !bild && unter - r.bottom > (tel ? 96 : 120)) out.push(['дыра под заголовком', `${Math.round(unter - r.bottom)} px пустоты до текста или кнопок: ${nm(H.textContent)}`]);
       }
       return out;
     }).catch((e) => { console.error('[polish] заголовки', e.message); return []; });
+    let luft = await messen();
+    if (luft.some(([k]) => k === 'дыра под заголовком')) { await hp.waitForTimeout(3000); luft = await messen(); } // текст мог ещё появляться
     for (const [k, t] of luft) { const key = k + t; if (!cssSeen.has(key)) { cssSeen.add(key); add(p, k, `${wo}: ${t}`); } }
     await hp.close();
   }

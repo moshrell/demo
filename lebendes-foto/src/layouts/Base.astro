@@ -50,7 +50,8 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     {graph.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
-  </head>
+  <style is:global>a.tap,footer a{display:inline-flex;align-items:center;min-height:44px}</style>
+</head>
   <body>
     <slot />
     <footer>

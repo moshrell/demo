@@ -365,3 +365,6 @@ address { font-style: normal; font-size: 1.2rem; line-height: 1.5; }
 .lang button{min-height:44px}
 
 a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+/* зона нажатия не меньше 44px */
+a.cta__link { display: inline-flex; align-items: center; min-height: 44px; }

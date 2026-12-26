@@ -272,3 +272,9 @@ a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
   main ul, main ol, main li { min-width: 0; overflow-wrap: break-word; }
 }
 @media (max-width: 370px) { main li { overflow-wrap: anywhere; } .tab th { overflow-wrap: anywhere; hyphens: auto; } }
+
+/* зона нажатия не меньше 44px */
+a.kopf__name { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* зона нажатия не меньше 44px */
+a.tap { display: inline-flex; align-items: center; min-height: 44px; }

@@ -26,3 +26,6 @@ img { max-width: 100%; display: block; }
 html { -webkit-tap-highlight-color: transparent; }
 a, button, label, summary, [role="button"] { touch-action: manipulation; }
 input, select, textarea { font-size: max(16px, 1em); }
+
+/* зона нажатия не меньше 44px */
+footer a { display: inline-flex; align-items: center; min-height: 44px; }

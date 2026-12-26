@@ -327,3 +327,6 @@ a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 370px) {
   header, header nav { flex-wrap: wrap; }
 }
+
+/* зона нажатия не меньше 44px */
+a.tap { display: inline-flex; align-items: center; min-height: 44px; }

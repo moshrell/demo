@@ -276,3 +276,9 @@ footer a { color: var(--on-dark); }
 }
 
 a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
+
+/* зона нажатия не меньше 44px */
+footer a, a.link-arrow, a.tel { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* зона нажатия не меньше 44px */
+a.tap { display: inline-flex; align-items: center; min-height: 44px; }

@@ -39,8 +39,8 @@ const href = (l: string) => `${base}${l}`;
       <ul class="svc">
         {s.services.map((x) => (
           <li class="svc__row">
-            <p class="svc__name ui">{x.link ? <a href={href(x.link)}>{x.name}</a> : x.name}</p>
-            <p class="svc__price ui num">{x.link ? <a href={href(x.link)}>{x.price === 'Planer' ? 'Kosten im Gartenplaner' : 'Preis im Rechner'}</a> : x.price}</p>
+            <p class="svc__name ui">{x.link ? <a class="tap" href={href(x.link)}>{x.name}</a> : x.name}</p>
+            <p class="svc__price ui num">{x.link ? <a class="tap" href={href(x.link)}>{x.price === 'Planer' ? 'Kosten im Gartenplaner' : 'Preis im Rechner'}</a> : x.price}</p>
             <p class="svc__text">{x.text}</p>
           </li>
         ))}

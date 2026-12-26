@@ -221,7 +221,7 @@ const menu = [['#figur', t.nav.figur], ['#leistungen', t.nav.rezept], ['#termin'
       </div>
       <div>
         <h3>{t.footer.address}</h3>
-        <address>{site.name} · {t.claim}<br />{site.address.street}<br />{site.address.zip} {site.address.city}-{site.address.district}<br /><a href={`mailto:${site.email}`}>{site.email}</a></address>
+        <address>{site.name} · {t.claim}<br />{site.address.street}<br />{site.address.zip} {site.address.city}-{site.address.district}<br /><a class="tap" href={`mailto:${site.email}`}>{site.email}</a></address>
       </div>
     </div>
   </section>
@@ -288,7 +288,7 @@ const menu = [['#figur', t.nav.figur], ['#leistungen', t.nav.rezept], ['#termin'
   <p class="rolle__tear" aria-hidden="true">{t.footer.tear}</p>
   <div class="rolle__in">
     <div><p class="rolle__mark">{site.name}</p><p>{t.claim}</p></div>
-    <address>{site.address.street}<br />{site.address.zip} {site.address.city}<br /><a href={`tel:${site.phoneHref}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></address>
+    <address>{site.address.street}<br />{site.address.zip} {site.address.city}<br /><a href={`tel:${site.phoneHref}`}>{site.phone}</a><br /><a class="tap" href={`mailto:${site.email}`}>{site.email}</a></address>
     <ul>
       <li><a href={`${base}impressum/`}>{t.footer.legal[0]}</a></li>
       <li><a href={`${base}datenschutz/`}>{t.footer.legal[1]}</a></li>

@@ -427,3 +427,9 @@ a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
 .calc, .calc > * { min-width: 0; }
 @media (max-width: 370px) { .calc { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 370px) { .bon, .bon * { overflow-wrap: anywhere; } .bon a.btn { white-space: normal !important; } .dock { flex-wrap: wrap; display: flex; } .dock__cta { flex: 1 0 auto; } }
+
+/* зона нажатия не меньше 44px */
+footer a, a.tel { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* зона нажатия не меньше 44px */
+a.tap { display: inline-flex; align-items: center; min-height: 44px; }

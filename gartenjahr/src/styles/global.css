@@ -73,3 +73,9 @@ a, button, label, summary, input { -webkit-tap-highlight-color: transparent; }
 /* крупный шрифт в настройках телефона: ничего не уезжает за край */
 .legal { grid-template-columns: minmax(0, 1fr); }
 .legal, .legal * { min-width: 0; overflow-wrap: break-word; }
+
+/* зона нажатия не меньше 44px */
+footer a, a.ph__name, .legal > p > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* зона нажатия не меньше 44px */
+a.tap { display: inline-flex; align-items: center; min-height: 44px; }

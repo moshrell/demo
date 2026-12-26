@@ -32,8 +32,22 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
         <video muted playsinline autoplay preload="auto" disablepictureinpicture ><source src={`${base}film/dach_tel.mp4`} type="video/mp4" media="(orientation: portrait)" /><source src={`${base}film/dach_pc.mp4`} type="video/mp4" media="(orientation: landscape)" /></video>
       </div>
     )}
+    <!-- Überschrift, Satz, Knöpfe: eine Gruppe, auch während der Film läuft -->
+    <div class="kopftext intro" data-kopftext>
+      <h1 id="dach-h1">Ihr Dach in Ronnenberg, dicht für Jahrzehnte.</h1>
+      <p class="lead">Für Ronnenberg und Umgebung. Scrollen Sie: Jede Schicht zeigt ihren Preis.</p>
+      <div class="ctas" data-hero-ctas>
+        <a class="btn" href={`${base}#adresse`}>Dachkosten per Adresse</a>
+        <a class="btn btn--ghost" href={`${base}sturmschaden/`}>Sturmschaden melden</a>
+      </div>
+      <ul class="vertrauen">
+        <li>Meisterbetrieb seit {site.seit}</li>
+        <li>Dachdecker-Innung</li>
+        <li>Notdienst rund um die Uhr</li>
+      </ul>
+    </div>
+
     <div class="kopfz">
-      <h1 id="dach-h1" class="intro">Ihr Dach in Ronnenberg und Umgebung: dicht, gedämmt, gebaut für Jahrzehnte.</h1>
       <div class="lagen jz" data-jz aria-live="polite">
         {texte.map((x) => <div class="jz__t"><p class="jz__n">{x.n}</p><p class="jz__w">{x.w}</p></div>)}
       </div>
@@ -47,19 +61,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     </div>
 
     <div class="text">
-      <div class="intro">
-        <p class="lead">Scrollen Sie: Wir bauen das Dach Schicht für Schicht und zeigen, was jede kostet.</p>
-        <div class="ctas" data-hero-ctas>
-          <a class="btn" href={`${base}#adresse`}>Dachkosten per Adresse</a>
-          <a class="btn btn--ghost" href={`${base}sturmschaden/`}>Sturmschaden melden</a>
-        </div>
-        <ul class="vertrauen">
-          <li>Meisterbetrieb seit {site.seit}</li>
-          <li>Dachdecker-Innung</li>
-          <li>Notdienst rund um die Uhr</li>
-        </ul>
-        <p class="hinweis" aria-hidden="true"><span></span>Weiter scrollen</p>
-      </div>
+      <p class="hinweis intro" aria-hidden="true"><span></span>Weiter scrollen</p>
 
       <div class="lagen">
         <ol class="sch" aria-label="Was in einem guten Dach steckt: Schichten mit Richtpreis">
@@ -86,11 +88,16 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   /* Überschrift, Dach, Text: das Dach bekommt den ganzen Platz, den die Texte übrig lassen, auf jedem Bildschirm */
   .stick { position: sticky; top: 64px; height: calc(100svh - 64px); height: calc(100dvh - 64px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
   .kopfz, .text { display: grid; padding: 0 var(--gutter); }
+  .kopfz, .bild, .text { grid-column: 1; } .kopfz { grid-row: 1; } .bild { grid-row: 2; } .text { grid-row: 3; }
   .kopfz { padding-top: clamp(8px, 2svh, 18px); }
   .text { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .kopfz > *, .text > * { grid-area: 1 / 1; min-width: 0; }
 
-  .bild { position: relative; min-height: 0; }
+  /* Einstiegstext liegt über dem Raster und nimmt den Schichten keinen Platz weg; das Dach rückt um --ab nach unten,
+     in den Platz der noch unsichtbaren Preisliste, und kommt mit der ersten Schicht zurück (Skript) */
+  .kopftext { grid-row: 1 / -1; grid-column: 1; align-self: start; z-index: 2; padding: clamp(18px, 3.4svh, 32px) var(--gutter) 0; }
+  .bild { position: relative; min-height: 0; transform: translateY(var(--ab, 0px)); transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+  .schnitt.zwei .bild { transform: none; }
   .bild canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
   .mat { opacity: 0; }
   .plan { clip-path: inset(0 100% 0 0); animation: zeichnen 1.6s cubic-bezier(.4, .1, .2, 1) .15s forwards; }
@@ -103,21 +110,21 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   .schnitt.zwei .lagen { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
   .schnitt.zwei .lagen, .schnitt:not(.zwei) .intro { transition: opacity .3s, transform .3s, visibility 0s; }
 
-  h1 { font: 800 min(clamp(26px, 7.2vw, 52px), 5.4svh + 6px)/1.06 var(--head); margin: 0; letter-spacing: -.015em; text-wrap: balance; }
+  h1 { font: 800 min(clamp(26px, 7.2vw, 52px), 5.4svh + 6px)/1.2 var(--head); margin: 0 0 12px; letter-spacing: -.01em; text-wrap: balance; }
   .jz { display: grid; }
   .jz__t { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .2s; }
   .jz__t.an { opacity: 1; visibility: visible; }
-  .jz__n { font: 800 clamp(20px, 5.4vw, 34px)/1.12 var(--head); letter-spacing: -.01em; margin: 0 0 4px; text-wrap: balance; }
+  .jz__n { font: 800 clamp(20px, 5.4vw, 34px)/1.18 var(--head); letter-spacing: -.01em; margin: 0 0 4px; text-wrap: balance; }
   .jz__w { margin: 0; font-size: 16px; line-height: 1.4; color: #3d352f; max-width: 52ch; }
 
-  .lead { margin: 0 0 12px; font-size: 16px; line-height: 1.45; color: #3d352f; max-width: 52ch; }
+  .lead { margin: 0 0 20px; font-size: 16px; line-height: 1.5; color: #3d352f; max-width: 52ch; }
   .ctas { display: flex; flex-wrap: wrap; gap: 8px; }
   .btn { display: inline-flex; align-items: center; min-height: 48px; font: 600 16px/1 var(--head); padding: 0 16px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); text-decoration: none; }
   .btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px currentColor; }
   .btn:active, .rbtn:active { transform: scale(.97); }
-  .vertrauen { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; color: var(--muted); }
+  .vertrauen { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; color: var(--muted); }
   .vertrauen li::before { content: '✓ '; color: var(--accent); font-weight: 700; }
-  .hinweis { margin: 10px 0 0; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .hinweis { margin: 0; align-self: end; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
   .hinweis span { width: 14px; height: 14px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg) translate(-3px, -3px); animation: wink 1.6s ease-in-out infinite; }
   @keyframes wink { 50% { transform: rotate(45deg) translate(1px, 1px); } }
 
@@ -146,28 +153,31 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   /* Film: füllt den ganzen ersten Bildschirm und schrumpft beim Ausblenden genau auf die Lage der Schichtbilder (Skript) */
   .film { position: absolute; inset: 0; overflow: hidden; z-index: 0; background: var(--paper); transition: opacity .25s; }
   .film video, .film img { position: absolute; left: 0; top: 0; height: auto; max-width: none; will-change: transform; }
-  .film::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(20, 28, 52, .56), rgba(20, 28, 52, .4) 17%, transparent 38%, transparent 68%, rgba(18, 24, 20, .45)); transition: opacity .7s; }
+  .film::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(20, 28, 52, .66), rgba(20, 28, 52, .58) 30%, transparent 58%, transparent 74%, rgba(18, 24, 20, .45)); transition: opacity .7s; }
   .film.weg { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s linear .25s; }
   .mitfilm .kopfz, .mitfilm .text, .mitfilm .bild { position: relative; z-index: 1; }
+  .mitfilm .kopftext { position: relative; }
   .mitfilm .plan { display: none; }
   .film:not(.weg) ~ .bild .mat { visibility: hidden; }
   .mitfilm h1 { transition: color .7s, opacity .3s, transform .3s, visibility 0s; }
-  .mitfilm .lead, .mitfilm .vertrauen, .mitfilm .hinweis { transition: opacity .5s; }
+  .mitfilm .lead, .mitfilm .vertrauen, .mitfilm .hinweis { transition: color .7s, opacity .3s, transform .3s, visibility 0s; }
   .film-an h1 { color: #fff; }
   @media (orientation: landscape) { .film::after { background: linear-gradient(90deg, transparent 42%, rgba(18, 28, 46, .66) 68%, rgba(18, 28, 46, .78)); } }
-  .film-an .lead, .film-an .vertrauen, .film-an .hinweis { opacity: 0; }
+  .film-an .lead, .film-an .vertrauen, .film-an .vertrauen li::before, .film-an .hinweis { color: #fff; }
   .film-an .btn--ghost { background: var(--paper); box-shadow: none; }
   .mitfilm:not(.film-an) .film::after { opacity: 0; }
   /* Video rundet Farben etwas anders als CSS: weiche Ränder statt eines sichtbaren Rechtecks */
   .mitfilm:not(.film-an) .film video { -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 88%, transparent), linear-gradient(transparent 4%, #000 26%, #000 74%, transparent 96%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 14%, #000 88%, transparent), linear-gradient(transparent 4%, #000 26%, #000 74%, transparent 96%); mask-composite: intersect; }
 
+  /* Telefon: zwei Knöpfe in einer Reihe; passt es nicht, untereinander und gleich breit */
+  @media (max-width: 719px) and (orientation: portrait) { .ctas .btn { flex: 1 1 auto; justify-content: center; font-size: 15px; padding: 0 10px; white-space: nowrap; } }
   /* niedrige Telefone: Texte dichter, damit das Dach groß bleibt */
   @media (max-width: 719px) and (max-height: 760px) and (orientation: portrait) {
     h1 { font-size: min(24px, 6.6vw); }
     .jz__n { font-size: 18px; margin-bottom: 2px; } .jz__w { font-size: 14px; line-height: 1.35; }
-    .lead { font-size: 15px; margin-bottom: 8px; }
+    .lead { font-size: 15px; margin-bottom: 14px; }
     .btn { min-height: 44px; font-size: 15px; padding: 0 12px; }
-    .vertrauen li:nth-child(2), .hinweis { display: none; }
+    .vertrauen { margin-top: 10px; } .vertrauen li:nth-child(2), .hinweis { display: none; }
     .sch li { padding: 1px 0 1px 10px; font-size: 14px; line-height: 1.38; }
     .summe { margin-top: 4px; }
     .rbtn { min-height: 44px; font-size: 15px; bottom: 8px; }
@@ -176,13 +186,15 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
   /* Tablet hochkant: wie Telefon, größer, volle Namen */
   @media (min-width: 720px) and (orientation: portrait) {
     .lang { display: inline; } .kurz { display: none; }
-    .kopfz { padding-top: 28px; } h1 { font-size: clamp(38px, 5.6vw, 52px); max-width: 21ch; }
+    .kopfz { padding-top: 28px; } .kopftext { padding-top: 44px; } h1 { font-size: clamp(38px, 5.6vw, 52px); max-width: 21ch; }
     .lead, .jz__w { font-size: 18px; } .text { padding-bottom: 24px; }
   }
   /* quer: Dach links über die ganze Höhe, rechts Überschrift und Text gemeinsam mittig */
   @media (orientation: landscape) {
     .stick { grid-template-columns: minmax(0, 1.35fr) minmax(330px, 1fr); grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr); }
-    .bild { grid-column: 1; grid-row: 1 / -1; }
+    .bild { grid-column: 1; grid-row: 1 / -1; transform: none; }
+    .kopftext { grid-column: 2; align-self: center; padding: 16px var(--gutter) 16px 12px; } h1 { margin-bottom: 18px; } .lead { margin-bottom: 26px; }
+    .hinweis { display: none; }
     .kopfz { grid-column: 2; grid-row: 2; align-items: end; padding: 0 var(--gutter) 14px 12px; }
     .text { grid-column: 2; grid-row: 3; padding: 0 var(--gutter) 0 12px; }
     .jz { align-items: end; }
@@ -199,7 +211,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     .stick { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
     .kopfz { padding-bottom: 6px; } h1 { font-size: 22px; }
     .jz__n { font-size: 17px; margin: 0; } .jz__w { font-size: 13px; line-height: 1.3; }
-    .lead { font-size: 14px; margin-bottom: 8px; } .btn { min-height: 44px; font-size: 15px; padding: 0 12px; }
+    h1 { margin-bottom: 8px; } .lead { font-size: 14px; margin-bottom: 14px; } .btn { min-height: 44px; font-size: 15px; padding: 0 12px; }
     .vertrauen, .hinweis, .summe .ger { display: none; }
     .sch li { padding: 0 0 0 10px; font-size: 13px; line-height: 1.45; } .summe { margin-top: 2px; } .summe strong { font-size: 20px; }
     .rbtn { min-height: 44px; right: 8px; bottom: 8px; }
@@ -402,6 +414,16 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
     }
     rbtn.addEventListener('click', () => { load(N - 1); regenStart(); });
 
+    // Hochkant: Dach so weit nach unten, dass es unter dem Einstiegstext beginnt, höchstens bis zum unteren Rand
+    const kopftext = sec.querySelector<HTMLElement>('[data-kopftext]')!;
+    const rueckeDach = () => {
+      const platz = box.parentElement!.clientHeight - box.offsetTop - box.offsetHeight - 40;
+      const ab = kopftext.offsetTop + kopftext.offsetHeight + 12 - box.offsetTop;
+      sec.style.setProperty('--ab', `${Math.max(0, Math.min(platz, ab))}px`);
+    };
+    rueckeDach(); document.fonts?.ready.then(rueckeDach);
+    pick();
+
     // ---------- Film: läuft einmal beim Öffnen. Scrollen, reduzierte Bewegung oder kein Autoplay → sofort die Sparren.
     if (filmBox) {
       const v = filmBox.querySelector('video')!;
@@ -444,8 +466,7 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
       }
     }
 
-    pick();
-    new ResizeObserver(() => { pick(); update(); }).observe(box);
+    new ResizeObserver(() => { rueckeDach(); pick(); update(); }).observe(box);
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', update);
     update();

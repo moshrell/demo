@@ -141,9 +141,9 @@ a:hover { color: var(--blue); }
 
 /* ---------- Stops ---------- */
 .stop { position: relative; z-index: 1; padding: 44px 0 52px; scroll-margin-top: 8px; }
-.stop--hero { padding-top: 20px; padding-bottom: 36px; }
+.stop--hero { padding-top: 32px; padding-bottom: 36px; }
 .stop__eyebrow { font: 600 0.8125rem/1.2 var(--font-display); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-.stop__h { font: 700 clamp(2.125rem, 9.4vw, 3.25rem)/0.98 var(--font-display); letter-spacing: -0.005em; overflow-wrap: anywhere; hyphens: auto; min-width: 0; }
+.stop__h { font: 700 clamp(2rem, 8.6vw, 3rem)/1.16 var(--font-display); letter-spacing: 0; overflow-wrap: anywhere; hyphens: auto; min-width: 0; }
 .stop__lead { margin-top: 12px; max-width: 34rem; font-size: 1.125rem; line-height: 1.5; }
 .stop__body { margin-top: 24px; display: grid; gap: 28px; }
 .stop__q { font: 600 1.125rem/1.25 var(--font-body); margin-bottom: 10px; }
@@ -155,11 +155,11 @@ a:hover { color: var(--blue); }
 .stop__sum strong { order: 2; font: 700 1.5rem/1 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* Hero */
-.hero__h { font: 700 clamp(2rem, min(10.6vw, 13svh), 5.5rem)/0.94 var(--font-display); letter-spacing: -0.01em; margin-top: 4px; }
+.hero__h { font: 700 clamp(1.5rem, min(8vw, 11svh), 4.25rem)/1.18 var(--font-display); letter-spacing: 0; margin-top: 12px; }
 .hero__h span { display: block; overflow-wrap: anywhere; hyphens: auto; }
 .hero__h span + span { color: var(--blue); }
-.hero__lead { margin-top: 18px; max-width: 32rem; font-size: 1.1875rem; line-height: 1.5; }
-.hero__cta { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.hero__lead { margin-top: 20px; max-width: 32rem; font-size: 1.1875rem; line-height: 1.5; }
+.hero__cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .hero__langs { margin-top: 20px; font-size: var(--text-sm); color: var(--muted); max-width: 28rem; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px; border: 2px solid var(--blue); border-radius: 999px; background: var(--blue); color: var(--on-blue); font: 600 1.0625rem/1 var(--font-body); text-decoration: none; cursor: pointer; white-space: nowrap; }
@@ -311,10 +311,10 @@ a:hover { color: var(--blue); }
 .rest__p { width: 56px; height: 56px; }
 .rest__p rect { fill: var(--blue); stroke: var(--paper); stroke-width: 3; }
 .rest__p text { fill: var(--on-blue); font: 700 34px var(--font-display); }
-.rest__h { font: 700 clamp(2.125rem, 9.4vw, 3.5rem)/0.98 var(--font-display); }
+.rest__h { font: 700 clamp(2rem, 8.6vw, 3.25rem)/1.16 var(--font-display); }
 .rest__lead { grid-column: 1 / -1; font-size: 1.125rem; max-width: 34rem; }
 .sec { padding-block: 32px; border-top: 2px solid var(--ink); display: grid; gap: 22px; }
-.sec__h { font: 700 1.75rem/1.05 var(--font-display); }
+.sec__h { font: 700 1.75rem/1.18 var(--font-display); }
 .team { display: grid; gap: 28px; }
 .mate { display: grid; gap: 12px; align-content: start; }
 .mate .fig { aspect-ratio: 4 / 5; }
@@ -419,7 +419,7 @@ a:hover { color: var(--blue); }
 
 /* ---------- Rechtstext-Seiten ---------- */
 .legal { max-width: 46rem; margin: 0 auto; padding: 32px var(--gutter) 64px; }
-.legal h1 { font: 700 clamp(2.5rem, min(10vw, 14svh), 4rem)/0.95 var(--font-display); margin-bottom: 24px; }
+.legal h1 { font: 700 clamp(2.25rem, min(9vw, 14svh), 3.75rem)/1.16 var(--font-display); margin-bottom: 24px; }
 .legal h2 { font: 700 1.625rem/1.1 var(--font-display); margin: 32px 0 10px; }
 .legal p { margin: 0 0 12px; max-width: 40rem; }
 .legal .todo { padding: 2px 6px; background: var(--yellow); color: var(--ink); border-radius: 4px; font-weight: 600; }

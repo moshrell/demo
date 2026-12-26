@@ -24,7 +24,7 @@
   --text-md: 1rem;
   --text-lg: 1.1875rem;
   --text-xl: clamp(1.45rem, 1.1rem + 1.6vw, 2.1rem);
-  --text-display: clamp(1.85rem, 1.1rem + 3.4vw, 3.5rem);
+  --text-display: clamp(1.75rem, 1.1rem + 2.2vw, 2.875rem);
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-smd: 0.75rem;
@@ -50,7 +50,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-t
 body { margin: 0; background: var(--color-bg); color: var(--color-ink); font: 400 var(--text-md)/1.55 var(--font-body); font-stretch: 100%; }
 img { max-width: 100%; display: block; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-h1, h2, h3 { font-family: var(--font-display); font-stretch: 122%; font-weight: 650; font-style: normal; line-height: 1.08; letter-spacing: -0.012em; margin: 0; overflow-wrap: anywhere; min-width: 0; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--font-display); font-stretch: 122%; font-weight: 600; font-style: normal; line-height: 1.2; letter-spacing: 0; margin: 0; overflow-wrap: anywhere; min-width: 0; text-wrap: balance; }
 h1 { font-size: var(--text-display); }
 h2 { font-size: var(--text-xl); }
 h3 { font-size: var(--text-lg); font-stretch: 112%; line-height: 1.2; }
@@ -90,8 +90,8 @@ a, button, label, summary, input, select, textarea { -webkit-tap-highlight-color
 /* Bühne: Titel → Fahrzeug → Modell und Leistungen */
 .buehne { position: relative; }
 .held { padding: 0 var(--gutter); display: grid; gap: var(--space-md); max-width: 44rem; }
-.held--titel { padding-block: var(--space-sm) var(--space-smd); }
-.held--titel h1 span { display: block; margin-top: 0.4em; font-size: clamp(1.05rem, 0.56em, 1.75rem); font-weight: 500; font-stretch: 108%; letter-spacing: 0; color: var(--color-muted); }
+.held--titel { padding-block: var(--space-lg) var(--space-md); }
+.held--titel h1 span { display: block; margin-top: 0.75em; font-size: clamp(1rem, 0.48em, 1.375rem); line-height: 1.4; font-weight: 450; font-stretch: 100%; letter-spacing: 0; color: var(--color-muted); }
 .held__fein { font-size: var(--text-xs); color: var(--color-muted); max-width: 34rem; }
 
 .szene { position: sticky; top: 0; z-index: 20; height: var(--szene-h); background: radial-gradient(120% 90% at 50% 62%, oklch(24% 0.006 80) 0%, var(--color-bg) 62%); overflow: hidden; touch-action: pan-y; }
@@ -283,7 +283,7 @@ html[data-wahl-da] .blatt__fuss { padding-bottom: calc(var(--leiste-h) + var(--s
   .marke span { display: inline; }
 }
 @media (max-width: 29.99rem) {
-  h1 { font-size: 1.7rem; font-stretch: 114%; }
+  h1 { font-size: 1.6rem; font-stretch: 112%; }
 }
 /* Tablet hoch: größere Szene, Bereiche in zwei Zeilen, Inhalt über die ganze Breite */
 @media (min-width: 48rem) and (max-width: 61.99rem) and (min-height: 34.01rem) {
@@ -304,12 +304,13 @@ html[data-wahl-da] .blatt__fuss { padding-bottom: calc(var(--leiste-h) + var(--s
   .buehne { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .szene { grid-column: 1; grid-row: 1 / span 2; align-self: start; border-right: 1px solid var(--color-line); }
   .held { grid-column: 2; }
-  .held--titel { grid-row: 1; padding-block: 5.5rem var(--space-md); }
+  .held--titel { grid-row: 1; padding-block: clamp(6rem, 13svh, 8rem) var(--space-lg); }
   .blatt { grid-column: 2; grid-row: 2; padding-top: var(--space-md); scroll-margin-top: 0; min-height: calc(108svh + 18rem); } /* auch bei kurzer Liste bleibt das Auto offen und angeheftet */
   .zonen { top: 0; }
   .zone { scroll-margin-top: var(--zonen-h); }
   .szene__schema { bottom: calc(var(--leiste-h) + 1.75rem); }
   .zonen__reihe { flex-wrap: wrap; overflow: visible; }
+  .recht { padding-top: 7rem; } /* Kopf liegt hier über der Seite */
   .kontakt { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .leiste { left: var(--gutter); right: auto; bottom: var(--space-md); width: min(25rem, 40vw); padding: 0; background: none; transform: translateY(calc(100% + 2rem)); }
   html[data-nach-buehne] .leiste.leiste { transform: translateY(calc(100% + 2rem)); visibility: hidden; }

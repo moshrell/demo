@@ -17,12 +17,12 @@ const { title, h1, lead = '', description = '', notruf = false, bewerbung = fals
   </main>
 </Base>
 <style>
-  .seite { padding: 28px var(--gutter) 96px; max-width: 980px; margin: 0 auto; }
+  .seite { padding: clamp(32px, 5vw, 56px) var(--gutter) 96px; max-width: 980px; margin: 0 auto; }
   .seite.formular { padding-bottom: 32px; } /* Formular ist das Letzte auf der Seite: kein leerer Raum bis zum Fuß */
   .seite.breit { max-width: 1240px; }
-  h1 { font: 800 clamp(30px, 8vw, 56px)/1.05 var(--head); margin: 0 0 12px; letter-spacing: -.015em; }
+  h1 { font: 800 clamp(28px, 7.4vw, 50px)/1.2 var(--head); margin: 0 0 14px; letter-spacing: -.01em; }
   .lead { font-size: 18px; color: #3d352f; max-width: 56ch; margin: 0 0 28px; }
-  .seite :global(h2) { font: 800 clamp(22px, 5.4vw, 32px)/1.12 var(--head); margin: 40px 0 10px; }
+  .seite :global(h2) { font: 800 clamp(22px, 5.4vw, 32px)/1.24 var(--head); margin: 40px 0 10px; }
   .seite :global(.btn) { display: inline-block; font: 600 16px/1 var(--head); padding: 15px 18px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); text-decoration: none; }
   .seite :global(.btn:active) { transform: scale(.97); }
   .seite :global(.seitenfoto) { margin: 0 0 24px; max-width: 760px; }

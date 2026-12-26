@@ -218,6 +218,50 @@ for (const p of pages) {
     await gp.close();
   }
 
+  // 3d. Воздух в заголовках (references/type-contrast.md): телефон и ПК.
+  // Просвет меряется по самим буквам (низ «g» одной строки → верх «Ü» следующей), а не по line-height: у шрифтов он разный.
+  for (const [wo, w, h] of [['телефон', 390, 844], ['ПК', 1440, 850]]) {
+    const hp = await ctx.newPage(); await hp.setViewportSize({width: w, height: h});
+    await hp.goto(`http://127.0.0.1:${port}${p}`, {waitUntil: 'load'}).catch(() => {});
+    await hp.waitForTimeout(700);
+    const luft = await hp.evaluate(() => {
+      const out = [], cv = document.createElement('canvas').getContext('2d'), nm = (t) => '«' + t.trim().replace(/\s+/g, ' ').slice(0, 40) + '»';
+      const sichtbar = (e) => { const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && e.checkVisibility({opacityProperty: true, visibilityProperty: true}); };
+      const zeilen = (H) => { const L = [], t = document.createTreeWalker(H, 4); while (t.nextNode()) { const n = t.currentNode, s = getComputedStyle(n.parentElement); if (n.parentElement.closest('[aria-hidden=true]')) continue;
+        cv.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+        for (let i = 0; i < n.length; i++) { let ch = n.nodeValue[i]; const R = document.createRange(); R.setStart(n, i); R.setEnd(n, i + 1); const q = R.getBoundingClientRect(); if (!q.width) continue;
+          if (s.textTransform === 'uppercase') ch = ch.toUpperCase();
+          const m = cv.measureText(ch), base = q.top + (q.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+          let l = L.find((l) => Math.abs(l.base - base) < 4); if (!l) { if (!ch.trim()) continue; L.push(l = {base, t: '', g: [], f: parseFloat(s.fontSize)}); }
+          l.t += ch; if (ch.trim()) l.g.push({l: q.left, r: q.right, o: base - m.actualBoundingBoxAscent, u: base + m.actualBoundingBoxDescent}); } }
+        return L.sort((a, b) => a.base - b.base); };
+      for (const H of document.querySelectorAll('h1,h2')) {
+        if (!sichtbar(H)) continue;
+        const L = zeilen(H); let min = 9;
+        for (let i = 1; i < L.length; i++) for (const a of L[i - 1].g) for (const b of L[i].g) { const f = L[i].f; if (a.r + f * .15 > b.l && b.r + f * .15 > a.l) min = Math.min(min, (b.o - a.u) / f); }
+        if (min < 0.15) out.push(['заголовок слипся', `просвет между строками ${Math.round(min * 100)} % кегля (нужно от 15, лучше 20): ${nm(H.textContent)}`]);
+        const gr = L.filter((l) => l.f === L[0]?.f), br = gr.map((l) => Math.max(...l.g.map((g) => g.r)) - Math.min(...l.g.map((g) => g.l))), max = Math.max(...br);
+        if (H.matches('h1')) gr.forEach((l, i) => { if (gr.length > 1 && !/\s/.test(l.t.trim()) && br[i] < max * (i === gr.length - 1 ? 0.3 : 0.4)) out.push(['слово одно в строке', `${nm(l.t)} в ${nm(H.textContent)}`]); });
+        if (H.matches('h1') && gr.length > (innerWidth < 700 ? 3 : 4)) out.push(['длинный заголовок', `${gr.length} строк: ${nm(H.textContent)}`]);
+      }
+      // Первый экран: заголовок не липнет к шапке, между ним и следующим за ним нет дыры
+      const H = [...document.querySelectorAll('h1')].find(sichtbar), r = H?.getBoundingClientRect();
+      if (r && r.top >= 0 && r.top < innerHeight * .7) {
+        const L = zeilen(H); if (!L.length) return out;
+        const oben = Math.min(...L[0].g.map((g) => g.o)), tel = innerWidth < 700;
+        const teile = [...document.querySelectorAll('body *')].filter((e) => !H.contains(e) && !e.contains(H) && sichtbar(e) && (e.matches('img,video,canvas,svg,button,input,select') || [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())))
+          .map((e) => ({e, q: e.getBoundingClientRect()})).filter(({q}) => q.right > r.left && q.left < r.right && !(q.top <= r.top && q.bottom >= r.bottom) && q.height < innerHeight * .9);
+        const kopf = document.querySelector('header'), k = kopf && !kopf.contains(H) && sichtbar(kopf) ? kopf.getBoundingClientRect() : null;
+        if (k && k.bottom < oben + 2 && k.height < innerHeight * .4 && !teile.some(({e, q}) => !kopf.contains(e) && q.bottom <= oben + 2 && q.top >= k.bottom - 2) && oben - k.bottom < (tel ? 24 : 32)) out.push(['заголовок у шапки', `${Math.round(oben - k.bottom)} px от шапки (нужно от ${tel ? 24 : 32}): ${nm(H.textContent)}`]);
+        const unter = teile.filter(({e, q}) => q.top >= r.bottom - 4 && !e.closest('header')).map(({q}) => q.top).sort((a, b) => a - b)[0];
+        if (unter && unter - r.bottom > (tel ? 96 : 120)) out.push(['дыра под заголовком', `${Math.round(unter - r.bottom)} px пустоты до текста или кнопок: ${nm(H.textContent)}`]);
+      }
+      return out;
+    }).catch((e) => { console.error('[polish] заголовки', e.message); return []; });
+    for (const [k, t] of luft) { const key = k + t; if (!cssSeen.has(key)) { cssSeen.add(key); add(p, k, `${wo}: ${t}`); } }
+    await hp.close();
+  }
+
   // 4a. Инвариант «Summe»: 40 случайных нажатий +/−, после каждого итог на экране = Σ количество × цена,
   // итог не отрицательный, количество в пределах min/max. Работает для форм с [data-total] и полями data-cents.
   const sumIssues = await page.evaluate(async () => {

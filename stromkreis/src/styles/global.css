@@ -26,7 +26,7 @@ img { max-width: 100%; height: auto; display: block; }
 a { color: var(--color-amber-hi); text-underline-offset: 0.18em; }
 a:hover { color: var(--color-amber); }
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-h1, h2, h3 { font-family: var(--font-display); font-style: normal; font-weight: 750; line-height: 1.02; letter-spacing: -0.005em; margin: 0; overflow-wrap: anywhere; min-width: 0; }
+h1, h2, h3 { font-family: var(--font-display); font-style: normal; font-weight: 750; line-height: 1.2; letter-spacing: -0.005em; margin: 0; overflow-wrap: anywhere; min-width: 0; }
 h1 { font-size: var(--text-display); }
 h2 { font-size: var(--text-2xl); }
 h3 { font-size: var(--text-xl); }

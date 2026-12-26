@@ -4,7 +4,8 @@
 import { cpSync, existsSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const target = resolve('..', 'kravets-site', 'public', 'vorschau', 'friseur', 'studio-kamm');
+const site = [process.env.KRAVETS_SITE, resolve('..', 'kravets-site'), resolve('..', '..', 'kravets-site')].find((d) => d && existsSync(resolve(d, 'public'))) ?? resolve('..', 'kravets-site');
+const target = resolve(site, 'public', 'vorschau', 'friseur', 'studio-kamm');
 if (!existsSync(resolve(target, '..'))) {
   console.error('[publish] не найдена папка', resolve(target, '..'));
   process.exit(1);

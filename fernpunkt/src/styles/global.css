@@ -68,7 +68,7 @@ html { font-optical-sizing: none; font-variation-settings: 'opsz' 14; }
 img, svg, canvas, video { display: block; max-width: 100%; }
 img { height: auto; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 600; font-style: normal; line-height: 1.04; letter-spacing: -0.012em; overflow-wrap: break-word; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; font-style: normal; line-height: 1.2; letter-spacing: -0.012em; overflow-wrap: break-word; text-wrap: balance; }
 h2 { font-size: var(--text-xl); }
 h3 { font-size: var(--text-lg); line-height: 1.2; letter-spacing: 0; font-weight: 700; font-variation-settings: 'opsz' 8; }
 p { max-width: 62ch; text-wrap: pretty; }

@@ -11,7 +11,7 @@ ul, ol { padding: 0; list-style: none; }
 fieldset { border: 0; padding: 0; min-width: 0; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 0.07em; }
 address { font-style: normal; }
-h1, h2 { font-family: var(--font-display); font-variation-settings: 'SOFT' 50; font-style: normal; font-weight: 360; line-height: 1.04; letter-spacing: -0.024em; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; min-width: 0; text-wrap: balance; }
+h1, h2 { font-family: var(--font-display); font-variation-settings: 'SOFT' 50; font-style: normal; font-weight: 360; line-height: 1.2; letter-spacing: -0.024em; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; min-width: 0; text-wrap: balance; }
 h1 { font-size: var(--text-h1); }
 h2 { font-size: var(--text-h2); }
 h3 { font-family: var(--font-text); font-size: var(--text-h3); font-weight: 600; line-height: 1.25; letter-spacing: -0.008em; min-width: 0; overflow-wrap: anywhere; }

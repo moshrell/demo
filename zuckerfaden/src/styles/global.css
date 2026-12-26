@@ -43,8 +43,8 @@
 html { overflow-x: clip; -webkit-text-size-adjust: 100%; background: var(--nacht); }
 body { overflow-x: clip; margin: 0; background: var(--weiss); color: var(--tinte); font-family: var(--font-text); font-size: var(--text-base); line-height: var(--lh); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 img, svg, canvas { display: block; max-width: 100%; }
-h1, h2 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); line-height: 1.04; margin: 0; font-style: normal; text-wrap: balance; overflow-wrap: break-word; hyphens: manual; min-width: 0; }
-h1 { font-size: var(--h1); }
+h1, h2 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); line-height: 1.2; margin: 0; font-style: normal; text-wrap: balance; overflow-wrap: break-word; hyphens: manual; min-width: 0; }
+h1 { font-size: var(--h1); line-height: 1.23; }
 h2 { font-size: var(--h2); }
 h3 { font-family: var(--font-text); font-weight: var(--strong-weight); font-size: var(--h3); line-height: 1.3; margin: 0; }
 p { margin: 0; }

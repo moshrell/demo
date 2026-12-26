@@ -21,7 +21,7 @@ img { max-width: 100%; display: block; }
 a { color: inherit; }
 a, button, label, summary { -webkit-tap-highlight-color: transparent; }
 p { margin: 0; }
-h1, h2, h3 { margin: 0; font-family: var(--sans); font-weight: 600; font-style: normal; line-height: 1.04; letter-spacing: -.04em; }
+h1, h2, h3 { margin: 0; font-family: var(--sans); font-weight: 600; font-style: normal; line-height: 1.2; letter-spacing: -.04em; }
 h2 { font-size: clamp(38px, 5.6vw, 88px); }
 :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
 ::selection { background: var(--amber); color: var(--ink); }
@@ -173,7 +173,7 @@ h2 { font-size: clamp(38px, 5.6vw, 88px); }
   .tile, .tile:nth-child(n+4) { grid-column: auto; border-radius: 20px; }
   .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .tile__body { grid-template-columns: 1fr; gap: 2px; padding: 12px 14px 14px; }
-  .tile h3 { font-size: 17px; letter-spacing: -.02em; line-height: 1.15; }
+  .tile h3 { font-size: 17px; letter-spacing: -.02em; line-height: 1.2; }
   .tile .tag { grid-column: 1; grid-row: 3; font-size: 13px; line-height: 1.35; }
   .tile .price { grid-column: 1; grid-row: 2; font-size: 15px; margin-top: 4px; }
   .tile .link { display: none; }

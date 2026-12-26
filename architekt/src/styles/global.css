@@ -30,8 +30,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mono { font-family: var(--font-mono); font-feature-settings: 'zero' 1; }
 
 h1, h2, h3 { font-family: var(--font-display); font-weight: 400; font-style: normal; letter-spacing: -0.015em; overflow-wrap: anywhere; min-width: 0; }
-h1 { font-size: var(--text-display); line-height: 1.02; font-weight: 300; letter-spacing: -0.025em; }
-h2 { font-size: var(--text-2xl); line-height: 1.1; font-weight: 300; }
+h1 { font-size: var(--text-display); line-height: 1.2; font-weight: 300; letter-spacing: -0.025em; }
+h2 { font-size: var(--text-2xl); line-height: 1.2; font-weight: 300; }
 h3 { font-size: var(--text-xl); line-height: 1.2; }
 .lead { font-size: var(--text-lg); line-height: 1.5; max-width: 38ch; color: var(--color-ink); }
 .sub { color: var(--color-muted); max-width: var(--measure); margin-top: var(--space-md); }

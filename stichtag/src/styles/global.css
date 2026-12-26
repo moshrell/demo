@@ -48,7 +48,7 @@ a { color: var(--pen); text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 p { margin: 0 0 0.9em; max-width: var(--measure); }
-h1, h2, h3 { margin: 0 0 0.5em; font-stretch: 80%; font-weight: 650; line-height: 1.08; letter-spacing: -0.005em; overflow-wrap: anywhere; text-wrap: balance; }
+h1, h2, h3 { margin: 0 0 0.5em; font-stretch: 80%; font-weight: 650; line-height: 1.2; letter-spacing: -0.005em; overflow-wrap: anywhere; text-wrap: balance; }
 h1 { font-size: clamp(2.1rem, 8.4vw, 3.7rem); font-weight: 700; }
 h2 { font-size: clamp(1.55rem, 5.2vw, 2.1rem); }
 h3 { font-size: 1.2rem; font-stretch: 85%; }
@@ -135,6 +135,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 
 /* ——— Startseite: Blatt ——— */
 .kopf-z p { margin-bottom: 0.6rem; }
+@media (min-width: 900px) { .kopf-z h1 { margin-top: 8px; } }
 .tel-zeile { font-size: 0.98rem; color: var(--muted); }
 .tel-zeile a { color: var(--ink); font-weight: 600; text-decoration-color: var(--rule); white-space: nowrap; }
 

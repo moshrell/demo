@@ -31,7 +31,7 @@ h1, h2, h3, .display {
   font-style: normal;
   font-variation-settings: 'wdth' 125;
   font-weight: 760;
-  line-height: 1.04;
+  line-height: 1.2;
   letter-spacing: -0.01em;
   margin: 0;
   overflow-wrap: anywhere;
@@ -39,6 +39,7 @@ h1, h2, h3, .display {
   text-wrap: balance;
 }
 h1 { font-size: var(--text-display); }
+@media (max-width: 480px) { h1 { font-size: min(var(--text-display), 7.4vw); } }
 h2 { font-size: var(--text-2xl); }
 h3 { font-size: var(--text-xl); font-weight: 700; }
 p { margin: 0; }

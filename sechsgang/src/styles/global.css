@@ -54,12 +54,12 @@ a { color: inherit; }
 
 /* ---------- Typografie ---------- */
 .eyebrow { font: 500 0.72rem/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--signal-ink); }
-.display, .p-title { font-family: var(--font-display); font-weight: 800; font-style: normal; line-height: 0.98; letter-spacing: -0.01em; overflow-wrap: anywhere; min-width: 0; }
-.display { font-size: clamp(2.35rem, 11.2vw, 4.6rem); font-variation-settings: 'wdth' 100; }
+.display, .p-title { font-family: var(--font-display); font-weight: 800; font-style: normal; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; min-width: 0; }
+.display { font-size: clamp(2.05rem, 9.6vw, 4.6rem); font-variation-settings: 'wdth' 100; }
 .p-title { font-size: clamp(1.95rem, 9vw, 3.3rem); font-variation-settings: 'wdth' var(--w, 100); }
 .lead { font-size: 1.12rem; line-height: 1.5; max-width: 36rem; }
 .muted { color: var(--muted); }
-h3 { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; line-height: 1.1; font-variation-settings: 'wdth' 90; }
+h3 { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; line-height: 1.2; font-variation-settings: 'wdth' 90; }
 
 /* ---------- Knöpfe ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.9rem; padding: 0.6rem 1.15rem; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 700 0.98rem/1.1 var(--font-body); text-decoration: none; cursor: pointer; white-space: nowrap; }
@@ -276,7 +276,7 @@ html:not(.js) .p-num { opacity: 0.6; }
 
 /* ---------- Unterseiten (Impressum, Datenschutz) ---------- */
 .doc { max-width: 46rem; margin: 0 auto; padding: 32px var(--gutter) 64px; display: grid; gap: 1rem; }
-.doc h1 { font: 800 clamp(2rem, 9vw, 3rem)/1 var(--font-display); font-variation-settings: 'wdth' 100; }
+.doc h1 { font: 800 clamp(2rem, 9vw, 3rem)/1.2 var(--font-display); font-variation-settings: 'wdth' 100; }
 .doc h2 { font: 700 1.3rem/1.2 var(--font-display); font-variation-settings: 'wdth' 90; margin-top: 1rem; }
 .doc a { text-underline-offset: 3px; }
 .doc__top { background: var(--console); color: var(--on-dark); padding: 0.8rem var(--gutter); }
@@ -294,7 +294,7 @@ html:not(.js) .p-num { opacity: 0.6; }
 .card__p { font: 700 0.78rem/1.2 var(--font-mono); color: var(--signal); font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
 .p-price { font: 500 0.98rem/1.45 var(--font-body); color: var(--muted); max-width: 36rem; margin-top: 0.15rem; }
 .p-price b { color: var(--signal-ink); font-weight: 700; }
-.panel--n .display { font-size: clamp(2.1rem, 9.6vw, 4.6rem); }
+.panel--n .display { font-size: clamp(2rem, 9vw, 3.8rem); }
 
 /* Ревизия /arbeiten 30.11.2026 */
 /* Telefon quer: Kulisse rechts wie am PC, statt unten (vorher blieben 163 px für den Inhalt) */

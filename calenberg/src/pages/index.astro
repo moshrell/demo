@@ -349,7 +349,7 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
   .kopf p { margin-top: 1.1rem; color: var(--tinte-2); max-width: 36em; font-size: 1.1rem; }
 
   .satz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; max-width: var(--breit); margin: auto; box-sizing: content-box; }
-  .satz__zeile { font-size: clamp(1.9rem, 8.4vw, 6.6rem); line-height: 1.02; letter-spacing: -0.02em; hyphens: auto; overflow-wrap: break-word; max-width: 11em; }
+  .satz__zeile { font-size: clamp(1.9rem, 8.4vw, 6.6rem); line-height: 1.2; letter-spacing: -0.02em; hyphens: auto; overflow-wrap: break-word; max-width: 11em; }
   .satz__text { display: grid; gap: 1rem; max-width: 30em; color: var(--tinte-2); font-size: 1.1rem; align-content: end; }
   @media (min-width: 960px) { .satz { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; align-items: end; } .satz__zeile { font-size: clamp(2.4rem, 5vw, 4.4rem); } }
 
@@ -472,7 +472,7 @@ const ser = werk.serie; const frei = ser.gesamt - ser.vergeben;
   .erh__bild { margin: 0 0 1.4rem; aspect-ratio: 4 / 3; background: var(--papier-2); overflow: hidden; }
   .erh__bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .f__wie { margin: -0.2rem 0 0.8rem; color: var(--tinte-2); }
-  .prod h1 { font-size: clamp(2.8rem, 12vw, 5.6rem); line-height: 0.98; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .prod h1 { font-size: clamp(2.8rem, 12vw, 5.6rem); line-height: 1.2; letter-spacing: -0.02em; overflow-wrap: anywhere; }
   .prod__lede { color: var(--tinte-2); font-size: 1.12rem; max-width: 30em; }
   .prod__preis { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
   .prod__preis strong { font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 8vw, 2.8rem); font-variant-numeric: lining-nums; }

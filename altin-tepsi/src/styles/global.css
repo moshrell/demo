@@ -27,9 +27,9 @@ main section[id] { scroll-margin-top: var(--mast-h); }
 .sec--night { background: var(--color-pistazie-night); color: var(--color-on-dark); }
 .sec--deep { background: var(--color-cacao-deep); color: var(--color-on-dark); }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 400; font-style: normal; overflow-wrap: anywhere; min-width: 0; }
-h1 { font-size: var(--text-display); line-height: 1.02; letter-spacing: -0.012em; }
-h2 { font-size: var(--text-xl); line-height: 1.1; letter-spacing: -0.008em; }
-h3 { font-size: 1.5rem; line-height: 1.15; }
+h1 { font-size: var(--text-display); line-height: 1.2; letter-spacing: -0.012em; }
+h2 { font-size: var(--text-xl); line-height: 1.2; letter-spacing: -0.008em; }
+h3 { font-size: 1.5rem; line-height: 1.2; }
 .lead { font-size: var(--text-lg); line-height: 1.5; max-width: 38rem; }
 .muted { color: var(--color-muted); }
 .sec--night .muted, .sec--deep .muted, .hero .muted, .builder .muted { color: var(--color-on-dark-muted); }

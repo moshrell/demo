@@ -34,8 +34,8 @@ fieldset { border: 0; min-width: 0; }
 button, input { -webkit-tap-highlight-color: transparent; font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 h1, h2 { font-family: var(--serif); font-weight: 340; font-variation-settings: 'opsz' 60; letter-spacing: -0.022em; text-wrap: balance; }
-h1 { font-size: clamp(2.4rem, min(11vw, 17svh), 5.6rem); line-height: 0.96; }
-h2 { font-size: clamp(2.05rem, min(8.8vw, 12svh), 4.2rem); line-height: 1.02; }
+h1 { font-size: clamp(2.4rem, min(11vw, 17svh), 5.6rem); line-height: 1.2; }
+h2 { font-size: clamp(2.05rem, min(8.8vw, 12svh), 4.2rem); line-height: 1.2; }
 h3 { font: 400 1.36rem/1.2 var(--serif); color: var(--ink); }
 
 /* ── сцена ── */
@@ -107,7 +107,7 @@ main { position: relative; z-index: 2; }
 .js .gauges { background: var(--tafel); opacity: clamp(0, (0.3 - var(--post)) * 14, 1); transition: none; } /* bleibt deckend, bis die letzte Tafel dahinter verschwunden ist */
 .js .station:not(.station--field) { top: auto; bottom: var(--bar, 58px); height: auto; padding: 18px var(--gutter) 20px; background: var(--tafel); border-top: 1px solid var(--line); display: block; will-change: transform; }
 .js .station:not(.station--field) .station__in { max-width: 40rem; text-shadow: none; }
-.js .station:not(.station--field) h2 { font-size: clamp(1.6rem, 7.2vw, 2.9rem); max-width: none; line-height: 1.06; }
+.js .station:not(.station--field) h2 { font-size: clamp(1.6rem, 7.2vw, 2.9rem); max-width: none; line-height: 1.2; }
 .js .station:not(.station--field) .way { margin-bottom: 8px; }
 .js .station:not(.station--field) .station__body { margin-top: 8px; max-width: 46ch; line-height: 1.42; }
 .js .station__act { margin-top: 14px; }
@@ -174,7 +174,7 @@ main { position: relative; z-index: 2; }
 .fahrt__etappen li { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); transition: opacity 0.35s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .fahrt__etappen li.an { opacity: 1; transform: none; }
 .fahrt__etappen span { font: 400 0.82rem/1.4 var(--mono); color: var(--dawn); }
-.fahrt__etappen h3 { margin-top: 2px; font-size: 1.75rem; line-height: 1.1; }
+.fahrt__etappen h3 { margin-top: 2px; font-size: 1.75rem; line-height: 1.2; }
 .fahrt__etappen p { margin-top: 8px; max-width: 40ch; color: var(--muted); }
 @media (max-height: 600px) { .fahrt__bilder { max-height: 40svh; } .fahrt__etappen { padding-top: 12px; } .fahrt__etappen h3 { font-size: 1.4rem; } }
 
@@ -314,7 +314,7 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
 .plate__demo { margin-top: 10px; font-size: 0.86rem; color: var(--muted); }
 /* Schlusswort unter der gelandeten Kapsel, Gegenstück zur Startzeile des Films */
 .heim { padding: 28px max(var(--gutter), (100% - 47rem) / 2) 8px; background: #0b1008; }
-.heim h2 { font-size: clamp(2.3rem, 11vw, 4rem); line-height: 1; }
+.heim h2 { font-size: clamp(2.3rem, 11vw, 4rem); line-height: 1.2; }
 .heim__satz { margin: 16px 0 26px; max-width: 34ch; color: var(--muted); }
 .heim__satz b { white-space: nowrap; font-weight: 400; color: var(--ink); }
 
@@ -328,10 +328,10 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
 
 /* телефон, первый экран как афиша: заголовок в небе, шар посередине, текст и кнопка у земли */
 @media (max-width: 899px) and (orientation: portrait) {
-  .station--field { padding-top: 88px; padding-right: var(--gutter); }
+  .station--field { padding-top: 102px; padding-right: var(--gutter); }
   /* rechts neben der Hülle, die links der Mitte hängt: der Titel steht im freien Himmel */
   .station--field .way { display: none; }
-  .station--field h1 { width: calc(48vw - 14px); margin-left: calc(52vw - var(--gutter)); font-size: min(12.4vw, 7.4svh); line-height: 1.02; letter-spacing: -0.03em; }
+  .station--field h1 { width: calc(48vw - 14px); margin-left: calc(52vw - var(--gutter)); font-size: min(12.4vw, 7.4svh); line-height: 1.2; letter-spacing: -0.03em; }
   .station--field h1 br { display: none; }
   .station--field .station__in { display: flex; flex-direction: column; height: 100%; }
   .station--field .station__body { margin-top: auto; }
@@ -395,7 +395,7 @@ legend { display: flex; align-items: center; gap: 12px; padding: 0; margin-botto
    die Bildmitte bleibt die Mitte des freien Teils. Dazwischen gehört der Schirm dem Film. */
 @media (orientation: landscape) {
   .js .station:not(.station--field) { inset: 0 auto var(--bar, 58px) 0; width: clamp(20rem, 32vw, 36rem); padding: 84px clamp(1.4rem, 2.6vw, 3.4rem) 28px var(--gutter); border-top: 0; border-right: 1px solid var(--line); display: flex; justify-content: center; }
-  .js .station:not(.station--field) h2 { font-size: clamp(1.5rem, min(3.3vw, 7svh), 3.7rem); line-height: 1.02; }
+  .js .station:not(.station--field) h2 { font-size: clamp(1.5rem, min(3.3vw, 7svh), 3.7rem); line-height: 1.2; }
   .js .station:not(.station--field) .way { margin-bottom: clamp(8px, 2.4svh, 22px); }
   .js .station .way { font-size: clamp(0.86rem, 0.95vw, 1.1rem); }
   .js .station:not(.station--field) .station__body { margin-top: clamp(8px, 2.6svh, 24px); line-height: 1.55; }

@@ -7,7 +7,7 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--text-md)/1.55 var(--font-body); -webkit-font-smoothing: antialiased; }
 img, svg, canvas { max-width: 100%; display: block; }
 img { height: auto; }
-h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; font-style: normal; line-height: 1.08; margin: 0; letter-spacing: -0.005em; overflow-wrap: anywhere; min-width: 0; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; font-style: normal; line-height: 1.2; margin: 0; letter-spacing: -0.005em; overflow-wrap: anywhere; min-width: 0; }
 h1 { font-size: var(--text-display); }
 h2 { font-size: var(--text-2xl); }
 h3 { font-size: var(--text-xl); }

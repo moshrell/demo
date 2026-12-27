@@ -211,7 +211,7 @@ def hintergrund(nt, o):
     m = el.new(.45); m.color = (.90, .55, .17, 1)
     nt.links.new(ge.outputs['Object'], mp.inputs[0]); nt.links.new(mp.outputs[0], gr.inputs[0]); nt.links.new(gr.outputs[1], cr.inputs[0])
     nt.links.new(cr.outputs[0], e.inputs[0]); e.inputs[1].default_value = 1.55; nt.links.new(e.outputs[0], o.inputs[0])
-bg = obj('hintergrund', mesh('hg', [(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [(0, 1, 2, 3)], shader('hg', hintergrund), False))
+bg = obj('hintergrund', mesh('hg', [(-2, -2, 0), (2, -2, 0), (2, 2, 0), (-2, 2, 0)], [(0, 1, 2, 3)], shader('hg', hintergrund), False))
 bg.scale = (13, 13, 1); bg.rotation_euler = (math.pi / 2, 0, 0); bg.location = (0, 16, 0)
 bg.visible_shadow = bg.visible_diffuse = False
 

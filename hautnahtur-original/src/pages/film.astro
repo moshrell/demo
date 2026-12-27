@@ -1,0 +1,118 @@
+---
+// ПРОБА (27.12.2026): новое видео с одуванчиком на месте старого. Принято: перенести в index.astro и удалить эту страницу; нет: удалить с public/film/.
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import site from '../data/site.json';
+const base = import.meta.env.BASE_URL;
+const jahre = new Date().getFullYear() - site.since;
+const saeulen = [
+  { t: 'Natürliche, ganzheitlich wirkende Produkte', d: 'Gesundheitskosmetik von atamé, reine Zuckerpaste und Pflege von Pandhy’s Comfort Sugaring, reine Farb-Öle von Maria Pieper.' },
+  { t: 'Behandlung ohne Apparate', d: 'Alle Behandlungen werden mit den Händen und ohne Geräte durchgeführt.' },
+  { t: 'Ganz individuell', d: 'Ihr Wohlbefinden und Ihr Hautgefühl liegen mir am Herzen. Gemeinsam suchen wir die Behandlung heraus, die zu Ihnen passt, auch ganz klassisch mit Mary Kay.' },
+];
+const rubriken = [
+  { href: 'sugaring/', bild: 'leistung-lippe', alt: 'Sugaring an der Oberlippe mit Zuckerpaste', name: 'Sugaring', unter: 'Die zuckersüße Methode zur Haarentfernung' },
+  { href: 'kosmetik/', bild: 'leistung-massage', alt: 'Gesichtsmassage bei einer Kosmetikbehandlung', name: 'Kosmetik', unter: 'Ganzheitliche Behandlung individuell auf Sie abgestimmt' },
+  { href: 'zucker-dich-schoen/', bild: 'leistung-brauen', alt: 'Behandlung der Augenbrauen mit Zuckerpaste', name: 'Zucker dich schön!', unter: 'Die individuelle Kosmetikbehandlung mit Zucker' },
+  { href: 'atame/', bild: 'leistung-atame', alt: 'Orchideen und Schriftzug atamé Gesundheitskosmetik', name: 'atamé', unter: 'Gesundheitskosmetik mit Wirkstoffen aus der Natur' },
+];
+---
+<Base title="Hautnahtur Kosmetikstudio Gehrden" description="Kosmetikstudio Hautnahtur in Gehrden: Studio für natürliche Schönheit, schonende Haarentfernung und ganzheitliche Kosmetik." aktiv="home">
+  <section class="start spalte abschnitt" aria-labelledby="start-h">
+    <h1 id="start-h" class="start__titel">Willkommen bei Hautnahtur</h1>
+    <div class="start__film">
+      <picture>
+        <source media="(min-width: 48rem)" srcset={`${base}film/pc.jpg`} />
+        <img class="start__poster" src={`${base}film/tel.jpg`} alt="" width="640" height="426" fetchpriority="high" />
+      </picture>
+      <video class="start__video" muted loop playsinline preload="none" aria-hidden="true" data-pc={`${base}film/pc.mp4`} data-tel={`${base}film/tel.mp4`} data-film></video>
+    </div>
+    <div class="start__text">
+      <p class="lede">Ihr Studio für natürliche Schönheit, schonende Haarentfernung und ganzheitliche Kosmetik in {site.address.city}.</p>
+      <p class="start__ich">Ich bin {site.owner}, Kosmetikerin und Fußpflegerin, und seit {site.since} selbstständig. Alle Behandlungen führe ich ohne Apparate durch, mit natürlichen und ganzheitlich wirkenden Produkten.</p>
+      <div class="knoepfe start__knoepfe">
+        <a class="btn" href={`tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`}>Termin: {site.mobile}</a>
+        <a class="btn btn--rand" href={`${base}leistungen/`}>Meine Leistungen</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt creme" aria-label="Кадр">
+    <div class="spalte"><p class="muted" lang="ru">Проба: сверху черновик, ниже один кадр в чистовом качестве.</p><img src={`${base}film/kadr.jpg`} alt="Кадр: пушинки улетают с одуванчика" width="1080" height="1080" loading="lazy" style="margin-top:1rem;border-radius:8px;width:100%;max-width:45rem" /></div>
+  </section>
+
+  <section class="abschnitt creme saeulen-sek" aria-labelledby="saeulen-h">
+    <div class="spalte">
+      <h2 id="saeulen-h" class="titel">Die Säulen meiner Kosmetikbehandlung</h2>
+      <ul class="saeulen">
+        {saeulen.map((s) => <li><h3>{s.t}</h3><p class="muted">{s.d}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="rubriken-h">
+    <div class="spalte">
+      <h2 id="rubriken-h" class="titel">Meine Leistungen</h2>
+      <ul class="rubriken">
+        {rubriken.map((r) => <li><a class="banner" href={base + r.href}><Foto name={r.bild} alt={r.alt} sizes="(min-width: 40rem) 35rem, 94vw" /><span class="banner__name">{r.name}</span><span class="banner__unter">{r.unter}</span></a></li>)}
+      </ul>
+      <p class="mehr"><a href={`${base}zusatz-angebote/`}>Außerdem: Maniküre, Fußpflege, Wimpern und Brauen, Make-up</a></p>
+    </div>
+  </section>
+
+  <section class="abschnitt creme ich-sek" aria-labelledby="ich-h">
+    <div class="spalte ich">
+      <Foto name="michaela" alt={`${site.owner}, Inhaberin von Hautnahtur`} sizes="8rem" class="portrait" />
+      <div>
+        <h2 id="ich-h">Seit {jahre} Jahren für Sie da</h2>
+        <blockquote class="ich__satz">„Behandele andere so, wie auch du behandelt werden möchtest.“</blockquote>
+        <p class="muted">Diese goldene Regel von Mary Kay Ash versuche ich für mein Leben und mein kleines Unternehmen jeden Tag anzuwenden.</p>
+        <p><a href={`${base}ueber-mich/`}>Mehr über mich</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Zuckerpaste als ruhige Endlosschleife (7,5 s); bei «weniger Bewegung» bleibt das Standbild
+  const v = document.querySelector<HTMLVideoElement>('[data-film]');
+  if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    v.addEventListener('playing', () => v.classList.add('an'));
+    v.src = matchMedia('(min-width: 48rem)').matches ? v.dataset.pc! : v.dataset.tel!;
+    // Außerhalb des Bildschirms anhalten (Akku)
+    const los = () => v.play().catch((e) => console.info('start: Autoplay blockiert, Standbild bleibt', e?.name));
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) los(); else v.pause(); }).observe(v);
+  }
+</script>
+
+<style>
+  .start { display: grid; gap: var(--s3); padding-top: var(--oben); }
+  .start__film { position: relative; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: #DDBB8A; }
+  .start__poster, .start__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  .start__video { opacity: 0; transition: opacity 0.8s; }
+  .start__video:global(.an) { opacity: 1; }
+  .start__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .start__text p + p { margin-top: 0; }
+  .start__knoepfe { justify-content: flex-start; }
+  .start__knoepfe :global(.btn) { padding-inline: 1.15rem; white-space: nowrap; }
+  /* Handy: Termin-Knopf direkt nach dem ersten Satz, damit er ohne Scrollen ganz zu sehen ist */
+  @media (max-width: 47.99rem) { .start__ich { order: 1; } }
+  /* Ab Tablet: Film links, daneben Überschrift, Text und Knöpfe als eine Gruppe auf Höhe des Films (Stepan, 27.12.) */
+  @media (min-width: 48rem) {
+    .start { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: 'film .' 'film titel' 'film text' 'film .'; grid-template-rows: 1fr auto auto 1fr; gap: 0 var(--s5); padding-bottom: var(--s5); }
+    .start__film { grid-area: film; aspect-ratio: 1; align-self: center; }
+    .start__titel { grid-area: titel; margin-bottom: var(--s2); }
+    .start__text { grid-area: text; }
+    .start__knoepfe { margin-top: var(--s1); }
+  }
+  .saeulen { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
+  .saeulen h3 { margin-bottom: var(--s1); }
+  @media (min-width: 48rem) { .saeulen { grid-template-columns: repeat(3, 1fr); gap: var(--s5); } }
+  .rubriken { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s5); }
+  @media (min-width: 48rem) { .rubriken { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s4); row-gap: var(--s4); } }
+  .mehr { margin-top: var(--s4); }
+  .ich { display: grid; gap: var(--s3); justify-items: start; }
+  .ich h2 { margin-bottom: var(--s2); }
+  .ich__satz { margin: 0 0 var(--s2); font-family: var(--serif); font-size: 1.5rem; line-height: 1.25; color: var(--braun); }
+  @media (min-width: 48rem) { .ich { grid-template-columns: auto minmax(0, 1fr); gap: var(--s5); align-items: center; } }
+</style>

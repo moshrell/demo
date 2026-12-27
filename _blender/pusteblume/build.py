@@ -9,8 +9,8 @@ import filmkit as fk
 from mathutils import Matrix, Quaternion, Vector
 from skimage.measure import marching_cubes
 
-A = fk.args(out='out', w=640, h=640, spp=48, frames='all', gpu=0, cam='quadrat', res=0.034, ohne=0)
-FPS, TOTAL = 24, 168
+A = fk.args(out='out', w=640, h=640, spp=48, frames='all', gpu=0, cam='quadrat', res=0.034, ohne=0, ab=0, mess=0)
+FPS, TOTAL = 24, 320
 sc = fk.reset(seed=7)
 rng = np.random.default_rng(11)
 C = sc.collection
@@ -144,6 +144,7 @@ def samen_pose(s, t):
     nrm = M.to_quaternion() @ s['n']; a = s['ph']
     ramp = tau - .55 * (1 - math.exp(-tau / .55))      # ветер подхватывает не мгновенно
     p = p0 + nrm * (.75 * (1 - math.exp(-tau / .35))) + Vector((1.75 * s['v'], s['ty'], 1.35 * s['up'])) * ramp
+    p += Vector((1.6, 0, .75)) * .30 * max(0, t - 7.0) ** 2 * s['v']     # порыв в конце: уносит всех из кадра (первые 7 с не меняет)
     p += Vector((math.sin(tau * 1.9 + a[0]) - math.sin(a[0]), math.sin(tau * 1.5 + a[1]) - math.sin(a[1]), math.sin(tau * 2.3 + a[2]) - math.sin(a[2]))) * .20 * fk.ease(tau / 1.2)
     # в полёте зерно тянет вниз, зонтик сверху и слегка качается
     k = fk.ease(tau / 1.5)
@@ -197,7 +198,8 @@ def paste_pose(t):
     paste.data = me; bpy.data.meshes.remove(old)
 
 def pose(f):
-    t = f / FPS; kopf.matrix_world = kopf_pose(t)
+    t = (f + A.ab) / FPS; kopf             # ab=-17: разбег до появления капли
+    kopf.matrix_world = kopf_pose(t)
     for s in seeds:
         p, q = samen_pose(s, t); s['o'].matrix_world = Matrix.LocRotScale(p, q, (s['s'],) * 3)
     paste_pose(t)
@@ -235,4 +237,13 @@ cam.data.dof.use_dof = True; cam.data.dof.focus_distance = (Vector((0, -1.0, .3)
 fk.setup(sc, A, bounces=14, exposure=0.0, look='AgX - Medium High Contrast')
 cy = sc.cycles; cy.transmission_bounces = 14; cy.transparent_max_bounces = 12; cy.volume_bounces = 0; cy.diffuse_bounces = 5
 cy.caustics_refractive = True; cy.blur_glossy = .6
+if A.mess:                                            # сколько семянок ещё в кадре
+    bpy.context.view_layer.update()
+    for f in range(150, TOTAL, 6):
+        t = f / FPS; n = 0
+        for s in seeds:
+            p, q = samen_pose(s, t); a, b = fk.project(sc, p), fk.project(sc, p + q @ Vector((0, 0, BEAK + .3)))
+            n += min(a[0], b[0]) < 1.09 and max(a[1], b[1]) > -.09
+        print('MESS', f, round(t, 2), n)
+    raise SystemExit
 fk.render(sc, A, TOTAL, pose)

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Leistung from '../components/Leistung.astro';
 import Preisliste from '../components/Preisliste.astro';
+import Preisblock from '../components/Preisblock.astro';
 import beh from '../data/behandlungen.json';
 const linie = beh.linien.find((l) => l.id === 'natur');
 const items = beh.behandlungen.filter((b) => b.linie === 'natur');
@@ -12,9 +13,11 @@ const items = beh.behandlungen.filter((b) => b.linie === 'natur');
     <div class="spalte">
       <p class="lede einleitung">{linie.text}</p>
       <h2 id="z-h" class="titel">Behandlungen und Preise</h2>
-      <Preisliste items={items} />
-      <p class="hinweis">Bei jeder Kosmetikbehandlung ist die Haarentfernung im Gesicht schon im Preis enthalten.</p>
+      <Preisblock>
+        <Preisliste items={items} />
+        <p class="hinweis">Bei jeder Kosmetikbehandlung ist die Haarentfernung im Gesicht schon im Preis enthalten.</p>
+      </Preisblock>
     </div>
   </section>
 </Base>
-<style>.einleitung { max-width: 40rem; margin: 0 auto var(--block); }</style>
+<style>.einleitung { max-width: 40rem; margin: 0 0 var(--block); }</style>

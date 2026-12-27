@@ -25,7 +25,7 @@ const rubriken = [
     </div>
     <div class="start__text">
       <p class="lede">Ihr Studio für natürliche Schönheit, schonende Haarentfernung und ganzheitliche Kosmetik in {site.address.city}.</p>
-      <p>Ich bin {site.owner}, Kosmetikerin und Fußpflegerin, und seit {site.since} selbstständig. Alle Behandlungen führe ich ohne Apparate durch, mit natürlichen und ganzheitlich wirkenden Produkten.</p>
+      <p class="start__ich">Ich bin {site.owner}, Kosmetikerin und Fußpflegerin, und seit {site.since} selbstständig. Alle Behandlungen führe ich ohne Apparate durch, mit natürlichen und ganzheitlich wirkenden Produkten.</p>
       <div class="knoepfe start__knoepfe">
         <a class="btn" href={`tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`}>Termin: {site.mobile}</a>
         <a class="btn btn--rand" href={`${base}leistungen/`}>Meine Leistungen</a>
@@ -35,7 +35,7 @@ const rubriken = [
 
   <section class="abschnitt creme saeulen-sek" aria-labelledby="saeulen-h">
     <div class="spalte">
-      <h2 id="saeulen-h" class="titel titel--links">Die Säulen meiner Kosmetikbehandlung</h2>
+      <h2 id="saeulen-h" class="titel">Die Säulen meiner Kosmetikbehandlung</h2>
       <ul class="saeulen">
         {saeulen.map((s) => <li><h3>{s.t}</h3><p class="muted">{s.d}</p></li>)}
       </ul>
@@ -78,30 +78,31 @@ const rubriken = [
 </script>
 
 <style>
-  .start { display: grid; gap: var(--s4); }
-  .start__film { position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: #2a1a0e; }
+  .start { display: grid; gap: var(--s3); padding-top: var(--oben); }
+  .start__film { position: relative; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: #2a1a0e; }
   .start__poster, .start__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
   .start__video { opacity: 0; transition: opacity 0.8s; }
   .start__video:global(.an) { opacity: 1; }
   .start__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
   .start__text p + p { margin-top: 0; }
-  .start__knoepfe { margin-top: var(--s1); justify-content: flex-start; }
-  @media (min-width: 40rem) and (max-width: 47.99rem) { .start__film { max-width: 30rem; width: 100%; margin-inline: auto; } .start__titel { max-width: 30rem; margin-inline: auto; width: 100%; } .start__text { max-width: 30rem; margin-inline: auto; } }
+  .start__knoepfe { justify-content: flex-start; }
+  .start__knoepfe :global(.btn) { padding-inline: 1.15rem; white-space: nowrap; }
+  /* Handy: Termin-Knopf direkt nach dem ersten Satz, damit er ohne Scrollen ganz zu sehen ist */
+  @media (max-width: 47.99rem) { .start__ich { order: 1; } }
+  /* Ab Tablet: Film links, daneben Überschrift, Text und Knöpfe als eine Gruppe auf Höhe des Films (Stepan, 27.12.) */
   @media (min-width: 48rem) {
-    .start { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-areas: 'film .' 'film titel' 'film text' 'film .'; grid-template-rows: 1fr auto auto 1fr; gap: 0 var(--s4); }
-    .start__film { grid-area: film; align-self: center; aspect-ratio: 1 / 1; }
-    .start__titel { grid-area: titel; margin: 0 0 var(--s2); }
+    .start { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: 'film .' 'film titel' 'film text' 'film .'; grid-template-rows: 1fr auto auto 1fr; gap: 0 var(--s5); padding-bottom: var(--s5); }
+    .start__film { grid-area: film; aspect-ratio: 1; align-self: center; }
+    .start__titel { grid-area: titel; margin-bottom: var(--s2); }
     .start__text { grid-area: text; }
-    .start__knoepfe { justify-content: flex-start; }
-    .start__knoepfe :global(.btn) { padding-inline: 1.15rem; white-space: nowrap; }
+    .start__knoepfe { margin-top: var(--s1); }
   }
-  @media (min-width: 60rem) { .start { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
   .saeulen { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
   .saeulen h3 { margin-bottom: var(--s1); }
   @media (min-width: 48rem) { .saeulen { grid-template-columns: repeat(3, 1fr); gap: var(--s5); } }
   .rubriken { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s5); }
   @media (min-width: 48rem) { .rubriken { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s4); row-gap: var(--s4); } }
-  .mehr { text-align: center; margin-top: var(--s4); }
+  .mehr { margin-top: var(--s4); }
   .ich { display: grid; gap: var(--s3); justify-items: start; }
   .ich h2 { margin-bottom: var(--s2); }
   .ich__satz { margin: 0 0 var(--s2); font-family: var(--serif); font-size: 1.5rem; line-height: 1.25; color: var(--braun); }

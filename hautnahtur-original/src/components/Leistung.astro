@@ -1,17 +1,20 @@
 ---
-/** Kopf einer Leistungsseite wie früher: großes Bannerfoto, darunter kursiver Name und Untertitel. */
+/** Kopf einer Leistungsseite: Bannerfoto, Name und kursiver Untertitel; ab Tablet nebeneinander, damit der Text auf den ersten Bildschirm kommt. */
 import Foto from './Foto.astro';
 interface Props { bild: string; alt: string; titel: string; unter: string }
 const { bild, alt, titel, unter } = Astro.props;
 ---
 <header class="leistung spalte">
   <Foto name={bild} alt={alt} sizes="(min-width: 40rem) 35rem, 94vw" class="leistung__bild" eager />
-  <h1>{titel}</h1>
-  <p class="leistung__unter">{unter}</p>
+  <div>
+    <h1>{titel}</h1>
+    <p class="leistung__unter">{unter}</p>
+  </div>
 </header>
 <style>
-  .leistung { text-align: center; padding-top: var(--block); }
-  .leistung :global(.leistung__bild) { width: 100%; max-width: 35rem; margin-inline: auto; aspect-ratio: 741 / 195; object-fit: cover; border-radius: 6px; }
-  .leistung h1 { margin-top: var(--s3); }
+  .leistung { display: grid; gap: var(--s3); padding-top: var(--oben); padding-bottom: var(--s4); }
+  .leistung + :global(.abschnitt) { padding-top: 0; }
+  @media (min-width: 48rem) { .leistung { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--s5); align-items: center; padding-bottom: var(--s5); } }
+  .leistung :global(.leistung__bild) { width: 100%; max-width: 35rem; aspect-ratio: 741 / 195; object-fit: cover; border-radius: 6px; }
   .leistung__unter { margin-top: var(--s1); font-family: var(--serif); font-style: italic; font-size: 1.3rem; line-height: 1.35; color: var(--text-2); text-wrap: balance; }
 </style>

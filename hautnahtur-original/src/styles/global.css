@@ -22,12 +22,13 @@
   --sans: 'Source Sans 3 Variable', system-ui, sans-serif;
   --s1: 0.5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2rem; --s5: 3rem;
   --block: 3.5rem;
-  --spalte: 52rem;
+  --oben: 2rem; /* Abstand vom Kopf zum Seitenanfang */
+  --spalte: 60rem;
   --gutter: clamp(1.25rem, 5vw, 2rem);
 }
-@media (min-width: 48rem) { :root { --block: 5rem; } }
+@media (min-width: 48rem) { :root { --block: 5rem; --oben: 3rem; } }
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overflow-x: clip; scroll-padding-top: 5rem; background: var(--grund); }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overflow-x: clip; scroll-padding-top: 6.5rem; background: var(--grund); }
 body { margin: 0; overflow-x: clip; background: var(--grund); color: var(--text); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 @media (min-width: 48rem) { body { font-size: 1.125rem; } }
 img, video { display: block; max-width: 100%; height: auto; }
@@ -55,13 +56,12 @@ p + p { margin-top: var(--s2); }
 .abschnitt { padding-block: var(--block); }
 .abschnitt:not(.creme) + .abschnitt:not(.creme) { padding-top: 0; }
 .creme { background: var(--creme); }
-.titel { text-align: center; margin-bottom: var(--s3); }
-/* Überschrift über reinem Text: linksbündig, auf einer Linie mit dem Text darunter */
-.titel--links { text-align: left; }
-.seitentitel { text-align: center; padding-top: var(--block); padding-bottom: var(--s4); }
-.seitentitel .lede { margin: var(--s1) auto 0; max-width: 36rem; }
+/* Ein linker Rand für alles: Logo, Überschriften, Text, Preise und Fuß beginnen auf derselben Linie */
+.titel { margin-bottom: var(--s3); }
+.seitentitel { padding-top: var(--oben); padding-bottom: var(--s4); }
+.seitentitel .lede { margin-top: var(--s1); }
 .seitentitel + .abschnitt { padding-top: 0; }
-.text { max-width: 40rem; }
+.text > * { max-width: 40rem; }
 
 /* Knöpfe */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 3rem; padding: 0.6rem 1.5rem; border-radius: 999px; border: 2px solid var(--orange-text); background: var(--orange-text); color: #fff; font: inherit; font-weight: 650; text-decoration: none; line-height: 1.2; text-align: center; }
@@ -74,9 +74,9 @@ p + p { margin-top: var(--s2); }
 p > a:only-child:not(.btn) { display: inline-block; padding-block: 0.6rem; }
 
 /* Banner einer Leistung: Foto, darunter kursiver Name und Untertitel (wie früher) */
-.banner { display: block; text-align: center; text-decoration: none; color: var(--braun); }
+.banner { display: block; text-decoration: none; color: var(--braun); }
 /* Fotos sind 741 px breit: höchstens 35rem, sonst auf 2×-Bildschirmen unscharf */
-.banner img { width: 100%; max-width: 35rem; margin-inline: auto; aspect-ratio: 741 / 195; object-fit: cover; border-radius: 6px; transition: filter 0.2s; }
+.banner img { width: 100%; max-width: 35rem; aspect-ratio: 741 / 195; object-fit: cover; border-radius: 6px; transition: filter 0.2s; }
 .banner__name { display: block; margin-top: var(--s2); font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.75rem; line-height: 1.1; }
 .banner__unter { display: block; margin-top: 0.25rem; font-family: var(--serif); font-style: italic; font-size: 1.2rem; line-height: 1.3; color: var(--text-2); text-wrap: balance; }
 @media (hover: hover) and (pointer: fine) { .banner:hover img { filter: brightness(1.06); } .banner:hover .banner__name { color: var(--orange-text); } }
@@ -96,7 +96,7 @@ p > a:only-child:not(.btn) { display: inline-block; padding-block: 0.6rem; }
 .preis .ab { font-weight: 400; color: var(--text-2); font-size: 0.88em; margin-right: 0.2em; }
 .liste .info { margin-top: 0.25rem; color: var(--text-2); font-size: 0.95em; }
 .liste .dauer { font-weight: 600; color: var(--text); margin-right: 0.4rem; }
-.hinweis { margin-top: var(--s4); padding: var(--s2) 1.1rem; border-left: 3px solid var(--honig); background: var(--creme); font-size: 0.95em; }
+.hinweis { margin-top: var(--s4); padding: var(--s2) 1.1rem; border-radius: 8px; background: var(--creme); font-size: 0.95em; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
 @media print { .kopf__menue, .anruf { display: none !important; } body { background: #fff; } }

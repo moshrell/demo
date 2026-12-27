@@ -1,0 +1,26 @@
+---
+/** Preise mit Termin-Kasten: ab PC klebt er neben der Liste (Liste bleibt schmal, Name und Preis liest man in einem Blick), sonst steht er darunter. */
+import site from '../data/site.json';
+interface Props { breit?: boolean }
+const { breit = false } = Astro.props;
+const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
+---
+<div class:list={['preisblock', breit && 'preisblock--breit']}>
+  <div class="preisblock__liste"><slot /></div>
+  <aside class="termin" aria-label="Termin vereinbaren">
+    <p class="termin__satz">Termine nach Vereinbarung.</p>
+    <a class="btn" href={mob}>Termin: {site.mobile}</a>
+  </aside>
+</div>
+<style>
+  .preisblock { display: grid; gap: var(--s5); }
+  .preisblock__liste { min-width: 0; }
+  .termin { display: grid; gap: var(--s2); justify-items: start; padding: var(--s3); border-radius: 8px; background: var(--creme); }
+  .termin__satz { font-family: var(--serif); font-weight: 600; font-size: 1.5rem; line-height: 1.2; color: var(--braun); }
+  .termin .btn { padding-inline: 1.15rem; white-space: nowrap; }
+  @media (min-width: 40rem) { .termin { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+  @media (min-width: 60rem) {
+    .preisblock:not(.preisblock--breit) { grid-template-columns: minmax(0, 1fr) 17.5rem; }
+    .preisblock:not(.preisblock--breit) .termin { grid-template-columns: minmax(0, 1fr); align-self: start; position: sticky; top: 8rem; }
+  }
+</style>

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Leistung from '../components/Leistung.astro';
 import Preisliste from '../components/Preisliste.astro';
+import Preisblock from '../components/Preisblock.astro';
 import zonen from '../data/zonen.json';
 const vorteile = [
   'Wir entfernen die Haare in Wuchsrichtung. Das vermindert den Schmerz und vermeidet Haarbruch.',
@@ -17,14 +18,14 @@ const g = (id) => zonen.zonen.filter((z) => z.g === id);
 <Base title="Sugaring | Hautnahtur Kosmetikstudio Gehrden" description="Sugaring in Gehrden: Haarentfernung mit reiner Zuckerpaste von Pandhy’s Comfort Sugaring, für Damen und Herren. Preise pro Zone." aktiv="leistungen" unter="sugaring">
   <Leistung bild="leistung-lippe" alt="Sugaring an der Oberlippe mit Zuckerpaste" titel="Sugaring" unter="Die zuckersüße Methode zur Haarentfernung" />
 
-  <section class="abschnitt spalte text mitte" aria-label="Über Sugaring">
+  <section class="abschnitt spalte text" aria-label="Über Sugaring">
     <p class="lede">Ist Ihre Haut gut durchfeuchtet und entspannt, wird professionelles Sugaring mehr und mehr wie eine Massage. Deshalb wird Ihre Haut individuell vor- und nachbehandelt. Alle Zuckerprodukte sind ohne jegliche Beimengungen.</p>
     <p>Ich verzichte bewusst auf alle Substanzen, die die Haut belasten können oder über die bisher keine Langzeitstudien vorliegen. Nach der Haarentfernung wird Ihre Haut entsprechend Ihres Hauttyps gepflegt und geschützt. Sie können sofort wieder unter die Leute gehen.</p>
   </section>
 
   <section class="abschnitt creme" aria-labelledby="vort-h">
     <div class="spalte">
-      <h2 id="vort-h" class="titel titel--links vorteile__titel">Alle Vorteile des Zuckerns auf einen Blick</h2>
+      <h2 id="vort-h" class="titel">Alle Vorteile des Zuckerns auf einen Blick</h2>
       <ul class="vorteile">{vorteile.map((v) => <li>{v}</li>)}</ul>
     </div>
   </section>
@@ -32,17 +33,19 @@ const g = (id) => zonen.zonen.filter((z) => z.g === id);
   <section class="abschnitt" aria-labelledby="preise-h">
     <div class="spalte">
       <h2 id="preise-h" class="titel">Preise</h2>
+      <Preisblock breit>
       <div class="zwei">
         <div><h3 class="liste__titel">Damen</h3><Preisliste items={g('damen')} /></div>
         <div id="herren"><h3 class="liste__titel">Herren</h3><Preisliste items={g('herren')} /></div>
       </div>
       <p class="hinweis">{zonen.hinweis}</p>
+      </Preisblock>
     </div>
   </section>
 </Base>
 <style>
-  .vorteile__titel { max-width: 40rem; margin-inline: auto; margin-bottom: var(--s3); }
-  .vorteile { margin: 0 auto; padding: 0; list-style: none; display: grid; gap: var(--s2); max-width: 40rem; }
+  .vorteile { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s2); }
+  @media (min-width: 60rem) { .vorteile { display: block; columns: 2; column-gap: var(--s5); } .vorteile li { break-inside: avoid; } .vorteile li + li { margin-top: var(--s2); } }
   .vorteile li { position: relative; padding-left: 1.6rem; }
   .vorteile li::before { content: ''; position: absolute; left: 0.2rem; top: 0.62em; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--honig); box-shadow: 0 0 0 3px rgba(233, 166, 46, 0.25); }
   .zwei { display: grid; gap: var(--s5); }

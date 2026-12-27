@@ -7,6 +7,9 @@
    - между соседними блоками всегда --block; два белых блока подряд не складывают отступы;
    - заголовок ближе к своему содержимому (--s3), чем к предыдущему блоку (--block): правило близости;
    - никаких линий перед первым пунктом и после последнего. */
+/* Ersatzschriften mit den Maßen der echten: beim Nachladen verschiebt sich nichts */
+@font-face { font-family: 'Cormorant Ersatz'; src: local('Times New Roman'), local('Liberation Serif'); font-weight: 100 900; size-adjust: 97.7%; ascent-override: 94.6%; descent-override: 29.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Source Ersatz'; src: local('Arial'), local('Liberation Sans'); font-weight: 100 900; size-adjust: 93.2%; ascent-override: 109.9%; descent-override: 42.9%; line-gap-override: 0%; }
 :root {
   --grund: #FFFDF9;
   --creme: #FBF3E7;
@@ -18,8 +21,8 @@
   --braun: #4A2F1A;
   --text: #3C3330;
   --text-2: #6B5E55;
-  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --sans: 'Source Sans 3 Variable', system-ui, sans-serif;
+  --serif: 'Cormorant Garamond', 'Cormorant Ersatz', Georgia, 'Times New Roman', serif;
+  --sans: 'Source Sans 3 Variable', 'Source Ersatz', system-ui, sans-serif;
   --s1: 0.5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2rem; --s5: 3rem;
   --block: 3.5rem;
   --oben: 2rem; /* Abstand vom Kopf zum Seitenanfang */

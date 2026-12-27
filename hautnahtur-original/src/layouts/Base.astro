@@ -4,6 +4,7 @@ import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/600-italic.css';
 import '@fontsource-variable/source-sans-3/wght.css';
 import schriftUrl from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
+import serifUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2?url';
 import '../styles/global.css';
 import site from '../data/site.json';
 import Karte from '../components/Karte.astro';
@@ -47,6 +48,7 @@ const mob = `tel:+49${site.mobile.replace(/\s/g, '').slice(1)}`;
     <meta property="og:image" content={ogImage} />
     <link rel="icon" href={`${base}favicon.png`} type="image/png" />
     <link rel="preload" href={schriftUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
     <!-- Neu laden: Seite beginnt oben; Zurück-Taste behält die Stelle -->
     <script is:inline>try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'&&!location.hash){history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',function(){setTimeout(function(){scrollTo(0,0);history.scrollRestoration='auto'},0)});}}catch(e){console.error('[base] scroll',e)}</script>
     {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}

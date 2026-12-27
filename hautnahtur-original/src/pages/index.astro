@@ -20,8 +20,11 @@ const rubriken = [
   <section class="start spalte abschnitt" aria-labelledby="start-h">
     <h1 id="start-h" class="start__titel">Willkommen bei Hautnahtur</h1>
     <div class="start__film">
-      <img class="start__poster" src={`${base}video/paste-pc.jpg`} alt="" width="1920" height="1080" fetchpriority="high" />
-      <video class="start__video" muted loop playsinline preload="none" aria-hidden="true" data-film={`${base}video/paste-pc.mp4`}></video>
+      <picture>
+        <source media="(min-width: 48rem)" srcset={`${base}video/pusteblume-pc.jpg`} />
+        <img class="start__poster" src={`${base}video/pusteblume-tel.jpg`} alt="" width="1080" height="720" fetchpriority="high" />
+      </picture>
+      <video class="start__video" muted loop playsinline preload="none" aria-hidden="true" data-pc={`${base}video/pusteblume-pc.mp4`} data-tel={`${base}video/pusteblume-tel.mp4`} data-film></video>
     </div>
     <div class="start__text">
       <p class="lede">Ihr Studio für natürliche Schönheit, schonende Haarentfernung und ganzheitliche Kosmetik in {site.address.city}.</p>
@@ -66,11 +69,11 @@ const rubriken = [
 </Base>
 
 <script>
-  // Zuckerpaste als ruhige Endlosschleife (7,5 s); bei «weniger Bewegung» bleibt das Standbild
+  // Zuckerpaste berührt die Pusteblume aus dem Logo, die Schirmchen fliegen weg (8 s, Schleife; Quelle _blender/pusteblume); bei «weniger Bewegung» bleibt das Standbild
   const v = document.querySelector<HTMLVideoElement>('[data-film]');
   if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     v.addEventListener('playing', () => v.classList.add('an'));
-    v.src = v.dataset.film!;
+    v.src = matchMedia('(min-width: 48rem)').matches ? v.dataset.pc! : v.dataset.tel!;
     // Außerhalb des Bildschirms anhalten (Akku)
     const los = () => v.play().catch((e) => console.info('start: Autoplay blockiert, Standbild bleibt', e?.name));
     new IntersectionObserver(([e]) => { if (e.isIntersecting) los(); else v.pause(); }).observe(v);
@@ -79,8 +82,8 @@ const rubriken = [
 
 <style>
   .start { display: grid; gap: var(--s3); padding-top: var(--oben); }
-  .start__film { position: relative; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: #2a1a0e; }
-  .start__poster, .start__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+  .start__film { position: relative; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: #DDBB8A; }
+  .start__poster, .start__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
   .start__video { opacity: 0; transition: opacity 0.8s; }
   .start__video:global(.an) { opacity: 1; }
   .start__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }

@@ -69,7 +69,7 @@ const rubriken = [
 </Base>
 
 <script>
-  // Zuckerpaste berührt die Pusteblume aus dem Logo, die Schirmchen fliegen weg (8 s, Schleife; Quelle _blender/pusteblume); bei «weniger Bewegung» bleibt das Standbild
+  // Zuckerpaste berührt die Pusteblume aus dem Logo, die Schirmchen fliegen weg (16 s, Schleife; Quelle _blender/pusteblume); bei «weniger Bewegung» bleibt das Standbild
   const v = document.querySelector<HTMLVideoElement>('[data-film]');
   if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     v.addEventListener('playing', () => v.classList.add('an'));

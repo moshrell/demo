@@ -9,7 +9,7 @@ import filmkit as fk
 from mathutils import Matrix, Quaternion, Vector
 from skimage.measure import marching_cubes
 
-A = fk.args(out='out', w=640, h=640, spp=48, frames='all', gpu=0, cam='quadrat', res=0.034)
+A = fk.args(out='out', w=640, h=640, spp=48, frames='all', gpu=0, cam='quadrat', res=0.034, ohne=0)
 FPS, TOTAL = 24, 168
 sc = fk.reset(seed=7)
 rng = np.random.default_rng(11)
@@ -116,7 +116,7 @@ for i in range(15):
 obj('huelle', mesh('huelle', V, F, M_STIEL), kopf)
 
 # ---------- пушинки: отпускают волной от места касания, летят вправо-вверх, как в логотипе ----------
-T_TOUCH, T_HEAD = 1.15, 2.35
+T_TOUCH, T_HEAD = 1.32, 2.35                  # 1.32 с: низ капли доходит до верхних зонтиков
 seeds = []
 for i in range(N):
     o = obj(f's{i}', SAMEN[i % 5]); n = Vector(DIR[i]); ang = math.acos(max(-1, min(1, n.z)))
@@ -128,19 +128,19 @@ for i in range(N):
 Zq = Vector((0, 0, 1))
 
 def feder(t, t0, f, damp):
-    return 0 if t < t0 else math.exp(-damp * (t - t0)) * math.sin(2 * math.pi * f * (t - t0))
+    return 0 if t < t0 else fk.ease((t - t0) / .3) * math.exp(-damp * (t - t0)) * math.sin(2 * math.pi * f * (t - t0))
 def kopf_pose(t):
-    """Стебель пружинит от касания; возвращает матрицу головки."""
-    neig = math.radians(.5 * math.sin(t * 1.1) - 1.7 * feder(t, T_TOUCH, .8, 1.0) - 2.4 * feder(t, T_HEAD, .7, .8))
+    """До касания полный покой (Степан, 27.12.2026), потом короткое мягкое проседание. Возвращает матрицу головки."""
+    neig = math.radians(-.45 * feder(t, T_TOUCH, .8, 1.5) - .95 * feder(t, T_HEAD, .7, 1.3))
     M = Matrix.Translation((0, 0, -13)) @ Matrix.Rotation(-neig, 4, 'Y') @ Matrix.Translation((0, 0, 13))
-    return Matrix.Translation((0, 0, -.10 * feder(t, T_HEAD, .9, 1.4) - .05 * fk.ease((t - T_HEAD) / 1))) @ M
+    return Matrix.Translation((0, 0, -.03 * feder(t, T_TOUCH, .9, 2) - .08 * feder(t, T_HEAD, .9, 1.6) - .05 * fk.ease((t - T_HEAD) / 1))) @ M
 
 def samen_pose(s, t):
     M = kopf_pose(min(t, s['rel'])); q0 = M.to_quaternion() @ Zq.rotation_difference(s['n']) @ Quaternion(Zq, s['spin'])
     p0 = M @ (s['n'] * (R0 * .93)); tau = t - s['rel']
     if tau <= 0:
         near = max(0, 1 - (s['rel'] - t) / .25)   # перед отрывом чуть дрожит
-        return p0, Quaternion((0, 1, 0), .05 * near * math.sin(t * 40 + s['ph'][0])) @ q0
+        return p0, Quaternion((0, 1, 0), .03 * near * fk.ease((t - T_TOUCH) / .1) * math.sin(t * 40 + s['ph'][0])) @ q0
     nrm = M.to_quaternion() @ s['n']; a = s['ph']
     ramp = tau - .55 * (1 - math.exp(-tau / .55))      # ветер подхватывает не мгновенно
     p = p0 + nrm * (.75 * (1 - math.exp(-tau / .35))) + Vector((1.75 * s['v'], s['ty'], 1.35 * s['up'])) * ramp
@@ -165,7 +165,7 @@ def paste_pose(t):
     zd = max(zd, .62) if t < T_HEAD else .62
     k = fk.ease((t - T_HEAD + .12) / 1.5)                                         # растекание по цветоложу
     rd = .40 * (1 - k) + .16 * k
-    sway = .05 * np.sin(gz * .7 + t * 1.3) * np.clip(gz / 3, 0, 1)
+    sway = .04 * np.sin(gz * .7 + .8) * np.clip(gz / 3, 0, 1)
     D = np.sqrt((x - sway) ** 2 + y ** 2 + (gz - zd) ** 2) - rd
     # нить: у капли толще, выше тоньше; потом истончается и рвётся
     dun = fk.ease((t - T_HEAD - .5) / (T_RISS - T_HEAD - .5))
@@ -201,6 +201,8 @@ def pose(f):
     for s in seeds:
         p, q = samen_pose(s, t); s['o'].matrix_world = Matrix.LocRotScale(p, q, (s['s'],) * 3)
     paste_pose(t)
+    if A.ohne:                                       # проверка пасты без пушинок
+        for s in seeds: s['o'].hide_render = True
 
 # ---------- фон: медово-кремовый градиент, позади головки темнее, чтобы белый пух читался ----------
 def hintergrund(nt, o):

@@ -1,5 +1,6 @@
 # garage.py: Glanzleistung v5, Hauptbild der Werkstatt. Alles aus Code ausser dem Auto (../v4/assets/m6.glb).
-#   ~/bpy/bin/python garage.py out=/tmp/x w=540 h=960 spp=32 cam=tel|pc|<nah> muede=1|0 dach=auf|zu|0..1
+#   ~/bpy/bin/python garage.py out=/tmp/x w=540 h=960 spp=32 cam=tel|pc|<nah> muede=1|0 muede_lack= muede_felgen= dach=auf|zu|0..1
+#   cam auch: <station>_tel, <station>_pc (STATIONEN); punkte=1 schreibt daneben <cam>.json mit den Ecken von Tafel, Karte, Bon, Anhaengern
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, '..', 'v4', 'scripts')]
@@ -478,7 +479,7 @@ def schluessel():
     for s, l in (((w + .03, .036, .014), (cx, Y + .018, cz + h / 2 + .007)), ((w + .03, .036, .014), (cx, Y + .018, cz - h / 2 - .007)), ((.014, .036, h), (cx - w / 2 - .007, Y + .018, cz)), ((.014, .036, h), (cx + w / 2 + .007, Y + .018, cz))): box('kante', s, l, al, .002)
     cr = mat('chrom', (.75, .76, .78), .12, 1.); sw = mat('schluesselg', (.016, .016, .018), .35, Coat_Weight=.3); C = ((.74, .72, .66), (.0, .36, .48), (.74, .72, .66), (.68, .05, .3), (.74, .72, .66), (.75, .32, .03)); k = 0
     for r in range(3):
-        zl = cz + .392 - r * .31; box('leiste', (w - .06, .010, .030), (cx, Y + .031, zl), gebuerstet('leiste', (.42, .43, .45), .3, 'X'), .002); schrauben([(cx + s * (w / 2 - .05), Y + .036, zl, 'Y') for s in (-1, 1)], Matrix(), .0035)
+        zl = cz + .392 - r * .31; box('leiste', (w - .06, .010, .030), (cx, Y + .031, zl), al, .002); schrauben([(cx + s * (w / 2 - .05), Y + .036, zl, 'Y') for s in (-1, 1)], Matrix(), .0035)
         for c in range(4):
             x = cx + (c - 1.5) * .165; z = zl; k += 1; lathe('haken', [(.007, 0), (.007, .0015), (.0045, .003)], cr, tr(x, Y + .036, z) @ ro(-90, 'X'), 18)
             tube('haken', [(x, Y + .036, z), (x, Y + .050, z - .001), (x, Y + .060, z - .009), (x, Y + .070, z - .006), (x, Y + .073, z + .006)], .0026, cr)

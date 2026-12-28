@@ -680,24 +680,62 @@ def lack(m):
     L.new(op('ADD', .012, op('ADD', op('MULTIPLY', D, .022), op('MULTIPLY', staub, .5)), cl=True), b.inputs['Coat Roughness'])
     L.new(op('SUBTRACT', 1., op('MULTIPLY', staub, .75)), b.inputs['Coat Weight'])
 
+def polar(N, L, op):
+    """Radius, Winkel und Tiefe am Rad aus dem Attribut 'rad' (siehe raeder)"""
+    t = N.new('ShaderNodeAttribute'); t.attribute_name = 'rad'; x = N.new('ShaderNodeSeparateXYZ'); L.new(t.outputs['Vector'], x.inputs[0]); X, Y, Z = x.outputs
+    return op('SQRT', op('ADD', op('MULTIPLY', X, X), op('MULTIPLY', Y, Y))), op('ARCTAN2', Y, X), Z, t.outputs['Vector']
+
 def felge(m):
-    """Felge: 0 dunkler Graphit mit Glanz, 1 grauer Bremsstaub, in den Ecken dichter"""
+    """Felge: 0 Graphit mit Glanz, 1 Bremsstaub: im Bett und an der Nabe dicht, nach aussen geschleudert, Kanten blanker"""
     nt = m.node_tree; N = nt.nodes; L = nt.links; b = [n for n in N if n.type == 'BSDF_PRINCIPLED'][0]
     for l in list(L):
         if l.to_node == b: L.remove(l)
-    op, va, mr, noise, mix = netz(nt); D = N.new('ShaderNodeValue'); D.name = 'DIRT'; D = D.outputs[0]
-    tc = N.new('ShaderNodeTexCoord'); P = tc.outputs['Object']; ao = N.new('ShaderNodeAmbientOcclusion'); ao.samples = 4; ao.inputs['Distance'].default_value = .05
-    ecke = mr(ao.outputs['AO'], .25, .9, 1., .0); wolke = mr(noise(P, 5, 3), .3, .7, .55, 1.); korn = mr(noise(P, 160, 2), .3, .7, .8, 1.)
-    st = op('MULTIPLY', op('MULTIPLY', op('ADD', .50, op('MULTIPLY', ecke, .40)), op('MULTIPLY', wolke, korn)), D, cl=True)
-    L.new(mix(st, (.2, .205, .215), (.2, .172, .145)), b.inputs['Base Color']); L.new(mr(st, 0, .6, .9, .05), b.inputs['Metallic']); L.new(mr(st, 0, .5, .2, .8), b.inputs['Roughness'])
-    b.inputs['Coat Weight'].default_value = 1; L.new(mr(st, 0, .35, 1., 0.), b.inputs['Coat Weight']); b.inputs['Coat Roughness'].default_value = .04
+    op, va, mr, noise, mix = netz(nt); D = N.new('ShaderNodeValue'); D.name = 'DIRT'; D = D.outputs[0]; r, w, tief, P = polar(N, L, op)
+    k = N.new('ShaderNodeCombineXYZ'); L.new(op('MULTIPLY', op('COSINE', w), 9.), k.inputs[0]); L.new(op('MULTIPLY', op('SINE', w), 9.), k.inputs[1]); L.new(op('MULTIPLY', r, 7.), k.inputs[2])
+    strahl = mr(noise(k.outputs[0], 1.6, 4), .32, .68, .35, 1.); korn = mr(noise(P, 340, 3), .35, .65, .45, 1.); bett = mr(tief, .035, -.03); ge = N.new('ShaderNodeNewGeometry'); kante = mr(ge.outputs['Pointiness'], .505, .56)
+    menge = op('ADD', op('ADD', .30, op('MULTIPLY', bett, .5)), op('MULTIPLY', mr(r, .15, .05), .22)); st = op('MULTIPLY', op('SUBTRACT', op('MULTIPLY', op('MULTIPLY', menge, op('ADD', .35, strahl)), korn), op('MULTIPLY', kante, .15)), D, cl=True)
+    L.new(mix(mr(st, 0, .62), (.2, .205, .215), (.115, .10, .084)), b.inputs['Base Color']); L.new(mr(st, 0, .5, .9, .05), b.inputs['Metallic']); L.new(op('ADD', mr(st, 0, .5, .2, .72), op('MULTIPLY', D, .08)), b.inputs['Roughness'])
+    L.new(mr(D, 0, 1, 1., .25), b.inputs['Coat Weight']); L.new(mr(st, 0, .3, .04, .5), b.inputs['Coat Roughness'])
 
 def reifen():
-    """Reifen: 0 satt schwarz gepflegt, 1 ausgeblichen grau"""
+    """Reifen: 0 satt schwarz gepflegt, 1 ausgeblichen grau. Flanke mit Felgenschutz, Ringen und Riffelband, Laufflaeche mit Profil: alles Relief"""
     m = bpy.data.materials['tire_rubber']; nt = m.node_tree; N = nt.nodes; L = nt.links; b = [n for n in N if n.type == 'BSDF_PRINCIPLED'][0]
-    D = N['DIRT'].outputs[0]; op, va, mr, noise, mix = netz(nt); P = N.new('ShaderNodeTexCoord').outputs['Object']
-    st = op('MULTIPLY', mr(noise(P, 14, 5), .3, .7, .75, 1.), D)
-    L.new(mix(st, (.009, .009, .01), (.075, .07, .063)), b.inputs['Base Color']); L.new(mr(st, 0, .7, .42, .95), b.inputs['Roughness'])
+    D = N['DIRT'].outputs[0]; op, va, mr, noise, mix = netz(nt); r, w, tief, P = polar(N, L, op)
+    def ring(r0, br, h): return op('MULTIPLY', mr(op('ABSOLUTE', op('SUBTRACT', r, r0)), br, br * .55), h)
+    riffel = op('MULTIPLY', op('MULTIPLY', ring(.3065, .0075, 1.), .55), op('GREATER_THAN', op('SINE', op('MULTIPLY', w, 260)), 0.)); luecke = op('GREATER_THAN', op('SINE', op('ADD', op('MULTIPLY', w, 3.), .6)), -.55)
+    hoch = op('ADD', op('ADD', op('ADD', ring(.2805, .0032, 1.), ring(.2965, .0009, .8)), ring(.3165, .0009, .8)), op('MULTIPLY', riffel, luecke))
+    lauf = mr(r, .3275, .330); rille = op('MULTIPLY', lauf, op('ADD', op('LESS_THAN', op('ABSOLUTE', op('SINE', op('MULTIPLY', tief, 70.))), .22), op('LESS_THAN', op('FRACT', op('ADD', op('MULTIPLY', w, 11.), op('MULTIPLY', op('ABSOLUTE', tief), 6.))), .07)))
+    u = N.new('ShaderNodeBump'); u.inputs['Distance'].default_value = .0022; u.inputs['Strength'].default_value = .9; L.new(op('SUBTRACT', hoch, op('MULTIPLY', rille, 3.)), u.inputs['Height']); L.new(u.outputs['Normal'], b.inputs['Normal'])
+    st = op('MULTIPLY', op('ADD', mr(noise(P, 26, 5), .3, .7, .55, .85), op('MULTIPLY', lauf, .15)), op('MULTIPLY', D, mr(noise(P, 500, 2), .3, .7, .75, 1.)))
+    L.new(mix(st, mix(rille, (.0085, .0085, .0095), (.002, .002, .002)), (.082, .075, .066)), b.inputs['Base Color']); L.new(mr(st, 0, .7, .42, .95), b.inputs['Roughness'])
+
+def raeder(car):
+    """Attribut 'rad' (Seite, Hoehe, Tiefe nach aussen, in Metern um die Radachse) an Reifen und Felgen; runde gelochte Bremsscheiben statt der vieleckigen"""
+    bpy.context.view_layer.update(); I = car.matrix_world.inverted(); Z = []; al = []
+    for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('TYRE')]:
+        V = [I @ (o.matrix_world @ v.co) for v in o.data.vertices]; c = sum(V, Vector()) / len(V)
+        if c.z < .5 and abs(c.y) > .5: Z.append((c, o))
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or not o.name.startswith(('TYRE', 'Object_7.', 'Object_8.', 'Object_9.')): continue
+        T = I @ o.matrix_world; m = sum((T @ Vector(q) for q in o.bound_box), Vector()) / 8; c = min(Z, key=lambda q: (q[0] - m).length)[0]; s = 1 if c.y > 0 else -1; W = []
+        if (c - m).length > .4: continue
+        for v in o.data.vertices: q = T @ v.co - c; W += (q.x, q.z, q.y * s)
+        t = o.data.attributes.new('rad', 'FLOAT_VECTOR', 'POINT'); t.data.foreach_set('vector', W)
+    # glatte Nabenkappe ueber dem fremden Zeichen im Modell
+    for c, reif in Z:
+        si = 1 if c.y > 0 else -1; tief = max((((T @ v.co) - c).y * si for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(('Object_7.', 'Object_8.', 'Object_9.')) for T in [I @ o.matrix_world] if ((T @ o.data.vertices[0].co) - c).length < .5 for v in o.data.vertices if math.hypot((T @ v.co).x - c.x, (T @ v.co).z - c.z) < .031), default=0)
+        k = lathe('nabenkappe', [(.033, -.012), (.033, .0008), (.0322, .0018), (.0300, .0020), (.0292, .0012), (.0284, .0012), (.0276, .0020), (.012, .0034), (.0001, .0036)], bpy.data.materials['wheel.001'], Matrix(), 64); W = []
+        for v in k.data.vertices: W += (v.co.x, v.co.y, 0.)
+        k.data.attributes.new('rad', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', W); k.parent = reif.parent; k.matrix_world = car.matrix_world @ tr(c.x, c.y + si * tief, c.z) @ ro(-90 * si, 'X')
+    # Bremsscheibe: Reibring mit Loechern (Farbe), Topf in der Mitte
+    m = bpy.data.materials['brake_disc']; nt = m.node_tree; N = nt.nodes; L = nt.links; b = [n for n in N if n.type == 'BSDF_PRINCIPLED'][0]; op, va, mr, noise, mix = netz(nt); x = N.new('ShaderNodeSeparateXYZ'); L.new(N.new('ShaderNodeTexCoord').outputs['Object'], x.inputs[0]); X, Y, _ = x.outputs
+    r = op('SQRT', op('ADD', op('MULTIPLY', X, X), op('MULTIPLY', Y, Y))); w = op('ARCTAN2', Y, X); u = op('ADD', op('MULTIPLY', w, 36 / math.tau), op('MULTIPLY', r, 26.)); q = op('MULTIPLY', op('SUBTRACT', op('FRACT', u), .5), op('MULTIPLY', r, math.tau / 36)); n = op('MULTIPLY', r, 55.); v = op('MULTIPLY', op('SUBTRACT', op('FRACT', n), .5), 1 / 55)
+    loch = op('MULTIPLY', op('LESS_THAN', op('SQRT', op('ADD', op('MULTIPLY', q, q), op('MULTIPLY', v, v))), .0036), op('MULTIPLY', op('GREATER_THAN', r, .108), op('LESS_THAN', r, .163))); rief = noise(va('MULTIPLY', va('LENGTH', N['Texture Coordinate'].outputs['Object'], wert=True), (900., 0, 0)), 1., 2)
+    L.new(mix(loch, mix(rief, (.20, .20, .205), (.34, .34, .35)), (.004, .004, .004)), b.inputs['Base Color']); L.new(mr(rief, .3, .7, .26, .42), b.inputs['Roughness']); L.new(op('SUBTRACT', 1., loch), b.inputs['Metallic'])
+    for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Object_29')]:
+        T = I @ o.matrix_world; P = [T @ Vector(q) for q in o.bound_box]; c = sum(P, Vector()) / 8; s = 1 if c.y > 0 else -1
+        d = lathe('bremsscheibe', [(.03, .022), (.078, .022), (.084, .018), (.085, .006), (.092, .005), (.093, .0065), (.169, .0065), (.170, .0055), (.170, -.012), (.092, -.012), (.03, -.012)], m, Matrix(), 96)
+        d.parent = o.parent; d.matrix_world = car.matrix_world @ tr(c.x, c.y, c.z) @ ro(-90 * s, 'X'); o.hide_render = o.hide_viewport = True
 
 def stell_muede(lack=1., felgen=None):
     """Zustand je Dienstleistung: Lack und Raeder getrennt, 1 muede, 0 fertig"""
@@ -713,7 +751,7 @@ def auto():
     R = verdeck.bauen(model)
     for o in R: o.hide_render = o.hide_viewport = False
     verdeck.stellen({'auf': 0., 'zu': 1.}.get(A['dach']) if A['dach'] in ('auf', 'zu') else float(A['dach']))
-    car.location = (-.35, 2.7, 0); car.rotation_euler = (0, 0, math.pi / 2 + .38); reifen(); stell_muede(float(A['muede_lack'] or A['muede']), float(A['muede_felgen'] or A['muede'])); return car
+    car.location = (-.35, 2.7, 0); car.rotation_euler = (0, 0, math.pi / 2 + .38); reifen(); raeder(car); stell_muede(float(A['muede_lack'] or A['muede']), float(A['muede_felgen'] or A['muede'])); return car
 
 # ---------- Szene ----------
 CAMS = dict(tel=((2.45, 9.25, 1.5), (-1.25, 3.0, .95), 15., 0, 0), pc=((2.55, 8.7, 1.4), (-1.05, 2.7, .95), 26., .135, .03),

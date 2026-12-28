@@ -20,7 +20,6 @@ def cl(x): return min(1., max(0., x))
 def ss(a, b, t): u = cl((t - a) / (b - a)); return u * u * (3 - 2 * u)
 def s5(a, b, t): u = cl((t - a) / (b - a)); return u ** 3 * (u * (6 * u - 15) + 10)
 DICHTE = .004, .026              # Dunst drinnen, draussen
-KRATZ = 1.
 T_STOP = 4.35
 TOR_AUF = (-.62, 1.7); TOR_ZU = (4.45, 5.85)
 DACH = (4.0, 7.5) if TEL else (3.85, 7.35)   # Dach faltet (nur dach=klapp); die Phasen in verdeck.py bremsen selbst
@@ -102,34 +101,6 @@ def _bokeh(n, loc, r, col, e):
     L.new(ln.outputs['Value'], mr.inputs['Value']); L.new(mr.outputs['Result'], mx.inputs['Fac']); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs['Surface']); em.inputs['Color'].default_value = (*col, 1); em.inputs['Strength'].default_value = e
     bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=40, radius=r); q = G.add(n, bm, m, G.tr(*loc) @ G.ro(90, 'X')); q.visible_diffuse = False; q.visible_shadow = False; q.visible_volume_scatter = False; return q
 
-def lackfilm():
-    """Lack fuer die Fahrt: Muster klebt am Auto statt in der Welt (garage.py rechnet mit Weltkoordinaten), dazu haarfeine Kratzer fuer die Nahaufnahme.
-    Beides nur im Film; stelle() haengt im letzten Bild die alten Verbindungen wieder ein."""
-    S.lack = []; import random; rr = random.Random(11)
-    for m in [m for m in bpy.data.materials if m.get('is_paint') or (m.use_nodes and 'DIRT' in m.node_tree.nodes)]:
-        nt = m.node_tree; Nn = nt.nodes; L = nt.links; alt = [l for l in L if l.from_node.type == 'NEW_GEOMETRY' and l.from_socket.name == 'Position']
-        paint = any(n.type == 'BSDF_PRINCIPLED' and n.inputs['Coat Weight'].default_value > .5 for n in Nn)
-        if not alt and not paint: continue
-        tc = Nn.new('ShaderNodeTexCoord'); tc.object = S.kar; mp = Nn.new('ShaderNodeMapping'); mp.inputs['Location'].default_value = (POS.x, POS.y, 0); mp.inputs['Rotation'].default_value = (0, 0, KURS); L.new(tc.outputs['Object'], mp.inputs['Vector'])
-        tausch = [(l.from_socket, l.to_socket, mp.outputs['Vector']) for l in alt]
-        if paint:
-            b = [n for n in Nn if n.type == 'BSDF_PRINCIPLED'][0]; v0 = b.inputs['Coat Normal'].links[0].from_socket if b.inputs['Coat Normal'].links else None
-            wn = Nn.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 5; L.new(tc.outputs['Object'], wn.inputs['Vector']); ws = Nn.new('ShaderNodeVectorMath'); ws.operation = 'MULTIPLY_ADD'; ws.inputs[1].default_value = (.09,) * 3; L.new(wn.outputs['Color'], ws.inputs[0]); L.new(tc.outputs['Object'], ws.inputs[2])
-            def saetze(seite):                                # Scharen feiner, leicht gebogener Linien in der Blechebene
-                aus = None
-                for k in range(5):
-                    q = Nn.new('ShaderNodeMapping'); q.vector_type = 'TEXTURE'; w = k * math.pi / 5 + rr.uniform(-.25, .25); q.inputs['Rotation'].default_value = (0, w, 0) if seite else (0, 0, w)
-                    q.inputs['Scale'].default_value = (.4, .9, .0034) if seite else (.4, .0034, .9); q.inputs['Location'].default_value = (k * 1.7, k * .9, 0); L.new(ws.outputs[0], q.inputs['Vector'])
-                    n = Nn.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1; n.inputs['Detail'].default_value = 0; L.new(q.outputs[0], n.inputs['Vector']); a = Nn.new('ShaderNodeMapRange'); a.inputs['From Min'].default_value = .66; a.inputs['From Max'].default_value = .8; L.new(n.outputs['Fac'], a.inputs['Value'])
-                    if aus is None: aus = a.outputs['Result']
-                    else: x = Nn.new('ShaderNodeMath'); x.operation = 'MAXIMUM'; L.new(aus, x.inputs[0]); L.new(a.outputs['Result'], x.inputs[1]); aus = x.outputs[0]
-                return aus
-            oben, flanke = saetze(0), saetze(1); g = Nn.new('ShaderNodeNewGeometry'); sz = Nn.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'], sz.inputs[0]); mr = Nn.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = .55; mr.inputs['From Max'].default_value = .75; L.new(sz.outputs['Z'], mr.inputs['Value'])
-            mi = Nn.new('ShaderNodeMix'); L.new(mr.outputs['Result'], mi.inputs['Factor']); L.new(flanke, mi.inputs['A']); L.new(oben, mi.inputs['B']); summe = mi.outputs['Result']
-            bu = Nn.new('ShaderNodeBump'); bu.name = 'KRATZER'; bu.inputs['Distance'].default_value = .00045; bu.inputs['Strength'].default_value = 0; L.new(summe, bu.inputs['Height'])
-            if v0: L.new(v0, bu.inputs['Normal'])
-            tausch.append((v0, b.inputs['Coat Normal'], bu.outputs['Normal'])); S.kratzer.append(bu)
-        S.lack.append((L, tausch))
 def aufbau():
     s, c = G.szene(); s.render.fps = FPS; s.frame_start = 0; s.frame_end = N; car = bpy.data.objects['Car']; model = bpy.data.objects['CarModel']; bpy.context.view_layer.update()
     S.s, S.c, S.car, S.model = s, c, car, model; S.neu = []; vorher = set(bpy.data.objects)
@@ -137,7 +108,6 @@ def aufbau():
     S.refl = [(n, tuple(n.inputs[0].default_value)) for m in bpy.data.materials if m.name.startswith('reflektor') for n in m.node_tree.nodes if n.type == 'EMISSION']
     # Karosserie federt fuer sich, Raeder bleiben am Boden
     S.kar = leer('Karosserie', car); model.parent = S.kar
-    S.kratzer = []; lackfilm()
     # Raeder: Lenkung vorn, Bremssattel lenkt mit
     S.piv = [o for o in bpy.data.objects if o.name.startswith('wheel_pivot')]; S.spin = [o for o in bpy.data.objects if o.name.startswith('wheel_spin')]; S.neig = {o.name: o.rotation_euler.x for o in S.piv}
     S.vorn = [o for o in S.piv if o.location.x > 0]
@@ -166,7 +136,7 @@ def aufbau():
         l = bpy.data.lights.new('scheinwerfer', 'SPOT'); l.spot_size = math.radians(70); l.spot_blend = 1; l.shadow_soft_size = .035; l.color = (.93, .97, 1); q = bpy.data.objects.new('scheinwerfer', l); s.collection.objects.link(q); q.parent = S.kar; q.location = (2.24, sg * .64, .585); q.visible_glossy = False
         q.rotation_euler = Vector((1, sg * .035, -.085)).to_track_quat('-Z', 'Y').to_euler(); S.sw.append(q)
     S.drl = bpy.data.materials['material'].node_tree.nodes['Principled BSDF'] if 'material' in bpy.data.materials else None
-    if S.drl: q = S.drl.inputs['Emission Color']; S.drl0 = tuple(q.default_value), S.drl.inputs['Emission Strength'].default_value, q.links[0].from_socket if q.links else None
+    if S.drl: S.drl0 = S.drl.inputs['Emission Strength'].default_value
     # Licht: Gegenlicht von der Strasse, Ruecklicht, wandernde Lichtlinie, schwacher Grund
     L_ = G.lamp
     S.gegen = L_('SPOT', (1.2, -10.5, 5.6), (.1, 1.0, .3), 1, .25, deg=100, col=(.62, .82, 1), glossy=False)
@@ -184,14 +154,14 @@ def aufbau():
 
 def _bewegung():
     """alles, was sich bewegt, als Schluesselbilder je Bild: nur so kennt Cycles die Bewegung fuer die Unschaerfe"""
-    d = Vector((math.cos(KURS), math.sin(KURS), 0)); bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'; R = None
+    d = Vector((math.cos(KURS), math.sin(KURS), 0)); bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'; G.stell_kamera(S.c, A['cam']); R = S.c.rotation_euler.copy()   # Startwert: sonst springt der Winkel am Ende um eine volle Drehung und verwischt das Bild
     for f in range(-1, N + 1):
         t = min(f / FPS, T_END); x, y, h, lk, sr, a, qa = lage(t); S.car.location = (x, y, 0); S.car.rotation_euler = (0, 0, h); p, r = nicken(t); S.kar.rotation_euler = (r, p, 0); key = [(S.car, 'location'), (S.car, 'rotation_euler'), (S.kar, 'rotation_euler')]
         for o in S.vorn: o.rotation_euler = (S.neig[o.name], 0, lk); key.append((o, 'rotation_euler'))
         for o in S.spin: o.rotation_euler = (0, -sr / RAD, 0); key.append((o, 'rotation_euler'))
         z = tor(t); S.tor.location.z = S.z0[0] + z; S.leiste.location.z = S.z0[1] + z; key += [(S.tor, 'location'), (S.leiste, 'location')]
         u = ss(3.1, 5.5, t); q = Vector((-.35, 2.7, 0)) + d * (3.6 - 5.0 * u); S.linie.location = (q.x, q.y, 2.45); S.linie.rotation_euler = (0, 0, KURS - math.pi / 2); key.append((S.linie, 'location'))
-        k = S.kf(t); w = Vector(k[3:6]) - Vector(k[:3]); S.c.location = k[:3]; e = w.to_track_quat('-Z', 'Y').to_euler('XYZ', R) if R else w.to_track_quat('-Z', 'Y').to_euler(); R = e; S.c.rotation_euler = e
+        k = S.kf(t); w = Vector(k[3:6]) - Vector(k[:3]); S.c.location = k[:3]; e = w.to_track_quat('-Z', 'Y').to_euler('XYZ', R); R = e; S.c.rotation_euler = e
         if t >= T_KAM: G.stell_kamera(S.c, A['cam'])         # auf den letzten Bildern Bit fuer Bit die Kamera des Standbilds
         key += [(S.c, 'location'), (S.c, 'rotation_euler')]
         for o, q in key: o.keyframe_insert(q, frame=f)
@@ -216,21 +186,10 @@ def stelle(f):
     L = S.wabe.node_tree.links; b = S.wabe.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
     if ende: [L.remove(l) for l in list(b.links)]; b.default_value = S.wabe_e
     else: L.new(S.wm.outputs[0], b); R = -1.2 + 8.2 * ss(T_WELLE[0], T_WELLE[1], t) if t > T_WELLE[0] else -2; S.wr.inputs['From Min'].default_value = R; S.wr.inputs['From Max'].default_value = R + .9
-    for L, T in S.lack:
-        for a, z, n in T:
-            if not ende: L.new(n, z)
-            elif a: L.new(a, z)
-            else: [L.remove(l) for l in list(z.links)]
-    for b in S.kratzer: b.inputs['Strength'].default_value = KRATZ * (1 - ss(5.2, 6.8, t))
     # Scheinwerfer
     an = 1 - ss(4.6, 5.1, t); [setattr(o.data, 'energy', (210 + 260 * ss(2.4, 3.0, t)) * an) for o in S.sw]
     for m, e in zip(S.sw_m, (22, 45)): m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = e * an
-    if S.drl:                                                     # Tagfahrlicht gleichmaessig, solange die Scheinwerfer brennen
-        k, e0, q0 = S.drl0; nt = S.drl.id_data
-        if an > 0: [nt.links.remove(l) for l in list(S.drl.inputs['Emission Color'].links)]; S.drl.inputs['Emission Color'].default_value = (1, .97, .92, 1); S.drl.inputs['Emission Strength'].default_value = 9 * an
-        else:
-            S.drl.inputs['Emission Color'].default_value = k; S.drl.inputs['Emission Strength'].default_value = e0
-            if q0: nt.links.new(q0, S.drl.inputs['Emission Color'])
+    if S.drl: S.drl.inputs['Emission Strength'].default_value = S.drl0 * (1 + 1.5 * an)   # Tagfahrlicht
     S.gegen.data.energy = 2700 * (1 - ss(4.4, 5.6, t)); S.gegen2.data.energy = 260 * (1 - ss(4.4, 5.6, t))
     S.mag.data.energy = 18 * (1 - ss(5.3, 6.6, t))
     S.rot.data.energy = 34 * ss(2.4, 2.6, t) * (1 - ss(4.6, 4.9, t))

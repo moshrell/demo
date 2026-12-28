@@ -174,7 +174,7 @@ def dach(n, V, q, F, m, uv=None, dick=0., innenseite=1, ref=None):
     """Teil, das mitgefaltet wird"""
     V = np.asarray(V, float).reshape(-1, 3); q = np.broadcast_to(np.asarray(q, float), (len(V),)).copy() if np.ndim(q) == 0 else np.asarray(q, float).ravel()
     o = netz(n, V, F, m, uv); S['falt'].append((o, V, q, None if ref is None else ref.reshape(-1, 3)))
-    if dick: d = o.modifiers.new('dick', 'SOLIDIFY'); d.thickness = dick; d.offset = -innenseite
+    if dick: d = o.modifiers.new('dick', 'SOLIDIFY'); d.thickness = dick; d.offset = innenseite
     return o
 
 def schlauch(P, r, n=8, flach=1., quer=None):
@@ -248,7 +248,7 @@ def bauen(model):
     S['fuss'] = (ys, z + .012); yi = np.linspace(5.1, 6.25, 30); zi = np.array([hoehe(1.95 + .25 * (y - 5.1), y) or np.nan for y in yi]); g = ~np.isnan(zi); S['fuss_i'] = (yi, np.interp(yi, yi[g], zi[g]) + .01)
     deckel()
     st = stoff('verdeckstoff', (.020, .020, .022), (.004, .004, .0048), 230., .0035); hi = stoff('dachhimmel', (.23, .205, .175), (.13, .115, .098), 160., .0015)
-    gu = mat('dichtung', (.0065, .0065, .007), .5); al = mat('gestaenge', (.045, .046, .05), .42, Metallic=.7); fa = mat('faden', (.03, .03, .033), .7)
+    gu = mat('dichtung', (.0065, .0065, .007), .5); al = mat('gestaenge', (.045, .046, .05), .42, Metallic=.7); fa = mat('faden', (.042, .042, .046), .6)
     # Haut: Dachflaeche und Seiten bis zur Scheibe, dann Finnen aussen
     qd = np.linspace(-.5, YH, 150); ud = np.linspace(-1, 1, 61)
     Q, U = np.meshgrid(qd, ud, indexing='ij'); P = haut(Q, U)
@@ -269,14 +269,14 @@ def bauen(model):
         Qf, Vf = np.meshgrid(ae, vv, indexing='ij'); I = innen(Qf, Vf); I[..., 0] *= sg
         uf = np.stack((Vf * 1.1 + 4, Qf * 1.05), -1).reshape(-1, 2); dach('Finne_innen', I, Qf, gitter(*Qf.shape), st, uf + 3)
         # Kappnaht auf dem Kamm mit zwei Stichreihen
-        qn = np.concatenate((qd[2:], ae[1:-1])); C = kamm(qn); no = np.tile(np.array((.45, 0, .9)), (len(qn), 1)); C = C + no * .004; C[:, 0] *= sg; no[:, 0] *= sg
-        V, F, ix = schlauch(C, .038, 10, .42, no); dach('kappnaht', V, qn[ix], F, st, np.stack((V[:, 0] * 1. + V[:, 2], V[:, 1]), 1) + 9)
+        qn = np.concatenate((qd[:1], qd, ae[1:-1])); C = kamm(qn); C[0] += (0, .005, -.09); no = np.tile(np.array((.45, 0, .9)), (len(qn), 1)); no[0] = no[1] = (.3, -.9, .4); no[2] = (.45, -.4, .8); C = C + no * .001; C[:, 0] *= sg; no[:, 0] *= sg
+        V, F, ix = schlauch(C, .036, 12, .30, no); dach('kappnaht', V, qn[ix], F, st, np.stack((V[:, 0] * 1. + V[:, 2], V[:, 1]), 1) + 9)
         for off in (-.018, .018):
-            quer_ = np.cross(np.gradient(C, axis=0), no); quer_ /= np.linalg.norm(quer_, axis=1)[:, None]; D = C + quer_ * off + no * .0145; s = bogenlaenge(D); m = np.arange(.02, s[-1] - .02, .030)
+            quer_ = np.cross(np.gradient(C, axis=0), no); quer_ /= np.linalg.norm(quer_, axis=1)[:, None]; D = C + quer_ * off + no * .0105; s = bogenlaenge(D); m = np.arange(.02, s[-1] - .02, .030)
             stiche(D, s, m, qn, fa)
         # Dichtung an der Unterkante bis zum Bogenfuss, danach Keder auf dem Deckel
         qk = np.linspace(-.5, 3.3, 130); E = kante(qk); E[:, 0] -= .012; E[:, 2] -= .008; E[:, 0] *= sg; V, F, ix = schlauch(E, .040, 10, 1.0); dach('dichtung', V, qk[ix], F, gu)
-        qk = np.linspace(3.26, 6.25, 90); E = kante(qk); E[:, 0] *= sg; E[:, 2] += .004; V, F, ix = schlauch(E, .022, 8); V = V.reshape(90, 8, 3); c = V.mean(1, keepdims=True); V = c + (V - c) * (.35 + 1.05 * sm(qk, 3.26, 3.40) - .4 * sm(qk, 3.5, 3.9))[:, None, None]; dach('keder', V, qk[ix], F, gu)
+        qk = np.linspace(3.26, 6.25, 90); E = kante(qk); E[:, 0] *= sg; E[:, 2] += .004; V, F, ix = schlauch(E, .022, 8); V = V.reshape(90, 8, 3); c = V.mean(1, keepdims=True); V = c + (V - c) * (.3 + .55 * sm(qk, 3.26, 3.45) - .15 * sm(qk, 3.6, 4.2))[:, None, None]; dach('keder', V, qk[ix], F, gu)
         # Gummispitze der Finne
         E = np.array([(2.17, 6.12, 4.100), (2.20, 6.19, 4.075), (2.225, 6.25, 4.050), (2.235, 6.285, 4.03)]) * (sg, 1, 1); E = np.stack([pch([(0, a), (.33, b), (.7, c), (1, d)], np.linspace(0, 1, 14)) for a, b, c, d in E.T], 1); V, F, ix = schlauch(E, .033, 12, .8); V = V.reshape(14, 12, 3); c = V.mean(1, keepdims=True); u = np.linspace(-.9, 1, 14); V = c + (V - c) * np.sqrt(1.02 - u ** 2)[:, None, None]; dach('finnenspitze', V, 6.2, F, gu)
         # Dachrahmen innen
@@ -302,7 +302,7 @@ def bauen(model):
             s0 = .55 if n == 'Dreiecksglas' else 0.; s1 = .55 if n == 'Tuerglas' else 0.      # Trennfuge oben nach hinten geneigt
             y = (ya + (yb - ya) * u); y = np.minimum(y + v * (s0 * (1 - u) + s1 * u), 3.68); zt, xt = rand(y); zb, xb = fuss(y); zb = np.minimum(zb, zt)
             V = np.stack((xb + (xt - xb) * v + .055 * np.sin(np.pi * v) * np.clip((zt - zb), 0, 1), y, zb + (zt - zb) * v), -1).reshape(-1, 3)
-            o = netz(n, V * (sg, 1, 1), gitter(*u.shape), sg_mat, np.zeros((len(V), 2))); d = o.modifiers.new('dick', 'SOLIDIFY'); d.thickness = .016; S['glas'].append((o, V * (sg, 1, 1), sg))
+            o = netz(n, V * (sg, 1, 1), gitter(*u.shape), sg_mat, np.zeros((len(V), 2))); S['glas'].append((o, V * (sg, 1, 1), sg))
             if n == 'Dreiecksglas':
                 E = V.reshape(64, 18, 3)[0].copy(); E[:, 0] += .004; E[:, 1] -= .012; V2, F, ix = schlauch(E, .026, 8, .7, np.tile(np.array((1., 0, 0)), (18, 1))); o = netz('fugenprofil', V2 * (sg, 1, 1), F, gu); S['glas'].append((o, V2 * (sg, 1, 1), sg))
     global TEILE; TEILE = [t[0] for t in S['falt'] + S['heck'] + S['glas']]; stellen(1.); return TEILE
@@ -312,7 +312,7 @@ def stiche(D, s, m, qn, mt):
     V = []; F = []; q = []
     for a in m:
         P = np.stack([np.interp((a + d, ), s, D[:, k]) for k in range(3) for d in ()] or [np.array([np.interp(a + d, s, D[:, k]) for k in range(3)]) for d in (0, .006, .015, .021)])
-        P[0, 2] -= .005; P[-1, 2] -= .005; b = len(V); v, f, ix = schlauch(P, .0042, 5); V += v.tolist(); F += [tuple(b + i for i in g) for g in f]; q += [np.interp(a, s, qn)] * len(v)
+        P[0, 2] -= .005; P[-1, 2] -= .005; b = len(V); v, f, ix = schlauch(P, .0034, 5); V += v.tolist(); F += [tuple(b + i for i in g) for g in f]; q += [np.interp(a, s, qn)] * len(v)
     dach('stiche', V, np.array(q), F, mt)
 
 TEILE = []

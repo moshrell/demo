@@ -468,7 +468,7 @@ def drucker(P):
         t = i / n; a = math.radians(14 * t + 26 * t ** 3); u = .0295 - .21 * t * math.sin(a) * .55; v = .10 + .235 * t * math.cos(a * .6)
         for j in range(9): y = -.04 + .01 * j; V.append((u - .0035 * t * (y / .04) ** 2, y, v + (.0016 * (j % 2) if i == n else 0)))
     BON = [P @ Vector(V[k]) for k in (n * 9, n * 9 + 8, 6 * 9 + 8, 6 * 9)]
-    flaeche('bon', V, gitter(n + 1, 9), mat('papier', (.75, .74, .7), .7), P, dick=.00015)
+    flaeche('bon', V, gitter(n + 1, 9), mat('bonpapier', (.60, .59, .56), .75), P, dick=.00015)
 
 MARKE = {}; FLAECHE = {}
 def schluessel():
@@ -547,8 +547,9 @@ def folien():
             t = k / N
             if lose and t > .4: u = (t - .4) / .6 * lose; px, pz = rr + .001 + .16 * u - .9 * u * u, -u
             else: a = a0 * (1 - 0) + 1.2 * (1 - t / (.4 if lose else 1)) if lose else a0 + 1.4 * (1 - t); a = 1.2 * (1 - t / .4) if lose else a; px, pz = (rr + .0008) * math.cos(a), (rr + .0008) * math.sin(a)
-            for s in (-1, 1): V.append((px, s * .7495, pz))
-        o = flaeche('folienende', V, gitter(N + 1, 2), m, tr(x + .05, y + sch, z), mats=(lin,)); d = o.modifiers.new('s', 'SOLIDIFY'); d.thickness = .0008; d.offset = 1; d.material_offset = 1 if lose else 0
+            for q in range(33):   # loses Ende: weiche Wellen, untere Ecke rollt sich ein
+                v = q / 16 - 1; f = max(0, -pz) / lose if lose and t > .4 else 0; V.append((px + f * (.007 * math.sin(v * 5.1 + i) + .004 * math.sin(v * 13 + 2 * i)) + .035 * f * f * max(0, abs(v) - .82) / .18, v * .7495, pz + f * .010 * math.sin(v * 2.3 + i) + .014 * f * f * max(0, abs(v) - .82) / .18))
+        o = flaeche('folienende', V, gitter(N + 1, 33), m, tr(x + .05, y + sch, z), mats=(lin,)); d = o.modifiers.new('s', 'SOLIDIFY'); d.thickness = .0008; d.offset = 1; d.material_offset = 1 if lose else 0
         if not lose:   # Klettband haelt den Wickel
             for s in ((-.45, .45) if i % 2 else (.3,)): lathe('klettband', [(rr + .0004, -.011), (rr + .0024, -.010), (rr + .0024, .010), (rr + .0004, .011)], sw, K @ tr(0, 0, s), 56)
     lamp('SPOT', (X0 + 2.0, y, 3.05), (x, y, .95), 260, .06, deg=62, glossy=False)
@@ -660,7 +661,7 @@ def lack(m):
     g = N.new('ShaderNodeNewGeometry'); sn = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'], sn.inputs[0])
     # Rillen: Boegen, deren Mittelpunkt neben dem Feld liegt (sonst Wasserringe), vier Groessen. Ausgabe: Kippvektor im Autoraum
     wob = va('SCALE', va('SUBTRACT', noise(P, 2.1, 1, True), (.5, .5, .5)), .16); Q = va('ADD', P, wob); summe = None
-    for i, (sc, br, dichte, tiefe, rad) in enumerate(((3.1, .0030, .17, .30, .30), (4.7, .0017, .20, .34, .20), (6.3, .0012, .22, .36, .13), (9.1, .0008, .24, .38, .08))):
+    for i, (sc, br, dichte, tiefe, rad) in enumerate(((3.1, .0026, .13, .30, .30), (4.7, .0015, .16, .34, .20), (6.3, .0010, .18, .36, .13), (9.1, .0007, .20, .38, .08))):
         v = N.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = sc; L.new(va('ADD', Q, (i * 3.7, i * 1.9, i * 5.3)), v.inputs['Vector'])
         wr = N.new('ShaderNodeTexWhiteNoise'); L.new(v.outputs['Position'], wr.inputs['Vector']); neb = va('SCALE', va('NORMALIZE', va('SUBTRACT', wr.outputs['Color'], (.5, .5, .5))), rad)
         r = va('SUBTRACT', va('ADD', Q, (i * 3.7, i * 1.9, i * 5.3)), va('ADD', v.outputs['Position'], neb)); t = op('DIVIDE', va('LENGTH', r, wert=True), br)
@@ -759,7 +760,7 @@ CAMS = dict(tel=((2.45, 9.25, 1.5), (-1.25, 3.0, .95), 15., 0, 0), pc=((2.55, 8.
 # Stationen der Website: (Ort, Ziel, Brennweite bei 24 mm Sensorhoehe, shift x, shift y). tel: Gegenstand in der oberen Haelfte (unten liegt das Panel), pc: links (rechts liegt das Panel)
 CAMS.update(lack_tel=((.75, 6.45, 1.55), (-.72, 4.25, .82), 34., 0, -.20), lack_pc=((.75, 6.45, 1.55), (-.72, 4.25, .82), 34., .15, .02),
             felge_tel=((1.55, 5.45, .72), (-.08, 4.30, .37), 38., 0, -.22), felge_pc=((1.55, 5.45, .72), (-.08, 4.30, .37), 40., .36, 0),
-            innen_tel=((1.05, 3.75, 1.78), (-.42, 2.55, .72), 27., 0, -.20), innen_pc=((1.05, 3.75, 1.78), (-.42, 2.55, .72), 30., .30, 0),
+            innen_tel=((1.0, 2.25, 1.95), (-.42, 2.62, .70), 27., 0, -.20), innen_pc=((1.0, 2.25, 1.95), (-.42, 2.62, .70), 30., .30, 0),
             folie_tel=((-1.75, 4.05, 1.35), (X0 + .45, 3.12, 1.06), 19.5, 0, -.22), folie_pc=((-1.75, 4.05, 1.35), (X0 + .45, 3.12, 1.06), 28., .30, 0),
             zeiten_tel=((-2.62, 1.75, 1.98), (-2.62, Y0, 1.98), 26., 0, -.24), zeiten_pc=((-2.62, 1.75, 1.98), (-2.62, Y0, 1.98), 40., .36, 0),
             anfahrt_tel=((X0 + 1.9, -.47, 1.445), (X0, -.47, 1.445), 24., 0, -.23), anfahrt_pc=((X0 + 1.9, -.47, 1.445), (X0, -.47, 1.445), 40., .34, 0),

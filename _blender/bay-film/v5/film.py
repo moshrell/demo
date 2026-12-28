@@ -20,7 +20,7 @@ def cl(x): return min(1., max(0., x))
 def ss(a, b, t): u = cl((t - a) / (b - a)); return u * u * (3 - 2 * u)
 def s5(a, b, t): u = cl((t - a) / (b - a)); return u ** 3 * (u * (6 * u - 15) + 10)
 DICHTE = .004, .026              # Dunst drinnen, draussen
-KRATZ = .4
+KRATZ = 1.
 T_STOP = 4.35
 TOR_AUF = (-.62, 1.7); TOR_ZU = (4.45, 5.85)
 DACH = (4.15, 7.1) if TEL else (3.95, 6.95)                    # Dach faltet (nur dach=klapp); die Phasen in verdeck.py bremsen selbst
@@ -197,7 +197,7 @@ def _bewegung():
 
 def stelle(f):
     t = f / FPS; s = S.s; ende = f >= N - 1; s.frame_set(f); G.stell_kamera(S.c, A['cam']) if ende else None; cd = S.c.data
-    s.render.use_motion_blur = bool(int(A['blur'])) and not ende; s.render.motion_blur_shutter = .5 - .3 * ss(3.4, 3.8, t) * (1 - ss(4.6, 5.0, t))
+    s.render.use_motion_blur = bool(int(A['blur'])) and not ende; s.render.motion_blur_shutter = .5 - .42 * ss(3.4, 3.8, t) * (1 - ss(4.6, 5.0, t))
     if not ende:
         k = S.kf(t); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.lens = math.exp(k[6]); cd.shift_x, cd.shift_y = k[7], k[8]; cd.clip_start = .02
         fb = blende(t); cd.dof.use_dof = fb < 30; cd.dof.aperture_fstop = fb

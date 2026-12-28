@@ -1,17 +1,17 @@
 # film.py: Intro zu Glanzleistung v5. Ein Zug, Kamera steht in der Werkstatt, das muede Auto faehrt herein.
-#   ~/bpy/bin/python film.py out=/tmp/film/tel w=216 h=384 spp=10 cam=tel|pc frames=0-167[:8]|3,40,90 [dach=auf|klapp] [ref=1]
+#   ~/bpy/bin/python film.py out=/tmp/film/tel w=216 h=384 spp=10 cam=tel|pc frames=0-173[:8]|3,40,90 [dach=klapp|auf] [ref=1]
 # Jedes Bild ist eine reine Funktion seiner Nummer (24 B/s). Das letzte Bild ist das Standbild von garage.py
 # (muede=1, dach=auf): alles aus dieser Datei ist dort ausgeblendet. ref=1 rendert zum Vergleich garage.py pur.
 import sys, os, math, time
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
-A = dict(out='/tmp/film/x', w='216', h='384', spp='10', cam='tel', frames='0-167', dach='auf', ref='0', blur='1')
+A = dict(out='/tmp/film/x', w='216', h='384', spp='10', cam='tel', frames='0-173', dach='klapp', ref='0', blur='1')
 A.update(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 sys.argv = ['garage.py', f"w={A['w']}", f"h={A['h']}", f"spp={A['spp']}", 'muede=1', 'dach=auf']
 import bpy, bmesh
 import numpy as np
 from mathutils import Vector, Matrix
 import garage as G, verdeck
-FPS, N = 24, 168
+FPS, N = 24, 174
 T_END = (N - 1) / FPS
 TEL = A['cam'] == 'tel'
 
@@ -23,6 +23,7 @@ DICHTE = .004, .026              # Dunst drinnen, draussen
 KRATZ = .4
 T_STOP = 4.35
 TOR_AUF = (-.62, 1.7); TOR_ZU = (4.45, 5.85)
+DACH = (4.15, 7.1) if TEL else (3.95, 6.95)                    # Dach faltet (nur dach=klapp); die Phasen in verdeck.py bremsen selbst
 T_WELLE = (4.75, 6.3)
 def tor(t): return (G.DH - .1) * (s5(*TOR_AUF, t) if t < 3 else 1 - s5(*TOR_ZU, t))
 
@@ -63,7 +64,7 @@ KAM = dict(
          (3.45, (.92, 6.50, .66), (-.52, 4.40, .60), 19.5, 2.2), (4.0, (.98, 6.22, .80), (-.58, 4.42, .64), 19.5, 2.2), (4.7, (1.08, 6.14, .93), (-.64, 4.38, .68), 19.3, 2.4), (5.3, (1.36, 6.62, 1.08), (-.75, 4.05, .76), 17.8, 4)],
     pc=[(0.0, (.95, 6.6, .36), (.10, -1., 1.02), 40, 2.8), (1.3, (.90, 6.45, .38), (.16, -.5, .98), 39, 2.8), (2.5, (.90, 6.5, .46), (.10, 2.4, .74), 32, 2.4),
         (3.45, (1.02, 6.25, .62), (-.40, 4.30, .64), 29, 2.2), (4.0, (1.10, 5.92, .76), (-.42, 4.26, .66), 30, 2.2), (4.7, (1.22, 5.78, .90), (-.44, 4.18, .70), 30, 2.4), (5.3, (1.46, 6.2, 1.04), (-.58, 3.85, .78), 28.5, 4)])
-T_KAM = 6.7
+T_KAM = 6.6
 def _spline(T, Y):                 # kubisch, an beiden Enden Tempo 0
     n = len(T); h = np.diff(T); M = np.zeros((n, n)); R = np.zeros((n, Y.shape[1])); d = np.diff(Y, axis=0) / h[:, None]
     M[0, 0] = 2 * h[0]; M[0, 1] = h[0]; R[0] = 6 * d[0]; M[-1, -1] = 2 * h[-1]; M[-1, -2] = h[-1]; R[-1] = -6 * d[-1]
@@ -161,14 +162,14 @@ def aufbau():
         for x, yy, z, r in ((2.004, .70, .585, .043), (2.072, .592, .595, .038)):
             M = G.tr(x, sg * yy, z) @ G.ro(90, 'Y'); q = G.tube('ring', [(r * math.cos(a * math.pi / 8), r * math.sin(a * math.pi / 8), 0) for a in range(16)], .0045, ring, cyc=True); q.parent = S.kar; q.matrix_local = M; S.sw_o.append(q)
             bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=24, radius=r * .62); q = G.add('linse', bm, lin); q.parent = S.kar; q.matrix_local = M @ G.tr(0, 0, .002); S.sw_o.append(q)
-        l = bpy.data.lights.new('scheinwerfer', 'SPOT'); l.spot_size = math.radians(84); l.spot_blend = 1; l.shadow_soft_size = .035; l.color = (.93, .97, 1); q = bpy.data.objects.new('scheinwerfer', l); s.collection.objects.link(q); q.parent = S.kar; q.location = (2.24, sg * .64, .585); q.visible_glossy = False
+        l = bpy.data.lights.new('scheinwerfer', 'SPOT'); l.spot_size = math.radians(70); l.spot_blend = 1; l.shadow_soft_size = .035; l.color = (.93, .97, 1); q = bpy.data.objects.new('scheinwerfer', l); s.collection.objects.link(q); q.parent = S.kar; q.location = (2.24, sg * .64, .585); q.visible_glossy = False
         q.rotation_euler = Vector((1, sg * .035, -.085)).to_track_quat('-Z', 'Y').to_euler(); S.sw.append(q)
     S.drl = bpy.data.materials['material'].node_tree.nodes['Principled BSDF'] if 'material' in bpy.data.materials else None
     if S.drl: q = S.drl.inputs['Emission Color']; S.drl0 = tuple(q.default_value), S.drl.inputs['Emission Strength'].default_value, q.links[0].from_socket if q.links else None
     # Licht: Gegenlicht von der Strasse, Ruecklicht, wandernde Lichtlinie, schwacher Grund
     L_ = G.lamp
     S.gegen = L_('SPOT', (1.2, -10.5, 5.6), (.1, 1.0, .3), 1, .25, deg=100, col=(.62, .82, 1), glossy=False)
-    S.gegen2 = L_('AREA', (-2.6, -4.6, 2.6), (.3, -1.5, .6), 1, 1.2, 1.2, (1, .6, .32), glossy=False)
+    S.gegen2 = L_('AREA', (-5.4, -5.2, 2.8), (.4, -2.2, .5), 1, 1.2, 1.2, (1, .6, .32), glossy=False)
     S.rot = L_('AREA', (0, 0, 0), (0, 0, 1), 1, 1.3, .1, (1, .02, .015), glossy=False); S.rot.parent = S.kar; S.rot.location = (-2.42, 0, .78); S.rot.rotation_euler = Vector((-1, 0, -.12)).to_track_quat('-Z', 'Y').to_euler()
     S.linie = L_('AREA', (0, 0, 2), (0, 0, 0), 1, 3.4, .07, (.9, .97, 1)); S.linie.visible_camera = False
     nur = bpy.data.collections.new('nur_auto'); [nur.objects.link(o) for o in bpy.data.objects if o.type == 'MESH' and car in _ahnen(o)]; S.linie.light_linking.receiver_collection = nur
@@ -176,7 +177,7 @@ def aufbau():
     # Dunst
     m = bpy.data.materials.new('dunst'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new('ShaderNodeOutputMaterial'); v = nt.nodes.new('ShaderNodeVolumeScatter'); v.inputs['Anisotropy'].default_value = .45; v.inputs['Color'].default_value = (.9, .95, 1, 1); nt.links.new(v.outputs[0], o.inputs['Volume']); S.dunst = v
     m2 = m.copy(); S.dunst = (v, [n for n in m2.node_tree.nodes if n.type == 'VOLUME_SCATTER'][0]); yy = G.Y0 - .1
-    S.dunst_o = (G.box('dunst', (G.X1 - G.X0 + .06, G.Y1 - yy + .02, G.GH + .02), ((G.X0 + G.X1) / 2, (G.Y1 + yy) / 2, G.GH / 2 - .03), m, 0), G.box('dunst2', (16, 13, 5), (0, yy - 6.51, 2.4), m2, 0))
+    S.dunst_o = (G.box('dunst', (G.X1 - G.X0 + .06, G.Y1 - yy + .02, G.GH + .02), ((G.X0 + G.X1) / 2, (G.Y1 + yy) / 2, G.GH / 2 - .03), m, 0), G.box('dunst2', (16, 13, 5), (0, yy - 6.54, 2.4), m2, 0))
     S.neu = [o for o in bpy.data.objects if o not in vorher and o.type != 'EMPTY']
     S.kf = _kamera(); _bewegung()
 
@@ -205,7 +206,7 @@ def stelle(f):
     for o in S.neu: o.hide_render = ende
     S.kern.hide_render = not ende; S.tor.data.materials[0] = S.torm[0 if tor(t) == 0 and t > 3 else 1]
     # Dach (spaeter: faehrt mit geschlossenem Dach ein, faltet beim Hellwerden)
-    verdeck.stellen(1 - ss(4.55, 6.3, t) if A['dach'] == 'klapp' else 0.)
+    verdeck.stellen(1 - cl((t - DACH[0]) / (DACH[1] - DACH[0])) if A['dach'] == 'klapp' else 0.)
     # Raumlicht: Grundstimmung, dann mit der Welle hoch
     w = s5(T_WELLE[0], T_WELLE[1], t); wa = ss(T_WELLE[0] - .2, T_WELLE[1] + .15, t)
     for o, e, a in S.lampen: g = 0. if o.visible_glossy else .03 if a == 'AREA' else .05; o.data.energy = e if ende else e * (g + (1 - g) * wa); o.hide_render = False
@@ -219,7 +220,7 @@ def stelle(f):
             else: [L.remove(l) for l in list(z.links)]
     for b in S.kratzer: b.inputs['Strength'].default_value = KRATZ * (1 - ss(5.2, 6.8, t))
     # Scheinwerfer
-    an = 1 - ss(4.6, 5.1, t); [setattr(o.data, 'energy', 640 * an) for o in S.sw]
+    an = 1 - ss(4.6, 5.1, t); [setattr(o.data, 'energy', (210 + 260 * ss(2.4, 3.0, t)) * an) for o in S.sw]
     for m, e in zip(S.sw_m, (22, 45)): m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = e * an
     if S.drl:                                                     # Tagfahrlicht gleichmaessig, solange die Scheinwerfer brennen
         k, e0, q0 = S.drl0; nt = S.drl.id_data
@@ -227,11 +228,11 @@ def stelle(f):
         else:
             S.drl.inputs['Emission Color'].default_value = k; S.drl.inputs['Emission Strength'].default_value = e0
             if q0: nt.links.new(q0, S.drl.inputs['Emission Color'])
-    S.gegen.data.energy = 4200 * (1 - ss(4.4, 5.6, t)); S.gegen2.data.energy = 130 * (1 - ss(4.4, 5.6, t))
-    S.mag.data.energy = 9 * (1 - ss(5.3, 6.6, t))
+    S.gegen.data.energy = 2700 * (1 - ss(4.4, 5.6, t)); S.gegen2.data.energy = 260 * (1 - ss(4.4, 5.6, t))
+    S.mag.data.energy = 18 * (1 - ss(5.3, 6.6, t))
     S.rot.data.energy = 34 * ss(2.4, 2.6, t) * (1 - ss(4.6, 4.9, t))
     S.linie.data.energy = 150 * ss(2.8, 3.3, t) * (1 - ss(5.0, 6.1, t))
-    for v, o, d in zip(S.dunst, S.dunst_o, DICHTE): v.inputs['Density'].default_value = d * (1 - ss(4.3, 6.3, t)); o.hide_render = ende or t >= 6.3 or (o is S.dunst_o[1] and t > TOR_ZU[1])
+    for v, o, d in zip(S.dunst, S.dunst_o, (DICHTE[0] + .012 * (1 - ss(.5, 2.0, t)), DICHTE[1])): v.inputs['Density'].default_value = d * (1 - ss(4.3, 6.3, t)); o.hide_render = ende or t >= 6.3 or (o is S.dunst_o[1] and t > TOR_ZU[1])
 
 def nach(p, f):
     """Lichthof um Scheinwerfer und LED, im letzten Bild 0"""

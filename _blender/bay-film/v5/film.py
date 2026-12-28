@@ -1,17 +1,17 @@
 # film.py: Intro zu Glanzleistung v5. Ein Zug, Kamera steht in der Werkstatt, das muede Auto faehrt herein.
-#   ~/bpy/bin/python film.py out=/tmp/film/tel w=216 h=384 spp=10 cam=tel|pc frames=0-173[:8]|3,40,90 [dach=klapp|auf] [ref=1]
+#   ~/bpy/bin/python film.py out=/tmp/film/tel w=216 h=384 spp=10 cam=tel|pc frames=0-185[:8]|3,40,90 [dach=klapp|auf] [ref=1]
 # Jedes Bild ist eine reine Funktion seiner Nummer (24 B/s). Das letzte Bild ist das Standbild von garage.py
 # (muede=1, dach=auf): alles aus dieser Datei ist dort ausgeblendet. ref=1 rendert zum Vergleich garage.py pur.
 import sys, os, math, time
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
-A = dict(out='/tmp/film/x', w='216', h='384', spp='10', cam='tel', frames='0-173', dach='klapp', ref='0', blur='1')
+A = dict(out='/tmp/film/x', w='216', h='384', spp='10', cam='tel', frames='0-185', dach='klapp', ref='0', blur='1')
 A.update(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 sys.argv = ['garage.py', f"w={A['w']}", f"h={A['h']}", f"spp={A['spp']}", 'muede=1', 'dach=auf']
 import bpy, bmesh
 import numpy as np
 from mathutils import Vector, Matrix
 import garage as G, verdeck
-FPS, N = 24, 174
+FPS, N = 24, 186
 T_END = (N - 1) / FPS
 TEL = A['cam'] == 'tel'
 
@@ -23,7 +23,7 @@ DICHTE = .004, .026              # Dunst drinnen, draussen
 KRATZ = 1.
 T_STOP = 4.35
 TOR_AUF = (-.62, 1.7); TOR_ZU = (4.45, 5.85)
-DACH = (4.15, 7.1) if TEL else (3.95, 6.95)                    # Dach faltet (nur dach=klapp); die Phasen in verdeck.py bremsen selbst
+DACH = (4.0, 7.5) if TEL else (3.85, 7.35)   # Dach faltet (nur dach=klapp); die Phasen in verdeck.py bremsen selbst
 T_WELLE = (4.62, 6.2)
 def tor(t): return (G.DH - .1) * (s5(*TOR_AUF, t) if t < 3 else 1 - s5(*TOR_ZU, t))
 
@@ -64,7 +64,7 @@ KAM = dict(
          (3.45, (.92, 6.50, .66), (-.52, 4.40, .60), 19.5, 2.2), (4.0, (.98, 6.22, .80), (-.58, 4.42, .64), 19.5, 2.2), (4.7, (1.08, 6.14, .93), (-.64, 4.38, .68), 19.3, 2.4), (5.3, (1.36, 6.62, 1.08), (-.75, 4.05, .76), 17.8, 4)],
     pc=[(0.0, (1.0, 7.5, .33), (.10, -1., 1.04), 42, 2.8), (1.3, (.94, 6.85, .37), (.16, -.5, .98), 39, 2.8), (2.5, (.90, 6.5, .46), (.10, 2.4, .74), 32, 2.4),
         (3.45, (1.02, 6.25, .62), (-.40, 4.30, .64), 29, 2.2), (4.0, (1.10, 5.92, .76), (-.42, 4.26, .66), 30, 2.2), (4.7, (1.22, 5.78, .90), (-.44, 4.18, .70), 30, 2.4), (5.3, (1.46, 6.2, 1.04), (-.58, 3.85, .78), 28.5, 4)])
-T_KAM = 6.6
+T_KAM = 6.75
 def _spline(T, Y):                 # kubisch, an beiden Enden Tempo 0
     n = len(T); h = np.diff(T); M = np.zeros((n, n)); R = np.zeros((n, Y.shape[1])); d = np.diff(Y, axis=0) / h[:, None]
     M[0, 0] = 2 * h[0]; M[0, 1] = h[0]; R[0] = 6 * d[0]; M[-1, -1] = 2 * h[-1]; M[-1, -2] = h[-1]; R[-1] = -6 * d[-1]

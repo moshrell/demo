@@ -128,143 +128,6 @@ def waben():
     add('waben', bm, m); add('wabenkopf', hb, halt)
     for x in (-1.9, 0, 1.9): lamp('AREA', (x, 3.4, GH - .14), (x, 3.4, 0), 120, .14, 5.6, (.94, .97, 1), glossy=False)
 
-# ---------- Detailer-Sachen ----------
-def flasche(M, farbe, h=.2, r=.036, kopf='spray'):
-    n = 'fl_%d' % (int(farbe[0] * 99) * 10000 + int(farbe[1] * 99) * 100 + int(farbe[2] * 99))
-    liq = mat(n, farbe, .16, Coat_Weight=.6, Coat_Roughness=.05); et = mat('etikett', (.62, .62, .6), .55); sw = mat('kappe', (.012, .012, .014), .4)
-    lathe('flasche', [(r * .9, 0), (r, .006), (r, h * .66), (r * .93, h * .74), (r * .62, h * .87), (r * .4, h * .94), (r * .4, h)], liq, M)
-    lathe('etikett', [(r * 1.012, h * .16), (r * 1.012, h * .56)], et, M); lathe('streifen', [(r * 1.02, h * .16), (r * 1.02, h * .24)], liq, M)
-    if kopf == 'spray':
-        lathe('ring', [(r * .5, h * .95), (r * .5, h * 1.06)], sw, M); box('kopf', (.085, .024, .03), (.014, 0, h * 1.06 + .02), sw, .007, M)
-        box('duese', (.018, .017, .017), (.064, 0, h * 1.06 + .022), mat('duese', (.55, .03, .06), .4), .003, M); tube('abzug', [(.036, 0, h * 1.06 + .008), (.046, 0, h * 1.06 - .015), (.036, 0, h * 1.06 - .045)], .0045, sw, M)
-    else: lathe('deckel', [(r * .52, h * .95), (r * .55, h * .97), (r * .5, h * 1.12), (r * .2, h * 1.14)], sw, M)
-
-def pad(M, farbe, r=.075):
-    m = mat('pad_%d' % (int(farbe[0] * 99) * 10000 + int(farbe[1] * 99) * 100 + int(farbe[2] * 99)), farbe, .95)
-    lathe('pad', [(r * .82, 0), (r * .95, .004), (r, .014), (r * .98, .026), (r * .9, .032), (r * .3, .031), (r * .26, .026), (.001, .026)], m, M)
-
-def maschine(M, akzent):
-    """Poliermaschine: Koerper laengs -Z, Teller nach +X"""
-    s = mat('gehaeuse', (.018, .019, .021), .42); a = mat('akz_%d' % int(akzent[0] * 99), akzent, .35, Coat_Weight=.5); g = mat('gummi', (.008, .008, .009), .75); al = mat('alu')
-    lathe('koerper', [(.022, -.36), (.031, -.352), (.034, -.33), (.034, -.27), (.026, -.25), (.024, -.2), (.027, -.14), (.034, -.1), (.036, -.05), (.03, -.02)], s, M)
-    lathe('band', [(.0345, -.325), (.0355, -.32), (.0355, -.282), (.0345, -.277)], a, M); lathe('griffgummi', [(.0262, -.245), (.0272, -.235), (.0262, -.17), (.0285, -.145)], g, M)
-    K = M @ tr(0, 0, 0) @ ro(90, 'Y'); lathe('getriebe', [(.022, -.042), (.036, -.036), (.041, -.015), (.041, .02), (.034, .038), (.018, .042)], al, K)
-    lathe('teller', [(.012, .04), (.03, .05), (.062, .056), (.064, .064)], g, K); pad(K @ tr(0, 0, .064), akzent)
-    tube('buegel', [(0, -.045, -.02), (.0, -.075, .0), (.0, -.078, .05), (.0, 0, .088), (.0, .078, .05), (.0, .075, .0), (0, .045, -.02)], .011, g, M)
-    tube('kabel', [(0, 0, -.355), (0, .0, -.42), (.012, .02, -.5), (.02, .08, -.55), (.02, .16, -.5), (.012, .17, -.4), (0, .14, -.33)], .0045, g, M)
-
-def tuch(M, farbe, n=1):
-    m = mat('tuch_%d' % (int(farbe[0] * 99) * 100 + int(farbe[2] * 99)), farbe, .98, Sheen_Weight=.4)
-    for i in range(n):
-        for k in range(2): box('tuch', (.24 - .006 * k, .3, .014), (rnd.uniform(-.004, .004), rnd.uniform(-.006, .006), .008 + (i * 2 + k) * .0145), m, .0068, M @ ro(rnd.uniform(-2, 2), 'Z'))
-
-def arbeitsplatz():
-    st = mat('stahl', (.045, .047, .052), .34, .75); ko = mat('korpus', (.022, .024, .027), .38, .2, Coat_Weight=.3); al = mat('alu'); hz = mat('platte', (.05, .052, .056), .28, .8)
-    x = X0 + .34; y0, y1 = .0, 2.05
-    box('platte', (.66, y1 - y0, .04), (x, (y0 + y1) / 2, .93), hz, .005); box('sockelb', (.5, y1 - y0 - .06, .08), (x - .04, (y0 + y1) / 2, .04), mat('sockel'), .003)
-    k = (y1 - y0) / 3
-    for i in range(3):
-        yy = y0 + (i + .5) * k; box('korpus', (.58, k - .004, .82), (x - .02, yy, .495), ko, .004); zz = .1
-        for hh in ((.19, .19, .19, .21) if i != 1 else (.4, .38)):
-            box('front', (.016, k - .02, hh - .008), (x + .278, yy, zz + hh / 2), ko, .004); box('griff', (.014, k - .14, .012), (x + .292, yy, zz + hh - .035), al, .004); zz += hh + .005
-    # Lochwand mit Maschinen und Pads
-    pm = bpy.data.materials.new('lochwand'); pm.use_nodes = True; N = pm.node_tree.nodes; L = pm.node_tree.links; b = N['Principled BSDF']; b.inputs['Metallic'].default_value = .5; b.inputs['Roughness'].default_value = .42
-    tc = N.new('ShaderNodeTexCoord'); sc = N.new('ShaderNodeVectorMath'); sc.operation = 'SCALE'; sc.inputs['Scale'].default_value = 1 / .038; fr = N.new('ShaderNodeVectorMath'); fr.operation = 'FRACTION'; sb = N.new('ShaderNodeVectorMath'); sb.operation = 'SUBTRACT'; sb.inputs[1].default_value = (.5, .5, .5); mu = N.new('ShaderNodeVectorMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = (0, 1, 1); ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; gt = N.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = .13; mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs['A'].default_value = (.002, .002, .002, 1); mx.inputs['B'].default_value = (.06, .064, .07, 1)
-    L.new(tc.outputs['Object'], sc.inputs[0]); L.new(sc.outputs[0], fr.inputs[0]); L.new(fr.outputs[0], sb.inputs[0]); L.new(sb.outputs[0], mu.inputs[0]); L.new(mu.outputs[0], ln.inputs[0]); L.new(ln.outputs['Value'], gt.inputs[0]); L.new(gt.outputs[0], mx.inputs['Factor']); L.new(mx.outputs['Result'], b.inputs['Base Color'])
-    box('lochwand', (.018, y1 - y0, .86), (X0 + .03, (y0 + y1) / 2, 1.47), pm, .004)
-    wx = X0 + .085
-    maschine(tr(wx, .62, 1.7), (.8, .16, .02)); maschine(tr(wx, 1.02, 1.7), (.02, .45, .6))
-    for i, c in enumerate(((.8, .16, .02), (.75, .55, .03), (.02, .4, .55), (.7, .7, .7), (.02, .02, .022), (.5, .02, .2))): pad(tr(X0 + .045, 1.36 + (i % 3) * .2, 1.72 - (i // 3) * .21) @ ro(90, 'Y'), c, .08)
-    # Regal mit Flaschen und LED
-    box('bord', (.24, y1 - y0, .026), (X0 + .14, (y0 + y1) / 2, 1.99), st, .004); box('led', (.012, y1 - y0 - .06, .01), (X0 + .245, (y0 + y1) / 2, 1.973), mat('led_w', (.02,) * 3, .5, em=(1, .9, .8), es=9), 0)
-    lamp('AREA', (X0 + .22, 1.02, 1.965), (X0 + .1, 1.02, 1.0), 9, .03, 1.9, (1, .92, .84), glossy=False)
-    F = ((.02, .32, .5), (.6, .03, .28), (.75, .33, .02), (.6, .62, .62), (.05, .4, .22), (.03, .03, .035)); y = .1; i = 0
-    while y < 1.98:
-        flasche(tr(X0 + .15 + rnd.uniform(-.012, .012), y, 2.003) @ ro(rnd.uniform(-14, 14), 'Z'), F[(i // 3) % 6], *((.2, .036) if (i // 3) % 2 == 0 else (.23, .042)), kopf='spray' if (i // 3) % 2 == 0 else 'deckel'); y += .1 if i % 3 < 2 else .135; i += 1
-    # Tisch: Tablet, Bondrucker mit Auftrag, Tuecher
-    T = tr(x + .06, .56, .95) @ ro(8, 'Z'); box('fuss', (.12, .14, .012), (0, 0, .006), al, .004, T); box('arm', (.018, .03, .15), (-.03, 0, .08), al, .004, T @ ro(-14, 'Y'))
-    S = T @ tr(.0, 0, .165) @ ro(-18, 'Y'); box('tablet', (.011, .27, .19), (0, 0, 0), mat('tabletrand', (.01, .01, .011), .25, .4), .005, S); box('schirm', (.002, .252, .172), (.0062, 0, 0), mat('schirm', (.01, .012, .014), .12, em=(.05, .3, .36), es=.55), 0, S)
-    P = tr(x + .06, 1.02, .95) @ ro(-6, 'Z'); box('drucker', (.2, .14, .12), (0, 0, .06), mat('drucker', (.028, .029, .032), .35), .014, P); box('schlitz', (.01, .09, .006), (.03, 0, .1205), mat('fuge'), 0, P)
-    bm = bmesh.new(); pr = [(.03 + .06 * (t / 14) ** 2.2, .118 + .2 * t / 14 * (1 - .12 * (t / 14) ** 2)) for t in range(15)]; a = [bm.verts.new((u, -.04, v)) for u, v in pr]; c = [bm.verts.new((u, .04, v)) for u, v in pr]
-    for i in range(14): bm.faces.new((a[i], c[i], c[i + 1], a[i + 1]))
-    add('bon', bm, mat('papier', (.75, .74, .7), .7), P, smooth=True)
-    tuch(tr(x + .03, 1.5, .95) @ ro(90, 'Z'), (.02, .3, .42), 3); tuch(tr(x + .03, 1.83, .95) @ ro(88, 'Z'), (.3, .31, .33), 4); tuch(tr(x + .03, 1.5, 1.04) @ ro(93, 'Z'), (.55, .04, .26), 1)
-    lamp('SPOT', (X0 + 1.7, 1.1, 3.05), (X0 + .1, 1.1, 1.2), 230, .06, deg=62, glossy=False)
-
-def schluessel():
-    """Schluesselbrett an der Torwand: jeder Anhaenger eine Kundenstimme"""
-    cx, cz, w, h = -3.78, 1.72, .74, .98; Y = Y0
-    box('brett', (w, .024, h), (cx, Y + .014, cz), mat('brett', (.03, .032, .036), .3, .3), .006); box('kante', (w + .012, .012, h + .012), (cx, Y + .007, cz), mat('alu'), .004)
-    al = mat('alu'); cr = mat('chrom', (.75, .76, .78), .12, 1.); sw = mat('kappe'); C = ((.7, .68, .62), (.0, .42, .55), (.7, .68, .62), (.75, .06, .36), (.7, .68, .62), (.75, .36, .03)); k = 0
-    for r in range(3):
-        box('leiste', (w - .08, .014, .022), (cx, Y + .032, cz + .4 - r * .31), al, .004)
-        for c in range(4):
-            x = cx + (c - 1.5) * .165; z = cz + .392 - r * .31; k += 1
-            tube('haken', [(x, Y + .036, z), (x, Y + .058, z - .008), (x, Y + .062, z + .008)], .0032, cr)
-            if (r, c) in ((1, 2), (2, 0)): continue
-            tube('ring', [(x + .014 * math.cos(t * math.pi / 5), Y + .056, z - .018 + .014 * math.sin(t * math.pi / 5)) for t in range(10)], .0014, cr, cyc=True)
-            M = tr(x, Y + .058, z - .034) @ ro(rnd.uniform(-7, 7), 'Y'); box('schluessel', (.036, .014, .066), (.02, .004, -.03), sw, .006, M @ ro(-10, 'Y')); box('bart', (.009, .004, .05), (.02, .004, -.086), cr, .001, M @ ro(-10, 'Y'))
-            box('anhaenger', (.062, .004, .115), (-.016, -.004, -.064), mat('tag_%d' % ((k * 5) % 6), C[(k * 5) % 6], .5), .0019, M @ ro(5, 'Y'))
-    lamp('SPOT', (cx, Y + 1.5, 3.05), (cx, Y, cz), 120, .05, deg=44, glossy=False)
-
-def torwand():
-    # Zeiten-Tafel (Text kommt per HTML), Karte
-    nc = mat('led_c'); cx, cz, w, h = -2.62, 1.98, 1.16, .8
-    box('tafel', (w, .03, h), (cx, Y0 + .02, cz), mat('tafel', (.008, .009, .011), .18), .004)
-    for s, l in (((w + .05, .022, .022), (cx, Y0 + .034, cz + h / 2 + .02)), ((w + .05, .022, .022), (cx, Y0 + .034, cz - h / 2 - .02)), ((.022, .022, h + .05), (cx - w / 2 - .02, Y0 + .034, cz)), ((.022, .022, h + .05), (cx + w / 2 + .02, Y0 + .034, cz))): box('neon', s, l, nc, .008)
-    m = bpy.data.materials.new('karte'); m.use_nodes = True; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(H + '/tex/karte.jpg'); b = m.node_tree.nodes['Principled BSDF']; m.node_tree.links.new(t.outputs[0], b.inputs['Base Color']); m.node_tree.links.new(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .35; b.inputs['Roughness'].default_value = .25
-    # Karte haengt an der linken Wand, naeher am Tor
-    y, z, w, h = -.5, 1.72, .66, 1.056; box('rahmen', (.03, w + .06, h + .06), (X0 + .018, y, z), mat('alu'), .006)
-    bm = bmesh.new(); v = [bm.verts.new((X0 + .035, y + a * w / 2, z + c * h / 2)) for a, c in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; f = bm.faces.new(v); uv = bm.loops.layers.uv.new()
-    for l, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = c
-    add('karte', bm, m)
-
-def folien():
-    st = mat('stahl'); al = mat('alu'); x, y = X0 + .42, 3.12
-    for s in (-1, 1):
-        box('pfosten', (.05, .05, 1.95), (x, y + s * .84, .975), st, .006); box('fuss', (.56, .07, .04), (x + .02, y + s * .84, .02), st, .008)
-    box('quer', (.03, 1.68, .04), (x - .03, y, 1.93), st, .005); box('quer', (.03, 1.68, .04), (x - .03, y, .1), st, .005)
-    R = (('f_tuerkis', (0, .5, .56), .2, .3, .28), ('f_magenta', (.7, .01, .33), .16, .35, .6), ('f_pistazie', (.42, .56, .32), .5, 0, .92), ('f_chrom', (.8, .78, .8), .1, 1, 1.24), ('f_orange', (.85, .2, .01), .22, .2, 1.56), ('f_schwarz', (.012, .012, .014), .42, 0, 1.84))
-    for n, c, r, me, z in R:
-        rr = rnd.uniform(.058, .078); K = tr(x + .03, y, z) @ ro(90, 'X'); lathe('rolle', [(rr - .006, -.75), (rr, -.746), (rr, .746), (rr - .006, .75)], mat(n, c, r, me, Coat_Weight=.6, Coat_Roughness=.08), K, 56)
-        lathe('kern', [(.03, -.83), (.03, .83)], mat('karton', (.2, .14, .09), .8), K); lathe('achse', [(.012, -.88), (.012, .88)], al, K)
-    lamp('SPOT', (X0 + 2.0, y, 3.05), (x, y, .95), 260, .06, deg=62, glossy=False)
-
-def wagen(M):
-    """Rollwagen des Detailers mit Maschine, Flaschen, Tuechern"""
-    st = mat('wagen', (.05, .052, .057), .36, .55, Coat_Weight=.3); al = mat('alu'); g = mat('gummi')
-    for z in (.2, .52, .86): box('boden', (.66, .42, .02), (0, 0, z), st, .005, M); [box('rand', s, l, st, .004, M) for s, l in (((.66, .012, .05), (0, .204, z + .025)), ((.66, .012, .05), (0, -.204, z + .025)), ((.012, .42, .05), (.324, 0, z + .025)), ((.012, .42, .05), (-.324, 0, z + .025)))]
-    for a in (-1, 1):
-        for b in (-1, 1):
-            box('saeule', (.024, .024, .8), (a * .318, b * .198, .5), al, .006, M); lathe('rad', [(.02, -.014), (.045, -.013), (.05, -.008), (.05, .008), (.045, .013), (.02, .014)], g, M @ tr(a * .3, b * .18, .05) @ ro(90, 'X')); box('gabel', (.03, .04, .06), (a * .3, b * .18, .09), al, .006, M)
-    tube('griff', [(-.33, -.17, .86), (-.42, -.17, .96), (-.42, .17, .96), (-.33, .17, .86)], .011, al, M)
-    maschine(M @ tr(.2, -.1, .945) @ ro(90, 'Y') @ ro(180, 'Z') @ ro(0, 'X'), (.8, .16, .02))
-    for i, c in enumerate(((.02, .32, .5), (.75, .33, .02), (.6, .62, .62))): flasche(M @ tr(-.26 + i * .1, .13, .87) @ ro(-90 + i * 17, 'Z'), c, .21, .037)
-    tuch(M @ tr(.17, .04, .53), (.02, .3, .42), 5); tuch(M @ tr(-.16, .0, .53), (.3, .31, .33), 6)
-    for i, c in enumerate(((.8, .16, .02), (.75, .55, .03), (.02, .4, .55))): pad(M @ tr(.2, .11, .872 + i * .034), c, .078)
-    for i, c in enumerate(((.05, .4, .22), (.03, .03, .035), (.6, .03, .28))): lathe('kanister', [(.07, 0), (.075, .01), (.075, .2), (.03, .24), (.03, .27)], mat('kan%d' % i, c, .3), M @ tr(-.2 + i * .19, 0, .21))
-
-def pruefleuchte(M):
-    """Stativ mit LED-Leiste: macht Kratzer sichtbar"""
-    st = mat('stahl'); al = mat('alu')
-    for k in range(3):
-        a = k * 2 * math.pi / 3 + .4; tube('bein', [(0, 0, .55), (.2 * math.cos(a), .2 * math.sin(a), .28), (.38 * math.cos(a), .38 * math.sin(a), .015)], .012, st, M)
-    lathe('saeule', [(.016, .4), (.016, 1.55)], al, M); lathe('klemme', [(.026, 1.1), (.026, 1.16)], st, M)
-    Q = M @ tr(0, 0, 1.58) @ ro(12, 'X'); box('kopf', (.62, .05, .16), (0, 0, 0), st, .01, Q); box('licht', (.57, .004, .11), (0, .027, 0), mat('led_p', (.02,) * 3, .5, em=(1, .97, .92), es=5), 0, Q)
-
-def reflektor(loc, br, ho, st, col=(.9, .96, 1), tgt=None):
-    """Unsichtbare Lichtwand mit weichem Rand: nur in Spiegelungen zu sehen, zeichnet die Form der schwarzen Flaechen"""
-    m = bpy.data.materials.new('reflektor'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
-    for n in list(N): N.remove(n)
-    op, va, mr, noise, mix = netz(nt); s = N.new('ShaderNodeSeparateXYZ'); L.new(N.new('ShaderNodeTexCoord').outputs['Generated'], s.inputs[0])
-    def rand(o, w): return op('MULTIPLY', mr(o, 0, w), mr(o, 1, 1 - w))
-    f = op('POWER', op('MULTIPLY', rand(s.outputs['X'], .3), rand(s.outputs['Y'], .5)), 1.4)
-    e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*col, 1); L.new(op('MULTIPLY', f, st), e.inputs[1]); L.new(e.outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
-    bm = bmesh.new(); bm.faces.new([bm.verts.new((x * br / 2, y * ho / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-    o = add('reflektor', bm, m, Matrix.Translation(loc) @ (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_matrix().to_4x4())
-    o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False; return o
-
-# ---------- Auto ----------
 def netz(nt):
     """Kurzschreibweise fuer Knoten: op(Rechnung), mr(Bereich), va(Vektorrechnung), noise"""
     N, L = nt.nodes, nt.links
@@ -291,6 +154,462 @@ def netz(nt):
         return c.outputs['Result']
     return op, va, mr, noise, mix
 
+# ---------- Formhelfer ----------
+def flaeche(n, V, Fs, m, M=None, uv=None, smooth=True, dick=0, idx=None, mats=()):
+    """Netz aus Punkten und Flaechen; uv je Punkt, idx je Flaeche"""
+    me = bpy.data.meshes.new(n); me.from_pydata([tuple(v) for v in V], [], Fs); me.update(); o = bpy.data.objects.new(n, me); bpy.context.scene.collection.objects.link(o); me.materials.append(m)
+    for q in mats: me.materials.append(q)
+    if uv:
+        l = me.uv_layers.new(name='uv')
+        for p in me.polygons:
+            for li, vi in zip(p.loop_indices, p.vertices): l.data[li].uv = uv[vi]
+    for i, p in enumerate(me.polygons):
+        p.use_smooth = smooth
+        if idx: p.material_index = idx[i]
+    if smooth: me.set_sharp_from_angle(angle=math.radians(40))
+    if M is not None: o.matrix_world = M
+    if dick: d = o.modifiers.new('s', 'SOLIDIFY'); d.thickness = dick; d.offset = 0
+    return o
+
+def gitter(a, b, um=False): return [(i * b + j, (i + 1) * b + j, (i + 1) * b + (j + 1) % b, i * b + (j + 1) % b) for i in range(a - 1) for j in range(b if um else b - 1)]
+
+def kurve(xs, t):
+    """Catmull-Rom durch Tupel, t in 0..len-1"""
+    i = min(int(t), len(xs) - 2); u = t - i; p = [xs[max(0, i - 1)], xs[i], xs[i + 1], xs[min(len(xs) - 1, i + 2)]]
+    return [.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3) for a, b, c, d in zip(*p)]
+
+def loft(n, S, m, M, seg=36, fein=5, mats=(), wahl=None):
+    """Koerper laengs Z aus Schnitten (z, Mitte x, Radius x, Radius y, Eckigkeit 2 = rund). wahl(z, winkel) -> Materialindex"""
+    V = []; Z = []; k = (len(S) - 1) * fein + 1
+    for r in range(k):
+        z, cx, rx, ry, e = kurve(S, r / fein); Z.append(z)
+        for i in range(seg):
+            a = 2 * math.pi * i / seg; c, s = math.cos(a), math.sin(a); V.append((cx + math.copysign(abs(c) ** (2 / e), c) * rx, math.copysign(abs(s) ** (2 / e), s) * ry, z))
+    F = gitter(k, seg, True); idx = [wahl((Z[f // seg] + Z[f // seg + 1]) / 2, 2 * math.pi * (f % seg + .5) / seg) for f in range(len(F))] if wahl else None
+    F += [tuple(range(seg))[::-1], tuple(range((k - 1) * seg, k * seg))]
+    if idx: idx += [0, 0]
+    return flaeche(n, V, F, m, M, idx=idx, mats=mats)
+
+def extr(n, P, th, m, M, bev=.002):
+    """Umriss (x, z) mit Dicke th laengs Y, Kanten gerundet"""
+    bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x, -th / 2, z)) for x, z in P]); r = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, vec=(0, th, 0), verts=[v for v in r['geom'] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bev: bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bev, segments=2, profile=.5, affect='EDGES', clamp_overlap=True)
+    return add(n, bm, m, M, smooth=True)
+
+def weich(P, k=4):
+    """geschlossenen Umriss abrunden"""
+    n = len(P); return [tuple(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3) for a, b, c, d in zip(P[i - 1], P[i], P[(i + 1) % n], P[(i + 2) % n])) for i in range(n) for u in [q / k for q in range(k)]]
+
+def kabel(n, P, r, m, M=None): return tube(n, P, r, m, M)
+
+def stoff(n, col, ro=.95, korn=900, tiefe=.0006, **k):
+    """Material mit feinem Flor oder Schaumporen"""
+    neu = n not in bpy.data.materials; m = mat(n, col, ro, **k)
+    if neu:
+        nt = m.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']; t = N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = korn; t.inputs['Detail'].default_value = 3; L.new(N.new('ShaderNodeTexCoord').outputs['Object'], t.inputs['Vector'])
+        u = N.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .6; u.inputs['Distance'].default_value = tiefe; L.new(t.outputs['Fac'], u.inputs['Height']); L.new(u.outputs['Normal'], b.inputs['Normal'])
+        op, va, mr, noise, mix = netz(nt); L.new(mix(mr(t.outputs['Fac'], .3, .7), tuple(c * .62 for c in col), col), b.inputs['Base Color'])
+    return m
+
+def bildmat(n, datei, ro=.4, glut=0., **k):
+    m = bpy.data.materials.get(n)
+    if m: return m
+    m = mat(n, (1, 1, 1), ro, **k); t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(H + '/tex/' + datei); b = m.node_tree.nodes['Principled BSDF']; m.node_tree.links.new(t.outputs[0], b.inputs['Base Color'])
+    if glut: m.node_tree.links.new(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = glut
+    return m
+
+def bild(n, br, ho, m, M):
+    """Rechteck in YZ, Bild nach +X"""
+    return flaeche(n, [(0, -br / 2, -ho / 2), (0, br / 2, -ho / 2), (0, br / 2, ho / 2), (0, -br / 2, ho / 2)], [(0, 1, 2, 3)], m, M, uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+
+# ---------- Detailer-Sachen ----------
+LIQ = ((.02, .30, .48), (.55, .03, .24), (.75, .30, .02), (.62, .63, .64), (.05, .36, .2), (.018, .018, .021))
+def etikett(M, nr, r, z0, z1, bogen=270, ry=None):
+    """Etikett nr (0..11) aus dem Atlas, um die Flasche gewickelt, Mitte zeigt nach +X"""
+    s = 40; V = []; uv = []; c, w = nr % 4, nr // 4
+    for i in range(s + 1):
+        a = math.radians(-bogen / 2 + bogen * i / s)
+        for q in (0, 1): V.append((r * math.cos(a), (ry or r) * math.sin(a), z0 if q == 0 else z1)); uv.append(((c + .004 + .992 * i / s) / 4, 1 - (w + (.996 if q == 0 else .004)) / 3))
+    flaeche('etikett', V, gitter(s + 1, 2), bildmat('etiketten', 'etiketten.jpg', .38, Coat_Weight=.3, Coat_Roughness=.2), M, uv=uv)
+
+def spruehkopf(M, akz=(.55, .03, .06)):
+    """Spruehkopf nach echtem Vorbild: Ueberwurf mit Rippen, Kopf im Seitenprofil, gebogener Abzug. z = 0 am Flaschenhals, Duese nach +X"""
+    sw = mat('kappe', (.014, .014, .016), .42); ak = mat('akz_%d' % int(akz[0] * 99), akz, .4)
+    bm = bmesh.new(); R = []
+    for r, z in ((.0145, 0), (.0155, .001), (.0155, .015), (.0135, .0175)): R.append([bm.verts.new(((r + (.0006 if i % 2 else 0)) * math.cos(math.pi * i / 32), (r + (.0006 if i % 2 else 0)) * math.sin(math.pi * i / 32), z)) for i in range(64)])
+    for a, b in zip(R, R[1:]):
+        for i in range(64): bm.faces.new((a[i], a[(i + 1) % 64], b[(i + 1) % 64], b[i]))
+    bm.faces.new(R[-1]); add('ring', bm, sw, M)
+    extr('kopf', weich([(-.012, .016), (-.017, .03), (-.034, .043), (-.036, .052), (-.02, .058), (.012, .059), (.036, .057), (.042, .05), (.04, .041), (.022, .036), (.012, .03), (.011, .016)], 3), .021, sw, M, .0035)
+    extr('abzug', weich([(.02, .037), (.026, .02), (.036, .004), (.037, -.018), (.033, -.03), (.0365, -.031), (.042, -.018), (.0415, .004), (.034, .022), (.03, .038)], 3), .0125, sw, M, .0016)
+    D = M @ tr(.041, 0, .0495) @ ro(90, 'Y'); lathe('duese', [(.0078, 0), (.0092, .002), (.0092, .011), (.007, .0125), (.0022, .0125), (.002, .011)], ak, D, 8)
+
+def flasche(M, farbe, h=.2, r=.036, kopf='spray', nr=0, akz=(.55, .03, .06)):
+    """kopf: spray (Spruehflasche), kanne (Literflasche mit Klappdeckel), flach (ovale Politurflasche), tropf (Keramikflaeschchen)"""
+    n = 'fl_%d' % (int(farbe[0] * 99) * 10000 + int(farbe[1] * 99) * 100 + int(farbe[2] * 99)); sw = mat('kappe', (.014, .014, .016), .42)
+    liq = mat(n, farbe, .3, Coat_Weight=.35, Coat_Roughness=.12, Subsurface_Weight=.15, Subsurface_Scale=.01)
+    if kopf == 'spray':
+        lathe('flasche', [(r * .82, .0025), (r * .9, 0), (r * .985, .003), (r, .008), (r, h * .60), (r * .985, h * .655), (r * .93, h * .71), (r * .83, h * .765), (r * .68, h * .815), (r * .5, h * .855), (r * .40, h * .885), (r * .385, h * .93)], liq, M, 48)
+        etikett(M, nr, r * 1.008, h * .10, h * .57); spruehkopf(M @ tr(0, 0, h * .90), akz)
+    elif kopf == 'kanne':
+        lathe('flasche', [(r * .84, .003), (r * .92, 0), (r, .005), (r, h * .72), (r * .97, h * .775), (r * .86, h * .82), (r * .62, h * .85), (r * .42, h * .862), (r * .40, h * .9)], liq, M, 48); etikett(M, nr, r * 1.008, h * .12, h * .64)
+        lathe('deckel', [(r * .50, h * .872), (r * .52, h * .878), (r * .52, h * .94), (r * .515, h * .943), (r * .52, h * .946), (r * .50, h * .985), (r * .46, h * .995), (.001, h * .998)], sw, M, 40)
+        box('lasche', (.007, .012, .004), (r * .53, 0, h * .953), sw, .0015, M)
+    elif kopf == 'flach':
+        loft('flasche', [(0, 0, r * .56, r * .98, 2.6), (.004, 0, r * .62, r * 1.08, 2.6), (h * .3, 0, r * .62, r * 1.1, 2.6), (h * .62, 0, r * .62, r * 1.08, 2.6), (h * .76, 0, r * .56, r * .86, 2.4), (h * .83, 0, r * .42, r * .5, 2.1), (h * .85, 0, r * .36, r * .36, 2)], liq, M, 48)
+        bildflach(M, nr, r * .632, r * .72, h); lathe('deckel', [(r * .44, h * .845), (r * .46, h * .85), (r * .46, h * .93), (r * .42, h * .945), (r * .2, h * .95), (r * .12, h * 1.0), (.001, h * 1.0)], sw, M, 32)
+    else:
+        lathe('flasche', [(r * .9, 0), (r, .002), (r, h * .55), (r * .9, h * .63), (r * .55, h * .68)], liq, M, 32); etikett(M, nr, r * 1.012, h * .08, h * .5, 300); lathe('deckel', [(r * .7, h * .66), (r * .72, h * .67), (r * .66, h * .95), (r * .6, h)], sw, M, 24)
+
+def bildflach(M, nr, x, y, h):
+    c, w = nr % 4, nr // 4; u0, u1 = (c + .2) / 4, (c + .8) / 4; v0, v1 = 1 - (w + .996) / 3, 1 - (w + .004) / 3; V = []; uv = []; s = 12
+    for i in range(s + 1):
+        t = -1 + 2 * i / s
+        for q in (0, 1): V.append((x * max(0, 1 - abs(t * .66) ** 2.6) ** (1 / 2.6) + .0004, y * t, h * (.1 + .5 * q))); uv.append((u0 + (u1 - u0) * i / s, v1 if q else v0))
+    flaeche('etikett', V, gitter(s + 1, 2), bildmat('etiketten', 'etiketten.jpg', .38), M, uv=uv)
+
+def pad(M, farbe, r=.075, art='glatt'):
+    """Polierschwamm, Arbeitsseite nach +Z: glatt, waffel (Rillen) oder wolle; Klett hinten"""
+    c = int(farbe[0] * 99) * 10000 + int(farbe[1] * 99) * 100 + int(farbe[2] * 99); kl = mat('klett', (.02, .02, .022), .9)
+    lathe('klett', [(r * .8, -.002), (r * .82, 0), (r * .82, .002)], kl, M, 48)
+    if art == 'wolle':
+        m = stoff('wolle', (.66, .60, .48), 1., 900, .001, Sheen_Weight=.5); z = random.Random(c); V = []; F = []   # Lammfell: tausende kurze Locken
+        lathe('pad', [(r * .86, .001), (r * .95, .008), (r * .96, .014), (r * .86, .02), (r * .5, .022), (.001, .021)], m, M, 48)
+        for i in range(5200):
+            w = z.uniform(0, 2 * math.pi); q = math.sqrt(z.random()) * 1.12; rr = min(q, .94) * r; h = .020 if q < .94 else z.uniform(.002, .018); nach = max(0, q - .8) * 3.
+            d = Vector((math.cos(w) * nach + z.uniform(-.75, .75), math.sin(w) * nach + z.uniform(-.75, .75), 1 if q < .94 else z.uniform(-.1, .7))).normalized(); quer = d.cross(Vector((z.uniform(-1, 1), z.uniform(-1, 1), z.uniform(-1, 1)))).normalized(); l = z.uniform(.007, .0125); P0 = Vector((rr * math.cos(w), rr * math.sin(w), h)); krumm = d.cross(quer) * z.uniform(-.004, .004); n0 = len(V)
+            for t, br in ((0, .0011), (.4, .0013), (.75, .0009), (1, .0003)): c0 = P0 + d * l * t + krumm * t * t * 2 - Vector((0, 0, .002 * t * t)); V += [c0 - quer * br, c0 + quer * br]
+            F += [(n0 + 2 * k, n0 + 2 * k + 1, n0 + 2 * k + 3, n0 + 2 * k + 2) for k in range(3)]
+        flaeche('fell', V, F, m, M); return
+    m = stoff('pad_%d_%s' % (c, art), farbe, .95, 1100, .0007)
+    if art == 'glatt': P = [(r * .84, .002), (r * .93, .008), (r, .02), (r * .995, .027), (r * .96, .031), (r * .90, .0325), (r * .16, .0325), (r * .14, .031), (r * .135, .012), (.001, .012)]
+    else:
+        P = [(r * .84, .002), (r * .93, .008), (r, .02), (r * .99, .027), (r * .95, .031)]
+        for k in range(6, 0, -1): q = r * .15 * k; P += [(q + .0036, .032), (q + .0022, .0315), (q + .0012, .0275), (q - .0012, .0275), (q - .0022, .0315), (q - .0036, .032)]
+        P += [(.001, .032)]
+    lathe('pad', P, m, M, 56)
+
+def schrauben(P, M, r=.0032):
+    m = mat('schraube', (.25, .25, .26), .3, 1.); f = mat('fuge')
+    for x, y, z, ax in P:
+        K = M @ tr(x, y, z) @ (ro(90, 'Y') if ax == 'X' else ro(-90, 'X') if ax == 'Y' else ro(90, 'X') if ax == '-Y' else Matrix()); lathe('schraube', [(r, -.001), (r, .0012), (r * .8, .0019), (.0001, .002)], m, K, 14); lathe('schraube', [(r * .42, .0019), (r * .42, .0023)], f, K, 6)
+
+def stecker(M):
+    g = mat('gummi'); lathe('stecker', [(.0045, -.03), (.007, -.024), (.0085, -.004), (.018, .004), (.019, .012), (.019, .03), (.0175, .032)], g, M, 28)
+    for s in (-1, 1): lathe('stift', [(.0022, .03), (.0022, .048), (.001, .05)], mat('chrom'), M @ tr(s * .0095, 0, 0), 10)
+
+def maschine(M, akzent, art='rota', r=.075, padart='glatt', kab=True):
+    """Poliermaschine: Koerper laengs -Z, Teller nach +X. rota: Rotation mit Alu-Getriebekopf und Buegel, exz: Exzenter mit Nase, mini: kleine schlanke"""
+    s = mat('gehaeuse', (.02, .021, .024), .40, Coat_Weight=.15, Coat_Roughness=.3); a = mat('akz_%d' % int(akzent[0] * 99), akzent, .38, Coat_Weight=.4); g = stoff('griffgummi', (.012, .012, .013), .7, 1500, .0003); al = mat('guss', (.36, .37, .39), .36, 1.); fu = mat('fuge'); K = M @ ro(90, 'Y')
+    unten = lambda w: math.cos(w) > .35   # Seite zum Teller
+    if art == 'rota':
+        lathe('getriebe', [(.012, -.052), (.026, -.050), (.033, -.044), (.036, -.034), (.037, -.012), (.039, -.008), (.039, .012), (.036, .016), (.034, .03), (.026, .037), (.014, .039), (.012, .046)], al, K, 48)
+        loft('hals', [(-.018, -.008, .026, .030, 2.6), (-.035, -.007, .030, .033, 2.6), (-.052, -.006, .0345, .0355, 2.3), (-.060, -.006, .036, .036, 2.1)], al, M)
+        loft('koerper', [(-.060, -.006, .0375, .0375, 2.1), (-.064, -.006, .0385, .0385, 2.1), (-.10, -.006, .0392, .0392, 2.1), (-.148, -.006, .0385, .0385, 2.1), (-.176, -.005, .0345, .035, 2.2), (-.20, -.004, .0285, .0285, 2.4), (-.25, -.003, .0265, .0262, 2.5), (-.305, -.003, .0275, .0268, 2.5), (-.335, -.004, .0325, .0305, 2.5), (-.362, -.004, .0335, .031, 2.5), (-.378, -.004, .030, .028, 2.4), (-.385, -.004, .022, .020, 2.2)], s, M, 40, 5, (a, g),
+             lambda z, w: 1 if -.075 < z < -.063 else 2 if (-.33 < z < -.19 and not unten(w)) else 0)
+        for z in (-.0615, -.150, -.342): loft('naht', [(z - .0006, -.005, *q, 2.3) for q in ((.0392, .0392),)] + [(z + .0006, -.005, *q, 2.3) for q in ((.0392, .0392),)], fu, M, 40, 1) if z == -.0615 else None
+        for sy in (-1, 1):   # Luftschlitze am Motor und hinten
+            for i in range(5): box('schlitz', (.026 - .003 * abs(i - 2), .0016, .0028), (-.006, sy * .0386, -.095 - i * .0085), fu, .0006, M)
+            for i in range(3): box('schlitz', (.018, .0016, .0024), (-.004, sy * .0309, -.346 - i * .0062), fu, .0006, M)
+        extr('schalter', weich([(.021, -.198), (.0285, -.206), (.0335, -.24), (.034, -.285), (.028, -.312), (.02, -.316), (.018, -.26)], 4), .024, a, M, .003)
+        lathe('regler', [(.0135, -.008), (.0135, .006), (.012, .0075)], g, M @ tr(-.034, 0, -.352) @ ro(-90, 'Y'), 18)
+        schrauben([(-.03, y, z, 'X') for y, z in ()] + [(.0, y, .0, '-Y' if y < 0 else 'Y') for y in (-.0395, .0395)], M, .0055)
+        for w in (45, 135, 225, 315): schrauben([(-.0515, .021 * math.cos(math.radians(w)), .021 * math.sin(math.radians(w)), 'Z')], M @ tr(0, 0, 0), .0001) if False else None
+        # Buegelgriff
+        tube('buegel', [(.0, -.04, 0), (0, -.058, .002), (-.004, -.073, .016), (-.012, -.076, .05), (-.02, -.062, .082), (-.023, -.03, .094), (-.023, .03, .094), (-.02, .062, .082), (-.012, .076, .05), (-.004, .073, .016), (0, .058, .002), (0, .04, 0)], .0085, g, M)
+        for sy in (-1, 1): lathe('knopf', [(.011, 0), (.012, .002), (.012, .012), (.010, .014)], s, M @ tr(0, sy * .041, 0) @ ro(-90 * sy, 'X'), 20)
+        t0 = .046; ende = -.385
+    elif art == 'exz':
+        loft('koerper', [(.108, -.012, .006, .008, 2.0), (.104, -.012, .015, .019, 2.1), (.088, -.012, .023, .028, 2.2), (.06, -.013, .0255, .031, 2.3), (.036, -.012, .0285, .034, 2.3), (.008, -.012, .034, .0395, 2.3), (-.03, -.012, .0365, .041, 2.3), (-.065, -.012, .0355, .039, 2.3), (-.105, -.011, .031, .0335, 2.4), (-.15, -.009, .0262, .0275, 2.5), (-.21, -.007, .0252, .0262, 2.5), (-.265, -.007, .0268, .0275, 2.5), (-.30, -.008, .031, .0315, 2.5), (-.338, -.008, .0325, .0325, 2.4), (-.358, -.008, .029, .029, 2.3), (-.366, -.008, .02, .02, 2.1)], s, M, 44, 5, (a, g),
+             lambda z, w: 2 if (z > .03 and abs(w - math.pi) < 2.35) or (-.285 < z < -.12 and not unten(w)) else 1 if (-.30 < z < -.287) or (.018 < z < .027) else 0)
+        lathe('glocke', [(.030, .008), (.041, .014), (.046, .022), (.049, .036), (.050, .046), (.047, .049), (.040, .049)], g, K, 48); lathe('glocke', [(.0502, .040), (.0508, .041), (.0508, .044), (.0502, .045)], a, K, 48)
+        for sy in (-1, 1):
+            for i in range(6): box('schlitz', (.024 - .0025 * abs(i - 2), .0018, .0026), (-.014, sy * (.0405 - .0004 * i * i / 3), -.028 - i * .0078), fu, .0006, M @ tr(0, 0, 0))
+            for i in range(3): box('schlitz', (.016, .0016, .0024), (-.008, sy * .0322, -.318 - i * .0062), fu, .0006, M)
+        extr('schalter', weich([(.017, -.14), (.024, -.148), (.029, -.175), (.03, -.215), (.024, -.245), (.016, -.25), (.014, -.19)], 4), .023, a, M, .003)
+        lathe('regler', [(.012, -.008), (.012, .005), (.0105, .0065)], g, M @ tr(-.0385, 0, -.328) @ ro(-90, 'Y'), 18); t0 = .054; ende = -.366
+    else:
+        loft('koerper', [(.040, -.004, .006, .010, 2), (.036, -.004, .015, .018, 2.1), (.02, -.004, .021, .023, 2.2), (-.005, -.004, .0225, .024, 2.2), (-.03, -.004, .0215, .022, 2.2), (-.055, -.003, .019, .0195, 2.3), (-.09, -.002, .0175, .018, 2.4), (-.14, -.002, .0185, .019, 2.4), (-.19, -.002, .021, .0215, 2.4), (-.222, -.002, .0215, .022, 2.4), (-.236, -.002, .019, .0195, 2.2), (-.24, -.002, .012, .012, 2)], s, M, 36, 5, (a, g), lambda z, w: 1 if -.052 < z < -.046 or -.232 < z < -.205 else 2 if -.2 < z < -.065 and not unten(w) else 0)
+        lathe('hals', [(.016, .012), (.018, .016), (.018, .026), (.010, .029), (.010, .034)], al, K, 32); box('schalter', (.004, .011, .024), (.0165, 0, -.10), a, .0018, M); t0 = .034; ende = None
+    # Teller und Schwamm
+    k = min(1, r / .075); lathe('teller', [(.010, t0 - .004), (.016, t0), (.030 * k + .004, t0 + .003), (.058 * k, t0 + .007), (.0615 * k, t0 + .010), (.0615 * k, t0 + .013)], g, K, 48); lathe('teller', [(.062 * k, t0 + .013), (.062 * k, t0 + .0145)], fu, K, 48)
+    pad(K @ tr(0, 0, t0 + .0165), akzent, r, padart)
+    if ende and kab: lathe('knick', [(.0085, ende + .004), (.0078, ende - .006), (.0084, ende - .008), (.0068, ende - .018), (.0074, ende - .02), (.0056, ende - .034), (.0048, ende - .04)], g, M @ tr(-.005, 0, 0), 20)
+
+def halter(M):
+    """Wandhalter: Blech mit zwei Schrauben und Gabel, auf der der Getriebekopf liegt. Ursprung an der Wand, Maschinenachse 72 mm davor, Kopfmitte z = 0"""
+    st = mat('halter', (.05, .052, .056), .38, .7); box('halter', (.004, .11, .075), (.002, 0, -.07), st, .0015, M); schrauben([(.004, y, -.07, 'X') for y in (-.044, .044)], M, .0045)
+    for s in (-1, 1):
+        tube('gabel', [(.003, s * .052, -.055), (.04, s * .052, -.055), (.075, s * .05, -.054), (.108, s * .049, -.052), (.114, s * .049, -.045), (.115, s * .049, -.034)], .0045, st, M); lathe('kappe', [(.0052, -.04), (.0056, -.038), (.0056, -.026), (.004, -.0235)], mat('gummi'), M @ tr(.115, s * .049, 0), 14)
+
+def schlinge(M, l=.34, b=.05, n=3, z0=0.):
+    """aufgewickeltes Kabel an einem Haken, oben gebunden"""
+    P = []
+    for i in range(n * 14 + 1):
+        t = 2 * math.pi * i / 14; P.append((.018 + .0085 * (i / 14) + .004 * math.sin(3 * t), b * (1 + .12 * math.sin(i / 14 * 2.1)) * math.sin(t), -l / 2 + l / 2 * math.cos(t) + .012 * math.sin(i / 14 * 1.7) * (1 - math.cos(t))))
+    tube('kabel', P, .0038, mat('gummi'), M); tube('haken', [(-.02, 0, -.006), (.03, 0, -.0065), (.055, 0, -.006), (.06, 0, .008)], .003, mat('chrom', (.75, .76, .78), .12, 1.), M)
+    return M @ Vector(P[-1])
+
+def tuch(M, farbe, n=1, br=.21, ti=.155):
+    """Mikrofasertuecher, zweimal gefaltet: vorn (+X) runde Falte, an den Seiten vier Lagen mit Kettelnaht"""
+    c = int(farbe[0] * 99) * 100 + int(farbe[2] * 99); m = stoff('tuch_%d' % c, farbe, 1., 650, .0016, Sheen_Weight=.6, Sheen_Roughness=.4); k = stoff('naht_%d' % c, tuple(v * .45 for v in farbe), 1., 1400, .001); h = .0046; zz = .001
+    for i in range(n):
+        dx, dy, w = rnd.uniform(-.006, .005), rnd.uniform(-.006, .006), rnd.uniform(-2.2, 2.2); B = br * rnd.uniform(.975, 1.015); ph = [rnd.uniform(0, 6.3) for _ in range(6)]; T = M @ tr(dx, dy, zz) @ ro(w, 'Z')
+        for auss in (1, 0):
+            r = h * (1.5 if auss else .5); zm = h * 2; L = ti / 2 - (0 if auss else .009) - r; Q = [(-ti / 2 + (L + ti / 2) * q / 12, zm - r) for q in range(13)] + [(L + r * math.sin(a), zm - r * math.cos(a)) for a in [math.pi * q / 8 for q in range(1, 8)]] + [(L - (L + ti / 2) * q / 12, zm + r) for q in range(13)]
+            V = []; S = 26; ys = [0, .02, .024] + [.024 + .952 * q / S for q in range(1, S)] + [.976, .98, 1]
+            for u, v in Q:
+                for yy in ys:
+                    e = min(yy, 1 - yy) * B; y = (yy - .5) * B; f = .0011 * math.sin(38 * y + ph[0]) * math.sin(30 * u + ph[1]) + .0008 * math.sin(90 * u + ph[2] + 60 * y); oben = v / (4 * h)
+                    V.append((u + .0016 * math.sin(26 * y + ph[3]) + .001 * math.sin(71 * y + ph[4]), y + .0022 * math.sin(33 * u + ph[5]) * (abs(yy - .5) * 2), v + h / 2 - h * .0 + f * (.35 + oben) - oben * .0032 * max(0, 1 - e / .016) ** 2 - oben * .003 * max(0, 1 - (u + ti / 2) / .014) ** 2))
+            g = len(ys); F = gitter(len(Q), g); flaeche('tuch', V, F, m, T, idx=[1 if f % (g - 1) in (0, 1, g - 2, g - 3) else 0 for f in range(len(F))], mats=(k,), dick=h * .93)
+        zz += h * 4.05
+
+def haengetuch(M, farbe, br=.3, l1=.3, l2=.24, r=.014):
+    """Tuch ueber einer Stange (laengs Y durch den Ursprung), faellt in Falten"""
+    c = int(farbe[0] * 99) * 100 + int(farbe[2] * 99); m = stoff('tuch_%d' % c, farbe, 1., 650, .0016, Sheen_Weight=.6, Sheen_Roughness=.4); k = stoff('naht_%d' % c, tuple(v * .45 for v in farbe), 1., 1400, .001); V = []; A, B = 56, 60; Lg = l1 + l2 + math.pi * r
+    for i in range(A):
+        s = Lg * i / (A - 1)
+        for j in range(B):
+            v = j / (B - 1) - .5
+            if s < l1: x, z, d = r, -(l1 - s), l1 - s
+            elif s < l1 + math.pi * r: a = (s - l1) / r; x, z, d = r * math.cos(a), r * math.sin(a), 0
+            else: x, z, d = -r, -(s - l1 - math.pi * r), s - l1 - math.pi * r
+            e = min(1, d / .16); w = (.013 * math.sin(v * 17 + 1.2 + d * 3) + .006 * math.sin(v * 39 + d * 9)) * e; V.append((x + w + (.004 * e if x > 0 else -.004 * e), v * br * (1 - .13 * e), z + .010 * e * math.sin(v * 5 + 1)))
+    F = gitter(A, B); g = B - 1; flaeche('tuch', V, F, m, M, idx=[1 if f % g in (0, g - 1) or f // g in (0, A - 2) else 0 for f in range(len(F))], mats=(k,), dick=.0032)
+
+def buerste(M, farbe):
+    """Felgenpinsel"""
+    lathe('stiel', [(.005, 0), (.0075, .004), (.0085, .05), (.0065, .1), (.009, .125), (.010, .13)], mat('akz_%d' % int(farbe[0] * 99), farbe, .4), M, 20); lathe('zwinge', [(.0105, .128), (.011, .13), (.011, .145), (.0105, .147)], mat('kappe'), M, 20)
+    lathe('borsten', [(.0098, .146), (.011, .165), (.013, .188), (.0118, .195), (.007, .199), (.001, .2)], stoff('borsten', (.05, .045, .04), 1., 700, .003), M, 28)
+
+def steckdosen(M, n=4):
+    """Aufbau-Steckdosenleiste, laengs Y, Vorderseite +X"""
+    k = mat('dose', (.03, .031, .034), .4); f = mat('fuge'); box('leiste', (.04, n * .056 + .03, .062), (.02, 0, 0), k, .004, M)
+    for i in range(n):
+        K = M @ tr(.0402, (i - (n - 1) / 2) * .056, 0) @ ro(90, 'Y'); lathe('dose', [(.0225, -.001), (.0235, .0012), (.0205, .0022), (.0195, .001), (.0195, -.002)], k, K, 32); lathe('dose', [(.0193, -.0005), (.0193, .0004)], f, K, 32)
+
+def arbeitsplatz():
+    st = mat('stahl', (.045, .047, .052), .34, .75); ko = mat('korpus', (.022, .024, .027), .38, .2, Coat_Weight=.3, Coat_Roughness=.2); al = mat('alu'); hz = gebuerstet('platte', (.075, .078, .084), .30, 'Y'); so = mat('sockel'); fu = mat('fuge'); gu = mat('gummi'); cr = mat('chrom', (.75, .76, .78), .12, 1.)
+    x = X0 + .34; y0, y1 = .0, 2.05
+    box('platte', (.66, y1 - y0, .04), (x, (y0 + y1) / 2, .93), hz, .004); box('sockelb', (.5, y1 - y0 - .06, .08), (x - .04, (y0 + y1) / 2, .04), so, .003); box('matte', (.40, .86, .004), (x + .06, 1.30, .952), gu, .0015)
+    k = (y1 - y0) / 3
+    for i in range(3):
+        yy = y0 + (i + .5) * k; box('korpus', (.58, k - .004, .82), (x - .02, yy, .495), ko, .004); zz = .1
+        for hh in ((.19, .19, .19, .21) if i != 1 else (.4, .38)):
+            box('front', (.016, k - .012, hh - .006), (x + .278, yy, zz + hh / 2), ko, .003); box('griff', (.012, k - .10, .003), (x + .291, yy, zz + hh - .022), al, .001); box('griff', (.003, k - .10, .016), (x + .296, yy, zz + hh - .029), al, .001)
+            box('schild', (.0014, .07, .022), (x + .2868, yy - k / 2 + .09, zz + hh - .06), mat('papier', (.75, .74, .7), .7), .0004); lathe('schloss', [(.0085, 0), (.0085, .002), (.007, .003), (.0001, .003)], al, tr(x + .286, yy + k / 2 - .05, zz + hh - .055) @ ro(90, 'Y'), 20); zz += hh + .005
+    # Lochwand
+    pm = bpy.data.materials.new('lochwand'); pm.use_nodes = True; nt = pm.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']; b.inputs['Metallic'].default_value = .4; op, va, mr, noise, mix = netz(nt); P = N.new('ShaderNodeTexCoord').outputs['Object']
+    d = va('LENGTH', va('MULTIPLY', va('SUBTRACT', va('FRACTION', va('SCALE', P, 1 / .038)), (.5, .5, .5)), (0, 1, 1)), wert=True); loch = mr(d, .125, .14)
+    L.new(mix(loch, (.0015, .0015, .0015), (.062, .066, .073)), b.inputs['Base Color']); L.new(mr(noise(P, 60, 3), .3, .7, .38, .5), b.inputs['Roughness'])
+    u = N.new('ShaderNodeBump'); u.inputs['Distance'].default_value = .0015; L.new(mr(d, .11, .16), u.inputs['Height']); L.new(u.outputs['Normal'], b.inputs['Normal'])
+    box('lochwand', (.012, y1 - y0, .86), (X0 + .03, (y0 + y1) / 2, 1.47), pm, .002); schrauben([(X0 + .036, y, z, 'X') for y in (y0 + .03, (y0 + y1) / 2, y1 - .03) for z in (1.07, 1.87)], Matrix(), .005)
+    # Maschinen haengen am Getriebekopf in der Gabel, Schwamm nach vorn, Kabel aufgewickelt daneben
+    wz = X0 + .036
+    for y, z, a, art, pa in ((.24, 1.73, (.72, .13, .015), 'rota', 'wolle'), (.62, 1.73, (.02, .38, .52), 'exz', 'waffel')):
+        halter(tr(wz, y, z)); maschine(tr(wz + .078, y, z), a if art == 'exz' else (.72, .13, .015), art, .075, pa)
+        E = -.425 if art == 'rota' else -.406; q = schlinge(tr(wz + .012, y + .165, z - .09), .30, .045, 3); q = (q.x, q.y, q.z)
+        tube('kabel', [(wz + .073, y, z + E), (wz + .072, y + .002, z + E - .05), (wz + .06, y + .04, z + E - .085), (wz + .04, y + .10, z + E - .05), (wz + .032, y + .15, z - .30), (wz + .03, y + .17, z - .16), (wz + .03, y + .165, z - .092)], .0038, gu)
+    halter(tr(wz, .985, 1.76) @ Matrix.Diagonal((.72, .62, .7, 1))); maschine(tr(wz + .052, .985, 1.76), (.55, .03, .2), 'mini', .042)
+    # Schwaemme auf Haken, nicht im Raster gestempelt
+    for y, z, c, r, art in ((1.24, 1.755, (.74, .2, .02), .080, 'waffel'), (1.44, 1.755, (.74, .5, .03), .080, 'glatt'), (1.64, 1.755, (.02, .3, .45), .080, 'waffel'), (1.86, 1.75, (.72, .7, .64), .083, 'wolle'),
+                            (1.21, 1.555, (.62, .03, .2), .066, 'glatt'), (1.385, 1.555, (.025, .025, .028), .066, 'waffel'), (1.56, 1.555, (.66, .66, .66), .066, 'glatt'), (1.21, 1.40, (.74, .5, .03), .042, 'glatt'), (1.32, 1.40, (.02, .3, .45), .042, 'glatt')):
+        dick = rnd.choice((0, 0, .034)) if r > .06 else 0; X = tr(wz + .012, y, z) @ ro(90, 'Y') @ ro(rnd.uniform(0, 90), 'Z')
+        if dick: pad(X, (c[0] * .8, c[1] * .8, c[2] * .8), r * .98, 'glatt')
+        pad(X @ tr(0, 0, dick), c, r, art); lathe('haken', [(.0045, -.014), (.0045, .037 + dick), (.0085, .038 + dick), (.0085, .042 + dick), (.007, .043 + dick)], cr, X, 16)
+    for i, (y, a) in enumerate(((1.47, (.72, .13, .015)), (1.52, (.55, .03, .2)), (1.57, (.02, .38, .52)))):
+        lathe('ring', [(.0125, -.003), (.0125, .003)], cr, tr(wz + .022, y, 1.418), 20) ; buerste(tr(wz + .022, y, 1.45 + .012 * i) @ ro(180, 'X') @ ro(rnd.uniform(-4, 4), 'X'), a)
+        box('halter', (.012, .012, .004), (wz + .006, y, 1.418), cr, .001)
+    # Handleuchte und Schere Haken: Klebebandrollen auf einer Stange
+    tube('haken', [(wz, 1.70, 1.44), (wz + .09, 1.70, 1.44), (wz + .1, 1.70, 1.45)], .004, cr)
+    for i, c in enumerate(((.02, .3, .55), (.75, .55, .05), (.02, .3, .55))): lathe('band', [(.038, 0), (.038, .0008), (.052, .0008), (.052, .0195), (.038, .0195), (.038, 0)], mat('band_%d' % (i % 2), c, .55), tr(wz + .012 + i * .023, 1.70, 1.4055) @ ro(90, 'Y'), 40)
+    haengetuch(tr(wz + .05, 1.90, 1.485), (.02, .24, .34), .17, .2, .16, .006); tube('haken', [(wz, 1.90, 1.483), (wz + .05, 1.80, 1.483), (wz + .05, 2.0, 1.483), (wz, 1.90, 1.483)], .003, cr)
+    # Regal mit Flaschen und LED
+    box('bord', (.24, y1 - y0, .022), (X0 + .14, (y0 + y1) / 2, 1.989), st, .003); box('led', (.012, y1 - y0 - .06, .008), (X0 + .245, (y0 + y1) / 2, 1.974), mat('led_w', (.02,) * 3, .5, em=(1, .9, .8), es=9), 0)
+    for y in (y0 + .3, (y0 + y1) / 2, y1 - .3): extr('konsole', [(X0 + .02, 1.978), (X0 + .2, 1.978), (X0 + .2, 1.970), (X0 + .035, 1.905), (X0 + .02, 1.905)], .006, st, tr(0, y, 0), .001)
+    tube('reling', [(X0 + .253, y0 + .012, 2.03), (X0 + .253, (y0 + y1) / 2, 2.03), (X0 + .253, y1 - .012, 2.03)], .003, al)
+    for y in (y0 + .012, y0 + .68, y0 + 1.36, y1 - .012): lathe('reling', [(.003, 2.0), (.003, 2.031)], al, tr(X0 + .253, y, 0), 10)
+    lamp('AREA', (X0 + .22, 1.02, 1.965), (X0 + .1, 1.02, 1.0), 9, .03, 1.9, (1, .92, .84), glossy=False)
+    G = (('spray', 0, .215, .035, 0, 4), ('spray', 1, .215, .035, 3, 3), ('kanne', 2, .255, .043, 4, 3), ('spray', 3, .215, .035, 6, 3), ('flach', 4, .20, .037, 8, 3), ('kanne', 5, .235, .040, 9, 2), ('tropf', 5, .085, .016, 11, 4)); y = .075
+    for kopf, f, h, r, nr, n in G:
+        for i in range(n):
+            y += r * (1.12 if kopf == 'flach' else 1.); flasche(tr(X0 + (.17 if kopf != 'tropf' else .2) + rnd.uniform(-.014, .010), y, 2.0) @ ro(rnd.uniform(-22, 22), 'Z'), LIQ[f], h * rnd.uniform(.995, 1.005), r, kopf, nr + (1 if i == n - 1 and kopf == 'kanne' and n == 3 else 0), ((.55, .03, .06), (.02, .02, .022), (.0, .42, .55))[(f + (i == 2)) % 3]); y += r * (1.12 if kopf == 'flach' else 1.) + rnd.choice((.004, .007, .012, .02 if kopf != 'tropf' else .008))
+        y += .018
+    # Tisch: Tablet, Bondrucker mit Auftrag, Tuecher, offene Politur
+    T = tr(x + .06, .44, .95) @ ro(8, 'Z'); lathe('fuss', [(.062, 0), (.064, .002), (.064, .007), (.06, .009), (.001, .009)], al, T, 48); extr('arm', weich([(-.012, .008), (-.05, .08), (-.034, .152), (-.022, .152), (-.036, .08), (.006, .008)], 4), .034, al, T, .0025)
+    S = T @ tr(.004, 0, .165) @ ro(-18, 'Y'); box('tablet', (.0085, .262, .182), (0, 0, 0), mat('tabletrand', (.012, .012, .014), .22, .5), .0038, S); box('schirm', (.0008, .256, .176), (.0042, 0, 0), mat('glas_s', (.003, .003, .004), .06), 0, S); bild('schirm', .242, .1667, bildmat('schirm', 'tablet.jpg', .1, 1.1, Coat_Weight=1.), S @ tr(.0048, 0, 0))
+    lathe('linse', [(.0016, 0), (.0016, .0004)], fu, S @ tr(.0047, 0, .0852) @ ro(90, 'Y'), 12); tube('kabel', [tuple(S @ Vector((-.002, .03, -.091))), tuple(S @ Vector((-.03, .035, -.13))), (x - .02, .50, .955), (x - .12, .62, .9545), (x - .24, .60, .955), (X0 + .06, .58, .97), (X0 + .05, .58, 1.04)], .0021, mat('kabel_h', (.5, .5, .5), .5))
+    drucker(tr(x + .06, .86, .95) @ ro(4, 'Z')); steckdosen(tr(X0 + .036, .62, 1.115), 5)
+    stecker(tr(X0 + .1055, .62 + .056, 1.115) @ ro(-90, 'Y')); tube('kabel', [(x - .06, .86, .985), (x - .15, .84, .965), (x - .2, .76, .956), (X0 + .13, .69, .965), (X0 + .15, .676, 1.05), (X0 + .137, .676, 1.115), (X0 + .13, .676, 1.115)], .0032, gu)
+    tuch(tr(x + .06, 1.36, .954), (.02, .24, .34), 4); tuch(tr(x + .02, 1.66, .95) @ ro(4, 'Z'), (.27, .28, .3), 6); tuch(tr(x + .07, 1.36, 1.031) @ ro(-6, 'Z'), (.5, .035, .2), 1)
+    flasche(tr(x + .12, 1.10, .954) @ ro(-12, 'Z'), LIQ[2], .20, .037, 'flach', 5); pad(tr(x + .10, 1.185, .956), (.74, .5, .03), .042); pad(tr(x - .12, 1.12, .956), (.74, .2, .02), .078, 'waffel'); flasche(tr(x + .17, 1.93, .95) @ ro(18, 'Z'), LIQ[0], .215, .035, 'spray', 1); flasche(tr(x + .10, 1.86, .95) @ ro(-9, 'Z'), LIQ[3], .215, .035, 'spray', 10, (.02, .02, .022))
+    lamp('SPOT', (X0 + 1.7, 1.1, 3.05), (X0 + .1, 1.1, 1.2), 230, .06, deg=62, glossy=False)
+
+BON = None
+def drucker(P):
+    """Bondrucker nach Kassenvorbild: Unterteil, Klappdeckel mit Fuge, Abreisskante, Taste, Leuchte. Der Bon ist leer: Text kommt per HTML"""
+    global BON
+    g = mat('drucker', (.03, .031, .034), .34); f = mat('fuge'); al = mat('alu')
+    extr('drucker', [(-.10, 0), (.085, 0), (.092, .008), (.092, .062), (.080, .078), (-.10, .078)], .142, g, P, .005); extr('drucker', [(-.098, .080), (.024, .080), (.024, .118), (.014, .127), (-.075, .127), (-.098, .108)], .140, g, P, .005)
+    extr('drucker', [(.034, .080), (.080, .080), (.082, .085), (.058, .110), (.034, .114)], .140, g, P, .004); box('schlitz', (.012, .084, .03), (.029, 0, .098), f, 0, P); box('kante', (.0012, .084, .004), (.0345, 0, .1155), mat('chrom', (.75, .76, .78), .12, 1.), .0002, P)
+    lathe('taste', [(.0075, 0), (.0075, .0025), (.006, .0035), (.0001, .0036)], al, P @ tr(.070, .050, .0975) @ ro(46, 'Y'), 24)
+    for i, c in enumerate(((0, .8, .35), (.02, .05, .05))): lathe('lampe', [(.002, 0), (.002, .001), (.0001, .0015)], mat('leuchte_%d' % i, (.02, .02, .02), .3, em=c, es=6 * (1 - i)), P @ tr(.068, .032 - i * .01, .0995) @ ro(46, 'Y'), 10)
+    V = []; uv = []; n = 30
+    for i in range(n + 1):
+        t = i / n; a = math.radians(14 * t + 26 * t ** 3); u = .0295 + .16 * t * math.sin(a) * .75; v = .10 + .235 * t * math.cos(a * .55)
+        for j in range(9): y = -.04 + .01 * j; V.append((u + .0035 * t * (1 - (y / .04) ** 2), y, v + (.0016 * (j % 2) if i == n else 0)))
+    BON = [P @ Vector(V[k]) for k in (n * 9, n * 9 + 8, 6 * 9 + 8, 6 * 9)]
+    flaeche('bon', V, gitter(n + 1, 9), mat('papier', (.75, .74, .7), .7), P, dick=.00015)
+
+MARKE = {}
+def schluessel():
+    """Schluesselbrett an der Torwand: jeder Anhaenger eine Kundenstimme (Text per HTML)"""
+    cx, cz, w, h = -3.78, 1.72, .74, .98; Y = Y0
+    box('brett', (w, .024, h), (cx, Y + .014, cz), holz('brett'), .004); al = mat('alu')
+    for s, l in (((w + .03, .036, .014), (cx, Y + .018, cz + h / 2 + .007)), ((w + .03, .036, .014), (cx, Y + .018, cz - h / 2 - .007)), ((.014, .036, h), (cx - w / 2 - .007, Y + .018, cz)), ((.014, .036, h), (cx + w / 2 + .007, Y + .018, cz))): box('kante', s, l, al, .002)
+    cr = mat('chrom', (.75, .76, .78), .12, 1.); sw = mat('schluesselg', (.016, .016, .018), .35, Coat_Weight=.3); C = ((.74, .72, .66), (.0, .36, .48), (.74, .72, .66), (.68, .05, .3), (.74, .72, .66), (.75, .32, .03)); k = 0
+    for r in range(3):
+        zl = cz + .392 - r * .31; box('leiste', (w - .06, .010, .030), (cx, Y + .031, zl), gebuerstet('leiste', (.42, .43, .45), .3, 'X'), .002); schrauben([(cx + s * (w / 2 - .05), Y + .036, zl, 'Y') for s in (-1, 1)], Matrix(), .0035)
+        for c in range(4):
+            x = cx + (c - 1.5) * .165; z = zl; k += 1; lathe('haken', [(.007, 0), (.007, .0015), (.0045, .003)], cr, tr(x, Y + .036, z) @ ro(-90, 'X'), 18)
+            tube('haken', [(x, Y + .036, z), (x, Y + .050, z - .001), (x, Y + .060, z - .009), (x, Y + .070, z - .006), (x, Y + .073, z + .006)], .0026, cr)
+            if (r, c) in ((1, 2), (2, 0)): continue
+            held = (r, c) == (1, 1); R = .0135; O = tr(x, Y + .061, z - .0085 - R + .002); wk = 0 if held else rnd.uniform(-5, 5)
+            tube('ring', [(R * math.sin(t * math.pi / 6), .0018 * math.cos(t * math.pi / 6 * 2), R * math.cos(t * math.pi / 6)) for t in range(12)], .0011, cr, O, cyc=True)
+            # Autoschluessel hinten, seitlich versetzt, Anhaenger davor
+            M = O @ tr(.004, -.010, -R + .002) @ ro(-15 + rnd.uniform(-4, 4) + (0 if not held else -4), 'Y'); art = k % 3
+            if art == 0:   # Klappschluessel
+                loft('schluessel', [(-.001, 0, .006, .0035, 2.4), (-.004, 0, .013, .0055, 2.6), (-.02, 0, .0175, .0068, 2.8), (-.042, 0, .0175, .0068, 2.8), (-.054, 0, .013, .006, 2.6), (-.057, 0, .008, .004, 2.4)], sw, M, 32); extr('bart', [(-.0045, -.05), (.0045, -.05), (.0045, -.094), (.0, -.1), (-.0045, -.096), (-.0045, -.088), (-.0028, -.085), (-.0045, -.081), (-.0045, -.074), (-.003, -.071), (-.0045, -.067)], .0022, cr, M, .0002)
+            elif art == 1:   # Keyless
+                loft('schluessel', [(-.001, 0, .007, .004, 2.6), (-.005, 0, .017, .006, 3), (-.03, 0, .0185, .0075, 3.2), (-.058, 0, .017, .0065, 3), (-.064, 0, .010, .004, 2.6)], sw, M, 32); box('zier', (.026, .0012, .003), (0, .0072, -.014), cr, .0005, M)
+            else:
+                extr('schluessel', weich([(-.013, -.004), (.013, -.004), (.017, -.018), (.012, -.034), (-.012, -.034), (-.017, -.018)], 4), .009, sw, M, .0022); extr('bart', [(-.004, -.032), (.004, -.032), (.004, -.078), (.0, -.084), (-.004, -.079), (-.004, -.07), (-.0022, -.067), (-.004, -.063), (-.004, -.055), (-.0025, -.052), (-.004, -.048)], .0022, cr, M, .0002)
+            if art < 2:
+                for q in range(3): box('taste', (.011, .0014, .0075), (0, .0071 + .0004 * (art == 1), -.022 - q * .011), mat('taste', (.05, .05, .055), .5), .0012, M)
+            bw, bh = (.078, .122) if held else (.060, .105); T = O @ tr(0, .0045, -R + .001) @ ro(wk, 'Y') @ ro(rnd.uniform(0, 2), 'X'); fa = C[(k * 5) % 6] if not held else (.80, .78, .73)
+            extr('anhaenger', [(-bw / 2 + .012, 0), (bw / 2 - .012, 0), (bw / 2, -.014), (bw / 2, -bh + .003), (bw / 2 - .003, -bh), (-bw / 2 + .003, -bh), (-bw / 2, -bh + .003), (-bw / 2, -.014)], .0014, stoff('tag_%d' % ((k * 5) % 6 if not held else 9), fa, .7, 500, .00012), T, .0003)
+            Oe = T @ tr(0, .0008, -.0085) @ ro(-90, 'X'); lathe('oese', [(.0026, 0), (.0028, .0006), (.0046, .0006), (.005, 0)], cr, Oe, 24); lathe('oese', [(.0024, 0), (.0024, .0003)], mat('fuge'), Oe, 16)
+            MARKE[(r, c)] = [T @ Vector(p) for p in ((bw / 2, .001, -.02), (-bw / 2, .001, -.02), (-bw / 2, .001, -bh), (bw / 2, .001, -bh))]
+    lamp('SPOT', (cx, Y + 1.5, 3.05), (cx, Y, cz), 120, .05, deg=44, glossy=False)
+
+def torwand():
+    # Zeiten-Tafel (Text kommt per HTML), Karte
+    nc = mat('led_c'); cx, cz, w, h = -2.62, 1.98, 1.16, .8; al = mat('alu'); sw = mat('kappe', (.014, .014, .016), .42)
+    box('tafel', (w, .03, h), (cx, Y0 + .02, cz), mat('tafel', (.008, .009, .011), .18), .004); box('tafelrand', (w + .10, .012, h + .10), (cx, Y0 + .008, cz), mat('gehaeuse', (.02, .021, .024), .40), .004)
+    ec = .035; A, B = w / 2 + .02, h / 2 + .02; P = []
+    for sx, sz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        for q in range(7): a = math.radians(a0 + 15 * q); P.append((cx + sx * (A - ec) + ec * math.cos(a), Y0 + .04, cz + sz * (B - ec) + ec * math.sin(a)))
+    c = bpy.data.curves.new('neon', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = .008; c.bevel_resolution = 5; s = c.splines.new('POLY'); s.points.add(len(P) - 1); s.use_cyclic_u = True
+    for q, p in zip(s.points, P): q.co = (*p, 1)
+    o = bpy.data.objects.new('neon', c); bpy.context.scene.collection.objects.link(o); c.materials.append(nc)
+    for x, z in [(cx + f * w * .32, cz + g * B) for f in (-1, 1) for g in (-1, 1)]: box('klemme', (.014, .034, .024), (x, Y0 + .03, z), sw, .002)
+    tube('kabel', [(cx + A - .1, Y0 + .03, cz + B), (cx + A - .1, Y0 + .014, cz + B + .06), (cx + A - .1, Y0 + .008, cz + B + .4), (cx + A - .1, Y0 + .008, GH)], .003, sw)
+    # Karte an der linken Wand vor dem Arbeitsplatz: unter Regalhoehe, damit sie vom Eingang aus frei ist
+    y, z, w, h = -.47, 1.445, .60, .948; ra = mat('alu')
+    for s, l in (((.034, w + .05, .02), (X0 + .02, y, z + h / 2 + .015)), ((.034, w + .05, .02), (X0 + .02, y, z - h / 2 - .015)), ((.034, .02, h + .01), (X0 + .02, y - w / 2 - .015, z)), ((.034, .02, h + .01), (X0 + .02, y + w / 2 + .015, z))): box('rahmen', s, l, ra, .002)
+    box('rueck', (.012, w + .02, h + .02), (X0 + .012, y, z), sw, 0); bild('karte', w + .012, h + .012, bildmat('karte', 'karte.jpg', .3, 1.15, Coat_Weight=.6, Coat_Roughness=.05), tr(X0 + .024, y, z))
+
+def folien():
+    st = mat('stahl'); al = mat('alu'); sw = mat('kappe'); x, y = X0 + .42, 3.12; cr = mat('chrom', (.75, .76, .78), .12, 1.)
+    for s in (-1, 1):
+        box('pfosten', (.05, .05, 1.95), (x, y + s * .86, .975), st, .004); box('fuss', (.56, .07, .04), (x + .02, y + s * .86, .032), st, .006); box('kappe', (.052, .052, .008), (x, y + s * .86, 1.953), sw, .002)
+        for q in (-.23, .27): lathe('stellfuss', [(.022, 0), (.024, .003), (.02, .009), (.006, .012), (.006, .02)], sw, tr(x + q, y + s * .86, 0), 24)
+        for q in (.10, .26): extr('strebe', [(-.03, .05), (.03, .05), (.03, .056), (-.03, .056)], .04, st, tr(x, y + s * .86, 0), .001) if q < .2 else None
+    box('quer', (.03, 1.68, .04), (x - .03, y, 1.93), st, .004); box('quer', (.03, 1.68, .04), (x - .03, y, .12), st, .004)
+    # (Name, Farbe, Rauheit, Metall, Hoehe, Wickelradius, loses Ende)
+    R = (('f_tuerkis', (0, .42, .47), .2, .3, .28, .066, .0), ('f_magenta', (.62, .01, .28), .16, .35, .6, .075, .16), ('f_pistazie', (.36, .48, .27), .5, 0, .92, .060, .0), ('f_chrom', (.8, .78, .8), .1, 1, 1.24, .056, .0), ('f_orange', (.8, .17, .008), .22, .2, 1.56, .078, .11), ('f_schwarz', (.012, .012, .014), .42, 0, 1.84, .070, .0))
+    ka = mat('karton', (.27, .19, .12), .85); lin = mat('traeger', (.62, .61, .57), .55)
+    for i, (n, c, r, me, z, rr, lose) in enumerate(R):
+        m = mat(n, c, r, me, Coat_Weight=.7, Coat_Roughness=.06 if n != 'f_pistazie' else .3); sch = rnd.uniform(-.012, .012); K = tr(x + .05, y + sch, z) @ ro(90, 'X')
+        # Wickel: Spirale mit leicht versetzten Kanten, Karton innen hohl
+        lathe('rolle', [(.041, -.752), (rr - .0015, -.752 + rnd.uniform(0, .002)), (rr, -.7505), (rr, .7505), (rr - .0015, .752), (.041, .752)], m, K, 72)
+        for s in (-1, 1):
+            for q in range(4): qq = .046 + (rr - .05) * q / 3.6; lathe('lage', [(qq, s * .7519), (qq, s * .7528), (qq + .0013, s * .7528), (qq + .0013, s * .7519)] if s > 0 else [(qq, s * .7528), (qq, s * .7519), (qq + .0013, s * .7519), (qq + .0013, s * .7528)], lin, K, 56)
+            lathe('kern', [(.0385, s * .74), (.0385, s * .785), (.0405, s * .786), (.0415, s * .785), (.0415, s * .74)] if s > 0 else [(.0415, s * .74), (.0415, s * .785), (.0405, s * .786), (.0385, s * .785), (.0385, s * .74)], ka, K, 48); lathe('stopfen', [(.0384, s * .772), (.012, s * .776)] if s > 0 else [(.012, s * .776), (.0384, s * .772)], sw, K, 48)
+            extr('gabel', [(-.03, -.022), (.07, -.022), (.078, -.012), (.078, .012), (.066, .012), (.064, -.004), (.038, -.004), (.034, .006), (-.03, .006)], .007, st, tr(x + .0, y + s * .836, z), .0008); schrauben([(x + .026, y + s * .836, z - .012, 'X')], Matrix(), .004) if False else None
+        lathe('achse', [(.0115, -.86), (.0115, .86)], al, K, 20)
+        for s in (-1, 1): lathe('stellring', [(.0118, -.006), (.019, -.006), (.02, -.004), (.02, .004), (.019, .006), (.0118, .006)], cr, tr(x + .05, y + s * .85, z) @ ro(90, 'X'), 24)
+        # Endkante der Folie: Stufe auf dem Wickel, oder loses Ende mit heller Traegerseite
+        a0 = math.radians(rnd.uniform(-25, 25)); V = []; N = 26
+        for k in range(N + 1):
+            t = k / N
+            if lose and t > .4: u = (t - .4) / .6 * lose; px, pz = rr + .001 + .16 * u - .9 * u * u, -u
+            else: a = a0 * (1 - 0) + 1.2 * (1 - t / (.4 if lose else 1)) if lose else a0 + 1.4 * (1 - t); a = 1.2 * (1 - t / .4) if lose else a; px, pz = (rr + .0008) * math.cos(a), (rr + .0008) * math.sin(a)
+            for s in (-1, 1): V.append((px, s * .7495, pz))
+        o = flaeche('folienende', V, gitter(N + 1, 2), m, tr(x + .05, y + sch, z), mats=(lin,)); d = o.modifiers.new('s', 'SOLIDIFY'); d.thickness = .0008; d.offset = 1; d.material_offset = 1 if lose else 0
+        if not lose:   # Klettband haelt den Wickel
+            for s in ((-.45, .45) if i % 2 else (.3,)): lathe('klettband', [(rr + .0004, -.011), (rr + .0024, -.010), (rr + .0024, .010), (rr + .0004, .011)], sw, K @ tr(0, 0, s), 56)
+    lamp('SPOT', (X0 + 2.0, y, 3.05), (x, y, .95), 260, .06, deg=62, glossy=False)
+
+def wagen(M):
+    """Rollwagen des Detailers mit Maschine, Flaschen, Tuechern"""
+    st = mat('wagen', (.05, .052, .057), .36, .55, Coat_Weight=.3, Coat_Roughness=.2); al = mat('alu'); g = mat('gummi'); sw = mat('kappe'); ma = mat('matte', (.014, .014, .016), .8)
+    for z in (.2, .52, .86):
+        box('boden', (.66, .42, .012), (0, 0, z), st, .003, M); box('matte', (.63, .39, .003), (0, 0, z + .0075), ma, .001, M)
+        for s, l in (((.67, .006, .056), (0, .209, z + .02)), ((.67, .006, .056), (0, -.209, z + .02)), ((.006, .42, .056), (.332, 0, z + .02)), ((.006, .42, .056), (-.332, 0, z + .02))): box('rand', s, l, st, .002, M)
+    for a in (-1, 1):
+        for b in (-1, 1):
+            box('saeule', (.026, .026, .79), (a * .322, b * .200, .493), al, .004, M); schrauben([(a * .322, b * .2135, z + .02, 'Y' if b > 0 else '-Y') for z in (.2, .52, .86)], M, .004)
+            R = M @ tr(a * .3, b * .18, 0) @ ro(rnd.uniform(0, 360), 'Z'); lathe('rad', [(.012, -.013), (.028, -.012), (.029, -.010), (.041, -.0125), (.0485, -.009), (.05, -.004), (.05, .004), (.0485, .009), (.041, .0125), (.029, .010), (.028, .012), (.012, .013)], g, R @ tr(.022, 0, .05) @ ro(90, 'X'), 36); lathe('nabe', [(.027, -.0128), (.027, .0128)], al, R @ tr(.022, 0, .05) @ ro(90, 'X'), 24)
+            for s in (-1, 1): extr('gabel', weich([(-.014, .092), (.02, .092), (.031, .05), (.024, .04), (.014, .045), (-.004, .07)], 3), .0025, al, R @ tr(0, s * .017, 0), .0004)
+            lathe('drehkranz', [(.024, .088), (.026, .09), (.026, .098), (.012, .101)], al, R, 28)
+    tube('griff', [(-.335, -.17, .86), (-.37, -.17, .862), (-.41, -.17, .88), (-.425, -.17, .93), (-.425, -.165, .957), (-.425, -.14, .965), (-.425, .14, .965), (-.425, .165, .957), (-.425, .17, .93), (-.41, .17, .88), (-.37, .17, .862), (-.335, .17, .86)], .011, al, M)
+    haengetuch(M @ tr(-.425, .03, .965), (.5, .035, .2), .22, .25, .2, .0125)
+    # Exzenter liegt auf dem Ruecken, Schwamm oben
+    A = M @ tr(.10, -.095, .9145) @ ro(4, 'Z') @ ro(-90, 'Y') @ ro(0, 'Z'); maschine(M @ tr(.13, -.10, .918) @ ro(-6, 'Z') @ ro(-90, 'Y'), (.72, .13, .015), 'exz', .075, 'waffel')
+    Q = M @ tr(.13, -.10, .918) @ ro(-6, 'Z') @ ro(-90, 'Y'); p = Q @ Vector((-.005, 0, -.40)); I = M.inverted(); p = I @ p
+    tube('kabel', [tuple(p), (p.x + .03 * (1 if p.x > 0 else -1), p.y, p.z), (p.x + .06 * (1 if p.x > 0 else -1), p.y + .02, p.z - .03)] if False else [tuple(p), (p.x * 1.12, p.y + .005, .905), (p.x * 1.2, p.y + .03, .885), (p.x * 1.1, p.y + .08, .876), (p.x * .7, p.y + .10, .875), (p.x * .35, p.y + .11, .875), (p.x * .2, p.y + .16, .875), (p.x * .5, p.y + .2, .875), (p.x * .85, p.y + .17, .875), (p.x * .8, p.y + .13, .88)], .0038, g, M)
+    for i, (f, nr, kopf, h, r) in enumerate(((0, 0, 'spray', .215, .035), (2, 4, 'kanne', .235, .040), (3, 10, 'spray', .215, .035))): flasche(M @ tr(-.27 + i * .092, .135, .869) @ ro(75 + i * 17, 'Z'), LIQ[f], h, r, kopf, nr)
+    tuch(M @ tr(.17, .02, .53) @ ro(90, 'Z'), (.02, .24, .34), 6); tuch(M @ tr(-.12, .01, .53) @ ro(91, 'Z'), (.27, .28, .3), 7)
+    for i, (c, a) in enumerate((((.74, .2, .02), 'waffel'), ((.74, .5, .03), 'glatt'), ((.02, .3, .45), 'waffel'))): pad(M @ tr(.215 + .003 * i, .115 - .004 * i, .871 + i * .0345), c, .078, a)
+    for i, (f, nr) in enumerate(((4, 8), (5, 9), (1, 3))): kanister(M @ tr(-.2 + i * .19, -.01, .21) @ ro(90 + rnd.uniform(-7, 7), 'Z'), LIQ[f], nr)
+
+def kanister(M, farbe, nr):
+    """5-Liter-Kanister mit Griff und Schraubdeckel"""
+    m = mat('kan%d' % int(farbe[1] * 99), farbe, .38, Subsurface_Weight=.1, Subsurface_Scale=.01); sw = mat('kappe')
+    loft('kanister', [(0, 0, .052, .072, 4.5), (.004, 0, .058, .078, 4.5), (.02, 0, .06, .08, 4.5), (.12, 0, .06, .08, 4.5), (.178, 0, .06, .08, 4.5), (.198, 0, .054, .074, 4), (.206, 0, .044, .062, 3.4), (.208, 0, .03, .04, 3)], m, M, 56)
+    tube('griff', [(0, -.052, .198), (0, -.05, .222), (0, -.036, .236), (0, 0, .238), (0, .018, .232), (0, .026, .205)], .0085, m, M); lathe('deckel', [(.017, .2), (.019, .204), (.019, .228), (.017, .231), (.001, .231)], sw, M @ tr(0, .05, 0), 20)
+    c, w = nr % 4, nr // 4; flaeche('etikett', [(.0605, -.06, .045), (.0605, .06, .045), (.0605, .06, .135), (.0605, -.06, .135)], [(0, 1, 2, 3)], bildmat('etiketten', 'etiketten.jpg', .38), M, uv=[((c + .1) / 4, 1 - (w + .99) / 3), ((c + .9) / 4, 1 - (w + .99) / 3), ((c + .9) / 4, 1 - (w + .01) / 3), ((c + .1) / 4, 1 - (w + .01) / 3)])
+
+def pruefleuchte(M):
+    """Stativ mit LED-Leiste: macht Kratzer sichtbar"""
+    st = mat('stahl'); al = mat('alu'); sw = mat('kappe')
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + .4; c, s = math.cos(a), math.sin(a); tube('bein', [(.02 * c, .02 * s, .56), (.2 * c, .2 * s, .285), (.38 * c, .38 * s, .012)], .010, st, M); tube('strebe', [(.018 * c, .018 * s, .24), (.12 * c, .12 * s, .31), (.205 * c, .205 * s, .278)], .005, al, M); lathe('fuss', [(.012, 0), (.014, .002), (.014, .02), (.011, .024)], sw, M @ tr(.38 * c, .38 * s, 0), 18)
+    lathe('saeule', [(.016, .2), (.016, 1.0)], st, M); lathe('saeule', [(.0125, .9), (.0125, 1.56)], al, M)
+    for z in (.56, 1.0): lathe('klemme', [(.022, z - .025), (.025, z - .022), (.025, z + .018), (.022, z + .022)], sw, M); lathe('knebel', [(.006, .02), (.006, .035), (.012, .037), (.012, .05), (.01, .052)], sw, M @ tr(0, 0, z) @ ro(90, 'Y'), 12)
+    Q = M @ tr(0, 0, 1.58) @ ro(12, 'X'); box('kopf', (.62, .05, .16), (0, 0, 0), st, .008, Q); box('licht', (.57, .004, .11), (0, .027, 0), mat('led_p', (.02,) * 3, .5, em=(1, .97, .92), es=5), 0, Q)
+    for i in range(14): box('rippe', (.003, .014, .13), (-.26 + i * .04, -.030, 0), st, .0008, Q)
+    for s in (-1, 1): box('buegel', (.006, .03, .10), (s * .314, 0, -.045), al, .001, Q); lathe('knebel', [(.012, 0), (.013, .002), (.013, .012), (.011, .014)], sw, Q @ tr(s * .317, 0, 0) @ ro(90 * s, 'Y'), 16)
+    box('buegel', (.634, .03, .006), (0, 0, -.095), al, .001, Q); tube('kabel', [(0, -.03, 1.52), (.02, -.05, 1.3), (-.02, -.03, 1.05), (.022, -.025, .8), (-.01, -.03, .5), (.02, -.08, .2), (.1, -.16, .02), (.3, -.22, .005), (.52, -.2, .005)], .0038, mat('gummi'), M)
+
+def gebuerstet(n, col, r, ax):
+    m = bpy.data.materials.get(n)
+    if m: return m
+    m = mat(n, col, r, .85); nt = m.node_tree; op, va, mr, noise, mix = netz(nt); P = nt.nodes.new('ShaderNodeTexCoord').outputs['Object']; b = nt.nodes['Principled BSDF']
+    f = noise(va('MULTIPLY', P, (900., 5., 900.) if ax == 'Y' else (5., 900., 900.)), 1., 2); nt.links.new(mr(f, .3, .7, r - .08, r + .12), b.inputs['Roughness']); nt.links.new(mix(f, tuple(c * .8 for c in col), tuple(c * 1.15 for c in col)), b.inputs['Base Color']); return m
+
+def holz(n):
+    """dunkel gebeizte Eiche, Maserung senkrecht"""
+    m = mat(n, (.03, .025, .02), .45, Coat_Weight=.15, Coat_Roughness=.3); nt = m.node_tree; op, va, mr, noise, mix = netz(nt); P = nt.nodes.new('ShaderNodeTexCoord').outputs['Object']; b = nt.nodes['Principled BSDF']
+    f = noise(va('MULTIPLY', P, (70., 1., 3.5)), 1., 5); g = noise(va('MULTIPLY', P, (420., 1., 9.)), 1., 2); h = op('MULTIPLY', mr(f, .3, .7), mr(g, .25, .6, .45, 1.)); nt.links.new(mix(h, (.012, .0095, .0075), (.062, .046, .034)), b.inputs['Base Color'])
+    u = nt.nodes.new('ShaderNodeBump'); u.inputs['Distance'].default_value = .0008; u.inputs['Strength'].default_value = .5; nt.links.new(h, u.inputs['Height']); nt.links.new(u.outputs['Normal'], b.inputs['Normal']); return m
+
+def reflektor(loc, br, ho, st, col=(.9, .96, 1), tgt=None):
+    """Unsichtbare Lichtwand mit weichem Rand: nur in Spiegelungen zu sehen, zeichnet die Form der schwarzen Flaechen"""
+    m = bpy.data.materials.new('reflektor'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
+    for n in list(N): N.remove(n)
+    op, va, mr, noise, mix = netz(nt); s = N.new('ShaderNodeSeparateXYZ'); L.new(N.new('ShaderNodeTexCoord').outputs['Generated'], s.inputs[0])
+    def rand(o, w): return op('MULTIPLY', mr(o, 0, w), mr(o, 1, 1 - w))
+    f = op('POWER', op('MULTIPLY', rand(s.outputs['X'], .3), rand(s.outputs['Y'], .5)), 1.4)
+    e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*col, 1); L.new(op('MULTIPLY', f, st), e.inputs[1]); L.new(e.outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
+    bm = bmesh.new(); bm.faces.new([bm.verts.new((x * br / 2, y * ho / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    o = add('reflektor', bm, m, Matrix.Translation(loc) @ (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_matrix().to_4x4())
+    o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False; return o
+
+# ---------- Auto ----------
 def lack(m):
     """Schwarz metallic. DIRT 1: Schleier, Waschkratzer (Swirls) im Klarlack, Staub an Schweller und Tueren. 0: poliert.
     Jeder Kratzer ist eine V-Rille: er kippt die Normale quer zu sich selbst. Darum blitzen nur die Kratzer auf, die quer zum

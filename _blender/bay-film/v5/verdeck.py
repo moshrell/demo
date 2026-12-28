@@ -36,8 +36,8 @@ def rot(P, a, c0, c1):
 # ---------- Phasen: o = Oeffnungsweg 0..1 ----------
 def phasen(o):
     f = float(sm(o, .40, .84))
-    return dict(seite=float(sm(o, 0, .24)), heck=float(sm(o, .02, .22)), loesen=float(sm(o, .08, .24)), finne=float(sm(o, .17, .36)),
-                deckel=float(sm(o, .29, .45) - sm(o, .82, .99)), f=f)
+    return dict(seite=float(sm(o, 0, .24)), heck=float(sm(o, .02, .22)), loesen=float(sm(o, .08, .24)), finne=float(sm(o, .12, .305)),
+                deckel=float(sm(o, .325, .475) - sm(o, .82, .99)), f=f)
 
 def lage(p):
     """Gelenkpunkte und Winkel aus dem Phasenstand"""
@@ -46,16 +46,16 @@ def lage(p):
     J = rot(J0[None], a3, M0, M0)[0]; K = rot(K0[None], a2, J0, J)[0]
     return a1, a2, a3, J, K
 
-def falten(P, q, p, l):
+def falten(P, q, p, l, ref=None):
     """verformt Punkte (x, y, z) des geschlossenen Dachs; q = Stelle entlang des Dachs"""
     x, yz = P[:, 0].copy(), P[:, 1:].copy(); a1, a2, a3, J, K = l; f = p['f']
     # Finnen: Faecher um F0, dann mit dem hinteren Teil weggeklappt
     th = 74 * p['finne'] + 66 * float(sm(f, .05, .6))
     if th > 0:
-        d = yz - F0; al = np.degrees(np.arctan2(d[:, 1], d[:, 0])); r = np.hypot(d[:, 0], d[:, 1])
-        w = sm(al, -105, -22) * (1 - sm(al, 22, 135)) * sm(q, 3.05, 3.7); w[al < -105] = 0
-        e = float(sm(f, .1, .75)); r = r * (1 - (.16 * p['finne'] + .13 * e) * w * sm(r, .5, 2.4)); x *= 1 - (.04 * p['finne'] + .1 * e) * w
-        al = np.radians(al + th * w); k = w > 0; yz[k] = (F0 + np.stack((r * np.cos(al), r * np.sin(al)), 1))[k]
+        d = (yz if ref is None else ref[:, 1:]) - F0; al = np.degrees(np.arctan2(d[:, 1], d[:, 0])); r = np.hypot(d[:, 0], d[:, 1])
+        w = sm(al, -100, -47) * (1 - sm(al, 22, 135)) * sm(q, 3.05, 3.7); w[al < -100] = 0
+        e = float(sm(f, .1, .75)); rk = np.where(r > .7, .7 + .46 * (1 - np.exp(-np.clip(r - .7, 0, 9) / .46)), r); g = (1 - p['finne'] * w * (1 - rk / np.maximum(r, 1e-6))) * (1 - .34 * p['finne'] * np.sin(np.pi * w) * (al < -20))   # Stoff faltet sich zur Spitze hin; x *= 1 - (.16 * p['finne'] * sm(r, .8, 2.6) + .08 * e) * w
+        d = yz - F0; a = np.radians(th * w); c, s_ = np.cos(a), np.sin(a); k = w > 0; yz[k] = (F0 + g[:, None] * np.stack((c * d[:, 0] - s_ * d[:, 1], s_ * d[:, 0] + c * d[:, 1]), 1))[k]
     b = .3; vorn = q < (K0[0] + J0[0]) / 2; A = np.empty_like(yz)
     A[vorn] = rot(yz[vorn], a1 + (a2 - a1) * sm(q[vorn], K0[0] - b, K0[0] + b), K0, K)
     A[~vorn] = rot(yz[~vorn], a2 + (a3 - a2) * sm(q[~vorn], J0[0] - b, J0[0] + b), J0, J)
@@ -85,10 +85,12 @@ def haut(q, u):
     x = C[..., 0] * k; z = C[..., 2] + (pch(MITTE_Z, qq) - C[..., 2]) * w
     y = q + (-.27 * (1 - sm(q, -.5, 1.0)) + .13 * sm(q, 3.2, YH)) * w
     sag = 0
-    for s in (.42, 1.55, 2.6, 3.62): sag = sag + .017 * np.exp(-((q - s) / .055) ** 2) + .012 * np.exp(-((q - s) / .2) ** 2)
+    for s in (.42, 1.55, 2.6, 3.62): sag = sag + .007 * np.exp(-((q - s) / .06) ** 2) + .012 * np.exp(-((q - s) / .24) ** 2)
     z = z + (sag - .008) * (1 - k ** 6) * sm(q, -.45, 0.)
-    v = np.clip(a - 1, 0, 1); D = L - C; h = np.linalg.norm(D, axis=-1); bau = (.05 * np.sin(np.pi * v) + .035 * np.sin(np.pi * v) * sm(h, .3, .9)) * np.clip(h / .5, .25, 1)
-    p = np.stack((x, y, z), -1); s2 = C + D * v[..., None]; s2[..., 0] += bau * .8; s2[..., 2] += bau * .45
+    v = np.clip(a - 1, 0, 1)
+    gs = np.linspace(-.45, .45, 13); gw = np.exp(-(gs / .24) ** 2); gw /= gw.sum(); Lg = sum(g * kante(np.clip(q + d, -.5, 6.25)) for g, d in zip(gw, gs)); Lg = L + (Lg - L) * (sm(q, 2.2, 2.9) * (1 - sm(q, 4.4, 5.2)))[..., None]
+    D = Lg - C; h = np.linalg.norm(D, axis=-1); bau = (.05 * np.sin(np.pi * v) + .035 * np.sin(np.pi * v) * sm(h, .3, .9)) * np.clip(h / .5, .25, 1)
+    p = np.stack((x, y, z), -1); s2 = C + D * v[..., None] + (L - Lg) * (v ** 5)[..., None]; s2[..., 0] += bau * .8; s2[..., 2] += bau * .45
     p = np.where((a > 1)[..., None], s2, p); p[..., 0] *= sg
     return p
 
@@ -130,11 +132,13 @@ def stoff(n, hell, dunkel, faden, tiefe):
     h = op('ADD', op('MULTIPLY', k, op('MULTIPLY', fu, op('ADD', .75, op('MULTIPLY', fv, .25)))), op('MULTIPLY', op('SUBTRACT', 1., k), op('MULTIPLY', op('MULTIPLY', fv, .7), op('ADD', .75, op('MULTIPLY', fu, .25)))))
     no = N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 3.2; no.inputs['Detail'].default_value = 5; L.new(uv, no.inputs['Vector'])
     n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = faden * .45; n2.inputs['Detail'].default_value = 1; L.new(uv, n2.inputs['Vector'])
-    f = op('ADD', op('MULTIPLY', h, .55), op('ADD', op('MULTIPLY', no.outputs['Fac'], .3), op('MULTIPLY', n2.outputs['Fac'], .25)))
+    cd = N.new('ShaderNodeCameraData'); na = N.new('ShaderNodeMapRange'); na.inputs['From Min'].default_value = .75; na.inputs['From Max'].default_value = 1.6; na.inputs['To Min'].default_value = 1; na.inputs['To Max'].default_value = 0; L.new(cd.outputs['View Distance'], na.inputs['Value'])
+    h2 = op('ADD', .47, op('MULTIPLY', na.outputs['Result'], op('SUBTRACT', h, .47))); f = op('ADD', op('MULTIPLY', h2, .55), op('ADD', op('MULTIPLY', no.outputs['Fac'], .16), op('MULTIPLY', n2.outputs['Fac'], .30)))
     r = N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .22; r.color_ramp.elements[0].color = (*dunkel, 1); r.color_ramp.elements[1].position = .85; r.color_ramp.elements[1].color = (*hell, 1)
     L.new(f, r.inputs['Fac']); L.new(r.outputs['Color'], b.inputs['Base Color'])
-    bu = N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .6; bu.inputs['Distance'].default_value = tiefe; L.new(h, bu.inputs['Height'])
-    b2 = N.new('ShaderNodeBump'); b2.inputs['Strength'].default_value = .35; b2.inputs['Distance'].default_value = .02; L.new(no.outputs['Fac'], b2.inputs['Height']); L.new(bu.outputs['Normal'], b2.inputs['Normal']); L.new(b2.outputs['Normal'], b.inputs['Normal'])
+    cd = N.new('ShaderNodeCameraData'); mr = N.new('ShaderNodeMapRange'); [mr.inputs[k].__setattr__('default_value', w) for k, w in (('From Min', .75), ('From Max', 1.7), ('To Min', .6), ('To Max', .04))]; L.new(cd.outputs['View Distance'], mr.inputs['Value'])   # Gewebe nur nah, sonst Moire
+    bu = N.new('ShaderNodeBump'); L.new(mr.outputs['Result'], bu.inputs['Strength']); bu.inputs['Distance'].default_value = tiefe; L.new(h, bu.inputs['Height'])
+    b2 = N.new('ShaderNodeBump'); b2.inputs['Strength'].default_value = .10; b2.inputs['Distance'].default_value = .02; L.new(no.outputs['Fac'], b2.inputs['Height']); L.new(bu.outputs['Normal'], b2.inputs['Normal']); L.new(b2.outputs['Normal'], b.inputs['Normal'])
     return m
 
 def glas(n, ton, heck=False):
@@ -166,10 +170,10 @@ def gitter(a, b, um=False):
     i, j = np.meshgrid(np.arange(a - 1), np.arange(b if um else b - 1), indexing='ij'); j2 = (j + 1) % b
     return np.stack((i * b + j, (i + 1) * b + j, (i + 1) * b + j2, i * b + j2), -1).reshape(-1, 4)
 
-def dach(n, V, q, F, m, uv=None, dick=0., innenseite=1):
+def dach(n, V, q, F, m, uv=None, dick=0., innenseite=1, ref=None):
     """Teil, das mitgefaltet wird"""
     V = np.asarray(V, float).reshape(-1, 3); q = np.broadcast_to(np.asarray(q, float), (len(V),)).copy() if np.ndim(q) == 0 else np.asarray(q, float).ravel()
-    o = netz(n, V, F, m, uv); S['falt'].append((o, V, q))
+    o = netz(n, V, F, m, uv); S['falt'].append((o, V, q, None if ref is None else ref.reshape(-1, 3)))
     if dick: d = o.modifiers.new('dick', 'SOLIDIFY'); d.thickness = dick; d.offset = -innenseite
     return o
 
@@ -220,7 +224,7 @@ def deckel():
     me = bpy.data.meshes.new('deckel_unter'); bm.to_mesh(me); bm.free(); me.materials.append(tm); u = bpy.data.objects.new('deckel_unter', me); bpy.context.scene.collection.objects.link(u); u.parent = achse; S['nur_offen'].append(u)
     d = u.modifiers.new('dick', 'SOLIDIFY'); d.thickness = .05; d.offset = 0
     # Verstaerkungsrippen und Gelenkarme
-    for x in (-1.6, -.55, .55, 1.6): kasten('rippe', (x, 6.05, 3.90), (.09, 1.45, .10), tm, achse)
+    for x in (-1.6, -.55, .55, 1.6): kasten('rippe', (x, 6.0, 3.915), (.09, 1.40, .07), tm, achse)
     kasten('rippe', (0, 5.32, 3.90), (3.7, .10, .10), tm, achse)
     al = mat('gelenk', (.10, .10, .11), .38, Metallic=.9)
     for sg in (-1, 1): kasten('gelenkarm', (sg * 2.18, 6.35, 3.80), (.07, 1.1, .12), al, achse)
@@ -243,7 +247,7 @@ def bauen(model):
     ys = np.linspace(3.68, 6.25, 60); z = [max((h for h in (hoehe(s * float(pch(FUSS, y)) * k, y) for k in (1, .985) for s in (1, -1)) if h), default=np.nan) for y in ys]; z = np.array(z, float); g = ~np.isnan(z); z = np.interp(ys, ys[g], z[g])
     S['fuss'] = (ys, z + .012); yi = np.linspace(5.1, 6.25, 30); zi = np.array([hoehe(1.95 + .25 * (y - 5.1), y) or np.nan for y in yi]); g = ~np.isnan(zi); S['fuss_i'] = (yi, np.interp(yi, yi[g], zi[g]) + .01)
     deckel()
-    st = stoff('verdeckstoff', (.024, .024, .0265), (.005, .005, .006), 230., .0035); hi = stoff('dachhimmel', (.23, .205, .175), (.13, .115, .098), 160., .0015)
+    st = stoff('verdeckstoff', (.020, .020, .022), (.004, .004, .0048), 230., .0035); hi = stoff('dachhimmel', (.23, .205, .175), (.13, .115, .098), 160., .0015)
     gu = mat('dichtung', (.0065, .0065, .007), .5); al = mat('gestaenge', (.045, .046, .05), .42, Metallic=.7); fa = mat('faden', (.03, .03, .033), .7)
     # Haut: Dachflaeche und Seiten bis zur Scheibe, dann Finnen aussen
     qd = np.linspace(-.5, YH, 150); ud = np.linspace(-1, 1, 61)
@@ -252,27 +256,29 @@ def bauen(model):
     quer = np.concatenate(([0], np.cumsum(np.linalg.norm(np.diff(P[70], axis=0), axis=1)))); lang = np.concatenate(([0], np.cumsum(np.linalg.norm(np.diff(P[:, 30], axis=0), axis=1))))
     uv = np.stack(np.broadcast_arrays(quer[None, :], lang[:, None]), -1); dach('Verdeck', P, Q, gitter(*Q.shape), st, uv.reshape(-1, 2), .035)
     # Himmel
-    qh = np.linspace(-.42, YH - .06, 90); uh = np.linspace(-1.93, 1.93, 70); Qh, Uh = np.meshgrid(qh, uh, indexing='ij'); H = haut(Qh, Uh); du = haut(Qh, Uh + .01) - haut(Qh, Uh - .01); dq = haut(Qh + .01, Uh) - haut(Qh - .01, Uh)
+    qh = np.linspace(-.42, YH - .06, 90); uh = np.linspace(-1.93, 1.93, 70); Qh, Uh = np.meshgrid(qh, uh, indexing='ij'); H = haut(Qh, Uh); H0 = H.copy(); du = haut(Qh, Uh + .01) - haut(Qh, Uh - .01); dq = haut(Qh + .01, Uh) - haut(Qh - .01, Uh)
     N = np.cross(dq, du); N /= np.linalg.norm(N, axis=-1)[..., None] + 1e-9; N *= np.where(N[..., 2:] > 0, -1, 1); aus = np.abs(Uh) > 1; N[aus] *= np.where(np.sign(N[aus][:, :1]) == np.sign(Uh[aus])[:, None], -1, 1)
-    H = H + N * (.13 - .05 * sm(np.abs(Uh), 1.4, 1.93))[..., None]; dach('Dachhimmel', H, Qh, gitter(*Qh.shape), hi, np.stack((Uh * 2.3, Qh), -1).reshape(-1, 2))
+    H = H + N * (.13 - .05 * sm(np.abs(Uh), 1.4, 1.93))[..., None]; dach('Dachhimmel', H, Qh, gitter(*Qh.shape), hi, np.stack((Uh * 2.3, Qh), -1).reshape(-1, 2), ref=H0)
     # Querspriegel unter dem Himmel (nur Andeutung als Naht mit Wulst)
     for s in (.42, 1.55, 2.6, 3.62):
-        i = np.argmin(abs(qh - s)); L2 = H[i, 6:-6].copy(); L2[:, 2] -= .006; V, F, ix = schlauch(L2, .02, 6); dach('spriegel', V, s, F, hi, V[:, :2])
+        i = np.argmin(abs(qh - s)); L2 = H[i, 6:-6].copy(); L2[:, 2] -= .006; V, F, ix = schlauch(L2, .02, 6); dach('spriegel', V, qh[i], F, hi, V[:, :2], ref=H0[i, 6:-6][ix])
     ae = np.linspace(YH, 6.25, 70); vv = np.linspace(0, 1, 26)
     for sg in (-1, 1):
-        qs = np.concatenate((qd, ae[1:])); Qs, Vs = np.meshgrid(qs, vv, indexing='ij'); A = haut(Qs, 1 + Vs); A[..., 0] *= sg; vo = A[:1].copy(); vo[..., 2] -= .10; vo[..., 1] += .012; A = np.concatenate((vo, A)); Qs = np.concatenate((Qs[:1], Qs)); lw = np.concatenate((np.zeros((len(A), 1)), np.cumsum(np.linalg.norm(np.diff(A, axis=1), axis=2), 1)), 1)
+        qs = np.concatenate((qd, ae[1:])); Qs, Vs = np.meshgrid(qs, vv, indexing='ij'); A = haut(Qs, 1 + Vs); A[..., 0] *= sg; vo = A[:1].copy(); vo[..., 2] -= .10 * (1 - vv) ** .5; vo[..., 1] += .012; A = np.concatenate((vo, A)); Qs = np.concatenate((Qs[:1], Qs)); lw = np.concatenate((np.zeros((len(A), 1)), np.cumsum(np.linalg.norm(np.diff(A, axis=1), axis=2), 1)), 1)
         dach('Seite', A, Qs, gitter(*Qs.shape), st, np.stack((lw + 7, Qs * 1.05), -1).reshape(-1, 2), .035, sg)
         Qf, Vf = np.meshgrid(ae, vv, indexing='ij'); I = innen(Qf, Vf); I[..., 0] *= sg
         uf = np.stack((Vf * 1.1 + 4, Qf * 1.05), -1).reshape(-1, 2); dach('Finne_innen', I, Qf, gitter(*Qf.shape), st, uf + 3)
         # Kappnaht auf dem Kamm mit zwei Stichreihen
         qn = np.concatenate((qd[2:], ae[1:-1])); C = kamm(qn); no = np.tile(np.array((.45, 0, .9)), (len(qn), 1)); C = C + no * .004; C[:, 0] *= sg; no[:, 0] *= sg
-        V, F, ix = schlauch(C, .034, 8, .36, no); dach('kappnaht', V, qn[ix], F, st, np.stack((V[:, 0] * 1. + V[:, 2], V[:, 1]), 1) + 9)
+        V, F, ix = schlauch(C, .038, 10, .42, no); dach('kappnaht', V, qn[ix], F, st, np.stack((V[:, 0] * 1. + V[:, 2], V[:, 1]), 1) + 9)
         for off in (-.018, .018):
-            quer_ = np.cross(np.gradient(C, axis=0), no); quer_ /= np.linalg.norm(quer_, axis=1)[:, None]; D = C + quer_ * off + no * .0105; s = bogenlaenge(D); m = np.arange(.02, s[-1] - .02, .030)
+            quer_ = np.cross(np.gradient(C, axis=0), no); quer_ /= np.linalg.norm(quer_, axis=1)[:, None]; D = C + quer_ * off + no * .0145; s = bogenlaenge(D); m = np.arange(.02, s[-1] - .02, .030)
             stiche(D, s, m, qn, fa)
         # Dichtung an der Unterkante bis zum Bogenfuss, danach Keder auf dem Deckel
         qk = np.linspace(-.5, 3.3, 130); E = kante(qk); E[:, 0] -= .012; E[:, 2] -= .008; E[:, 0] *= sg; V, F, ix = schlauch(E, .040, 10, 1.0); dach('dichtung', V, qk[ix], F, gu)
-        qk = np.linspace(3.26, 6.25, 90); E = kante(qk); E[:, 0] *= sg; E[:, 2] += .004; V, F, ix = schlauch(E, .022, 8); dach('keder', V, qk[ix], F, gu)
+        qk = np.linspace(3.26, 6.25, 90); E = kante(qk); E[:, 0] *= sg; E[:, 2] += .004; V, F, ix = schlauch(E, .022, 8); V = V.reshape(90, 8, 3); c = V.mean(1, keepdims=True); V = c + (V - c) * (.35 + 1.05 * sm(qk, 3.26, 3.40) - .4 * sm(qk, 3.5, 3.9))[:, None, None]; dach('keder', V, qk[ix], F, gu)
+        # Gummispitze der Finne
+        E = np.array([(2.17, 6.12, 4.100), (2.20, 6.19, 4.075), (2.225, 6.25, 4.050), (2.235, 6.285, 4.03)]) * (sg, 1, 1); E = np.stack([pch([(0, a), (.33, b), (.7, c), (1, d)], np.linspace(0, 1, 14)) for a, b, c, d in E.T], 1); V, F, ix = schlauch(E, .033, 12, .8); V = V.reshape(14, 12, 3); c = V.mean(1, keepdims=True); u = np.linspace(-.9, 1, 14); V = c + (V - c) * np.sqrt(1.02 - u ** 2)[:, None, None]; dach('finnenspitze', V, 6.2, F, gu)
         # Dachrahmen innen
         qr = np.linspace(-.35, 3.0, 80); E = kante(qr); E[:, 0] -= .10; E[:, 2] += .012; E[:, 0] *= sg; V, F, ix = schlauch(E, .055, 8, .8); dach('rahmen', V, qr[ix], F, al)
         # Hauptstuetze
@@ -291,7 +297,7 @@ def bauen(model):
     def rand(y): return pch(GLAS, y, 1), pch(GLAS, y, 2)
     def fuss(y): return np.interp(y, (-2.75, -1, 1.8, 3.0, 3.68), (3.48, 3.55, 3.66, 3.72, 3.74)), np.interp(y, (-2.75, -2, 0, 2.2, 3.0, 3.68), (2.985, 2.965, 2.955, 2.91, 2.86, 2.83))
     for sg in (-1, 1):
-        for n, y0, y1 in (('Tuerglas', -2.42, 2.0), ('Dreiecksglas', 2.03, 3.68)):
+        for n, y0, y1 in (('Tuerglas', -1.97, 2.0), ('Dreiecksglas', 2.03, 3.68)):
             u, v = np.meshgrid(np.linspace(0, 1, 64), np.linspace(0, 1, 18), indexing='ij'); ya, yb = (y0, y1) if n == 'Tuerglas' else (y0, y1)
             s0 = .55 if n == 'Dreiecksglas' else 0.; s1 = .55 if n == 'Tuerglas' else 0.      # Trennfuge oben nach hinten geneigt
             y = (ya + (yb - ya) * u); y = np.minimum(y + v * (s0 * (1 - u) + s1 * u), 3.68); zt, xt = rand(y); zb, xb = fuss(y); zb = np.minimum(zb, zt)
@@ -324,15 +330,15 @@ def _heckweg(P, h):
 def stellen(t):
     """0 = offen (verstaut, Fahrzeug wie im Original), 1 = geschlossen"""
     o = 1 - min(1., max(0., float(t))); p = phasen(o); l = lage(p)
-    for ob, V, q in S['falt']: _setze(ob, falten(V, q, p, l))
-    for ob, V, q in S.get('stuetze', []): V2 = V.copy(); V2[:, 1:] = rot(V[:, 1:], A_S3 * p['f'], M0, M0); _setze(ob, V2)
+    for ob, V, q, rf in S['falt']: _setze(ob, falten(V, q, p, l, rf))
+    for ob, V, q, rf in S.get('stuetze', []): V2 = V.copy(); V2[:, 1:] = rot(V[:, 1:], A_S3 * p['f'], M0, M0); _setze(ob, V2)
     for ob, V in S['heck']: _setze(ob, _heckweg(V, p['heck']))
     d = 1.36 * p['seite']
     for ob, V, sg in S['glas']:
         W = V.copy(); W[:, 2] -= d; x = np.abs(W[:, 0]); zb = 3.66; unter = np.clip(zb - W[:, 2], 0, 2); xb = np.interp(W[:, 1], (-2, 0, 2.2, 3.0, 3.68), (2.965, 2.955, 2.91, 2.86, 2.83))
         k = np.clip((V[:, 2] - W[:, 2]) / 1.36, 0, 1); ziel = np.where(W[:, 2] < zb, xb + .02 * unter, xb - (W[:, 2] - zb) * .33); W[:, 0] = sg * (x + (ziel - x) * sm(k)); _setze(ob, W)
-    w = p['deckel']; H = Vector((0, 6.98, 3.96)); v = Vector((0, .16 * w, .20 * math.sin(math.pi * min(1, w)) * .5 + .10 * w))
-    S['achse'].matrix_basis = Matrix.Translation(H + v) @ Matrix.Rotation(math.radians(-70 * w), 4, 'X') @ Matrix.Translation(-H)
+    w = p['deckel']; H = Vector((0, 6.98, 3.96)); v = Vector((0, .36 * float(sm(w, 0, .36)), .10 * math.sin(math.pi * min(1, w)) + .10 * w))
+    S['achse'].matrix_basis = Matrix.Translation(H + v) @ Matrix.Rotation(math.radians(-73 * w), 4, 'X') @ Matrix.Translation(-H)
     zu = o >= 1                              # ganz offen: alles liegt unsichtbar im Kasten und in den Tueren
     for ob in TEILE: ob.hide_render = ob.hide_viewport = zu
     for ob in S['nur_offen']: ob.hide_render = ob.hide_viewport = p['deckel'] <= 0

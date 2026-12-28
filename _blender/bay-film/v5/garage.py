@@ -3,7 +3,7 @@
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, '..', 'v4', 'scripts')]
-A = dict(out='/tmp/x', w='540', h='960', spp='32', cam='tel', muede='1', muede_lack='', muede_felgen='', dach='auf', name='')
+A = dict(out='/tmp/x', w='540', h='960', spp='32', cam='tel', muede='1', muede_lack='', muede_felgen='', dach='auf', name='', punkte='0')
 A.update(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 X0, X1, Y0, Y1, GH = -5.0, 3.3, -1.0, 9.8, 3.2
 DW, DH = 3.4, 2.6
@@ -66,17 +66,24 @@ def lamp(kind, loc, tgt, e, size=.1, sy=None, col=(1, .97, .94), deg=45, glossy=
 
 # ---------- Raum ----------
 def boden():
-    m = bpy.data.materials.new('boden'); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; b = N['Principled BSDF']
-    tc = N.new('ShaderNodeTexCoord'); v = N.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 150; L.new(tc.outputs['Object'], v.inputs['Vector'])
-    r = N.new('ShaderNodeValToRGB'); r.color_ramp.interpolation = 'CONSTANT'; e = r.color_ramp.elements
-    e[0].color = (.026, .028, .032, 1); e[1].position = .9; e[1].color = (.12, .13, .14, 1); L.new(v.outputs['Color'], r.inputs['Fac']); L.new(r.outputs['Color'], b.inputs['Base Color'])
-    n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = .9; n.inputs['Detail'].default_value = 5; L.new(tc.outputs['Object'], n.inputs['Vector'])
-    g = N.new('ShaderNodeMapRange'); g.inputs['From Min'].default_value = .35; g.inputs['From Max'].default_value = .7; g.inputs['To Min'].default_value = .035; g.inputs['To Max'].default_value = .06
-    L.new(n.outputs['Fac'], g.inputs['Value']); L.new(g.outputs['Result'], b.inputs['Coat Roughness']); b.inputs['Roughness'].default_value = .4; b.inputs['Coat Weight'].default_value = 1
-    return m
+    """Epoxidharz mit Flocken unter Klarlack: Flocken in drei Toenen, leichte Wellen und matte Laufspuren im Lack"""
+    m = bpy.data.materials.new('boden'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']; op, va, mr, noise, mix = netz(nt)
+    P = N.new('ShaderNodeTexCoord').outputs['Object']; f = None; grund = mix(noise(P, 1.3, 5), (.021, .023, .027), (.033, .036, .041)); farbe = grund
+    for sc, sch, c in ((170, .968, (.095, .10, .108)), (120, .986, (.03, .07, .08)), (210, .93, (.010, .011, .012))):
+        v = N.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = sc; L.new(P, v.inputs['Vector']); r = N.new('ShaderNodeSeparateColor'); L.new(v.outputs['Color'], r.inputs[0]); farbe = mix(op('GREATER_THAN', r.outputs[0], sch), farbe, c)
+    L.new(farbe, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .42; b.inputs['Coat Weight'].default_value = 1
+    spur = noise(va('MULTIPLY', P, (1.1, 6., 1.)), 1.4, 6); L.new(op('ADD', mr(noise(P, .9, 5), .35, .7, .035, .06), mr(spur, .55, .8, 0, .04)), b.inputs['Coat Roughness'])
+    u = N.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .25; u.inputs['Distance'].default_value = .002; L.new(noise(P, 3.2, 1), u.inputs['Height']); L.new(u.outputs['Normal'], b.inputs['Coat Normal']); return m
+
+def wand():
+    """pulverbeschichtete Paneele: feine Narbung, jede Platte einen Hauch anders"""
+    m = mat('wand', (.034, .038, .043), .42, Coat_Weight=.2, Coat_Roughness=.28); nt = m.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']; op, va, mr, noise, mix = netz(nt)
+    P = N.new('ShaderNodeNewGeometry').outputs['Position']; z = N.new('ShaderNodeObjectInfo').outputs['Random']; w = noise(P, 1.7, 5)
+    L.new(mix(op('ADD', op('MULTIPLY', z, .6), op('MULTIPLY', w, .4)), (.030, .034, .039), (.043, .047, .052)), b.inputs['Base Color']); L.new(op('ADD', mr(w, .3, .7, .34, .48), op('MULTIPLY', z, .06)), b.inputs['Roughness'])
+    u = N.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .35; u.inputs['Distance'].default_value = .0004; L.new(noise(P, 420, 2), u.inputs['Height']); L.new(u.outputs['Normal'], b.inputs['Normal']); return m
 
 def raum():
-    W = mat('wand', (.034, .038, .043), .42, Coat_Weight=.25, Coat_Roughness=.25); F = mat('fuge', (.006, .006, .007), .8); dk = mat('decke', (.012, .013, .015), .8)
+    W = wand(); F = mat('fuge', (.006, .006, .007), .8); dk = mat('decke', (.012, .013, .015), .8)
     cx, cy, gw, gd = (X0 + X1) / 2, (Y0 + Y1) / 2, X1 - X0, Y1 - Y0
     box('boden', (gw + .4, gd + .4, .1), (cx, cy, -.05), boden(), 0); box('decke', (gw + .4, gd + .4, .2), (cx, cy, GH + .1), dk, 0)
     for n, s, l in (('l', (.2, gd, GH), (X0 - .12, cy, GH / 2)), ('r', (.2, gd, GH), (X1 + .12, cy, GH / 2)), ('h', (gw, .2, GH), (cx, Y1 + .12, GH / 2)), ('v', (gw, .2, GH), (cx, Y0 - .12, GH / 2))): box('kern_' + n, s, l, F, 0)
@@ -203,13 +210,13 @@ def weich(P, k=4):
 
 def kabel(n, P, r, m, M=None): return tube(n, P, r, m, M)
 
-def stoff(n, col, ro=.95, korn=900, tiefe=.0006, **k):
+def stoff(n, col, ro=.95, korn=900, tiefe=.0006, hell=.62, **k):
     """Material mit feinem Flor oder Schaumporen"""
     neu = n not in bpy.data.materials; m = mat(n, col, ro, **k)
     if neu:
         nt = m.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']; t = N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = korn; t.inputs['Detail'].default_value = 3; L.new(N.new('ShaderNodeTexCoord').outputs['Object'], t.inputs['Vector'])
         u = N.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .6; u.inputs['Distance'].default_value = tiefe; L.new(t.outputs['Fac'], u.inputs['Height']); L.new(u.outputs['Normal'], b.inputs['Normal'])
-        op, va, mr, noise, mix = netz(nt); L.new(mix(mr(t.outputs['Fac'], .3, .7), tuple(c * .62 for c in col), col), b.inputs['Base Color'])
+        op, va, mr, noise, mix = netz(nt); L.new(mix(mr(t.outputs['Fac'], .3, .7), tuple(c * hell for c in col), col), b.inputs['Base Color'])
     return m
 
 def bildmat(n, datei, ro=.4, glut=0., **k):
@@ -458,12 +465,12 @@ def drucker(P):
     for i, c in enumerate(((0, .8, .35), (.02, .05, .05))): lathe('lampe', [(.002, 0), (.002, .001), (.0001, .0015)], mat('leuchte_%d' % i, (.02, .02, .02), .3, em=c, es=6 * (1 - i)), P @ tr(.068, .032 - i * .01, .0995) @ ro(46, 'Y'), 10)
     V = []; uv = []; n = 30
     for i in range(n + 1):
-        t = i / n; a = math.radians(14 * t + 26 * t ** 3); u = .0295 + .16 * t * math.sin(a) * .75; v = .10 + .235 * t * math.cos(a * .55)
-        for j in range(9): y = -.04 + .01 * j; V.append((u + .0035 * t * (1 - (y / .04) ** 2), y, v + (.0016 * (j % 2) if i == n else 0)))
+        t = i / n; a = math.radians(14 * t + 26 * t ** 3); u = .0295 - .21 * t * math.sin(a) * .55; v = .10 + .235 * t * math.cos(a * .6)
+        for j in range(9): y = -.04 + .01 * j; V.append((u - .0035 * t * (y / .04) ** 2, y, v + (.0016 * (j % 2) if i == n else 0)))
     BON = [P @ Vector(V[k]) for k in (n * 9, n * 9 + 8, 6 * 9 + 8, 6 * 9)]
     flaeche('bon', V, gitter(n + 1, 9), mat('papier', (.75, .74, .7), .7), P, dick=.00015)
 
-MARKE = {}
+MARKE = {}; FLAECHE = {}
 def schluessel():
     """Schluesselbrett an der Torwand: jeder Anhaenger eine Kundenstimme (Text per HTML)"""
     cx, cz, w, h = -3.78, 1.72, .74, .98; Y = Y0
@@ -476,10 +483,10 @@ def schluessel():
             x = cx + (c - 1.5) * .165; z = zl; k += 1; lathe('haken', [(.007, 0), (.007, .0015), (.0045, .003)], cr, tr(x, Y + .036, z) @ ro(-90, 'X'), 18)
             tube('haken', [(x, Y + .036, z), (x, Y + .050, z - .001), (x, Y + .060, z - .009), (x, Y + .070, z - .006), (x, Y + .073, z + .006)], .0026, cr)
             if (r, c) in ((1, 2), (2, 0)): continue
-            held = (r, c) == (1, 1); R = .0135; O = tr(x, Y + .061, z - .0085 - R + .002); wk = 0 if held else rnd.uniform(-5, 5)
+            held = (r, c) == (1, 1); R = .0135; O = tr(x, Y + .061, z - .0085 - R + .002); wk = 0 if held else rnd.uniform(1, 8)
             tube('ring', [(R * math.sin(t * math.pi / 6), .0018 * math.cos(t * math.pi / 6 * 2), R * math.cos(t * math.pi / 6)) for t in range(12)], .0011, cr, O, cyc=True)
             # Autoschluessel hinten, seitlich versetzt, Anhaenger davor
-            M = O @ tr(.004, -.010, -R + .002) @ ro(-15 + rnd.uniform(-4, 4) + (0 if not held else -4), 'Y'); art = k % 3
+            M = O @ tr(.006, -.007, -R + .002) @ ro(-33 + rnd.uniform(-6, 5) - (9 if held else 0), 'Y'); art = k % 3
             if art == 0:   # Klappschluessel
                 loft('schluessel', [(-.001, 0, .006, .0035, 2.4), (-.004, 0, .013, .0055, 2.6), (-.02, 0, .0175, .0068, 2.8), (-.042, 0, .0175, .0068, 2.8), (-.054, 0, .013, .006, 2.6), (-.057, 0, .008, .004, 2.4)], sw, M, 32); extr('bart', [(-.0045, -.05), (.0045, -.05), (.0045, -.094), (.0, -.1), (-.0045, -.096), (-.0045, -.088), (-.0028, -.085), (-.0045, -.081), (-.0045, -.074), (-.003, -.071), (-.0045, -.067)], .0022, cr, M, .0002)
             elif art == 1:   # Keyless
@@ -488,8 +495,8 @@ def schluessel():
                 extr('schluessel', weich([(-.013, -.004), (.013, -.004), (.017, -.018), (.012, -.034), (-.012, -.034), (-.017, -.018)], 4), .009, sw, M, .0022); extr('bart', [(-.004, -.032), (.004, -.032), (.004, -.078), (.0, -.084), (-.004, -.079), (-.004, -.07), (-.0022, -.067), (-.004, -.063), (-.004, -.055), (-.0025, -.052), (-.004, -.048)], .0022, cr, M, .0002)
             if art < 2:
                 for q in range(3): box('taste', (.011, .0014, .0075), (0, .0071 + .0004 * (art == 1), -.022 - q * .011), mat('taste', (.05, .05, .055), .5), .0012, M)
-            bw, bh = (.078, .122) if held else (.060, .105); T = O @ tr(0, .0045, -R + .001) @ ro(wk, 'Y') @ ro(rnd.uniform(0, 2), 'X'); fa = C[(k * 5) % 6] if not held else (.80, .78, .73)
-            extr('anhaenger', [(-bw / 2 + .012, 0), (bw / 2 - .012, 0), (bw / 2, -.014), (bw / 2, -bh + .003), (bw / 2 - .003, -bh), (-bw / 2 + .003, -bh), (-bw / 2, -bh + .003), (-bw / 2, -.014)], .0014, stoff('tag_%d' % ((k * 5) % 6 if not held else 9), fa, .7, 500, .00012), T, .0003)
+            bw, bh = (.094, .140) if held else (.056, .098); T = O @ tr(0, .0045, -R + .001) @ ro(wk, 'Y') @ ro(rnd.uniform(0, 2), 'X'); fa = C[(k * 5) % 6] if not held else (.80, .78, .73)
+            extr('anhaenger', [(-bw / 2 + .012, 0), (bw / 2 - .012, 0), (bw / 2, -.014), (bw / 2, -bh + .003), (bw / 2 - .003, -bh), (-bw / 2 + .003, -bh), (-bw / 2, -bh + .003), (-bw / 2, -.014)], .0014, stoff('tag_%d' % ((k * 5) % 6 if not held else 9), fa, .7, 900, .00006, .92), T, .0003)
             Oe = T @ tr(0, .0008, -.0085) @ ro(-90, 'X'); lathe('oese', [(.0026, 0), (.0028, .0006), (.0046, .0006), (.005, 0)], cr, Oe, 24); lathe('oese', [(.0024, 0), (.0024, .0003)], mat('fuge'), Oe, 16)
             MARKE[(r, c)] = [T @ Vector(p) for p in ((bw / 2, .001, -.02), (-bw / 2, .001, -.02), (-bw / 2, .001, -bh), (bw / 2, .001, -bh))]
     lamp('SPOT', (cx, Y + 1.5, 3.05), (cx, Y, cz), 120, .05, deg=44, glossy=False)
@@ -506,10 +513,13 @@ def torwand():
     o = bpy.data.objects.new('neon', c); bpy.context.scene.collection.objects.link(o); c.materials.append(nc)
     for x, z in [(cx + f * w * .32, cz + g * B) for f in (-1, 1) for g in (-1, 1)]: box('klemme', (.014, .034, .024), (x, Y0 + .03, z), sw, .002)
     tube('kabel', [(cx + A - .1, Y0 + .03, cz + B), (cx + A - .1, Y0 + .014, cz + B + .06), (cx + A - .1, Y0 + .008, cz + B + .4), (cx + A - .1, Y0 + .008, GH)], .003, sw)
+    FLAECHE['tafel'] = [Vector((cx - q * w / 2, Y0 + .035, cz + u * h / 2)) for q, u in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
     # Karte an der linken Wand vor dem Arbeitsplatz: unter Regalhoehe, damit sie vom Eingang aus frei ist
     y, z, w, h = -.47, 1.445, .60, .948; ra = mat('alu')
     for s, l in (((.034, w + .05, .02), (X0 + .02, y, z + h / 2 + .015)), ((.034, w + .05, .02), (X0 + .02, y, z - h / 2 - .015)), ((.034, .02, h + .01), (X0 + .02, y - w / 2 - .015, z)), ((.034, .02, h + .01), (X0 + .02, y + w / 2 + .015, z))): box('rahmen', s, l, ra, .002)
     box('rueck', (.012, w + .02, h + .02), (X0 + .012, y, z), sw, 0); bild('karte', w + .012, h + .012, bildmat('karte', 'karte.jpg', .3, 1.15, Coat_Weight=.6, Coat_Roughness=.05), tr(X0 + .024, y, z))
+
+    FLAECHE['karte'] = [Vector((X0 + .024, y + q * w / 2, z + u * h / 2)) for q, u in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
 
 def folien():
     st = mat('stahl'); al = mat('alu'); sw = mat('kappe'); x, y = X0 + .42, 3.12; cr = mat('chrom', (.75, .76, .78), .12, 1.)
@@ -573,6 +583,29 @@ def kanister(M, farbe, nr):
     tube('griff', [(0, -.052, .198), (0, -.05, .222), (0, -.036, .236), (0, 0, .238), (0, .018, .232), (0, .026, .205)], .0085, m, M); lathe('deckel', [(.017, .2), (.019, .204), (.019, .228), (.017, .231), (.001, .231)], sw, M @ tr(0, .05, 0), 20)
     c, w = nr % 4, nr // 4; flaeche('etikett', [(.0605, -.06, .045), (.0605, .06, .045), (.0605, .06, .135), (.0605, -.06, .135)], [(0, 1, 2, 3)], bildmat('etiketten', 'etiketten.jpg', .38), M, uv=[((c + .1) / 4, 1 - (w + .99) / 3), ((c + .9) / 4, 1 - (w + .99) / 3), ((c + .9) / 4, 1 - (w + .01) / 3), ((c + .1) / 4, 1 - (w + .01) / 3)])
 
+def wandseite():
+    """Lange Wand hinter dem Folienstaender, am PC liegt dort das Menue: dunkel und ruhig. Schlauchtrommel, Wascheimer, Rollhocker"""
+    sw = mat('kappe'); g = mat('gummi'); al = mat('alu'); ge = mat('gehaeuse', (.02, .021, .024), .40); st = mat('stahl')
+    y, z = 5.15, 1.95; T = tr(X0, y, z); box('platte', (.012, .22, .30), (.008, 0, 0), st, .003, T); schrauben([(.014, a, b, 'X') for a in (-.085, .085) for b in (-.12, .12)], T, .006)
+    box('arm', (.13, .05, .05), (.07, 0, 0), st, .004, T)
+    K = T @ tr(.19, 0, 0) @ ro(90, 'Y')
+    for q in (-.085, .085): lathe('trommel', [(.05, q - .004), (.205, q - .004), (.212, q), (.205, q + .004), (.05, q + .004)], ge, K, 64)
+    lathe('nabe', [(.045, -.105), (.05, -.10), (.05, .10), (.045, .105)], al, K, 32); P = []
+    for i in range(3 * 7 * 20 + 1):
+        t = i / 20; w = t / 7; lage = int(w) % 3; q = w % 1; zz = -.070 + .140 * (q if lage % 2 == 0 else 1 - q); r = .118 + .021 * min(2.9, w); P.append((r * math.cos(2 * math.pi * t), r * math.sin(2 * math.pi * t), zz))
+    tube('schlauch', P, .0095, g, K); E = K @ Vector(P[-1]); tube('schlauch', [tuple(E), (E.x + .02, y - .19, z - .02), (E.x + .01, y - .20, z - .25), (X0 + .14, y - .19, z - .55), (X0 + .09, y - .15, z - .72), (X0 + .07, y - .11, z - .60), (X0 + .06, y - .10, z - .45)], .0095, g)
+    D = tr(X0 + .06, y - .10, z - .45); box('halter', (.05, .03, .03), (-.03, 0, 0), st, .003, D); loft('pistole', [(-.02, 0, .013, .013, 2.2), (.01, 0, .016, .016, 2.4), (.06, 0, .015, .02, 2.6), (.09, 0, .011, .012, 2)], ge, D); lathe('pistole', [(.009, .085), (.009, .24), (.014, .245), (.014, .27), (.008, .275)], al, D, 20)
+    for yy, c, r0 in ((4.42, LIQ[5], 8), (4.80, LIQ[5], -20)):   # Wascheimer mit Deckel und Buegel
+        B = tr(X0 + .27, yy, 0) @ ro(r0, 'Z'); m = mat('eimer', (.018, .019, .021), .32, Coat_Weight=.3)
+        lathe('eimer', [(.125, .004), (.13, 0), (.133, .006), (.152, .30), (.156, .303), (.156, .312), (.153, .315), (.153, .335), (.160, .337), (.160, .350), (.150, .352)], m, B, 64); lathe('deckel', [(.162, .340), (.165, .342), (.165, .356), (.158, .362), (.146, .362), (.142, .356), (.001, .356)], mat('eimerd%d' % (yy > 4.6), ((.02, .30, .42), (.05, .052, .056))[yy > 4.6], .4), B, 64)
+        tube('buegel', [(0, -.158, .325), (.05, -.150, .24), (.10, -.10, .165), (.118, 0, .14), (.10, .10, .165), (.05, .150, .24), (0, .158, .325)], .0032, al, B); lathe('griff', [(.0085, -.05), (.0095, -.045), (.0095, .045), (.0085, .05)], sw, B @ tr(.118, 0, .14) @ ro(90, 'X'), 16)
+        flaeche('etikett', [((.1475 + .0095 * q) * math.cos(a), (.1475 + .0095 * q) * math.sin(a), .10 + .13 * q) for a in [math.radians(-32 + 4 * i) for i in range(17)] for q in (0, 1)], gitter(17, 2), bildmat('etiketten', 'etiketten.jpg', .38), B @ Matrix.Diagonal((.985, .985, 1, 1)), uv=[((((0, 1)[yy > 4.6]) + .02 + .96 * i / 16) / 4, 1 - (.99 if q == 0 else .01) / 3) for i in range(17) for q in (0, 1)])
+    H0 = tr(X0 + .62, 5.62, 0) @ ro(24, 'Z'); lathe('sitz', [(.14, .435), (.165, .44), (.178, .455), (.178, .485), (.168, .50), (.12, .508), (.001, .509)], stoff('leder_s', (.022, .022, .024), .5, 500, .0003), H0, 56); lathe('ring', [(.150, .425), (.17, .427), (.17, .437), (.15, .438)], al, H0, 56); lathe('saeule', [(.028, .10), (.028, .26), (.018, .262), (.018, .43)], al, H0, 28)
+    for q in range(5):
+        a = 72 * q; A2 = H0 @ ro(a, 'Z'); extr('fuss', [(.02, .115), (.02, .075), (.225, .062), (.235, .066), (.235, .078), (.06, .125)], .034, sw, A2, .004); W = A2 @ tr(.225, 0, 0) @ ro(37 * q, 'Z')
+        for sy in (-1, 1): lathe('rad', [(.008, -.008), (.024, -.008), (.027, -.005), (.027, .005), (.024, .008), (.008, .008)], g, W @ tr(.012, sy * .012, .027) @ ro(90, 'X'), 24)
+        box('gabel', (.03, .012, .04), (.006, 0, .045), sw, .003, W)
+
 def pruefleuchte(M):
     """Stativ mit LED-Leiste: macht Kratzer sichtbar"""
     st = mat('stahl'); al = mat('alu'); sw = mat('kappe')
@@ -589,7 +622,7 @@ def gebuerstet(n, col, r, ax):
     m = bpy.data.materials.get(n)
     if m: return m
     m = mat(n, col, r, .85); nt = m.node_tree; op, va, mr, noise, mix = netz(nt); P = nt.nodes.new('ShaderNodeTexCoord').outputs['Object']; b = nt.nodes['Principled BSDF']
-    f = noise(va('MULTIPLY', P, (900., 5., 900.) if ax == 'Y' else (5., 900., 900.)), 1., 2); nt.links.new(mr(f, .3, .7, r - .08, r + .12), b.inputs['Roughness']); nt.links.new(mix(f, tuple(c * .8 for c in col), tuple(c * 1.15 for c in col)), b.inputs['Base Color']); return m
+    f = noise(va('MULTIPLY', P, (1600., 14., 1600.) if ax == 'Y' else (14., 1600., 1600.)), 1., 2); nt.links.new(mr(f, .3, .7, r - .03, r + .05), b.inputs['Roughness']); nt.links.new(mix(f, tuple(c * .93 for c in col), tuple(c * 1.06 for c in col)), b.inputs['Base Color']); return m
 
 def holz(n):
     """dunkel gebeizte Eiche, Maserung senkrecht"""
@@ -604,7 +637,7 @@ def reflektor(loc, br, ho, st, col=(.9, .96, 1), tgt=None):
     op, va, mr, noise, mix = netz(nt); s = N.new('ShaderNodeSeparateXYZ'); L.new(N.new('ShaderNodeTexCoord').outputs['Generated'], s.inputs[0])
     def rand(o, w): return op('MULTIPLY', mr(o, 0, w), mr(o, 1, 1 - w))
     f = op('POWER', op('MULTIPLY', rand(s.outputs['X'], .3), rand(s.outputs['Y'], .5)), 1.4)
-    e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*col, 1); L.new(op('MULTIPLY', f, st), e.inputs[1]); L.new(e.outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
+    e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*col, 1); L.new(op('MULTIPLY', op('MULTIPLY', f, st), op('LESS_THAN', N.new('ShaderNodeLightPath').outputs['Glossy Depth'], 1.5)), e.inputs[1])  # nicht noch einmal ueber den Boden; L.new(e.outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
     bm = bmesh.new(); bm.faces.new([bm.verts.new((x * br / 2, y * ho / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     o = add('reflektor', bm, m, Matrix.Translation(loc) @ (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_matrix().to_4x4())
     o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False; return o
@@ -685,13 +718,35 @@ def auto():
 # ---------- Szene ----------
 CAMS = dict(tel=((2.45, 9.25, 1.5), (-1.25, 3.0, .95), 15., 0, 0), pc=((2.55, 8.7, 1.4), (-1.05, 2.7, .95), 26., .135, .03),
             bank=((-2.1, 2.3, 1.75), (-5, 1.0, 1.5), 30., 0, 0), brett=((-3.4, 1.0, 1.75), (-3.78, -1, 1.72), 30., 0, 0), wagen=((.7, 3.9, 1.5), (2.45, 1.6, .7), 34., 0, 0), haube=((-.6, 6.6, 1.55), (-.9, 4.2, .8), 34., 0, 0))
+# Stationen der Website: (Ort, Ziel, Brennweite bei 24 mm Sensorhoehe, shift x, shift y). tel: Gegenstand in der oberen Haelfte (unten liegt das Panel), pc: links (rechts liegt das Panel)
+CAMS.update(lack_tel=((.75, 6.45, 1.55), (-.72, 4.25, .82), 34., 0, -.20), lack_pc=((.75, 6.45, 1.55), (-.72, 4.25, .82), 34., .15, .02),
+            felge_tel=((1.55, 5.45, .72), (-.08, 4.30, .37), 38., 0, -.22), felge_pc=((1.55, 5.45, .72), (-.08, 4.30, .37), 40., .36, 0),
+            innen_tel=((1.05, 3.75, 1.78), (-.42, 2.55, .72), 27., 0, -.20), innen_pc=((1.05, 3.75, 1.78), (-.42, 2.55, .72), 30., .30, 0),
+            folie_tel=((-1.75, 4.05, 1.35), (X0 + .45, 3.12, 1.06), 19.5, 0, -.22), folie_pc=((-1.75, 4.05, 1.35), (X0 + .45, 3.12, 1.06), 28., .30, 0),
+            zeiten_tel=((-2.62, 1.75, 1.98), (-2.62, Y0, 1.98), 26., 0, -.24), zeiten_pc=((-2.62, 1.75, 1.98), (-2.62, Y0, 1.98), 40., .36, 0),
+            anfahrt_tel=((X0 + 1.9, -.47, 1.445), (X0, -.47, 1.445), 24., 0, -.23), anfahrt_pc=((X0 + 1.9, -.47, 1.445), (X0, -.47, 1.445), 40., .34, 0),
+            schluessel_tel=((-3.8625, Y0 + 1.0, 1.70), (-3.8625, Y0, 1.71), 72., 0, -.22), schluessel_pc=((-3.8625, Y0 + 1.0, 1.70), (-3.8625, Y0, 1.70), 92., .36, 0),
+            auftrag_tel=((X0 + 1.22, .92, 1.36), (X0 + .41, .86, 1.17), 43., 0, -.19), auftrag_pc=((X0 + 1.22, .92, 1.36), (X0 + .41, .86, 1.165), 50., .36, 0))
+STATIONEN = ('lack', 'felge', 'innen', 'folie', 'zeiten', 'anfahrt', 'schluessel', 'auftrag')
+
+def punkte(s, c):
+    """Ecken der Flaechen fuer HTML-Text im Bild, 0..1 von links oben: Tafel, Karte, Bon, Schluesselanhaenger"""
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    bpy.context.view_layer.update(); F = dict(FLAECHE); F.update({'marke_%d_%d' % k: v for k, v in MARKE.items()})
+    if BON: F['bon'] = BON
+    r = {}
+    for n, P in F.items():
+        q = [w2c(s, c, p) for p in P]
+        if all(p.z > 0 for p in q) and any(-.1 < p.x < 1.1 and -.1 < p.y < 1.1 for p in q): r[n] = [[round(p.x, 4), round(1 - p.y, 4)] for p in q]
+    return r
+
 def szene():
     """baut alles ohne zu rendern (film.py benutzt das); gibt (scene, kamera) zurueck"""
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene
     s.render.engine = 'CYCLES'; s.cycles.samples = int(A['spp']); s.cycles.use_denoising = True; s.cycles.max_bounces = 8; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .03; s.cycles.sample_clamp_indirect = 6; s.render.use_persistent_data = True
     s.render.resolution_x, s.render.resolution_y = int(A['w']), int(A['h']); s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.004, .005, .008, 1)
-    auto(); raum(); waben(); arbeitsplatz(); schluessel(); torwand(); folien(); wagen(tr(2.35, 1.35, 0) @ ro(28, 'Z')); pruefleuchte(tr(2.3, -.25, 0) @ ro(28, 'Z'))
+    auto(); raum(); waben(); arbeitsplatz(); schluessel(); torwand(); folien(); wandseite(); wagen(tr(2.35, 1.35, 0) @ ro(28, 'Z')); pruefleuchte(tr(2.3, -.25, 0) @ ro(28, 'Z'))
     reflektor((X1 - .08, 1.9, 1.3), 5.2, .5, 9., tgt=(X1 - 1, 1.9, 1.3))
     for l in ((2.75, 5.9, 2.35), (2.75, 3.4, 2.35), (1.2, -.4, 2.9)): lamp('SPOT', l, (-.3, 2.8, .7), 34, .035, deg=60)  # kleine harte Lampen: um ihren Reflex steht das Netz der Kratzer
     # Lichtband rechts (zeichnet die Flanke), Streiflicht ueber den Waenden, kuehle Kante von hinten
@@ -710,5 +765,8 @@ def main():
     s, c = szene()
     for n in A['cam'].split(','):
         stell_kamera(c, n)
+        if n.endswith('_tel') or n.endswith('_pc'):   # Stationen: Format folgt dem Namen
+            a, b = sorted((int(A['w']), int(A['h']))); s.render.resolution_x, s.render.resolution_y = (a, b) if n.endswith('_tel') else (b, a)
+        if A['punkte'] == '1': import json; os.makedirs(A['out'], exist_ok=True); json.dump(punkte(s, c), open(f"{A['out']}/{n}.json", 'w'))
         s.render.filepath = f"{A['out']}/{n}{A['name']}.png"; bpy.ops.render.render(write_still=True)
 if __name__ == '__main__': main()

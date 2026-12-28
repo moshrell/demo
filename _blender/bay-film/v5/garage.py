@@ -661,7 +661,7 @@ def lack(m):
     g = N.new('ShaderNodeNewGeometry'); sn = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'], sn.inputs[0])
     # Rillen: Boegen, deren Mittelpunkt neben dem Feld liegt (sonst Wasserringe), vier Groessen. Ausgabe: Kippvektor im Autoraum
     wob = va('SCALE', va('SUBTRACT', noise(P, 2.1, 1, True), (.5, .5, .5)), .16); Q = va('ADD', P, wob); summe = None
-    for i, (sc, br, dichte, tiefe, rad) in enumerate(((3.1, .0026, .13, .30, .30), (4.7, .0015, .16, .34, .20), (6.3, .0010, .18, .36, .13), (9.1, .0007, .20, .38, .08))):
+    for i, (sc, br, dichte, tiefe, rad) in enumerate(((3.1, .0026, .16, .30, .30), (4.7, .0015, .19, .34, .20), (6.3, .0010, .22, .36, .13), (9.1, .0007, .24, .38, .08))):
         v = N.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = sc; L.new(va('ADD', Q, (i * 3.7, i * 1.9, i * 5.3)), v.inputs['Vector'])
         wr = N.new('ShaderNodeTexWhiteNoise'); L.new(v.outputs['Position'], wr.inputs['Vector']); neb = va('SCALE', va('NORMALIZE', va('SUBTRACT', wr.outputs['Color'], (.5, .5, .5))), rad)
         r = va('SUBTRACT', va('ADD', Q, (i * 3.7, i * 1.9, i * 5.3)), va('ADD', v.outputs['Position'], neb)); t = op('DIVIDE', va('LENGTH', r, wert=True), br)
@@ -674,11 +674,11 @@ def lack(m):
     L.new(va('NORMALIZE', va('ADD', g.outputs['Normal'], dr.outputs['Vector'])), b.inputs['Coat Normal'])
     # Staub: unten an Schweller und Tueren, hinter den Raedern, ein Hauch oben
     fein = mr(noise(P, 420, 2), .3, .7, .55, 1.); lauf = mr(noise(va('MULTIPLY', P, (9., 9., 1.6)), 1., 4), .3, .7, .6, 1.)
-    unten = op('POWER', mr(sp.outputs['Z'], .60, .16), 1.5); oben = mr(sn.outputs['Z'], .5, 1.)
-    staub = op('MULTIPLY', op('MULTIPLY', op('ADD', op('MULTIPLY', unten, .5), op('MULTIPLY', oben, .035)), lauf), op('MULTIPLY', fein, D), cl=True)
+    unten = op('POWER', mr(sp.outputs['Z'], .66, .16), 1.35); oben = mr(sn.outputs['Z'], .5, 1.)
+    staub = op('MULTIPLY', op('MULTIPLY', op('ADD', op('MULTIPLY', unten, .68), op('MULTIPLY', oben, .035)), lauf), op('MULTIPLY', fein, D), cl=True)
     L.new(mix(staub, (.006, .006, .0075), (.21, .185, .155)), b.inputs['Base Color'])
     L.new(op('SUBTRACT', .5, op('MULTIPLY', staub, .5)), b.inputs['Metallic'])
-    L.new(op('ADD', .012, op('ADD', op('MULTIPLY', D, .022), op('MULTIPLY', staub, .5)), cl=True), b.inputs['Coat Roughness'])
+    L.new(op('ADD', .012, op('ADD', op('MULTIPLY', D, .028), op('MULTIPLY', staub, .5)), cl=True), b.inputs['Coat Roughness'])
     L.new(op('SUBTRACT', 1., op('MULTIPLY', staub, .75)), b.inputs['Coat Weight'])
 
 def polar(N, L, op):
@@ -695,7 +695,7 @@ def felge(m):
     k = N.new('ShaderNodeCombineXYZ'); L.new(op('MULTIPLY', op('COSINE', w), 9.), k.inputs[0]); L.new(op('MULTIPLY', op('SINE', w), 9.), k.inputs[1]); L.new(op('MULTIPLY', r, 7.), k.inputs[2])
     strahl = mr(noise(k.outputs[0], 1.6, 4), .32, .68, .35, 1.); korn = mr(noise(P, 340, 3), .35, .65, .45, 1.); bett = mr(tief, .035, -.03); ge = N.new('ShaderNodeNewGeometry'); kante = mr(ge.outputs['Pointiness'], .505, .56)
     menge = op('ADD', op('ADD', .30, op('MULTIPLY', bett, .5)), op('MULTIPLY', mr(r, .15, .05), .22)); st = op('MULTIPLY', op('SUBTRACT', op('MULTIPLY', op('MULTIPLY', menge, op('ADD', .35, strahl)), korn), op('MULTIPLY', kante, .15)), D, cl=True)
-    L.new(mix(mr(st, 0, .62), (.2, .205, .215), (.115, .10, .084)), b.inputs['Base Color']); L.new(mr(st, 0, .5, .9, .05), b.inputs['Metallic']); L.new(op('ADD', mr(st, 0, .5, .2, .72), op('MULTIPLY', D, .08)), b.inputs['Roughness'])
+    L.new(mix(mr(st, 0, .62), (.2, .205, .215), (.20, .178, .152)), b.inputs['Base Color']); L.new(mr(st, 0, .5, .9, .05), b.inputs['Metallic']); L.new(op('ADD', mr(st, 0, .5, .2, .72), op('MULTIPLY', D, .08)), b.inputs['Roughness'])
     L.new(mr(D, 0, 1, 1., .25), b.inputs['Coat Weight']); L.new(mr(st, 0, .3, .04, .5), b.inputs['Coat Roughness'])
 
 def reifen():
@@ -708,7 +708,7 @@ def reifen():
     lauf = mr(r, .3275, .330); rille = op('MULTIPLY', lauf, op('ADD', op('LESS_THAN', op('ABSOLUTE', op('SINE', op('MULTIPLY', tief, 70.))), .22), op('LESS_THAN', op('FRACT', op('ADD', op('MULTIPLY', w, 11.), op('MULTIPLY', op('ABSOLUTE', tief), 6.))), .07)))
     u = N.new('ShaderNodeBump'); u.inputs['Distance'].default_value = .0022; u.inputs['Strength'].default_value = .9; L.new(op('SUBTRACT', hoch, op('MULTIPLY', rille, 3.)), u.inputs['Height']); L.new(u.outputs['Normal'], b.inputs['Normal'])
     st = op('MULTIPLY', op('ADD', mr(noise(P, 26, 5), .3, .7, .55, .85), op('MULTIPLY', lauf, .15)), op('MULTIPLY', D, mr(noise(P, 500, 2), .3, .7, .75, 1.)))
-    L.new(mix(st, mix(rille, (.0085, .0085, .0095), (.002, .002, .002)), (.082, .075, .066)), b.inputs['Base Color']); L.new(mr(st, 0, .7, .42, .95), b.inputs['Roughness'])
+    L.new(mix(st, mix(rille, (.0085, .0085, .0095), (.002, .002, .002)), (.135, .125, .11)), b.inputs['Base Color']); L.new(mr(st, 0, .7, .42, .95), b.inputs['Roughness'])
 
 def raeder(car):
     """Attribut 'rad' (Seite, Hoehe, Tiefe nach aussen, in Metern um die Radachse) an Reifen und Felgen; runde gelochte Bremsscheiben statt der vieleckigen"""
@@ -787,7 +787,7 @@ def szene():
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.004, .005, .008, 1)
     auto(); raum(); waben(); arbeitsplatz(); schluessel(); torwand(); folien(); wandseite(); wagen(tr(2.35, 1.35, 0) @ ro(28, 'Z')); pruefleuchte(tr(2.3, -.25, 0) @ ro(28, 'Z'))
     reflektor((X1 - .08, 1.9, 1.3), 5.2, .5, 7., tgt=(X1 - 1, 1.9, 1.3)); reflektor((X1 - .10, 2.3, .62), 6.4, .34, 3.6, tgt=(X1 - 1, 2.3, .62))
-    for l in ((2.75, 5.9, 2.35), (2.75, 3.4, 2.35), (1.2, -.4, 2.9)): lamp('SPOT', l, (-.3, 2.8, .7), 34, .035, deg=60)  # kleine harte Lampen: um ihren Reflex steht das Netz der Kratzer
+    for l, w in (((2.75, 5.9, 2.35), 60), ((2.75, 3.4, 2.35), 60), ((1.2, -.4, 2.9), 44)): lamp('SPOT', l, (-.3, 2.8, .7), 34, .035, deg=w)  # kleine harte Lampen: um ihren Reflex steht das Netz der Kratzer
     # Lichtband rechts (zeichnet die Flanke), Streiflicht ueber den Waenden, kuehle Kante von hinten
     lamp('AREA', (X1 - .15, 4.6, 1.75), (-.6, 3.2, .6), 95, 5.2, .1, (.82, .93, 1))
     lamp('AREA', (X0 + .55, 5.0, GH - .06), (X0 + .1, 5.0, 1.0), 120, .06, 8.5, (.75, .9, 1), glossy=False)

@@ -24,7 +24,7 @@ KRATZ = 1.
 T_STOP = 4.35
 TOR_AUF = (-.62, 1.7); TOR_ZU = (4.45, 5.85)
 DACH = (4.15, 7.1) if TEL else (3.95, 6.95)                    # Dach faltet (nur dach=klapp); die Phasen in verdeck.py bremsen selbst
-T_WELLE = (4.75, 6.3)
+T_WELLE = (4.62, 6.2)
 def tor(t): return (G.DH - .1) * (s5(*TOR_AUF, t) if t < 3 else 1 - s5(*TOR_ZU, t))
 
 # ---------- Fahrt: Hinterachse faehrt die Spur, Vorderraeder lenken (Einspurmodell) ----------
@@ -60,9 +60,9 @@ def nicken(t):                     # Karosserie: taucht beim Bremsen ein, federt
 # ---------- Kamera ----------
 # t: (Ort, Blickpunkt, Brennweite, Blende); letzter Punkt kommt aus garage.CAMS
 KAM = dict(
-    tel=[(0.0, (.62, 6.9, .36), (.30, -1., 1.02), 24, 2.8), (1.3, (.60, 6.75, .38), (.34, -.5, .92), 23, 2.8), (2.5, (.62, 6.85, .46), (.12, 2.4, .74), 22, 2.4),
+    tel=[(0.0, (.66, 7.75, .33), (.30, -1., 1.05), 26, 2.8), (1.3, (.62, 7.1, .37), (.34, -.5, .92), 23, 2.8), (2.5, (.62, 6.85, .46), (.12, 2.4, .74), 22, 2.4),
          (3.45, (.92, 6.50, .66), (-.52, 4.40, .60), 19.5, 2.2), (4.0, (.98, 6.22, .80), (-.58, 4.42, .64), 19.5, 2.2), (4.7, (1.08, 6.14, .93), (-.64, 4.38, .68), 19.3, 2.4), (5.3, (1.36, 6.62, 1.08), (-.75, 4.05, .76), 17.8, 4)],
-    pc=[(0.0, (.95, 6.6, .36), (.10, -1., 1.02), 40, 2.8), (1.3, (.90, 6.45, .38), (.16, -.5, .98), 39, 2.8), (2.5, (.90, 6.5, .46), (.10, 2.4, .74), 32, 2.4),
+    pc=[(0.0, (1.0, 7.5, .33), (.10, -1., 1.04), 42, 2.8), (1.3, (.94, 6.85, .37), (.16, -.5, .98), 39, 2.8), (2.5, (.90, 6.5, .46), (.10, 2.4, .74), 32, 2.4),
         (3.45, (1.02, 6.25, .62), (-.40, 4.30, .64), 29, 2.2), (4.0, (1.10, 5.92, .76), (-.42, 4.26, .66), 30, 2.2), (4.7, (1.22, 5.78, .90), (-.44, 4.18, .70), 30, 2.4), (5.3, (1.46, 6.2, 1.04), (-.58, 3.85, .78), 28.5, 4)])
 T_KAM = 6.6
 def _spline(T, Y):                 # kubisch, an beiden Enden Tempo 0
@@ -134,6 +134,7 @@ def aufbau():
     s, c = G.szene(); s.render.fps = FPS; s.frame_start = 0; s.frame_end = N; car = bpy.data.objects['Car']; model = bpy.data.objects['CarModel']; bpy.context.view_layer.update()
     S.s, S.c, S.car, S.model = s, c, car, model; S.neu = []; vorher = set(bpy.data.objects)
     S.lampen = [(o, o.data.energy, o.data.type) for o in bpy.data.objects if o.type == 'LIGHT']
+    S.refl = [(n, tuple(n.inputs[0].default_value)) for m in bpy.data.materials if m.name.startswith('reflektor') for n in m.node_tree.nodes if n.type == 'EMISSION']
     # Karosserie federt fuer sich, Raeder bleiben am Boden
     S.kar = leer('Karosserie', car); model.parent = S.kar
     S.kratzer = []; lackfilm()
@@ -209,7 +210,9 @@ def stelle(f):
     verdeck.stellen(1 - cl((t - DACH[0]) / (DACH[1] - DACH[0])) if A['dach'] == 'klapp' else 0.)
     # Raumlicht: Grundstimmung, dann mit der Welle hoch
     w = s5(T_WELLE[0], T_WELLE[1], t); wa = ss(T_WELLE[0] - .2, T_WELLE[1] + .15, t)
-    for o, e, a in S.lampen: g = 0. if o.visible_glossy else .03 if a == 'AREA' else .05; o.data.energy = e if ende else e * (g + (1 - g) * wa); o.hide_render = False
+    for o, e, a in S.lampen: g = 0. if o.visible_glossy else .03 if a == 'AREA' else .05; g *= 1 + 1.6 * ss(2.9, 3.6, t); o.data.energy = e if ende else e * (g + (1 - g) * wa); o.hide_render = False
+    k = .22 * ss(2.9, 3.8, t); k += (1 - k) * wa
+    for n, c in S.refl: n.inputs[0].default_value = c if ende else (c[0] * k, c[1] * k, c[2] * k, 1)
     L = S.wabe.node_tree.links; b = S.wabe.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
     if ende: [L.remove(l) for l in list(b.links)]; b.default_value = S.wabe_e
     else: L.new(S.wm.outputs[0], b); R = -1.2 + 8.2 * ss(T_WELLE[0], T_WELLE[1], t) if t > T_WELLE[0] else -2; S.wr.inputs['From Min'].default_value = R; S.wr.inputs['From Max'].default_value = R + .9

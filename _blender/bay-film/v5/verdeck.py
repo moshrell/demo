@@ -66,4 +66,10 @@ def bauen(model):
     yb=(1.75+2.75)/5.95;tube([side(yb,j/14) for j in range(15)],.05,trim)
 
   for o in R: o.parent=model
+  global TEILE; TEILE=R
   return R
+
+TEILE=[]
+def stellen(t):
+  """0 = offen (verstaut), 1 = geschlossen. Entwurf: nur ein/aus, Zwischenstellungen fehlen noch."""
+  for o in TEILE: o.hide_render=o.hide_viewport=t<.5

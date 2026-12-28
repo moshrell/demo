@@ -1,5 +1,5 @@
 # garage.py: Glanzleistung v5, Hauptbild der Werkstatt. Alles aus Code ausser dem Auto (../v4/assets/m6.glb).
-#   ~/bpy/bin/python garage.py out=/tmp/x w=540 h=960 spp=32 cam=tel|pc|<nah> muede=1|0 dach=auf|zu
+#   ~/bpy/bin/python garage.py out=/tmp/x w=540 h=960 spp=32 cam=tel|pc|<nah> muede=1|0 dach=auf|zu|0..1
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, '..', 'v4', 'scripts')]
@@ -108,10 +108,6 @@ def raum():
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add('tor', bm, tor, smooth=True)
     for s in (-1, 1): box('fuehrung', (.09, .07, DH + .03), (s * (DW / 2 + .02), Y0 + .035, DH / 2), al, .006)
     box('torleiste', (DW, .05, .07), (0, Y0 + .035, .035), al, .006)
-
-def schrift(txt, size, M, m, ext=.008):
-    c = bpy.data.curves.new('schrift', 'FONT'); c.body = txt; c.size = size; c.extrude = ext; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.font = bpy.data.fonts.load(H + '/tex/onest800.ttf')
-    c.space_character = 1.06; o = bpy.data.objects.new('schrift', c); bpy.context.scene.collection.objects.link(o); c.materials.append(m); o.matrix_world = M; return o
 
 def waben():
     m = mat('wabe', (.9, .9, .9), .5, em=(.93, .96, 1), es=4.2); halt = mat('wabenkopf', (.03, .03, .03), .4); a = .42; w = math.sqrt(3) * a; z = GH - .09; bm = bmesh.new(); hb = bmesh.new(); seen = set(); r = 0; y = .6
@@ -222,7 +218,6 @@ def torwand():
     bm = bmesh.new(); v = [bm.verts.new((X0 + .035, y + a * w / 2, z + c * h / 2)) for a, c in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; f = bm.faces.new(v); uv = bm.loops.layers.uv.new()
     for l, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = c
     add('karte', bm, m)
-    schrift('GLANZLEISTUNG', .34, tr(0, Y0 + .045, 2.2) @ ro(180, 'Z') @ ro(90, 'X'), mat('schriftm', (.62, .62, .6), .5), .004)
 
 def folien():
     st = mat('stahl'); al = mat('alu'); x, y = X0 + .42, 3.12
@@ -298,13 +293,15 @@ def auto():
     car, spins, meshes, wr = car_m6.import_car(); model = bpy.data.objects['CarModel']
     import verdeck
     R = verdeck.bauen(model)
-    for o in R: o.hide_render = o.hide_viewport = A['dach'] != 'zu'
+    for o in R: o.hide_render = o.hide_viewport = False
+    verdeck.stellen({'auf': 0., 'zu': 1.}.get(A['dach']) if A['dach'] in ('auf', 'zu') else float(A['dach']))
     car.location = (-.35, 2.7, 0); car.rotation_euler = (0, 0, math.pi / 2 + .38); car_m6.set_dirt(float(A['muede'])); return car
 
 # ---------- Szene ----------
 CAMS = dict(tel=((2.45, 9.25, 1.5), (-1.25, 3.0, .95), 15., 0, 0), pc=((2.55, 8.7, 1.4), (-1.05, 2.7, .95), 26., .135, .03),
             bank=((-2.1, 2.3, 1.75), (-5, 1.0, 1.5), 30., 0, 0), brett=((-3.4, 1.0, 1.75), (-3.78, -1, 1.72), 30., 0, 0), wagen=((.7, 3.9, 1.5), (2.45, 1.6, .7), 34., 0, 0), haube=((-.6, 6.6, 1.55), (-.9, 4.2, .8), 34., 0, 0))
-def main():
+def szene():
+    """baut alles ohne zu rendern (film.py benutzt das); gibt (scene, kamera) zurueck"""
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene
     s.render.engine = 'CYCLES'; s.cycles.samples = int(A['spp']); s.cycles.use_denoising = True; s.cycles.max_bounces = 8; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .03; s.cycles.sample_clamp_indirect = 6; s.render.use_persistent_data = True
     s.render.resolution_x, s.render.resolution_y = int(A['w']), int(A['h']); s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'
@@ -317,7 +314,14 @@ def main():
     lamp('AREA', (-3.6, 4.6, 2.7), (-.6, 3.0, .5), 70, .3, 2.4, (.35, .85, 1), glossy=False)
     s.view_settings.exposure = .3
     cd = bpy.data.cameras.new('c'); c = bpy.data.objects.new('c', cd); s.collection.objects.link(c); s.camera = c
+    return s, c
+
+def stell_kamera(c, n):
+    cd = c.data; p, t, f, sx, sy = CAMS[n]; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.lens = f; cd.shift_x = sx; cd.shift_y = sy; c.location = p; c.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); cd.clip_start = .02
+
+def main():
+    s, c = szene()
     for n in A['cam'].split(','):
-        p, t, f, sx, sy = CAMS[n]; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.lens = f; cd.shift_x = sx; cd.shift_y = sy; c.location = p; c.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); cd.clip_start = .02
+        stell_kamera(c, n)
         s.render.filepath = f"{A['out']}/{n}{A['name']}.png"; bpy.ops.render.render(write_still=True)
 if __name__ == '__main__': main()

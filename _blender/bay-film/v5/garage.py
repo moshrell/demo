@@ -3,7 +3,7 @@
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, '..', 'v4', 'scripts')]
-A = dict(out='/tmp/x', w='540', h='960', spp='32', cam='tel', muede='1', dach='auf', name='')
+A = dict(out='/tmp/x', w='540', h='960', spp='32', cam='tel', muede='1', muede_lack='', muede_felgen='', dach='auf', name='')
 A.update(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 X0, X1, Y0, Y1, GH = -5.0, 3.3, -1.0, 9.8, 3.2
 DW, DH = 3.4, 2.6
@@ -252,50 +252,116 @@ def pruefleuchte(M):
     lathe('saeule', [(.016, .4), (.016, 1.55)], al, M); lathe('klemme', [(.026, 1.1), (.026, 1.16)], st, M)
     Q = M @ tr(0, 0, 1.58) @ ro(12, 'X'); box('kopf', (.62, .05, .16), (0, 0, 0), st, .01, Q); box('licht', (.57, .004, .11), (0, .027, 0), mat('led_p', (.02,) * 3, .5, em=(1, .97, .92), es=5), 0, Q)
 
+def reflektor(loc, br, ho, st, col=(.9, .96, 1), tgt=None):
+    """Unsichtbare Lichtwand mit weichem Rand: nur in Spiegelungen zu sehen, zeichnet die Form der schwarzen Flaechen"""
+    m = bpy.data.materials.new('reflektor'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
+    for n in list(N): N.remove(n)
+    op, va, mr, noise, mix = netz(nt); s = N.new('ShaderNodeSeparateXYZ'); L.new(N.new('ShaderNodeTexCoord').outputs['Generated'], s.inputs[0])
+    def rand(o, w): return op('MULTIPLY', mr(o, 0, w), mr(o, 1, 1 - w))
+    f = op('POWER', op('MULTIPLY', rand(s.outputs['X'], .3), rand(s.outputs['Y'], .5)), 1.4)
+    e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*col, 1); L.new(op('MULTIPLY', f, st), e.inputs[1]); L.new(e.outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
+    bm = bmesh.new(); bm.faces.new([bm.verts.new((x * br / 2, y * ho / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    o = add('reflektor', bm, m, Matrix.Translation(loc) @ (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_matrix().to_4x4())
+    o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False; return o
+
 # ---------- Auto ----------
+def netz(nt):
+    """Kurzschreibweise fuer Knoten: op(Rechnung), mr(Bereich), va(Vektorrechnung), noise"""
+    N, L = nt.nodes, nt.links
+    def put(n, xs):
+        for i, v in enumerate(xs):
+            if hasattr(v, 'links'): L.new(v, n.inputs[i])
+            else: n.inputs[i].default_value = v
+    def op(o, *x, cl=False):
+        n = N.new('ShaderNodeMath'); n.operation = o; n.use_clamp = cl; put(n, x); return n.outputs[0]
+    def va(o, *x, wert=False):
+        n = N.new('ShaderNodeVectorMath'); n.operation = o
+        if o == 'SCALE': put(n, x[:1]); L.new(x[1], n.inputs['Scale']) if hasattr(x[1], 'links') else n.inputs['Scale'].__setattr__('default_value', x[1])
+        else: put(n, x)
+        return n.outputs['Value' if wert else 'Vector']
+    def mr(s, a, c, d=0., e=1.):
+        r = N.new('ShaderNodeMapRange'); [r.inputs[k].__setattr__('default_value', v) for k, v in (('From Min', a), ('From Max', c), ('To Min', d), ('To Max', e))]; L.new(s, r.inputs['Value']); return r.outputs['Result']
+    def noise(vec, sc, de=3, farbe=False):
+        n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = sc; n.inputs['Detail'].default_value = de; L.new(vec, n.inputs['Vector']); return n.outputs['Color' if farbe else 'Fac']
+    def mix(f, a, b):
+        c = N.new('ShaderNodeMix'); c.data_type = 'RGBA'; L.new(f, c.inputs['Factor'])
+        for k, v in (('A', a), ('B', b)):
+            if hasattr(v, 'links'): L.new(v, c.inputs[k])
+            else: c.inputs[k].default_value = (*v[:3], 1)
+        return c.outputs['Result']
+    return op, va, mr, noise, mix
+
 def lack(m):
-    """Schwarz metallic. MUEDE 1: Schleier, feine Waschkratzer im Klarlack, Staub unten. 0: poliert."""
+    """Schwarz metallic. DIRT 1: Schleier, Waschkratzer (Swirls) im Klarlack, Staub an Schweller und Tueren. 0: poliert.
+    Jeder Kratzer ist eine V-Rille: er kippt die Normale quer zu sich selbst. Darum blitzen nur die Kratzer auf, die quer zum
+    Licht liegen, und um jede Lampenspiegelung entsteht von selbst das Spinnennetz. Koordinaten am Auto, nichts schwimmt beim Fahren."""
     nt = m.node_tree; N = nt.nodes; L = nt.links
     for n in list(N):
         if n.type not in ('BSDF_PRINCIPLED', 'OUTPUT_MATERIAL'): N.remove(n)
-    b = N['Principled BSDF'] if 'Principled BSDF' in N else [n for n in N if n.type == 'BSDF_PRINCIPLED'][0]
+    b = [n for n in N if n.type == 'BSDF_PRINCIPLED'][0]
     for l in list(L):
         if l.to_node == b: L.remove(l)
-    b.inputs['Metallic'].default_value = .55; b.inputs['Roughness'].default_value = .32; b.inputs['Coat Weight'].default_value = 1; b.inputs['Alpha'].default_value = 1
+    b.inputs['Metallic'].default_value = .5; b.inputs['Roughness'].default_value = .3; b.inputs['Coat Weight'].default_value = 1; b.inputs['Alpha'].default_value = 1; b.inputs['Coat IOR'].default_value = 1.55
+    op, va, mr, noise, mix = netz(nt); car = bpy.data.objects['Car']
     D = N.new('ShaderNodeValue'); D.name = 'DIRT'; D = D.outputs[0]
-    def mr(s, a, c, d=0., e=1.):
-        r = N.new('ShaderNodeMapRange'); [r.inputs[k].__setattr__('default_value', v) for k, v in (('From Min', a), ('From Max', c), ('To Min', d), ('To Max', e))]; L.new(s, r.inputs['Value']); return r.outputs['Result']
-    def op(o, x, y, cl=False):
-        n = N.new('ShaderNodeMath'); n.operation = o; n.use_clamp = cl
-        for i, v in enumerate((x, y)):
-            if isinstance(v, (int, float)): n.inputs[i].default_value = v
-            else: L.new(v, n.inputs[i])
-        return n.outputs[0]
-    g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'], sp.inputs[0]); sn = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'], sn.inputs[0])
-    def noise(sc, de):
-        n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = sc; n.inputs['Detail'].default_value = de; L.new(g.outputs['Position'], n.inputs['Vector']); return n.outputs['Fac']
-    wolke = mr(noise(2.4, 4), .3, .7, .7, 1.); fein = mr(noise(260, 3), .35, .7, .55, 1.)
-    unten = op('POWER', mr(sp.outputs['Z'], .62, .14), 1.7); oben = mr(sn.outputs['Z'], .4, .95)
-    staub = op('MULTIPLY', op('MULTIPLY', op('ADD', op('ADD', op('MULTIPLY', unten, .5), op('MULTIPLY', oben, .1)), .035), wolke), op('MULTIPLY', fein, D), True)
-    c = N.new('ShaderNodeMix'); c.data_type = 'RGBA'; c.inputs['A'].default_value = (.009, .009, .011, 1); c.inputs['B'].default_value = (.23, .205, .175, 1); L.new(staub, c.inputs['Factor']); L.new(c.outputs['Result'], b.inputs['Base Color'])
-    L.new(op('SUBTRACT', .55, op('MULTIPLY', staub, .55)), b.inputs['Metallic'])
-    # Waschkratzer: Ringe um zufaellige Zentren, zwei Groessen
-    def ringe(sc, fr):
-        v = N.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = sc; L.new(g.outputs['Position'], v.inputs['Vector'])
-        return op('POWER', op('ADD', op('MULTIPLY', op('SINE', op('MULTIPLY', v.outputs['Distance'], fr), 0), .5), .5), 9)
-    kr = op('MAXIMUM', ringe(7, 210), ringe(13, 150)); kr = op('MULTIPLY', kr, D)
-    L.new(op('ADD', op('ADD', .012, op('MULTIPLY', op('MULTIPLY', wolke, D), .075)), op('MULTIPLY', op('MAXIMUM', kr, staub), .13), True), b.inputs['Coat Roughness'])
-    bu = N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .12; bu.inputs['Distance'].default_value = .0006; L.new(kr, bu.inputs['Height']); L.new(bu.outputs['Normal'], b.inputs['Coat Normal'])
+    tc = N.new('ShaderNodeTexCoord'); tc.object = car; P = tc.outputs['Object']; sp = N.new('ShaderNodeSeparateXYZ'); L.new(P, sp.inputs[0])
+    g = N.new('ShaderNodeNewGeometry'); sn = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'], sn.inputs[0])
+    # Rillen: Boegen, deren Mittelpunkt neben dem Feld liegt (sonst Wasserringe), vier Groessen. Ausgabe: Kippvektor im Autoraum
+    wob = va('SCALE', va('SUBTRACT', noise(P, 2.1, 1, True), (.5, .5, .5)), .16); Q = va('ADD', P, wob); summe = None
+    for i, (sc, br, dichte, tiefe, rad) in enumerate(((3.1, .0030, .17, .30, .30), (4.7, .0017, .20, .34, .20), (6.3, .0012, .22, .36, .13), (9.1, .0008, .24, .38, .08))):
+        v = N.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = sc; L.new(va('ADD', Q, (i * 3.7, i * 1.9, i * 5.3)), v.inputs['Vector'])
+        wr = N.new('ShaderNodeTexWhiteNoise'); L.new(v.outputs['Position'], wr.inputs['Vector']); neb = va('SCALE', va('NORMALIZE', va('SUBTRACT', wr.outputs['Color'], (.5, .5, .5))), rad)
+        r = va('SUBTRACT', va('ADD', Q, (i * 3.7, i * 1.9, i * 5.3)), va('ADD', v.outputs['Position'], neb)); t = op('DIVIDE', va('LENGTH', r, wert=True), br)
+        w = N.new('ShaderNodeTexWhiteNoise'); w.noise_dimensions = '4D'; L.new(op('FLOOR', t), w.inputs['W']); L.new(v.outputs['Position'], w.inputs['Vector'])
+        da = op('LESS_THAN', w.outputs['Value'], dichte); hang = op('MULTIPLY', op('SUBTRACT', op('FRACT', t), .5), 2 * tiefe)
+        luecke = mr(noise(va('ADD', P, (i * 9., 0, 0)), 5 + 4 * i, 1), .42, .54)  # Boegen setzen ab
+        k = va('SCALE', va('NORMALIZE', r), op('MULTIPLY', op('MULTIPLY', da, hang), luecke)); summe = k if summe is None else va('ADD', summe, k)
+    dr = N.new('ShaderNodeVectorRotate'); dr.rotation_type = 'Z_AXIS'; L.new(va('SCALE', summe, D), dr.inputs['Vector'])
+    f = dr.inputs['Angle'].driver_add('default_value').driver; f.type = 'SUM'; q = f.variables.new(); q.type = 'TRANSFORMS'; q.targets[0].id = car; q.targets[0].transform_type = 'ROT_Z'; q.targets[0].transform_space = 'WORLD_SPACE'
+    L.new(va('NORMALIZE', va('ADD', g.outputs['Normal'], dr.outputs['Vector'])), b.inputs['Coat Normal'])
+    # Staub: unten an Schweller und Tueren, hinter den Raedern, ein Hauch oben
+    fein = mr(noise(P, 420, 2), .3, .7, .55, 1.); lauf = mr(noise(va('MULTIPLY', P, (9., 9., 1.6)), 1., 4), .3, .7, .6, 1.)
+    unten = op('POWER', mr(sp.outputs['Z'], .60, .16), 1.5); oben = mr(sn.outputs['Z'], .5, 1.)
+    staub = op('MULTIPLY', op('MULTIPLY', op('ADD', op('MULTIPLY', unten, .5), op('MULTIPLY', oben, .035)), lauf), op('MULTIPLY', fein, D), cl=True)
+    L.new(mix(staub, (.006, .006, .0075), (.21, .185, .155)), b.inputs['Base Color'])
+    L.new(op('SUBTRACT', .5, op('MULTIPLY', staub, .5)), b.inputs['Metallic'])
+    L.new(op('ADD', .012, op('ADD', op('MULTIPLY', D, .022), op('MULTIPLY', staub, .5)), cl=True), b.inputs['Coat Roughness'])
+    L.new(op('SUBTRACT', 1., op('MULTIPLY', staub, .75)), b.inputs['Coat Weight'])
+
+def felge(m):
+    """Felge: 0 dunkler Graphit mit Glanz, 1 grauer Bremsstaub, in den Ecken dichter"""
+    nt = m.node_tree; N = nt.nodes; L = nt.links; b = [n for n in N if n.type == 'BSDF_PRINCIPLED'][0]
+    for l in list(L):
+        if l.to_node == b: L.remove(l)
+    op, va, mr, noise, mix = netz(nt); D = N.new('ShaderNodeValue'); D.name = 'DIRT'; D = D.outputs[0]
+    tc = N.new('ShaderNodeTexCoord'); P = tc.outputs['Object']; ao = N.new('ShaderNodeAmbientOcclusion'); ao.samples = 4; ao.inputs['Distance'].default_value = .05
+    ecke = mr(ao.outputs['AO'], .25, .9, 1., .0); wolke = mr(noise(P, 5, 3), .3, .7, .55, 1.); korn = mr(noise(P, 160, 2), .3, .7, .8, 1.)
+    st = op('MULTIPLY', op('MULTIPLY', op('ADD', .50, op('MULTIPLY', ecke, .40)), op('MULTIPLY', wolke, korn)), D, cl=True)
+    L.new(mix(st, (.2, .205, .215), (.2, .172, .145)), b.inputs['Base Color']); L.new(mr(st, 0, .6, .9, .05), b.inputs['Metallic']); L.new(mr(st, 0, .5, .2, .8), b.inputs['Roughness'])
+    b.inputs['Coat Weight'].default_value = 1; L.new(mr(st, 0, .35, 1., 0.), b.inputs['Coat Weight']); b.inputs['Coat Roughness'].default_value = .04
+
+def reifen():
+    """Reifen: 0 satt schwarz gepflegt, 1 ausgeblichen grau"""
+    m = bpy.data.materials['tire_rubber']; nt = m.node_tree; N = nt.nodes; L = nt.links; b = [n for n in N if n.type == 'BSDF_PRINCIPLED'][0]
+    D = N['DIRT'].outputs[0]; op, va, mr, noise, mix = netz(nt); P = N.new('ShaderNodeTexCoord').outputs['Object']
+    st = op('MULTIPLY', mr(noise(P, 14, 5), .3, .7, .75, 1.), D)
+    L.new(mix(st, (.009, .009, .01), (.075, .07, .063)), b.inputs['Base Color']); L.new(mr(st, 0, .7, .42, .95), b.inputs['Roughness'])
+
+def stell_muede(lack=1., felgen=None):
+    """Zustand je Dienstleistung: Lack und Raeder getrennt, 1 muede, 0 fertig"""
+    felgen = lack if felgen is None else felgen
+    for m in bpy.data.materials:
+        if m.use_nodes and 'DIRT' in m.node_tree.nodes: m.node_tree.nodes['DIRT'].outputs[0].default_value = lack if m.get('is_paint') else felgen
 
 def auto():
     import car_m6
-    car_m6.GLB = os.path.join(H, '..', 'v4', 'assets', 'm6.glb'); car_m6.paint_nodes = lack; car_m6.DROP_MAT += ('red.001',)
+    car_m6.GLB = os.path.join(H, '..', 'v4', 'assets', 'm6.glb'); car_m6.paint_nodes = lack; car_m6.rim_nodes = felge; car_m6.DROP_MAT += ('red.001',)
     car, spins, meshes, wr = car_m6.import_car(); model = bpy.data.objects['CarModel']
     import verdeck
     R = verdeck.bauen(model)
     for o in R: o.hide_render = o.hide_viewport = False
     verdeck.stellen({'auf': 0., 'zu': 1.}.get(A['dach']) if A['dach'] in ('auf', 'zu') else float(A['dach']))
-    car.location = (-.35, 2.7, 0); car.rotation_euler = (0, 0, math.pi / 2 + .38); car_m6.set_dirt(float(A['muede'])); return car
+    car.location = (-.35, 2.7, 0); car.rotation_euler = (0, 0, math.pi / 2 + .38); reifen(); stell_muede(float(A['muede_lack'] or A['muede']), float(A['muede_felgen'] or A['muede'])); return car
 
 # ---------- Szene ----------
 CAMS = dict(tel=((2.45, 9.25, 1.5), (-1.25, 3.0, .95), 15., 0, 0), pc=((2.55, 8.7, 1.4), (-1.05, 2.7, .95), 26., .135, .03),
@@ -307,6 +373,8 @@ def szene():
     s.render.resolution_x, s.render.resolution_y = int(A['w']), int(A['h']); s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.004, .005, .008, 1)
     auto(); raum(); waben(); arbeitsplatz(); schluessel(); torwand(); folien(); wagen(tr(2.35, 1.35, 0) @ ro(28, 'Z')); pruefleuchte(tr(2.3, -.25, 0) @ ro(28, 'Z'))
+    reflektor((X1 - .08, 1.9, 1.3), 5.2, .5, 9., tgt=(X1 - 1, 1.9, 1.3))
+    for l in ((2.75, 5.9, 2.35), (2.75, 3.4, 2.35), (1.2, -.4, 2.9)): lamp('SPOT', l, (-.3, 2.8, .7), 34, .035, deg=60)  # kleine harte Lampen: um ihren Reflex steht das Netz der Kratzer
     # Lichtband rechts (zeichnet die Flanke), Streiflicht ueber den Waenden, kuehle Kante von hinten
     lamp('AREA', (X1 - .15, 4.6, 1.75), (-.6, 3.2, .6), 95, 5.2, .1, (.82, .93, 1))
     lamp('AREA', (X0 + .55, 5.0, GH - .06), (X0 + .1, 5.0, 1.0), 120, .06, 8.5, (.75, .9, 1), glossy=False)

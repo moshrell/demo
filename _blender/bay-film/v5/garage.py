@@ -631,13 +631,13 @@ def holz(n):
     u = nt.nodes.new('ShaderNodeBump'); u.inputs['Distance'].default_value = .0008; u.inputs['Strength'].default_value = .5; nt.links.new(h, u.inputs['Height']); nt.links.new(u.outputs['Normal'], b.inputs['Normal']); return m
 
 def reflektor(loc, br, ho, st, col=(.9, .96, 1), tgt=None):
-    """Unsichtbare Lichtwand mit weichem Rand: nur in Spiegelungen zu sehen, zeichnet die Form der schwarzen Flaechen"""
+    """Unsichtbare Lichtwand mit weichem Rand: nur in direkten Spiegelungen zu sehen (nicht noch einmal ueber den Boden), zeichnet die Form der schwarzen Flaechen"""
     m = bpy.data.materials.new('reflektor'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
     for n in list(N): N.remove(n)
-    op, va, mr, noise, mix = netz(nt); s = N.new('ShaderNodeSeparateXYZ'); L.new(N.new('ShaderNodeTexCoord').outputs['Generated'], s.inputs[0])
+    op, va, mr, noise, mix = netz(nt); s = N.new('ShaderNodeSeparateXYZ'); L.new(va('ADD', va('MULTIPLY', N.new('ShaderNodeTexCoord').outputs['Object'], (1 / br, 1 / ho, 0)), (.5, .5, 0)), s.inputs[0])
     def rand(o, w): return op('MULTIPLY', mr(o, 0, w), mr(o, 1, 1 - w))
     f = op('POWER', op('MULTIPLY', rand(s.outputs['X'], .3), rand(s.outputs['Y'], .5)), 1.4)
-    e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*col, 1); L.new(op('MULTIPLY', op('MULTIPLY', f, st), op('LESS_THAN', N.new('ShaderNodeLightPath').outputs['Glossy Depth'], 1.5)), e.inputs[1])  # nicht noch einmal ueber den Boden; L.new(e.outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
+    e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*col, 1); L.new(op('MULTIPLY', op('MULTIPLY', f, st), op('LESS_THAN', N.new('ShaderNodeLightPath').outputs['Glossy Depth'], 1.5)), e.inputs[1]); aus = N.new('ShaderNodeOutputMaterial'); L.new(e.outputs[0], aus.inputs[0])
     bm = bmesh.new(); bm.faces.new([bm.verts.new((x * br / 2, y * ho / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     o = add('reflektor', bm, m, Matrix.Translation(loc) @ (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_matrix().to_4x4())
     o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False; return o
@@ -747,7 +747,7 @@ def szene():
     s.render.resolution_x, s.render.resolution_y = int(A['w']), int(A['h']); s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.004, .005, .008, 1)
     auto(); raum(); waben(); arbeitsplatz(); schluessel(); torwand(); folien(); wandseite(); wagen(tr(2.35, 1.35, 0) @ ro(28, 'Z')); pruefleuchte(tr(2.3, -.25, 0) @ ro(28, 'Z'))
-    reflektor((X1 - .08, 1.9, 1.3), 5.2, .5, 9., tgt=(X1 - 1, 1.9, 1.3))
+    reflektor((X1 - .08, 1.9, 1.3), 5.2, .5, 7., tgt=(X1 - 1, 1.9, 1.3)); reflektor((X1 - .10, 2.3, .62), 6.4, .34, 3.6, tgt=(X1 - 1, 2.3, .62))
     for l in ((2.75, 5.9, 2.35), (2.75, 3.4, 2.35), (1.2, -.4, 2.9)): lamp('SPOT', l, (-.3, 2.8, .7), 34, .035, deg=60)  # kleine harte Lampen: um ihren Reflex steht das Netz der Kratzer
     # Lichtband rechts (zeichnet die Flanke), Streiflicht ueber den Waenden, kuehle Kante von hinten
     lamp('AREA', (X1 - .15, 4.6, 1.75), (-.6, 3.2, .6), 95, 5.2, .1, (.82, .93, 1))

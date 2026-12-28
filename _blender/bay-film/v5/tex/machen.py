@@ -16,7 +16,7 @@ for i, (nr, wort, c, art) in enumerate(E):
     s = 58
     while d.textlength(wort, font=F('InterDisplay-Bold.otf', s)) > 300: s -= 2
     f = F('InterDisplay-Bold.otf', s); w = d.textlength(wort, font=f); d.text((W / 2 - w / 2, 208 + (58 - s) / 2), wort, font=f, fill=fg)
-    f = F('Inter-Medium.otf', 24); t = 'WERKSTATT · 500 ML'; w = d.textlength(t, font=f); d.text((W / 2 - w / 2, 284), t, font=f, fill=fg)
+    f = F('Inter-Medium.otf', 24); t = 'WERKSTATTQUALITÄT'; w = d.textlength(t, font=f); d.text((W / 2 - w / 2, 284), t, font=f, fill=fg)
     for k in range(9):   # Kleingedrucktes an den Seiten als Zeilen
         for x0, l in ((34, 100 - (k * 37) % 34), (W - 134, 100 - (k * 53) % 40)): d.rectangle((x0, 60 + k * 17, x0 + l, 65 + k * 17), fill=tuple((a + 2 * b) // 3 for a, b in zip(fg, bg)))
     d.rectangle((34, 236, 98, 300), outline=fg, width=4); d.line((44, 290, 66, 248, 88, 290, 44, 290), fill=fg, width=5)

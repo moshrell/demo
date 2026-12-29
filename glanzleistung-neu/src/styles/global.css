@@ -119,16 +119,6 @@ h1, h2, h3 { font-family: var(--font-hud); font-weight: 600; line-height: 1.15; 
 .fuse__f b { font-weight: 600; font-size: 40px; color: #16181d; }
 .fuse__n { margin: 36px 0 0; font: 500 28px/1.3 var(--font-hud); color: #6b6f78; }
 
-/* Hotspots: Größe in Bildschirm-Pixeln, unabhängig vom Zoom der Welt */
-.hs {
-  position: absolute; translate: -50% -50%; scale: calc(1 / var(--ws)); transform-origin: center;
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
-  background: transparent; transition: opacity 300ms;
-}
-.hs__dot { width: 11px; height: 11px; border-radius: 50%; background: var(--magenta); box-shadow: 0 0 12px var(--magenta); position: relative; }
-.hs__dot::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--magenta); opacity: 0; animation: ping 2.4s var(--ease) 2; /* WCAG 2.2.2: nur kurz pulsieren (≈5 s) */ }
-@keyframes ping { 0% { transform: scale(.5); opacity: .9; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
-.at-station .hotspots, .in-intro .hotspots { opacity: 0; pointer-events: none; }
 
 /* Säule für HUD, Dock und Hinweise (Breite = Bühne) */
 .hud, .dock, .tip, .toast, .wipe-hint, .cheer { position: absolute; left: 50%; translate: -50% 0; width: var(--col); }
@@ -441,12 +431,6 @@ h1, h2, h3 { letter-spacing: -.01em; font-weight: 600; }
 .hud { opacity: 0; transition: opacity 700ms var(--ease) 200ms; }
 .is-ready .hud { opacity: 1; }
 
-/* Hotspots: ruhige Ringe statt Neon-Kreise */
-.hs__dot { width: 10px; height: 10px; margin: 0; background: var(--ink); box-shadow: 0 0 0 3px rgba(243, 241, 236, .22), 0 2px 10px rgba(0, 0, 0, .6); }
-.hs__dot::after { border-color: var(--ink); }
-.hs.is-done .hs__dot { background: var(--ok); box-shadow: 0 0 0 3px rgba(123, 227, 165, .25); }
-.hs { opacity: 0; }
-.is-ready .hs { opacity: 1; transition: opacity 900ms var(--ease) 900ms; }
 
 /* Leistungen auf dem Boden unter dem Auto */
 .svcs { position: absolute; left: 50%; translate: -50% 0; width: var(--col); bottom: calc(var(--dock-h) + 6px); z-index: 9; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px; transition: opacity 280ms; }
@@ -548,7 +532,6 @@ html.mode-classic .classic { position: relative; }
 /* Render-Last: Deko-Flächen der Box behalten ihre Raster-Auflösung (kein Neu-Rastern pro Frame bei Kamerafahrten),
    Hotspots sind während einer Fahrt unsichtbar, damit die Box-Ebene nicht neu gezeichnet wird */
 .surf { will-change: transform; }
-.is-flying .hotspots { visibility: hidden; }
 
 /* Box wird per Canvas gezeichnet; die <img> sind nur noch Bildquellen */
 .stage__cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -671,8 +654,6 @@ dialog.qs::backdrop { background: #000; }
 @media (prefers-reduced-motion: reduce) { .route path, .qs-hook *, .qs-hook.is-press .qs-hook__auto { animation: none; } .qs-hook.is-press .qs-hook__ring { animation: qs-ring 1s linear forwards; } }
 
 /* ================= Knöpfe in der Szene ================= */
-.hs__lbl { display: none; }
-.hs--dk { display: none; }
 .hud__brand { display: none; }
 
 /* ================= Desktop / Tablet quer (html.desk, gesetzt in app.js): die Garage füllt den ganzen Bildschirm =================
@@ -702,31 +683,10 @@ html.desk .st__bar { background: transparent; }
 @keyframes up-d { from { translate: 24px 0; opacity: 0; } }
 html.desk .sheet[open]:not(.sheet--cam) { animation-name: up-d; }
 
-html.desk .hs { display: grid; width: 40px; height: 40px; }
-html.desk .hs--dk { display: none; }
-@media (hover: hover) { html.desk .hs:not(:hover):not(:focus-visible) .hs__lbl { display: none; } }
-html.desk .hs__lbl {
-  display: grid; position: absolute; gap: 2px; padding: 6px 11px 7px; border-radius: 10px; white-space: nowrap; text-align: left;
-  background: rgba(9, 10, 13, .84); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 6px 18px rgba(0, 0, 0, .55);
-  font: 600 13.5px/1.1 var(--font-hud); color: var(--ink); transition: background 160ms, color 160ms;
-}
-html.desk .hs__lbl b { font-weight: 600; }
-html.desk .hs__lbl i { font-style: normal; font-weight: 500; font-size: 11.5px; color: var(--ink-dim); }
-html.desk .hs[data-side='r'] .hs__lbl { left: calc(50% + 12px); top: 50%; translate: 0 -50%; }
-html.desk .hs[data-side='l'] .hs__lbl { right: calc(50% + 12px); top: 50%; translate: 0 -50%; }
-html.desk .hs[data-side='t'] .hs__lbl { bottom: calc(50% + 12px); left: 50%; translate: -50% 0; }
-html.desk .hs[data-side='b'] .hs__lbl { top: calc(50% + 12px); left: 50%; translate: -50% 0; }
-html.desk .hs:focus-visible .hs__lbl { background: var(--ink); color: #0b0c10; }
-@media (hover: hover) { html.desk .hs:hover .hs__lbl { background: var(--ink); color: #0b0c10; } }
-html.desk .hs:focus-visible .hs__lbl i { color: #4a4a52; }
-@media (hover: hover) { html.desk .hs:hover .hs__lbl i { color: #4a4a52; } }
-html.desk .hs.is-done .hs__lbl b::after { content: ' ✓'; color: var(--ok); }
-@media (hover: hover) { html.desk .hs.is-done:hover .hs__lbl b::after { color: #137a43; } }
 
 /* niedrige Fenster (Handy quer): Panel näher an den Rand, damit mehr Platz bleibt */
 @media (max-height: 520px) {
   html.desk .hud { padding: calc(8px + var(--safe-t)) 14px 0; }
-  html.desk .hs__lbl { font-size: 12px; padding: 4px 8px 5px; }
 }
 
 /* ================= Desktop-Seitenleiste (html.desk) =================

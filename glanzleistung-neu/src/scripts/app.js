@@ -118,7 +118,6 @@ function renderHud(animate = true) {
   const multi = state.vehicles.length > 1 ? `${state.active + 1}/${state.vehicles.length} · ` : '';
   $('[data-car-label]').textContent = multi + (c ? c.short : 'Klasse?');
   for (const b of $$('[data-rail]')) b.classList.toggle('is-done', !!v.items[b.dataset.rail]);
-  for (const b of $$('[data-hs]')) b.classList.toggle('is-done', !!v.items[b.dataset.hs]);
   const mult = c?.mult ?? 1;
   for (const s of data.services) {
     const from = Math.min(...s.levels.filter((l) => !l.onRequest).map((l) => priceFor(l.base, mult)));
@@ -166,15 +165,6 @@ function placeSurfaces() {
   for (const el of $$('[data-surf]')) put(el, +el.dataset.cw, +el.dataset.ch, M.tafel);
   for (const el of $$('[data-ov]')) put(el, +el.dataset.cw, +el.dataset.ch, el.dataset.i ? M.marken?.[+el.dataset.i] : M.quad[INFO[el.dataset.ov]]);
 }
-// Punkte am Auto
-const pinPos = (el) => M.pins[el.dataset.pin] ?? null;
-function placeHotspots() {
-  for (const el of $$('[data-pin]')) {
-    const p = pinPos(el); el.hidden = !p; if (!p) continue;
-    el.style.left = `${p[0]}px`; el.style.top = `${p[1]}px`; el.dataset.side = p[2] || 'r';
-  }
-}
-
 /* ================= Zustand des Autos =================
    Das Auto kommt müde herein. Jede gewählte Leistung bleibt an ihm sichtbar: Lack und Folie wechseln das ganze Box-Bild,
    saubere Räder und sauberer Innenraum liegen als kleine freigestellte Bilder darüber (Ausschnitt in media.json: ov). */
@@ -421,7 +411,7 @@ const camTo = (to, ms, token) => { const from = { ...stage.cam }; return run(ms,
 function applyStageMode() {
   stage.world.style.width = `${W}px`; stage.world.style.height = `${H}px`;
   stage.stWorld.style.width = `${M.shot[0]}px`; stage.stWorld.style.height = `${M.shot[1]}px`;
-  placeSurfaces(); placeHotspots();
+  placeSurfaces();
 }
 async function initStage() {
   stage.frame = $('[data-frame]'); stage.world = $('[data-world]'); stage.stWorld = $('[data-stworld]');
@@ -783,12 +773,12 @@ function bindSheets() {
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !window.__qsOpen && current && sheet(current).classList.contains('sheet--cam')) closeSheet(); });
   document.addEventListener('click', (e) => {
-    const o = e.target.closest('[data-open],[data-pin-open]'); if (o) { openSheet(o.dataset.open || o.dataset.pinOpen); return; }
+    const o = e.target.closest('[data-open]'); if (o) { openSheet(o.dataset.open); return; }
     if (e.target.closest('[data-close]')) { closeSheet(); return; }
     const sc = e.target.closest('[data-set-cls]'); if (sc) { veh().cls = sc.dataset.setCls; save(); renderHud(); if (current === 'station' && stationId) renderStation(); return; }
     const vn = e.target.closest('[data-vn-set]'); if (vn) { camToken++; setNachher(vn.dataset.vnSet === '1'); return; }
     if (e.target.closest('[data-back]')) { if (current) closeSheet(); else goBox(); return; }
-    const st = e.target.closest('[data-station],[data-hs]'); if (st) { openStation(st.dataset.station || st.dataset.hs); return; }
+    const st = e.target.closest('[data-station]'); if (st) { openStation(st.dataset.station); return; }
   });
 }
 function renderSheet(id) {

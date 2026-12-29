@@ -42,13 +42,6 @@ const dockItems = [['zeiten', 'Zeiten'], ['anfahrt', 'Anfahrt'], ['stimmen', 'St
       <canvas class="stage__cv" data-bgcv role="img" aria-label="Ein BMW-Cabrio steht in einer Werkstatt-Box mit Waben-Licht an der Decke und Neon an den Wänden."></canvas>
       <div class="world" data-world style={`width:${W}px;height:${H}px`}>
         <div class="surf" data-surf="tafel" data-cw="870" data-ch="600"><Neon /></div>
-        <div class="hotspots" data-hotspots>
-          {data.services.map((sv) => (
-            <button class={`hs hs--svc${(sv as any).hotspot ? '' : ' hs--dk'}`} type="button" data-hs={sv.id} data-pin={sv.id} aria-label={sv.name}>
-              <span class="hs__dot" aria-hidden="true"></span><span class="hs__lbl" aria-hidden="true"><b>{sv.name}</b><i data-from={sv.id}>ab {euro(fromPrice(sv))}</i></span>
-            </button>
-          ))}
-        </div>
       </div>
 
       <!-- Texte auf den Gegenständen der Nahaufnahmen (Tafel, Karte, Anhänger, Bon) -->

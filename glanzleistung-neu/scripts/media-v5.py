@@ -8,12 +8,10 @@ FARBEN = ['nordlicht', 'chromrose', 'perlmutt', 'pistazie', 'kirsch', 'tiefsee',
 GR = {'tel': ((1440, 2560), (1080, 1920)), 'pc': ((2560, 1440), (1920, 1080))}
 # Ziele der Kamera im Boxbild (Punkt), Ausschnitte (x, y, w, h); Fokus im Stationsbild als Anteil
 FEST = {
- 'tel': dict(pins=dict(lack=[800, 1310], felgen=[625, 1480], innenraum=[400, 1255], folie=[185, 1325]),
-   ziel=dict(lack=[800, 1330], felge=[625, 1470], innen=[430, 1250], himmel=[500, 1225], zeiten=[598, 1086], anfahrt=[912, 1165], schluessel=[738, 1120], auftrag=[985, 1206]),
+ 'tel': dict(ziel=dict(lack=[800, 1330], felge=[625, 1470], innen=[430, 1250], himmel=[500, 1225], zeiten=[598, 1086], anfahrt=[912, 1165], schluessel=[738, 1120], auftrag=[985, 1206]),
    zooms=dict(car=[60, 1180, 960, 400], wheel=[470, 1320, 320, 270]),
    fokus=dict(lack=[0, .1, 1, .5], felge=[.04, 0, .96, .57], innen=[0, .04, 1, .6], himmel=[0, 0, 1, .62], zeiten=[.05, .07, .9, .39], anfahrt=[.17, 0, .65, .39], schluessel=[.2, 0, .6, .56], auftrag=[.28, .07, .46, .5])),
- 'pc': dict(pins=dict(lack=[1190, 800, 't'], felgen=[1070, 965, 'b'], innenraum=[850, 745, 't'], folie=[1700, 640, 'r']),
-   ziel=dict(lack=[1190, 800], felge=[1070, 965], innen=[850, 745], himmel=[930, 725], zeiten=[1005, 570], anfahrt=[1317, 660], schluessel=[1147, 600], auftrag=[1398, 695]),
+ 'pc': dict(ziel=dict(lack=[1190, 800], felge=[1070, 965], innen=[850, 745], himmel=[930, 725], zeiten=[1005, 570], anfahrt=[1317, 660], schluessel=[1147, 600], auftrag=[1398, 695]),
    zooms=dict(car=[480, 660, 1010, 420], wheel=[910, 820, 340, 290]),
    fokus=dict(lack=[0, .2, .68, .8], felge=[.12, .15, .56, .66], innen=[.03, .02, .8, .98], himmel=[0, 0, .75, 1], zeiten=[.05, .2, .5, .6], anfahrt=[.12, .04, .38, .92], schluessel=[.15, 0, .3, .82], auftrag=[.16, .2, .3, .78]))}
 alt = json.load(open(J)) if os.path.exists(J) else {}; aus = {}; fehlt = []
@@ -26,7 +24,7 @@ def sichere(im, p, g, q=82):
     if im.size != g: im = im.resize(g, Image.LANCZOS)
     im.save(p, quality=q, method=4)
 for fo, d in (('tel', 'm'), ('pc', 'd')):
-    gb, gs = GR[fo]; f = FEST[fo]; e = dict(W=gb[0], H=gb[1], shot=list(gs), pins=f['pins'], ziel=f['ziel'], zooms=f['zooms'], fokus=f['fokus'], ov=alt.get(d, {}).get('ov', {}), tafel=alt.get(d, {}).get('tafel'), quad=alt.get(d, {}).get('quad', {}))
+    gb, gs = GR[fo]; f = FEST[fo]; e = dict(W=gb[0], H=gb[1], shot=list(gs), ziel=f['ziel'], zooms=f['zooms'], fokus=f['fokus'], ov=alt.get(d, {}).get('ov', {}), tafel=alt.get(d, {}).get('tafel'), quad=alt.get(d, {}).get('quad', {}))
     # Nahaufnahmen aus der Box-Kamera (NAH in stills.py): Ausschnitt im Boxbild, Faktor; dazu wohin die Kamera bei Lack und Felgen faehrt
     x, y, b, h, k = {'tel': (400, 1040, 800, 700, 2.4), 'pc': (700, 520, 960, 700, 2.)}[fo]; gn = (round(b * k), round(h * k))
     e['nah'] = dict(bild=[x, y, b, h], **{'tel': dict(lack=[600, 1190, 480, 330], felgen=[485, 1350, 260, 265]), 'pc': dict(lack=[960, 740, 560, 400], felgen=[905, 825, 290, 300])}[fo])
@@ -44,6 +42,11 @@ for fo, d in (('tel', 'm'), ('pc', 'd')):
             im = im.resize(gn, Image.LANCZOS); a = ma.convert('L').resize(gn, Image.LANCZOS).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.6)); a = a.point(lambda v: 0 if v < 10 else v); q = a.getbbox(); im.putalpha(a); im.crop(q).save(f'{Z}/{d}/ov-reifen-{w}.webp', quality=86, method=4); e['nah']['reifen'] = [q[0], q[1], q[2] - q[0], q[3] - q[1]]
     for t in ('rad', 'innen'):
         im, ma = lade(f'box_{fo}_{t}'), lade(f'maske_{fo}_{t}')
+        if t == 'rad' and im and ma:   # Vorderrad aus dem scharfen Ausschnitt: dort steht es auf dem Boden, und Box und Nahaufnahme sind deckungsgleich
+            im, ma = im.resize(gb, Image.LANCZOS), ma.convert('L').resize(gb, Image.LANCZOS); fe, mv = lade(f'felge_{fo}_seidig'), lade(f'maske_{fo}_vornrad')
+            if fe and mv:
+                vr = [470, 1300, 710, 1720] if fo == 'tel' else [900, 780, 1200, 1200]; o = (vr[0] - x, vr[1] - y, vr[2] - x, min(vr[3], y + h) - y)
+                im.paste(fe.resize((b, h), Image.LANCZOS).crop(o), vr[:2]); ma.paste(mv.convert('L').resize((b, h), Image.LANCZOS).crop(o), vr[:2])
         if im and ma:
             im = im.resize(gb, Image.LANCZOS); a = ma.convert('L').resize(gb, Image.LANCZOS).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2)); a = a.point(lambda v: 0 if v < 10 else v); x0, y0, x1, y1 = a.getbbox(); r = (max(0, x0 - 2), max(0, y0 - 2), min(gb[0], x1 + 2), min(gb[1], y1 + 2)); im.putalpha(a); im.crop(r).save(f'{Z}/{d}/ov-{t}.webp', quality=86, method=4); e['ov'][t] = [r[0], r[1], r[2] - r[0], r[3] - r[1]]
     def ebene(bild, maske, ziel, g):   # Ausschnitt mit weicher Maske; gibt [x, y, w, h] zurueck

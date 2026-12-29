@@ -709,7 +709,7 @@ def lack(m):
     farbe = mix(op('MULTIPLY', tropfen, .30), mix(staub, (.006, .006, .0075), (.21, .185, .155)), (.40, .40, .39)); L.new(mix(op('MULTIPLY', strich, .85), farbe, (.46, .46, .47)), b.inputs['Base Color'])
     L.new(op('SUBTRACT', .5, op('MULTIPLY', op('MAXIMUM', staub, strich), .5)), b.inputs['Metallic'])
     # Schleier: stumpfer Klarlack loest scharfe Spiegelungen auf, ungleichmaessig; die Rillen selbst bleiben blank und blitzen
-    schleier = op('MULTIPLY', op('MULTIPLY', op('ADD', SCHLEIER, op('MULTIPLY', op('SUBTRACT', noise(P, 4.5, 5), .5), SCHLEIER)), op('SUBTRACT', 1., op('MULTIPLY', feld, .72))), D)
+    schleier = op('MULTIPLY', op('MULTIPLY', op('ADD', SCHLEIER, op('MULTIPLY', op('SUBTRACT', noise(P, 4.5, 5), .5), SCHLEIER)), op('SUBTRACT', 1., op('MULTIPLY', feld, .72))), op('MULTIPLY', D, mr(sn.outputs['Z'], .55, .93, 2.3, 1.)))   # an der Flanke stumpfer: dort spiegeln die Waben gross und saehen sonst wie Wellen aus
     L.new(op('ADD', .012, op('ADD', schleier, op('ADD', op('MULTIPLY', staub, .5), op('MULTIPLY', tropfen, .25))), cl=True), b.inputs['Coat Roughness'])
     L.new(op('SUBTRACT', 1., op('MAXIMUM', op('MULTIPLY', staub, .75), op('MULTIPLY', strich, .9))), b.inputs['Coat Weight'])
 

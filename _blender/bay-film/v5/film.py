@@ -169,7 +169,7 @@ def aufbau():
         for x, yy, z, r in ((2.004, .70, .585, .043), (2.072, .592, .595, .038)):
             M = G.tr(x, sg * yy, z) @ G.ro(90, 'Y'); q = G.tube('ring', [(r * math.cos(a * math.pi / 8), r * math.sin(a * math.pi / 8), 0) for a in range(16)], .0045, ring, cyc=True); q.parent = S.kar; q.matrix_local = M; S.sw_o.append(q)
             bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=r * .5); bmesh.ops.scale(bm, vec=(1, 1, .7), verts=bm.verts); q = G.add('linse', bm, lin, smooth=True); q.parent = S.kar; q.matrix_local = M @ G.tr(0, 0, -.022); S.sw_o.append(q)
-            G_ = G.lathe('topf', [(r * .5, -.03), (r * .8, -.016), (r * .96, .0)], G.mat('chrom'), M); G_.parent = S.kar; G_.matrix_local = M; S.sw_o.append(G_)
+            G_ = G.lathe('topf', [(r * .5, -.03), (r * .8, -.016), (r * .96, .0)], G.mat('topf', (.012, .012, .014), .35), M); G_.parent = S.kar; G_.matrix_local = M; S.sw_o.append(G_)
         l = bpy.data.lights.new('scheinwerfer', 'SPOT'); l.spot_size = math.radians(70); l.spot_blend = 1; l.shadow_soft_size = .035; l.color = (.93, .97, 1); q = bpy.data.objects.new('scheinwerfer', l); s.collection.objects.link(q); q.parent = S.kar; q.location = (2.24, sg * .64, .585); q.visible_glossy = False
         q.rotation_euler = Vector((1, sg * .035, -.085)).to_track_quat('-Z', 'Y').to_euler(); S.sw.append(q)
     S.drl = bpy.data.materials['material'].node_tree.nodes['Principled BSDF'] if 'material' in bpy.data.materials else None
@@ -242,8 +242,8 @@ def stelle(f):
     s.cycles.sample_clamp_indirect = 6 if ende else 1.5 + 4.5 * ss(4.7, 6.0, t)
     # Raumlicht: Grundstimmung, dann mit der Welle hoch
     w = s5(T_WELLE[0], T_WELLE[1], t); wa = ss(T_WELLE[0] - .2, T_WELLE[1] + .15, t)
-    for o, e, a in S.lampen: g = 0. if o.visible_glossy else .03 if a == 'AREA' else .05; g *= 1 + 3.4 * ss(2.9, 3.6, t); o.data.energy = e if ende else e * (g + (1 - g) * wa); o.hide_render = False
-    k = .3 * ss(2.9, 3.8, t); k += (1 - k) * wa
+    for o, e, a in S.lampen: g = 0. if o.visible_glossy else .03 if a == 'AREA' else .05; g *= 1 + 7 * ss(2.9, 3.6, t); o.data.energy = e if ende else e * (g + (1 - g) * wa); o.hide_render = False
+    k = .5 * ss(2.9, 3.8, t); k += (1 - k) * wa
     for n, c in S.refl: n.inputs[0].default_value = c if ende else (c[0] * k, c[1] * k, c[2] * k, 1)
     L = S.wabe.node_tree.links; b = S.wabe.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
     if ende: [L.remove(l) for l in list(b.links)]; b.default_value = S.wabe_e
@@ -256,14 +256,14 @@ def stelle(f):
     # Scheinwerfer
     an = 1 - ss(4.6, 5.1, t); [setattr(o.data, 'energy', (210 + 200 * ss(2.4, 3.0, t) - 250 * ss(3.1, 3.7, t)) * an) for o in S.sw]
     nah = 1 - .93 * ss(3.0, 3.6, t)                              # nah am Auto blendet er sonst
-    S.sw_m[0].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 20 * an * nah; S.lin.inputs[1].default_value = 60 * an * nah
+    S.sw_m[0].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 20 * an * (1 - .9985 * ss(3.0, 3.6, t)); S.lin.inputs[1].default_value = 60 * an * (1 - .997 * ss(3.0, 3.6, t))   # aus der Naehe glimmt er nur, sonst zieht er den Blick vom Lack
     if S.drl: S.drl.inputs['Emission Strength'].default_value = S.drl0 * (1 + 1.2 * an * nah)   # Tagfahrlicht
     S.mast.data.energy = 1300 * (1 - ss(4.4, 5.6, t)); S.gegen.data.energy = 6000 * (1 - ss(4.4, 5.6, t)); S.gegen2.data.energy = 260 * (1 - ss(4.4, 5.6, t))
     S.mag.data.energy = 18 * (1 - ss(5.3, 6.6, t))
     hell = ss(2.9, 3.4, t) * (1 - ss(4.7, 5.4, t))
-    for o in S.harte: o.data.energy = 36 * ss(2.9, 3.4, t) * (1 - ss(4.7, 5.5, t))
+    for o in S.harte: o.data.energy = 62 * ss(2.9, 3.4, t) * (1 - ss(4.7, 5.5, t))
     S.rot.data.energy = 34 * ss(2.4, 2.6, t) * (1 - ss(4.6, 4.9, t))
-    S.linie.data.energy = 50 * ss(2.8, 3.3, t) * (1 - ss(5.0, 6.1, t))
+    S.linie.data.energy = 70 * ss(2.8, 3.3, t) * (1 - ss(5.0, 6.1, t))
     for v, o, d in zip(S.dunst, S.dunst_o, (DICHTE[0] + .012 * (1 - ss(.5, 2.0, t)) - .0018 * ss(2.0, 2.6, t), DICHTE[1])): v.inputs['Density'].default_value = d * (1 - ss(4.3, 6.3, t)); o.hide_render = ende or t >= 6.3 or (o is S.dunst_o[1] and t > TOR_ZU[1])
 
 def nach(p, f):

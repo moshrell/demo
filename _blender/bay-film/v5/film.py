@@ -157,14 +157,34 @@ def aufbau():
     S.linie = L_('AREA', (0, 0, 2), (0, 0, 0), 1, 3.4, .07, (.9, .97, 1)); S.linie.visible_camera = False
     nur = bpy.data.collections.new('nur_auto'); [nur.objects.link(o) for o in bpy.data.objects if o.type == 'MESH' and car in _ahnen(o)]; S.linie.light_linking.receiver_collection = nur
     S.harte = [L_('SPOT', (0, 0, 2), (0, 0, 0), 1, .012, deg=75, col=c) for c in ((1, .97, .93), (.88, .95, 1))]     # kleine harte Lampen: um ihren Reflex zeigt sich das Kratzernetz
-    for o in S.harte: o.visible_camera = False; o.light_linking.receiver_collection = nur
+    lk = bpy.data.collections.new('nur_lack'); [lk.objects.link(o) for o in nur.objects if any(m and m.get('is_paint') for m in o.data.materials)]; S.lack_o = list(lk.objects)
+    for o in S.harte: o.visible_camera = False; o.light_linking.receiver_collection = lk
     S.mag = L_('AREA', (0, G.Y0 + .1, G.DH + .03), (0, G.Y0 + .035, 0), 1, 3.3, .02, (1, .05, .6), glossy=False)
     # Dunst
     m = bpy.data.materials.new('dunst'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new('ShaderNodeOutputMaterial'); v = nt.nodes.new('ShaderNodeVolumeScatter'); v.inputs['Anisotropy'].default_value = .45; v.inputs['Color'].default_value = (.9, .95, 1, 1); nt.links.new(v.outputs[0], o.inputs['Volume']); S.dunst = v
     m2 = m.copy(); S.dunst = (v, [n for n in m2.node_tree.nodes if n.type == 'VOLUME_SCATTER'][0]); yy = G.Y0 - .1
     S.dunst_o = (G.box('dunst', (G.X1 - G.X0 + .06, G.Y1 - yy + .02, G.GH + .02), ((G.X0 + G.X1) / 2, (G.Y1 + yy) / 2, G.GH / 2 - .03), m, 0), G.box('dunst2', (16, 13, 5), (0, yy - 6.54, 2.4), m2, 0))
     S.neu = [o for o in bpy.data.objects if o not in vorher and o.type != 'EMPTY']
-    S.kf = _kamera(); _bewegung()
+    S.kf = _kamera(); S.glanz = _glanzwege(); _bewegung()
+
+def _glanzwege():
+    """Wege der harten Lampen rueckwaerts gerechnet: ihr Spiegelbild wandert ueber Kotfluegel und Haube, von der Filmkamera aus gesehen"""
+    from mathutils.bvhtree import BVHTree
+    bpy.context.view_layer.update(); I = S.car.matrix_world.inverted(); V, F = [], []
+    for o in S.lack_o: n = len(V); V += [I @ o.matrix_world @ v.co for v in o.data.vertices]; F += [tuple(n + i for i in q.vertices) for q in o.data.polygons]
+    B = BVHTree.FromPolygons(V, F); out = []
+    for (a, e), y, z, ab in (((1.72, .55), -.80, .74, 1.5), ((1.55, .75), -.42, .88, 1.3)):
+        Q = []
+        for f in range(N):
+            t = min(max(f / FPS, 3.0), 5.6); x0, y0, h, *_ = lage(t); M = Matrix.Translation((x0, y0, 0)) @ Matrix.Rotation(h, 4, 'Z'); c = M.inverted() @ Vector(S.kf(t)[:3]); u = ss(3.2, 5.3, t); n = Vector(); p = Vector()
+            for i in range(-2, 3):
+                for j in range(-2, 3):
+                    d = Vector((a + (e - a) * u + i * .035, y, z + j * .025)) - c; tr = B.ray_cast(c, d.normalized())
+                    if tr[0] is None: continue
+                    m = tr[1] if tr[1].dot(d) < 0 else -tr[1]; n += m; p += tr[0] / 25
+            n.normalize(); v = (p - c).normalized(); Q.append((M @ (p + (v - 2 * v.dot(n) * n) * ab), M @ p))
+        W = [math.exp(-(i / 5) ** 2) for i in range(-9, 10)]; g = lambda f, k: sum((Q[min(max(f + i - 9, 0), N - 1)][k] * w for i, w in enumerate(W)), Vector()) / sum(W); out.append([(g(f, 0), g(f, 1)) for f in range(N)])
+    return out
 
 def _bewegung():
     """alles, was sich bewegt, als Schluesselbilder je Bild: nur so kennt Cycles die Bewegung fuer die Unschaerfe"""
@@ -176,9 +196,7 @@ def _bewegung():
         S.regen.location.z = -5.5 * t; key.append((S.regen, 'location'))
         z = tor(t); S.tor.location.z = S.z0[0] + z; S.leiste.location.z = S.z0[1] + z; key += [(S.tor, 'location'), (S.leiste, 'location')]
         u = ss(3.1, 5.5, t); q = Vector((-.35, 2.7, 0)) + d * (3.6 - 5.0 * u); S.linie.location = (q.x, q.y, 2.45); S.linie.rotation_euler = (0, 0, KURS - math.pi / 2); key.append((S.linie, 'location'))
-        re = Vector((math.sin(KURS), -math.cos(KURS), 0)); u = ss(3.0, 5.2, t)
-        for o, (a, b, hh, g) in zip(S.harte, ((2.5, 1.55, 1.75, 0), (1.7, 1.9, 2.05, 1))):
-            q = Vector((-.35, 2.7, 0)) + d * (a - 1.7 * u) + re * b; o.location = (q.x, q.y, hh); z = Vector((-.35, 2.7, .72)) + d * (a - .35 - 1.7 * u) + re * .55; o.rotation_euler = (z - o.location).to_track_quat('-Z', 'Y').to_euler(); key += [(o, 'location'), (o, 'rotation_euler')]
+        for o, P in zip(S.harte, S.glanz): q, z = P[max(0, min(f, N - 1))]; o.location = q; o.rotation_euler = (z - q).to_track_quat('-Z', 'Y').to_euler(); key += [(o, 'location'), (o, 'rotation_euler')]
         k = S.kf(t); w = Vector(k[3:6]) - Vector(k[:3]); S.c.location = k[:3]; e = w.to_track_quat('-Z', 'Y').to_euler('XYZ', R); R = e; S.c.rotation_euler = e
         if t >= T_KAM: G.stell_kamera(S.c, A['cam'])         # auf den letzten Bildern Bit fuer Bit die Kamera des Standbilds
         key += [(S.c, 'location'), (S.c, 'rotation_euler')]
@@ -207,14 +225,14 @@ def stelle(f):
     else: L.new(S.wm.outputs[0], b); R = -1.2 + 8.2 * ss(T_WELLE[0], T_WELLE[1], t) if t > T_WELLE[0] else -2; S.wr.inputs['From Min'].default_value = R; S.wr.inputs['From Max'].default_value = R + .9
     # Scheinwerfer
     an = 1 - ss(4.6, 5.1, t); [setattr(o.data, 'energy', (210 + 200 * ss(2.4, 3.0, t) - 250 * ss(3.1, 3.7, t)) * an) for o in S.sw]
-    nah = 1 - .86 * ss(3.0, 3.6, t)                              # nah am Auto blendet er sonst
+    nah = 1 - .93 * ss(3.0, 3.6, t)                              # nah am Auto blendet er sonst
     S.sw_m[0].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 20 * an * nah; S.lin.inputs[1].default_value = 60 * an * nah
     if S.drl: S.drl.inputs['Emission Strength'].default_value = S.drl0 * (1 + 1.2 * an * nah)   # Tagfahrlicht
     S.mast.data.energy = 1300 * (1 - ss(4.4, 5.6, t)); S.gegen.data.energy = 6000 * (1 - ss(4.4, 5.6, t)); S.gegen2.data.energy = 260 * (1 - ss(4.4, 5.6, t))
     S.mag.data.energy = 18 * (1 - ss(5.3, 6.6, t))
-    for o in S.harte: o.data.energy = 26 * ss(2.9, 3.4, t) * (1 - ss(4.7, 5.5, t))
+    for o in S.harte: o.data.energy = 36 * ss(2.9, 3.4, t) * (1 - ss(4.7, 5.5, t))
     S.rot.data.energy = 34 * ss(2.4, 2.6, t) * (1 - ss(4.6, 4.9, t))
-    S.linie.data.energy = 38 * ss(2.8, 3.3, t) * (1 - ss(5.0, 6.1, t))
+    S.linie.data.energy = 24 * ss(2.8, 3.3, t) * (1 - ss(5.0, 6.1, t))
     for v, o, d in zip(S.dunst, S.dunst_o, (DICHTE[0] + .012 * (1 - ss(.5, 2.0, t)) - .0018 * ss(2.0, 2.6, t), DICHTE[1])): v.inputs['Density'].default_value = d * (1 - ss(4.3, 6.3, t)); o.hide_render = ende or t >= 6.3 or (o is S.dunst_o[1] and t > TOR_ZU[1])
 
 def nach(p, f):

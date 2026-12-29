@@ -1,10 +1,10 @@
 # stills.py: alle Standbilder der Website aus garage.py, durchnummeriert, damit render.yml sie auf viele Server verteilt.
-#   python stills.py liste=1 | python stills.py out=/tmp/x frames=0-5 [spp=64] [mass=1.0] [nur=box_tel_nordlicht-glanz,...]
+#   python stills.py liste=1 | python stills.py out=/tmp/x frames=0-5 [spp=64] [mass=1.0] [nur=box_tel_nordlicht-glanz,...] [satz=kern]
 # Namen: box_<tel|pc>_<muede|fertig|farbe-finish>, box_<f>_rad / _innen (Teile sauber) + maske_<f>_rad / _innen,
 #        lack_<f>_<...>, felge/innen/himmel_<f>_<muede|fertig>, Stationen <name>_<f>. Mit punkte=1-JSON fuer HTML-Texte.
 import sys, os, json, hashlib, time
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
-A = dict(out='/tmp/stills', frames='', spp='64', mass='1', nur='', liste='0'); A.update(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
+A = dict(out='/tmp/stills', frames='', spp='64', mass='1', nur='', liste='0', satz=''); A.update(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 FARBEN = {   # Farben wie in glanzleistung/src/data/services.json: Verlauf von frontal nach streifend, Metallanteil
     'nordlicht': (('#19e6d3', '#5b4bff', '#c43dff'), .55), 'chromrose': (('#ffd9e6', '#f29ab6', '#d77d9c'), .82), 'perlmutt': (('#f4f7ff', '#cfe3ff', '#ffe1f6'), .1), 'pistazie': (('#a9cf8e',), 0.),
     'kirsch': (('#d0103f',), .35), 'tiefsee': (('#0f4b55',), 0.), 'giftgruen': (('#a8f02a',), 0.), 'graphit': (('#3a3d44',), .3)}
@@ -14,6 +14,8 @@ def liste():
     for fo in ('tel', 'pc'):
         L += [('box', fo, w) for w in W] + [('box', fo, 'rad'), ('box', fo, 'innen'), ('maske', fo, 'rad'), ('maske', fo, 'innen')] + [('lack', fo, w) for w in W]
         L += [(s, fo, w) for s in ('felge', 'innen', 'himmel') for w in ('muede', 'fertig')] + [(s, fo, '') for s in ('folie', 'zeiten', 'anfahrt', 'schluessel', 'auftrag')]
+    if A['satz'] == 'kern':   # erst das, was jeder Besucher sieht: Zustaende, Stationen, je Farbe das uebliche Finish
+        std = {'pistazie': 'satin', 'tiefsee': 'matt', 'graphit': 'matt'}; L = [e for e in L if '-' not in e[2] or (e[0] == 'box' and e[2].split('-')[1] == std.get(e[2].split('-')[0], 'glanz'))]; L = [e for e in L if e[0] != 'folie']
     return sorted(L, key=lambda e: hashlib.md5('_'.join(e).encode()).hexdigest())   # gemischt: jeder Server bekommt schwere und leichte
 def name(e): return '_'.join(x for x in e if x)
 def lin(h): return tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 for i in (1, 3, 5))

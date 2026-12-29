@@ -16,7 +16,9 @@ def liste():
         L += [(s, fo, w) for s in ('felge', 'innen', 'himmel') for w in ('muede', 'fertig')] + [(s, fo, '') for s in ('folie', 'zeiten', 'anfahrt', 'schluessel', 'auftrag')]
     if A['satz'] == 'extra':   # Ebenen fuer die Nahaufnahmen: saubere Raeder im Lackbild, Karosserie in jeder Farbe im Innenraumbild
         L = [(s, fo, w) for fo in ('tel', 'pc') for s, w in [('lack', 'rad'), ('maske', 'lackrad'), ('maske', 'innenlack'), ('innen', 'lack'), ('himmel', 'muede')] + [('innen', f'{c}-glanz') for c in FARBEN]]
-    if A['satz'] == 'nah': L = [(a, f, w) for f in ('tel', 'pc') for a, W_ in (('vorn', W + ['I']), ('box', ['I']), ('lack', ['muede', 'I', 'II', 'III']), ('felge', list(GLANZ)), ('maske', ['vornrad']), ('innen', ['I', 'II'])) for w in W_]
+    _nah = lambda: [(a, f, w) for f in ('tel', 'pc') for a, W_ in (('vorn', W + ['I']), ('box', ['I']), ('lack', ['muede', 'I', 'II', 'III']), ('felge', list(GLANZ)), ('maske', ['vornrad']), ('innen', ['I', 'II'])) for w in W_]
+    if A['satz'] == 'nah': L = _nah()
+    if A['satz'] == 'rad': L = [e for e in _nah() if e[0] != 'innen']   # alles, was Raeder zeigt
     if A['satz'] == 'schluessel': L = [('schluessel', f, '') for f in ('tel', 'pc')]
     if A['satz'] == 'kern':   # erst das, was jeder Besucher sieht: Zustaende, Stationen, je Farbe das uebliche Finish
         std = {'pistazie': 'satin', 'tiefsee': 'matt', 'graphit': 'matt'}; L = [e for e in L if '-' not in e[2] or (e[0] == 'box' and e[2].split('-')[1] == std.get(e[2].split('-')[0], 'glanz'))]; L = [e for e in L if e[0] != 'folie']

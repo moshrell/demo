@@ -149,8 +149,8 @@ def aufbau():
     # Rueckwand des Raums hat nur im Film ein Loch fuer das Tor
     S.kern = bpy.data.objects['kern_v']; F = bpy.data.materials['fuge']; y = G.Y0 - .12; hw = G.DW / 2 + .02
     G.box('fk', (-hw - G.X0, .2, G.GH), ((G.X0 - hw) / 2, y, G.GH / 2), F, 0); G.box('fk', (G.X1 - hw, .2, G.GH), ((G.X1 + hw) / 2, y, G.GH / 2), F, 0); G.box('fk', (2 * hw, .2, G.GH - G.DH), (0, y, (G.GH + G.DH) / 2), F, 0)
-    G.box('strasse', (40, 40, .1), (0, G.Y0 - .2 - 20, -.062), _asphalt(), 0)
-    G.box('schwelle', (G.DW, .12, .02), (0, G.Y0 - .2, -.006), G.mat('alu'), .004)
+    G.box('strasse', (40, 40, .1), (0, G.Y0 - .2 - 20, -.0505), _asphalt(), 0)
+    G.box('schwelle', (G.DW, .12, .02), (0, G.Y0 - .2, -.0088), G.mat('alu'), .004)
     # Gasse gegenueber: zwei dunkle Haeuser, dazwischen heller Dunst; Mast mit Lichtkegel, Bordstein, ferne Lichter nie ueber dem Autodach
     dk = G.mat('haus', (.012, .012, .014), .85)
     G.box('haus_r', (9, 3, 3.7), (-7.2, -12.6, 1.85), dk, .02); G.box('haus_r2', (5, 2, 6.2), (-7.4, -13.2, 3.1), dk, .02); G.box('haus_l', (8, 4, 5.2), (6.1, -13.0, 2.6), dk, .02); G.box('sims', (9.2, .3, .14), (-7.2, -11.05, 3.72), dk, .01)

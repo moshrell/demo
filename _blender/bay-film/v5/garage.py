@@ -866,6 +866,15 @@ def front_schliessen():
                 if len(t) < 100:
                     for p in t: p.material_index = n
 
+def aufsetzen(car, druck=.009):
+    """Jedes Rad steht auf dem Boden (im Modell hingen die vorderen 3 und 13 mm darueber) und ist ein paar Millimeter eingedrueckt: Aufstandsflaeche wie unter Last"""
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); P = [o for o in bpy.data.objects if o.name.startswith('wheel_pivot')]; ort = {p: p.matrix_world.translation.copy() for p in P}
+    zangen = [(o, sum((o.matrix_world @ Vector(q) for q in o.bound_box), Vector()) / 8) for o in bpy.data.objects if o.type == 'MESH' and 'caliper' in o.name]; weg = {}
+    for p in P:
+        z = min((o.matrix_world @ v.co).z for s_ in p.children for o in s_.children if o.type == 'MESH' and o.name.startswith('TYRE') for v in o.data.vertices); weg[p] = -z - druck; p.location.z += weg[p]
+    for o, c in zangen: p = min(P, key=lambda q: (ort[q] - c).length); m = o.matrix_world.copy(); m.translation.z += weg[p]; o.matrix_world = m
+    bpy.context.view_layer.update()
+
 def auto():
     import car_m6
     car_m6.GLB = os.path.join(H, '..', 'v4', 'assets', 'm6.glb'); car_m6.paint_nodes = lack; car_m6.rim_nodes = felge; car_m6.DROP_MAT += ('red.001',)
@@ -875,7 +884,7 @@ def auto():
     R = verdeck.bauen(model)
     for o in R: o.hide_render = o.hide_viewport = False
     verdeck.stellen({'auf': 0., 'zu': 1.}.get(A['dach']) if A['dach'] in ('auf', 'zu') else float(A['dach']))
-    car.location = (-.35, 2.7, 0); car.rotation_euler = (0, 0, math.pi / 2 + .38); reifen(); raeder(car); innenraum(car); stell_muede(*(float(A[k] or A['muede']) for k in ('muede_lack', 'muede_felgen', 'muede_innen'))); return car
+    car.location = (-.35, 2.7, 0); car.rotation_euler = (0, 0, math.pi / 2 + .38); aufsetzen(car); reifen(); raeder(car); innenraum(car); stell_muede(*(float(A[k] or A['muede']) for k in ('muede_lack', 'muede_felgen', 'muede_innen'))); return car
 
 # ---------- Szene ----------
 CAMS = dict(tel=((2.45, 9.25, 1.5), (-1.25, 3.0, .95), 15., 0, 0), pc=((2.55, 8.7, 1.4), (-1.05, 2.7, .95), 26., .135, .03),

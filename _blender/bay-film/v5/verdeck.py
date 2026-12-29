@@ -35,9 +35,10 @@ def rot(P, a, c0, c1):
 
 # ---------- Phasen: o = Oeffnungsweg 0..1 ----------
 def phasen(o):
-    f = float(sm(o, .40, .84))
-    return dict(seite=float(sm(o, 0, .24)), heck=float(sm(o, .02, .22)), loesen=float(sm(o, .08, .24)), finne=float(sm(o, .12, .305)),
-                deckel=float(sm(o, .325, .475) - sm(o, .82, .99)), f=f)
+    f = float(sm(o, .34, .775))
+    u = min(1., max(0., (o - .08) / .32)) ** .72                       # zuegiger Anfang, langer Auslauf: geht ins Falten ueber
+    return dict(seite=float(sm(o, 0, .24)), heck=float(sm(o, 0, .19)), loesen=float(sm(o, .08, .24)), finne=float(sm(u)),
+                deckel=float(sm(o, .29, .45) - sm(o, .655, .95)), f=f)
 
 def lage(p):
     """Gelenkpunkte und Winkel aus dem Phasenstand"""
@@ -49,13 +50,15 @@ def lage(p):
 def falten(P, q, p, l, ref=None):
     """verformt Punkte (x, y, z) des geschlossenen Dachs; q = Stelle entlang des Dachs"""
     x, yz = P[:, 0].copy(), P[:, 1:].copy(); a1, a2, a3, J, K = l; f = p['f']
-    # Finnen: Faecher um F0, dann mit dem hinteren Teil weggeklappt
-    th = 74 * p['finne'] + 66 * float(sm(f, .05, .6))
-    if th > 0:
-        d = (yz if ref is None else ref[:, 1:]) - F0; al = np.degrees(np.arctan2(d[:, 1], d[:, 0])); r = np.hypot(d[:, 0], d[:, 1])
-        w = sm(al, -100, -47) * (1 - sm(al, 22, 135)) * sm(q, 3.05, 3.7); w[al < -100] = 0
-        e = float(sm(f, .1, .75)); rk = np.where(r > .7, .7 + .46 * (1 - np.exp(-np.clip(r - .7, 0, 9) / .46)), r); g = (1 - p['finne'] * w * (1 - rk / np.maximum(r, 1e-6))) * (1 - .34 * p['finne'] * np.sin(np.pi * w) * (al < -20))   # Stoff faltet sich zur Spitze hin; x *= 1 - (.16 * p['finne'] * sm(r, .8, 2.6) + .08 * e) * w
-        d = yz - F0; a = np.radians(th * w); c, s_ = np.cos(a), np.sin(a); k = w > 0; yz[k] = (F0 + g[:, None] * np.stack((c * d[:, 0] - s_ * d[:, 1], s_ * d[:, 0] + c * d[:, 1]), 1))[k]
+    # Finnen: kippen um F0 bis an die Dachlinie, der Stoff rafft sich, die Kante zieht zur Mitte; dann gehen sie mit dem hinteren Teil weg
+    n = p['finne']
+    if n > 0:
+        R = P if ref is None else ref; d = R[:, 1:] - F0; al = np.degrees(np.arctan2(d[:, 1], d[:, 0])); r = np.hypot(d[:, 0], d[:, 1])
+        w = sm(al, -100, -47) * (1 - sm(al, -10, 72)) * sm(q, 3.05, 3.7); w[al < -100] = 0
+        rk = np.where(r > .5, .5 + .34 * (1 - np.exp(-np.clip(r - .5, 0, 9))) + .10 * (1 - np.exp(-np.clip(r - .5, 0, 9) / .15)), r)
+        g = (1 - n ** .6 * w * (1 - rk / np.maximum(r, 1e-6))) * (1 - .42 * n * np.sin(np.pi * w) * (al < -20))
+        xr = np.abs(R[:, 0]); x *= 1 - n * w * sm(r, .3, 1.2) * np.clip(xr - 1.98, 0, 9) / np.maximum(xr, 1e-6)
+        d = yz - F0; a = np.radians(48 * n * w); c, s_ = np.cos(a), np.sin(a); k = w > 0; yz[k] = (F0 + g[:, None] * np.stack((c * d[:, 0] - s_ * d[:, 1], s_ * d[:, 0] + c * d[:, 1]), 1))[k]
     b = .3; vorn = q < (K0[0] + J0[0]) / 2; A = np.empty_like(yz)
     A[vorn] = rot(yz[vorn], a1 + (a2 - a1) * sm(q[vorn], K0[0] - b, K0[0] + b), K0, K)
     A[~vorn] = rot(yz[~vorn], a2 + (a3 - a2) * sm(q[~vorn], J0[0] - b, J0[0] + b), J0, J)
@@ -223,9 +226,26 @@ def deckel():
     for v in bm.verts: v.co.z -= .05; v.co.x = CX + (v.co.x - CX) * .992
     me = bpy.data.meshes.new('deckel_unter'); bm.to_mesh(me); bm.free(); me.materials.append(tm); u = bpy.data.objects.new('deckel_unter', me); bpy.context.scene.collection.objects.link(u); u.parent = achse; S['nur_offen'].append(u)
     d = u.modifiers.new('dick', 'SOLIDIFY'); d.thickness = .05; d.offset = 0
-    # Verstaerkungsrippen und Gelenkarme
-    for x in (-1.6, -.55, .55, 1.6): kasten('rippe', (x, 6.0, 3.915), (.09, 1.40, .07), tm, achse)
-    kasten('rippe', (0, 5.32, 3.90), (3.7, .10, .10), tm, achse)
+    # Innenverkleidung: dunkelgraue Polsterplatte, Rahmen, Rippen, heller Keder ringsum
+    fz = stoff('deckel_filz', (.15, .154, .163), (.085, .088, .095), 90., .003); rp = mat('deckel_rippe', (.045, .046, .05), .45); kd = mat('deckel_keder', (.60, .60, .61), .5)
+    U = np.array([(0, 4.66), (1.95, 4.66), (2.14, 4.55), (2.26, 4.07), (2.74, 4.07), (2.78, 4.8), (2.72, 5.5), (2.54, 6.25), (2.30, 6.80), (0, 6.84)]); U = np.concatenate((U, (U * (-1, 1))[-2:0:-1]))
+    def rund(P, a=.07, n=5):                 # Ecken abrunden
+        o = []
+        for k in range(len(P)):
+            p, v, w = P[k], P[k - 1], P[(k + 1) % len(P)]; e = p + (v - p) * min(.45, a / np.linalg.norm(v - p)); g = p + (w - p) * min(.45, a / np.linalg.norm(w - p)); t = np.linspace(0, 1, n)[:, None]; o.append((1 - t) ** 2 * e + 2 * t * (1 - t) * p + t * t * g)
+        return np.concatenate(o)
+    zu = lambda y: 3.795 + .028 * (np.asarray(y) - 4.1)
+    def platte(n, U, dz, h, m):
+        U = rund(U); N = len(U); mi_ = U.mean(0); V = [(x, y, zu(y) + dz) for x, y in U] + [(*(c + (mi_ - c) * .012), float(zu(c[1])) + dz - h) for c in U]
+        o = netz(n, V, [tuple(range(N, 2 * N))] + [(k, (k + 1) % N, N + (k + 1) % N, N + k) for k in range(N)], m, np.array(V)[:, :2], achse, False); S['nur_offen'].append(o); return U
+    U2 = platte('verkleidung', U, .02, .03, fz)
+    def ring(n, U, dz, r, m):
+        P = np.column_stack((U, zu(U[:, 1]) + dz)); P = np.concatenate((P, P[:1])); V, F, _ = schlauch(P, r, 8); o = netz(n, V, F, m, par=achse); S['nur_offen'].append(o)
+    ring('keder_deckel', U2, -.004, .021, kd)
+    for sg in (-1, 1):                       # zwei abgesteppte Felder je Seite, Rahmen aus Kunststoff
+        for a, b in ((.10, 1.02), (1.16, 2.06)): ring('feldrand', rund(np.array([(sg * a, 4.86), (sg * b, 4.86), (sg * min(b, 2.02), 6.62), (sg * a, 6.62)]), .12, 7), -.013, .013, rp)
+    for x in (-1.09, 0, 1.09): kasten('rippe', (x, 5.74, float(zu(5.74)) - .022), (.085, 1.86, .035), rp, achse)
+    kasten('rippe', (0, 4.76, float(zu(4.76)) - .022), (4.1, .07, .035), rp, achse); kasten('rippe', (0, 6.71, float(zu(6.71)) - .022), (4.1, .07, .035), rp, achse)
     al = mat('gelenk', (.10, .10, .11), .38, Metallic=.9)
     for sg in (-1, 1): kasten('gelenkarm', (sg * 2.18, 6.35, 3.80), (.07, 1.1, .12), al, achse)
     # Kasten: offene Wanne
@@ -337,8 +357,8 @@ def stellen(t):
     for ob, V, sg in S['glas']:
         W = V.copy(); W[:, 2] -= d; x = np.abs(W[:, 0]); zb = 3.66; unter = np.clip(zb - W[:, 2], 0, 2); xb = np.interp(W[:, 1], (-2, 0, 2.2, 3.0, 3.68), (2.965, 2.955, 2.91, 2.86, 2.83))
         k = np.clip((V[:, 2] - W[:, 2]) / 1.36, 0, 1); ziel = np.where(W[:, 2] < zb, xb + .02 * unter, xb - (W[:, 2] - zb) * .33); W[:, 0] = sg * (x + (ziel - x) * sm(k)); _setze(ob, W)
-    w = p['deckel']; H = Vector((0, 6.98, 3.96)); v = Vector((0, .36 * float(sm(w, 0, .36)), .10 * math.sin(math.pi * min(1, w)) + .10 * w))
-    S['achse'].matrix_basis = Matrix.Translation(H + v) @ Matrix.Rotation(math.radians(-73 * w), 4, 'X') @ Matrix.Translation(-H)
+    w = p['deckel']; H = Vector((0, 6.98, 3.96)); v = Vector((0, .50 * float(sm(w, 0, .25)), .10 * math.sin(math.pi * min(1, w)) + .10 * w))
+    S['achse'].matrix_basis = Matrix.Translation(H + v) @ Matrix.Rotation(math.radians(-66 * w), 4, 'X') @ Matrix.Translation(-H)
     zu = o >= 1                              # ganz offen: alles liegt unsichtbar im Kasten und in den Tueren
     for ob in TEILE: ob.hide_render = ob.hide_viewport = zu
     for ob in S['nur_offen']: ob.hide_render = ob.hide_viewport = p['deckel'] <= 0

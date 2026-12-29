@@ -829,6 +829,7 @@ function renderStation() {
   const lvl = s.levels.find((l) => l.id === draft.level) ?? s.levels[0];
   let h = '';
   if (s.hint && !inOrder) h += `<p class="st__hint">${esc(s.hint)}</p>`;
+  if (s.id === 'lack' && wrapOf(v.items.folie)) h += `<p class="st__hint">Wir polieren zuerst, dann kommt die Folie drauf. Hier siehst du dein Auto mit Folie.</p>`;
   const wrap = s.id === 'folie'; // Folie: immer Vollfolierung; Teil-Folierung steht unter den Preisen
   if (s.colors) {
     const cur = colorById(draft.color) ?? s.colors[0];

@@ -16,10 +16,16 @@ def liste():
         L += [(s, fo, w) for s in ('felge', 'innen', 'himmel') for w in ('muede', 'fertig')] + [(s, fo, '') for s in ('folie', 'zeiten', 'anfahrt', 'schluessel', 'auftrag')]
     if A['satz'] == 'extra':   # Ebenen fuer die Nahaufnahmen: saubere Raeder im Lackbild, Karosserie in jeder Farbe im Innenraumbild
         L = [(s, fo, w) for fo in ('tel', 'pc') for s, w in [('lack', 'rad'), ('maske', 'lackrad'), ('maske', 'innenlack'), ('innen', 'lack'), ('himmel', 'muede')] + [('innen', f'{c}-glanz') for c in FARBEN]]
+    if A['satz'] == 'nah': L = [(a, f, w) for f in ('tel', 'pc') for a, W_ in (('vorn', W + ['I']), ('box', ['I']), ('lack', ['muede', 'I', 'II', 'III']), ('felge', list(GLANZ)), ('maske', ['vornrad']), ('innen', ['I', 'II'])) for w in W_]
     if A['satz'] == 'schluessel': L = [('schluessel', f, '') for f in ('tel', 'pc')]
     if A['satz'] == 'kern':   # erst das, was jeder Besucher sieht: Zustaende, Stationen, je Farbe das uebliche Finish
         std = {'pistazie': 'satin', 'tiefsee': 'matt', 'graphit': 'matt'}; L = [e for e in L if '-' not in e[2] or (e[0] == 'box' and e[2].split('-')[1] == std.get(e[2].split('-')[0], 'glanz'))]; L = [e for e in L if e[0] != 'folie']
     return sorted(L, key=lambda e: hashlib.md5('_'.join(e).encode()).hexdigest())   # gemischt: jeder Server bekommt schwere und leichte
+# Nahaufnahmen am Auto: gleiche Kamera wie die Box, nur ein Ausschnitt in hoher Aufloesung (x, y, Breite, Hoehe im Box-Bild, Faktor).
+# So ist die Anfahrt auf der Website ein reiner Zoom ohne Versatz (Stepan, 29.12.2026: vorher andere Kamera, die Fahrt hatte einen Bruch)
+_v = {'tel': (400, 1040, 800, 700, 2.4), 'pc': (700, 520, 960, 700, 2.)}
+NAH = {f'{a}_{f}': _v[f] for a in ('vorn', 'lack', 'felge') for f in _v}   # vorn: jeder Lackzustand ohne Zusatzlicht; lack: mit Prueflampe, je Stufe; felge: je Reifenglanz
+KRATZ = {'I': .85, 'II': .22, 'III': 0.}; INNEN = {'I': .49, 'II': .2}; GLANZ = {'matt': 0., 'seidig': 1., 'glanz': 2.}
 def name(e): return '_'.join(x for x in e if x)
 def lin(h): return tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 for i in (1, 3, 5))
 
@@ -64,9 +70,13 @@ def main():
     for e in J:
         t0 = time.time(); art, fo, w = e; p = f"{A['out']}/{name(e)}.png"
         if os.path.exists(p): continue
-        nah = {'lackrad': 'lack', 'innenlack': 'innen'}.get(w); gross = art in ('box', 'maske') and not nah; q = (1440, 2560) if gross else (1080, 1920); q = q if fo == 'tel' else q[::-1]; q = {'schluessel_tel': (2412, 2772), 'schluessel_pc': (3040, 2560)}.get(name(e), q); s.render.resolution_x, s.render.resolution_y = (int(v * k) for v in q)
-        verdeck.stellen(1. if art == 'himmel' else 0.); folie_an(F, w); G.stell_kamera(c, fo if gross else f'{nah or art}_{fo}')
-        lack = 0. if w in ('fertig', 'lack') or '-' in w or (art, w) == ('lack', 'rad') else 1.; G.stell_muede(lack, 0. if w == 'rad' or (art in ('felge', 'innen', 'himmel') and w == 'fertig') else 1., 0. if w == 'innen' or (art in ('innen', 'himmel') and w == 'fertig') else 1.)
+        nah = {'lackrad': 'lack', 'innenlack': 'innen', 'vornrad': 'vorn'}.get(w); gross = art in ('box', 'maske') and not nah; q = (1440, 2560) if gross else (1080, 1920); q = q if fo == 'tel' else q[::-1]; q = {'schluessel_tel': (2412, 2772), 'schluessel_pc': (3040, 2560)}.get(name(e), q); s.render.resolution_x, s.render.resolution_y = (int(v * k) for v in q)
+        R = NAH.get(f'{nah or art}_{fo}'); s.render.use_border = s.render.use_crop_to_border = bool(R)
+        if R:
+            x, y, b, h, f = R; X, Y = (1440, 2560) if fo == 'tel' else (2560, 1440); s.render.resolution_x, s.render.resolution_y = int(X * f * k), int(Y * f * k)
+            s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = x / X, (x + b) / X, 1 - (y + h) / Y, 1 - y / Y
+        verdeck.stellen(1. if art == 'himmel' else 0.); folie_an(F, w); G.stell_kamera(c, fo if gross or R else f'{nah or art}_{fo}', nah or art)
+        lack = 0. if w in ('fertig', 'lack', *KRATZ) and art != 'innen' or w == 'lack' or art == 'felge' or '-' in w or (art, w) == ('lack', 'rad') else 1.; G.stell_muede(lack, 0. if w == 'rad' or art == 'felge' or (art in ('innen', 'himmel') and w == 'fertig') else 1., 0. if w == 'innen' or (art in ('innen', 'himmel') and w == 'fertig') else INNEN.get(w, 1.) if art == 'innen' else 1., KRATZ.get(w) if art in ('lack', 'vorn', 'box') else None, GLANZ.get(w, 1.))
         if art == 'lack' and '-' in w:
             for m in bpy.data.materials:
                 if m.use_nodes and 'NETZ' in m.node_tree.nodes: m.node_tree.nodes['NETZ'].outputs[0].default_value = 0.
@@ -75,7 +85,7 @@ def main():
             for o in bpy.data.objects:
                 if o.type not in ('MESH', 'CURVE'): continue
                 da = unter(o); rad = da and any(a.name.startswith('wheel_') for a in _ahnen(o)); ma = [x for x in o.data.materials if x]; inn = da and any(x.get('innen') for x in ma)
-                o.color = (1, 1, 1, 1) if (da and any(x.get('is_paint') for x in ma) if w == 'innenlack' else rad if w in ('rad', 'lackrad') else inn) else (0, 0, 0, 1)
+                o.color = (1, 1, 1, 1) if (da and any(x.get('is_paint') for x in ma) if w == 'innenlack' else rad if w in ('rad', 'lackrad', 'vornrad') else inn) else (0, 0, 0, 1)
                 if da and any('glas' in x.name.lower() or 'window' in x.name.lower() for x in ma) and not o.hide_render: o.hide_render = True; aus.append(o)
             s.view_settings.view_transform = 'Raw'; s.view_settings.look = 'None'; s.view_settings.exposure = 0; s.cycles.samples = 24; s.cycles.use_denoising = False; vl.material_override = mm
         s.render.filepath = p; bpy.ops.render.render(write_still=True)

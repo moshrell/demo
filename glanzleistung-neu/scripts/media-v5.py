@@ -45,11 +45,16 @@ for fo, d in (('tel', 'm'), ('pc', 'd')):
         if r: e['ov']['innen-lack'] = r
     for s in ('felge', 'innen', 'himmel'):
         for w in ('muede', 'fertig'): im = lade(f'{s}_{fo}_{w}'); im and sichere(im, f'{Z}/{d}/{s}-{w}.webp', gs)
-    for s in ('zeiten', 'anfahrt', 'schluessel', 'auftrag'):
+    n = f'schluessel_{fo}'; im = lade(n)   # Tafel mit sechs Anhaengern: groesser als die anderen, die Seite faehrt darin von Stimme zu Stimme
+    g = {'tel': (2412, 2772), 'pc': (3040, 2560)}[fo]; e['size'] = {'schluessel': list(g)}
+    if im:
+        sichere(im, f'{Z}/{d}/schluessel.webp', g, 80); k = json.load(open(f'{Q}/{n}.json'))
+        e['marken'] = [[[round(x * g[0], 1), round(y * g[1], 1)] for x, y in k[f'marke_{a}_{b}']] for a, b in ((0, 3), (0, 2), (0, 1), (1, 1), (1, 2), (1, 3))]
+    for s in ('zeiten', 'anfahrt', 'auftrag'):
         im = lade(f'{s}_{fo}'); im and sichere(im, f'{Z}/{d}/{s}.webp', gs); p = f'{Q}/{s}_{fo}.json'
         if os.path.exists(p):
-            k = json.load(open(p)); fl = lambda q: abs(sum(q[i][0] * q[(i + 1) % 4][1] - q[(i + 1) % 4][0] * q[i][1] for i in range(4)))
-            c = k['tafel'] if s == 'zeiten' else k['karte'] if s == 'anfahrt' else k['bon'] if s == 'auftrag' else max((v for n, v in k.items() if n.startswith('marke')), key=fl)
+            k = json.load(open(p)); 
+            c = k['tafel'] if s == 'zeiten' else k['karte'] if s == 'anfahrt' else k['bon']
             e['quad'][s] = [[round(x * gs[0], 1), round(y * gs[1], 1)] for x, y in c]
     for p in sorted(glob.glob(f'{Q}/box_{fo}_*.json'))[:1]: e['tafel'] = [[round(x * gb[0], 1), round(y * gb[1], 1)] for x, y in json.load(open(p))['tafel']]
     aus[d] = e

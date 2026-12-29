@@ -94,6 +94,7 @@ function totals() {
 let shownSum = 0, sumAnim = 0;
 function renderHud(animate = true) {
   const t = totals();
+  if (t.count && !$('[data-done]').hidden) { neuerAuftrag(); $('[data-last]').hidden = false; }
   const target = t.total;
   cancelAnimationFrame(sumAnim);
   const el = $('[data-sum]');
@@ -163,7 +164,7 @@ function quadMatrix(w, h, q) {
 function placeSurfaces() {
   const put = (el, w, h, q) => { el.hidden = !q; if (!q) return; el.style.width = `${w}px`; el.style.height = `${h}px`; el.style.transform = quadMatrix(w, h, q); };
   for (const el of $$('[data-surf]')) put(el, +el.dataset.cw, +el.dataset.ch, M.tafel);
-  for (const el of $$('[data-ov]')) put(el, +el.dataset.cw, +el.dataset.ch, M.quad[INFO[el.dataset.ov]]);
+  for (const el of $$('[data-ov]')) put(el, +el.dataset.cw, +el.dataset.ch, el.dataset.i ? M.marken?.[+el.dataset.i] : M.quad[INFO[el.dataset.ov]]);
 }
 // Punkte am Auto
 const pinPos = (el) => M.pins[el.dataset.pin] ?? null;
@@ -200,9 +201,9 @@ function bild(url) {
   bilder.delete(url); bilder.set(url, e); if (bilder.size > 10) bilder.delete(bilder.keys().next().value);
   return e;
 }
-const boxes = { cur: null, key: '', shown: '', from: null, mix: 1, wipe: false, raf: 0, token: 0 }; // key = gewünscht, shown = wirklich zu sehen
+const boxes = { cur: null, key: '', shown: '', from: null, mix: 1, raf: 0, token: 0 }; // key = gewünscht, shown = wirklich zu sehen
 let boxReadyRes; const boxReady = new Promise((r) => { boxReadyRes = r; });
-// Neues Bild erst zeigen, wenn alle Ebenen geladen sind. how: 'blend' (Farbe ansehen), 'wipe' (Lichtstreifen fährt übers Auto), 'now'
+// Neues Bild erst zeigen, wenn alle Ebenen geladen sind. how: 'blend' (Farbe ansehen), 'sanft' (langsamer), 'now'
 function setBox(how = 'blend') {
   const list = layersOf(carState()); const key = list.map((l) => l.url).join('|');
   if (key === boxes.key && boxes.cur) return Promise.resolve(false);
@@ -213,13 +214,13 @@ function setBox(how = 'blend') {
     boxes.from = boxes.cur; boxes.cur = next.filter((l) => l.img); boxes.shown = key;
     cancelAnimationFrame(boxes.raf);
     if (!boxes.from || how === 'now' || reduced()) { boxes.from = null; boxes.mix = 1; drawBg(); boxReadyRes(); return true; }
-    boxes.mix = 0; boxes.wipe = how === 'wipe'; const t0 = performance.now(); const ms = boxes.wipe ? 1300 : 280;
+    boxes.mix = 0; const t0 = performance.now(); const ms = how === 'sanft' ? 700 : 280;
     boxReadyRes();
     return new Promise((res) => {
       const step = (now) => {
         if (tk !== boxes.token) return res(false);
         boxes.mix = Math.min(1, (now - t0) / ms); drawBg();
-        if (boxes.mix < 1) boxes.raf = requestAnimationFrame(step); else { boxes.from = null; boxes.wipe = false; res(true); }
+        if (boxes.mix < 1) boxes.raf = requestAnimationFrame(step); else { boxes.from = null; res(true); }
       };
       boxes.raf = requestAnimationFrame(step);
     });
@@ -285,22 +286,32 @@ function fitRect(rect, w, h, maxMul) {
   return clampCam({ s, tx: (v.left + v.right) / 2 - (rect.x + rect.w / 2) * s, ty: (v.top + v.bottom) / 2 - (rect.y + rect.h / 2) * s }, w, h, r);
 }
 const zoomTarget = (name) => { const [x, y, w, h] = M.zooms[name]; return fitRect({ x, y, w, h }, W, H, 2.6); };
-function shotTarget(name) { const [w, h] = M.shot; const f = M.fokus[name]; return fitRect({ x: f[0] * w, y: f[1] * h, w: f[2] * w, h: f[3] * h }, w, h, 1.7); }
+const shotSize = (name) => M.size?.[name] ?? M.shot;
+let page = 0; // welcher Schlüssel (Kundenstimme) gerade vorn ist
+function shotTarget(name) {
+  if (name === 'schluessel' && M.marken) { // Tafel mit sechs Schlüsseln: der gewählte Anhänger füllt den freien Bereich, samt Ring
+    const q = M.marken[page]; const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+    return fitRect({ x: x - w * 0.16, y: y - h * 0.42, w: w * 1.32, h: h * 1.5 }, ...shotSize(name), 12);
+  }
+  const [w, h] = M.shot; const f = M.fokus[name]; return fitRect({ x: f[0] * w, y: f[1] * h, w: f[2] * w, h: f[3] * h }, w, h, 1.7);
+}
 /* Eine Fahrt, zwei Bilder: Box-Kamera und Nahaufnahme hängen am selben Punkt des Gegenstands und wachsen im selben Maß.
    Darum versetzt sich beim Überblenden nichts. K = Kamera der Box (von der Grundstellung bis zum Ziel). */
 function fahrt(name, ziel) {
-  const a = anker[G.desk ? 'd' : 'm'][name]; const [bx, by, bk] = a.box, [sx, sy, sk] = a.shot;
-  const s = Math.min((sk * ziel.s) / bk, stage.base.s * 6); // sehr kleine Gegenstände (Anhänger, Bon): Zoom begrenzen
+  const a = anker[G.desk ? 'd' : 'm'][name]; let [bx, by, bk] = a.box, [sx, sy, sk] = a.shot;
+  const tafel = name === 'schluessel' && M.marken;
+  if (tafel) { const q = M.marken[page]; const x = (q[0][0] + q[2][0]) / 2, y = (q[0][1] + q[2][1]) / 2; bx += ((x - sx) * bk) / sk; by += ((y - sy) * bk) / sk; sx = x; sy = y; }
+  const s = tafel ? (sk * ziel.s) / bk : Math.min((sk * ziel.s) / bk, stage.base.s * 6); // Bon: Zoom begrenzen
   const ende = { s, tx: ziel.tx + sx * ziel.s - bx * s, ty: ziel.ty + sy * ziel.s - by * s };
   const r0 = s >= stage.base.s * 5.9 ? 0.5 : 0.76;
   return (start, e) => {
     const K = lerpCam(start, ende, e); const v = K.s / s; const k = ziel.s * v;
-    return { box: K, shot: { s: k, tx: K.tx + bx * K.s - sx * k, ty: K.ty + by * K.s - sy * k }, op: smooth(r0, 0.93, v), voll: smooth(0.9, 0.995, v) };
+    return { box: K, shot: { s: k, tx: K.tx + bx * K.s - sx * k, ty: K.ty + by * K.s - sy * k }, ...(tafel ? { op: smooth(3.5, 7, K.s / stage.base.s), voll: smooth(0.8, 0.97, v) } : { op: smooth(r0, 0.93, v), voll: smooth(0.9, 0.995, v) }) };
   };
 }
 // Fassung mit weichem Rand: solange die Nahaufnahme noch kleiner als der Bildschirm ist, sieht man keine Kante
-function weich(img) {
-  const [w, h] = M.shot; const c = document.createElement('canvas'); c.width = w / 2; c.height = h / 2; const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+function weich(img, name) {
+  const [w, h] = shotSize(name); const c = document.createElement('canvas'); c.width = w / 2; c.height = h / 2; const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
   x.globalCompositeOperation = 'destination-in';
   for (const [dx, dy] of [[c.width, 0], [0, c.height]]) { const g = x.createLinearGradient(0, 0, dx, dy); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.2, '#000'); g.addColorStop(0.8, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
   return c;
@@ -315,7 +326,8 @@ function sizeBg() {
   if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
   bgcv.dpr = dpr;
 }
-// Übergang mit Lichtstreifen: links davon ist schon das neue Bild, der Streifen ist die Prüfleuchte
+// Übergang mit Lichtstreifen: links davon ist schon das neue Bild, der Streifen ist die Prüfleuchte. Nur beim Polieren in der Nahaufnahme,
+// alle anderen Leistungen blenden weich über (Stepan, 29.12.2026: der Streifen kam zu oft)
 function wipeDraw(ctx, p, w, h, neu) {
   const e = p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p); const slant = h * 0.16; const x = -slant - w * 0.12 + e * (w * 1.24 + slant * 2);
   ctx.save(); ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(x + slant, 0); ctx.lineTo(x - slant, h); ctx.lineTo(-w, h); ctx.closePath(); ctx.clip(); neu(); ctx.restore();
@@ -336,20 +348,19 @@ function drawBg() {
       const lay = (l) => { for (const x of l) ctx.drawImage(x.img, ...x.r); };
       if (boxes.from && boxes.mix < 1) {
         lay(boxes.from);
-        if (boxes.wipe) wipeDraw(ctx, boxes.mix, W, H, () => lay(boxes.cur));
-        else { ctx.globalAlpha = boxes.mix; lay(boxes.cur); ctx.globalAlpha = 1; }
+        ctx.globalAlpha = boxes.mix; lay(boxes.cur); ctx.globalAlpha = 1;
       } else lay(boxes.cur);
     }
   }
   if (sh && sh.op > 0.002 && sh.voll < 0.999 && sh.w) { // unterwegs: weicher Rand
-    const k = sh.cam; const [w, h] = M.shot; ctx.setTransform(dpr * k.s, 0, 0, dpr * k.s, dpr * k.tx, dpr * k.ty);
+    const k = sh.cam; const [w, h] = shotSize(sh.name); ctx.setTransform(dpr * k.s, 0, 0, dpr * k.s, dpr * k.tx, dpr * k.ty);
     ctx.globalAlpha = sh.op; ctx.drawImage(sh.w, 0, 0, w, h); ctx.globalAlpha = 1;
   }
   if (sh && sh.voll > 0.002 && sh.a) {
-    const k = sh.cam; const [w, h] = M.shot;
+    const k = sh.cam; const [w, h] = shotSize(sh.name);
     ctx.setTransform(dpr * k.s, 0, 0, dpr * k.s, dpr * k.tx, dpr * k.ty); ctx.globalAlpha = sh.voll;
     if (sh.b && sh.mix >= 1) ctx.drawImage(sh.b, 0, 0, w, h);
-    else { ctx.drawImage(sh.a, 0, 0, w, h); if (sh.b && sh.mix > 0) wipeDraw(ctx, sh.mix, w, h, () => ctx.drawImage(sh.b, 0, 0, w, h)); }
+    else { ctx.drawImage(sh.a, 0, 0, w, h); if (sh.b && sh.mix > 0) { if (sh.name === 'lack') wipeDraw(ctx, sh.mix, w, h, () => ctx.drawImage(sh.b, 0, 0, w, h)); else { ctx.globalAlpha *= sh.mix * sh.mix * (3 - 2 * sh.mix); ctx.drawImage(sh.b, 0, 0, w, h); ctx.globalAlpha = sh.voll; } } }
     if (sh.nebel) { // Ozon: ein Hauch Türkis zieht durch den geschlossenen Innenraum
       ctx.globalCompositeOperation = 'screen';
       for (let i = 0; i < 6; i++) {
@@ -458,18 +469,18 @@ async function goShot(id, name, a, b, done) {
   const pb = b ? shotBild(name, b) : null; const ia = await shotBild(name, done && b ? b : a); // losfahren, wenn das erste Bild da ist
   if (token !== camToken) return false;
   if (!ia) { console.error('[glanzleistung] Bild fehlt', a); return true; }
-  const sh = { name, a: ia, b: null, w: weich(ia), op: 0, voll: 0, mix: 0, cam: shotTarget(name), nebel: 0 };
+  const sh = { name, a: ia, b: null, w: weich(ia, name), op: 0, voll: 0, mix: 0, cam: shotTarget(name), nebel: 0 };
   const start = { ...stage.cam }; const f = fahrt(name, shotTarget(name)); stage.shot = sh;
-  if (!(await run(1150, token, (p) => { const q = f(start, ease(p)); stage.cam = q.box; sh.cam = q.shot; sh.op = q.op; sh.voll = q.voll; applyCam(); }))) return false;
+  if (!(await run(name === 'schluessel' ? 1600 : 1150, token, (p) => { const q = f(start, ease(p)); stage.cam = q.box; sh.cam = q.shot; sh.op = q.op; sh.voll = q.voll; applyCam(); }))) return false;
   sh.op = sh.voll = 1; sh.cam = shotTarget(name); applyCam();
   if (b) { const [x, y] = await Promise.all([shotBild(name, a), pb]); if (token !== camToken) return false; sh.a = x || ia; sh.b = y; sh.mix = done ? 1 : 0; drawBg(); }
   return true;
 }
 // Vorher / Nachher: der Lichtstreifen fährt übers Bild (zurück blendet es nur)
-async function setNachher(on, ms = 1250) {
+async function setNachher(on) {
   view.nachher = on; vnShow(true);
-  if (view.kind === 'zoom') { await setBox(on ? 'wipe' : 'blend'); return; }
-  const sh = stage.shot; if (!sh?.b) return;
+  if (view.kind === 'zoom') { await setBox('sanft'); return; }
+  const sh = stage.shot; if (!sh?.b) return; const ms = sh.name === 'lack' ? 1250 : 800;
   const tk = sh.tk = (sh.tk || 0) + 1; const ziel = on ? 1 : 0;
   if (reduced()) { sh.mix = ziel; drawBg(); return; }
   if (!on) { sh.mix = 0; drawBg(); return; }
@@ -486,20 +497,24 @@ function nebel(sh) {
   let last = 0; const step = (now) => { if (stage.shot !== sh) return; if (now - last > 40 && document.visibilityState === 'visible') { last = now; sh.nebel = now + 1; drawBg(); } requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-async function goBox(how = 'wipe') {
-  const token = ++camToken; const was = view.kind;
+async function goBox(how = 'blend') {
+  const token = ++camToken; const was = view.kind; const war = view.id;
   document.body.classList.remove('at-station'); vnShow(false);
   const sh = stage.shot;
   view.kind = 'box'; view.id = null; syncHud();
   if (was === 'shot' && sh) {
-    sh.nebel = 0; sh.tk = (sh.tk || 0) + 1; if (sh.b && sh.mix > 0) { sh.a = sh.b; sh.w = weich(sh.b); } sh.b = null; sh.mix = 0;
+    sh.nebel = 0; sh.tk = (sh.tk || 0) + 1; 
+    // Das ganze Auto bekommt seinen neuen Zustand, solange die Nahaufnahme es noch verdeckt: beim Zurückfahren glänzt es schon.
+    // Hinzugefügt = nachher, nur angesehen = vorher; die Nahaufnahme blendet beim Abheben passend über
+    const ende = sh.b && veh().items[war] ? sh.b : sh.a; if (sh.b && sh.mix > 0.5) sh.a = sh.b; if (sh.b) sh.w = weich(ende, sh.name); sh.b = null; sh.mix = 0;
+    await Promise.race([setBox('now'), sleep(500)]); if (token !== camToken) return false;
     if (sh.voll > 0.99) {
       const f = fahrt(sh.name, { ...sh.cam }); const ziel = { ...stage.base };
-      if (!(await run(950, token, (p) => { const q = f(ziel, 1 - ease(p)); stage.cam = q.box; sh.cam = q.shot; sh.op = q.op; sh.voll = q.voll; applyCam(); }))) return false;
+      if (!(await run(sh.name === 'schluessel' ? 1300 : 950, token, (p) => { const q = f(ziel, 1 - ease(p)); stage.cam = q.box; sh.cam = q.shot; sh.op = q.op; sh.voll = q.voll; applyCam(); }))) return false;
     } else if (!(await run(500, token, ((v, c) => (p) => { sh.op = v.op * (1 - p); sh.voll = v.voll * (1 - p); stage.cam = lerpCam(c, stage.base, ease(p)); applyCam(); })({ op: sh.op, voll: sh.voll }, { ...stage.cam })))) return false;
     leaveShot(); stage.cam = { ...stage.base }; applyCam();
   } else if (!(await camTo(stage.base, was === 'box' ? 500 : 700, token))) return false;
-  setBox(how); // jetzt erst wird das Auto sauber: man sieht, was man gewählt hat
+  setBox(how);
   softRecover();
   return true;
 }
@@ -823,7 +838,7 @@ function bindKlasse() {
     setTimeout(() => go?.(), 240);
   });
 }
-function vehicleChanged() { save(); renderHud(false); syncPaint('wipe'); renderFahrzeug(); }
+function vehicleChanged() { save(); renderHud(false); syncPaint('sanft'); renderFahrzeug(); }
 function bindFahrzeug() {
   const body = $('[data-fz-body]');
   body.addEventListener('change', (e) => {
@@ -855,6 +870,10 @@ function ticketHtml() {
   if (t.discount) h += `<p class="tk__line"><span>Rabatt ${esc(resolveCode(state.code)?.code ?? '')}</span><b>−${euro(t.discount)}</b></p>`;
   h += `<p class="tk__line tk__sum"><span>Summe (ab)</span><b>${euro(t.total)}</b></p>`;
   return h;
+}
+// Nach dem Absenden bleibt der Bon stehen, bis etwas Neues im Auftrag ist (oder „Neuer Auftrag“)
+function neuerAuftrag() {
+  $('[data-done]').hidden = true; $('[data-order]').hidden = false; $('[data-ticket]').closest('.slot').hidden = false; renderTicket(true);
 }
 // Kassenbon an der Kasse in der Box
 function renderBon() {
@@ -947,14 +966,13 @@ function bindOrder() {
       `<p class="tk__thanks">Danke für deine Anfrage! Wir melden uns innerhalb eines Werktags und bestätigen den Termin. Alle Preise sind Richtpreise („ab“), den genauen Preis nennen wir nach Sichtung des Fahrzeugs.</p></div></div></div>` +
       `<p class="tk__line"><span>Wunschtermin</span><b>${esc(when)}</b></p>` +
       (els.holbring.checked ? `<p class="tk__line"><span>Hol- und Bringservice</span><b>ja</b></p>` : '');
-    f.hidden = true; $('[data-ticket]').closest('.slot').hidden = true;
+    const last = $('[data-last]'); last.textContent = `Deine Anfrage ${nr} ist bei uns. Dieser Auftrag wird eine neue Anfrage.`;
+    f.hidden = true; last.hidden = true; $('[data-ticket]').closest('.slot').hidden = true;
     const done = $('[data-done]'); done.hidden = false; done.focus({ preventScroll: true }); $('#sheet-auftrag').scrollTop = 0; printBon($('[data-bon]'));
     store.del(FORM_KEY); f.reset();
     state = fresh(); save(); renderHud(); applyCodeField(); // das Auto fährt sauber vom Hof, das nächste kommt müde: beim Zurück in die Box
   });
-  $('[data-new-order]').addEventListener('click', () => {
-    $('[data-done]').hidden = true; f.hidden = false; $('[data-ticket]').closest('.slot').hidden = false; renderTicket(true);
-  });
+  $('[data-new-order]').addEventListener('click', neuerAuftrag);
 }
 
 /* ================= Quersteher-Challenge (Pasterei) ================= */
@@ -1036,19 +1054,19 @@ function renderStatus() {
 }
 
 /* ================= Kundenstimmen: Schlüsselanhänger ================= */
-let page = 0;
 function bindBook() {
   const n = content.reviews.length;
-  const show = () => {
-    const r = content.reviews[page];
-    $('[data-page-q]').textContent = r.text; $('[data-page-w]').textContent = r.who;
-    $('[data-pager-n]').textContent = `Schlüssel ${page + 1} von ${n}`;
-    const ov = $('[data-ov="stimmen"]'); ov.classList.remove('is-flip'); void ov.offsetWidth; ov.classList.add('is-flip');
+  const geh = async (d) => {
+    const sh = stage.shot; if (!sh || sh.name !== 'schluessel' || sh.voll < 1) return; // erst ankommen, dann weiter
+    page = (page + d + n) % n; $('[data-pager-n]').textContent = `Schlüssel ${page + 1} von ${n}`;
+    const token = ++camToken; const from = { ...sh.cam }, to = shotTarget('schluessel');
+    await run(620, token, (p) => { sh.cam = lerpCam(from, to, ease(p)); applyCam(); });
   };
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-page]'); if (!b) return;
-    page = (page + +b.dataset.page + n) % n; show();
-  });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-page]'); if (b) geh(+b.dataset.page); });
+  document.addEventListener('keydown', (e) => { if (current === 'stimmen' && /^Arrow(Left|Right)$/.test(e.key)) geh(e.key === 'ArrowRight' ? 1 : -1); });
+  let x0 = null; // Wischen über den Anhänger
+  document.addEventListener('pointerdown', (e) => { x0 = current === 'stimmen' && !e.target.closest('dialog, button') ? e.clientX : null; });
+  document.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 36) geh(e.clientX < x0 ? 1 : -1); x0 = null; });
 }
 
 /* ================= Intro ================= */

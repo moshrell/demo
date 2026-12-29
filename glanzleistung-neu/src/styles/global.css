@@ -910,18 +910,16 @@ html.desk #sheet-preise { width: min(820px, calc(100vw - 48px)); }
 .vn button { min-height: 44px; min-width: 88px; padding: 0 16px; border: 0; border-radius: 21px; background: none; color: var(--ink); font: 500 14px/1 var(--font-hud); cursor: pointer; }
 .vn button[aria-pressed='true'] { background: var(--ink); color: #0b0c10; }
 html.desk .vn { left: calc((100vw - var(--side)) / 2); top: auto; bottom: 28px; }
-.ov--tag { display: flex; flex-direction: column; justify-content: center; padding: 60px 26px 44px; color: #23252b; font-family: var(--font-text); }
-.ov--tag.is-flip > * { animation: ink 500ms var(--ease); }
-.tag__q { margin: 0; font: 500 32px/1.22 var(--font-text); text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
-.tag__w { margin: 18px 0 0; font: 600 21px/1.25 var(--font-hud); color: #55585f; }
-.tag__demo { position: absolute; left: 26px; bottom: 16px; margin: 0; font: 600 17px/1 var(--font-hud); color: #6a6d75; }
+.ov--tag { display: flex; flex-direction: column; justify-content: center; padding: 34px 26px 40px; color: #23252b; font-family: var(--font-text); }
+.tag__q { margin: 0; font: 500 35px/1.2 var(--font-text); text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+.tag__w { margin: 18px 0 0; font: 600 21px/1.25 var(--font-hud); color: #43464d; }
+.tag__demo { position: absolute; left: 26px; bottom: 16px; margin: 0; font: 600 17px/1 var(--font-hud); color: #43464d; }
 .ov--bon { padding: 44px 22px 30px; }
 .st__faq { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--ink-dim); }
 .st__faq b { display: block; font-weight: 600; color: var(--ink); }
 .faq details { border-top: 1px solid var(--line); }
 .faq summary { display: flex; align-items: center; min-height: 52px; font-weight: 600; cursor: pointer; }
 .faq p { margin: 0 0 16px; color: var(--ink-dim); }
-@media (prefers-reduced-motion: reduce) { .ov--tag.is-flip > * { animation: none; } }
 
 .toast { bottom: auto; top: calc(74px + var(--safe-t)); }
 html:not(.desk) .toast { bottom: auto; }
@@ -935,3 +933,12 @@ html.desk .tipp { left: calc((100vw - var(--side)) / 2); max-width: 460px; top: 
 .intro { overflow: hidden; }
 .intro__film { position: absolute; top: 0; left: 50%; translate: -50% 0; width: var(--col); height: 100svh; overflow: hidden; }
 .intro__film .intro__video, html.desk .intro__film .intro__video { left: 0; translate: none; max-width: none; transform-origin: 0 0; object-fit: cover; }
+
+/* Icons: ein Satz, weiche Fläche + Akzent auf dem Teil, um den es geht */
+.ic .f { fill: currentColor; fill-opacity: .13; stroke: none; }
+.svc .ic .a, .dock button:not(.dock__cta) .ic .a { stroke: #7fe0ea; }
+.svc .ic, .dock .ic { stroke-width: 1.5; opacity: 1; }
+html:not(.desk) .svc .ic { width: clamp(21px, 3.6svh, 28px); height: clamp(21px, 3.6svh, 28px); }
+.last { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(123, 227, 165, .1); font-size: 13.5px; line-height: 1.35; }
+/* Folie: Farben und Finish müssen ohne Ziehen ganz zu sehen sein, auch auf niedrigen Handys */
+html:not(.desk) .sheet--cam[data-size='f'] { max-height: max(43svh, min(56svh, 322px)); }

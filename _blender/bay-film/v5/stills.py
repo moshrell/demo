@@ -14,6 +14,8 @@ def liste():
     for fo in ('tel', 'pc'):
         L += [('box', fo, w) for w in W] + [('box', fo, 'rad'), ('box', fo, 'innen'), ('maske', fo, 'rad'), ('maske', fo, 'innen')] + [('lack', fo, w) for w in W]
         L += [(s, fo, w) for s in ('felge', 'innen', 'himmel') for w in ('muede', 'fertig')] + [(s, fo, '') for s in ('folie', 'zeiten', 'anfahrt', 'schluessel', 'auftrag')]
+    if A['satz'] == 'extra':   # Ebenen fuer die Nahaufnahmen: saubere Raeder im Lackbild, Karosserie in jeder Farbe im Innenraumbild
+        L = [(s, fo, w) for fo in ('tel', 'pc') for s, w in [('lack', 'rad'), ('maske', 'lackrad'), ('maske', 'innenlack'), ('innen', 'lack'), ('himmel', 'muede')] + [('innen', f'{c}-glanz') for c in FARBEN]]
     if A['satz'] == 'kern':   # erst das, was jeder Besucher sieht: Zustaende, Stationen, je Farbe das uebliche Finish
         std = {'pistazie': 'satin', 'tiefsee': 'matt', 'graphit': 'matt'}; L = [e for e in L if '-' not in e[2] or (e[0] == 'box' and e[2].split('-')[1] == std.get(e[2].split('-')[0], 'glanz'))]; L = [e for e in L if e[0] != 'folie']
     return sorted(L, key=lambda e: hashlib.md5('_'.join(e).encode()).hexdigest())   # gemischt: jeder Server bekommt schwere und leichte
@@ -22,7 +24,13 @@ def lin(h): return tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 for
 
 def folie_bauen(bpy):
     """zweites Shaderpaar neben dem Lack; geschaltet wird nur am Ausgang"""
-    S = []
+    S = []; k = {}   # Das Modell nimmt den Aussenlack auch fuer Mittelkonsole und Tasten: innen bleibt es Klavierlack, dort wird nichts foliert
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and o.name.startswith(('centerconsole', 'centerstack', 'dashpad', 'dashstructure', 'HAZARD', 'overheadconsole')):
+            for i, m in enumerate(o.data.materials):
+                if m and m.get('is_paint'):
+                    if m.name not in k: k[m.name] = m.copy(); del k[m.name]['is_paint']
+                    o.data.materials[i] = k[m.name]
     for m in [m for m in bpy.data.materials if m.get('is_paint')]:
         nt = m.node_tree; N = nt.nodes; L = nt.links; aus = [n for n in N if n.type == 'OUTPUT_MATERIAL'][0]; alt = aus.inputs['Surface'].links[0].from_socket
         b = N.new('ShaderNodeBsdfPrincipled'); w = N.new('ShaderNodeLayerWeight'); w.inputs['Blend'].default_value = .42; r = N.new('ShaderNodeValToRGB'); L.new(w.outputs['Facing'], r.inputs['Fac']); L.new(r.outputs['Color'], b.inputs['Base Color'])
@@ -55,9 +63,9 @@ def main():
     for e in J:
         t0 = time.time(); art, fo, w = e; p = f"{A['out']}/{name(e)}.png"
         if os.path.exists(p): continue
-        gross = art in ('box', 'maske'); q = (1440, 2560) if gross else (1080, 1920); q = q if fo == 'tel' else q[::-1]; s.render.resolution_x, s.render.resolution_y = (int(v * k) for v in q)
-        verdeck.stellen(1. if art == 'himmel' else 0.); folie_an(F, w); G.stell_kamera(c, fo if gross else f'{art}_{fo}')
-        lack = 0. if w == 'fertig' or '-' in w else 1.; G.stell_muede(lack, 0. if w == 'rad' or (art in ('felge', 'innen', 'himmel') and w == 'fertig') else 1., 0. if w == 'innen' or (art in ('innen', 'himmel') and w == 'fertig') else 1.)
+        nah = {'lackrad': 'lack', 'innenlack': 'innen'}.get(w); gross = art in ('box', 'maske') and not nah; q = (1440, 2560) if gross else (1080, 1920); q = q if fo == 'tel' else q[::-1]; s.render.resolution_x, s.render.resolution_y = (int(v * k) for v in q)
+        verdeck.stellen(1. if art == 'himmel' else 0.); folie_an(F, w); G.stell_kamera(c, fo if gross else f'{nah or art}_{fo}')
+        lack = 0. if w in ('fertig', 'lack') or '-' in w or (art, w) == ('lack', 'rad') else 1.; G.stell_muede(lack, 0. if w == 'rad' or (art in ('felge', 'innen', 'himmel') and w == 'fertig') else 1., 0. if w == 'innen' or (art in ('innen', 'himmel') and w == 'fertig') else 1.)
         if art == 'lack' and '-' in w:
             for m in bpy.data.materials:
                 if m.use_nodes and 'NETZ' in m.node_tree.nodes: m.node_tree.nodes['NETZ'].outputs[0].default_value = 0.
@@ -66,7 +74,7 @@ def main():
             for o in bpy.data.objects:
                 if o.type not in ('MESH', 'CURVE'): continue
                 da = unter(o); rad = da and any(a.name.startswith('wheel_') for a in _ahnen(o)); ma = [x for x in o.data.materials if x]; inn = da and any(x.get('innen') for x in ma)
-                o.color = (1, 1, 1, 1) if (rad if w == 'rad' else inn) else (0, 0, 0, 1)
+                o.color = (1, 1, 1, 1) if (da and any(x.get('is_paint') for x in ma) if w == 'innenlack' else rad if w in ('rad', 'lackrad') else inn) else (0, 0, 0, 1)
                 if da and any('glas' in x.name.lower() or 'window' in x.name.lower() for x in ma) and not o.hide_render: o.hide_render = True; aus.append(o)
             s.view_settings.view_transform = 'Raw'; s.view_settings.look = 'None'; s.view_settings.exposure = 0; s.cycles.samples = 24; s.cycles.use_denoising = False; vl.material_override = mm
         s.render.filepath = p; bpy.ops.render.render(write_still=True)

@@ -810,7 +810,7 @@ def innenraum(car):
     # Dachhimmel: grauer Griffrand vorn und an den Seiten, blasse Nikotin- und Wasserflecken
     if 'dachhimmel' in M:
         m = M['dachhimmel']; alt = [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'][0].inputs['Base Color']; quelle = alt.links[0].from_socket if alt.links else tuple(alt.default_value[:3]); nt, N, L, b, D, P, oben, (op, va, mr, noise, mix) = start(m); x = N.new('ShaderNodeSeparateXYZ'); L.new(P, x.inputs[0])
-        griff = op('MAXIMUM', mr(x.outputs[0], -.12, .12), mr(op('ABSOLUTE', x.outputs[1]), .38, .56)); w = noise(P, 5.5, 4); rand = mr(op('ABSOLUTE', op('SUBTRACT', w, .60)), .012, .0); f = op('MULTIPLY', op('ADD', op('ADD', op('MULTIPLY', griff, mr(noise(P, 14, 5), .35, .65, .15, .55)), op('MULTIPLY', mr(w, .56, .62), .20)), op('MULTIPLY', rand, .16)), D, cl=True)
+        griff = op('MAXIMUM', mr(x.outputs[0], -.12, .12), mr(op('ABSOLUTE', x.outputs[1]), .38, .56)); w = noise(P, 5.5, 4); rand = mr(op('ABSOLUTE', op('SUBTRACT', w, .60)), .012, .0); f = op('MULTIPLY', op('ADD', op('ADD', op('MULTIPLY', griff, mr(noise(P, 14, 5), .35, .65, .22, .78)), op('MULTIPLY', mr(w, .55, .62), .42)), op('MULTIPLY', rand, .40)), D, cl=True)
         L.new(mix(f, quelle, (.085, .068, .048)), b.inputs['Base Color'])
     kruemel(car)
     # Windschutzscheibe: Schlieren in den Boegen der Wischer

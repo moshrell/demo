@@ -1,0 +1,77 @@
+# stills.py: alle Standbilder der Website aus garage.py, durchnummeriert, damit render.yml sie auf viele Server verteilt.
+#   python stills.py liste=1 | python stills.py out=/tmp/x frames=0-5 [spp=64] [mass=1.0] [nur=box_tel_nordlicht-glanz,...]
+# Namen: box_<tel|pc>_<muede|fertig|farbe-finish>, box_<f>_rad / _innen (Teile sauber) + maske_<f>_rad / _innen,
+#        lack_<f>_<...>, felge/innen/himmel_<f>_<muede|fertig>, Stationen <name>_<f>. Mit punkte=1-JSON fuer HTML-Texte.
+import sys, os, json, hashlib, time
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
+A = dict(out='/tmp/stills', frames='', spp='64', mass='1', nur='', liste='0'); A.update(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
+FARBEN = {   # Farben wie in glanzleistung/src/data/services.json: Verlauf von frontal nach streifend, Metallanteil
+    'nordlicht': (('#19e6d3', '#5b4bff', '#c43dff'), .55), 'chromrose': (('#ffd9e6', '#f29ab6', '#d77d9c'), .82), 'perlmutt': (('#f4f7ff', '#cfe3ff', '#ffe1f6'), .1), 'pistazie': (('#a9cf8e',), 0.),
+    'kirsch': (('#d0103f',), .35), 'tiefsee': (('#0f4b55',), 0.), 'giftgruen': (('#a8f02a',), 0.), 'graphit': (('#3a3d44',), .3)}
+FINISH = {'matt': (.62, 0., 0.), 'satin': (.34, .35, .26), 'glanz': (.24, 1., .012)}   # Rauheit, Klarlack, Klarlack-Rauheit
+def liste():
+    L = []; W = ['muede', 'fertig'] + [f'{c}-{f}' for c in FARBEN for f in FINISH]
+    for fo in ('tel', 'pc'):
+        L += [('box', fo, w) for w in W] + [('box', fo, 'rad'), ('box', fo, 'innen'), ('maske', fo, 'rad'), ('maske', fo, 'innen')] + [('lack', fo, w) for w in W]
+        L += [(s, fo, w) for s in ('felge', 'innen', 'himmel') for w in ('muede', 'fertig')] + [(s, fo, '') for s in ('folie', 'zeiten', 'anfahrt', 'schluessel', 'auftrag')]
+    return sorted(L, key=lambda e: hashlib.md5('_'.join(e).encode()).hexdigest())   # gemischt: jeder Server bekommt schwere und leichte
+def name(e): return '_'.join(x for x in e if x)
+def lin(h): return tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 for i in (1, 3, 5))
+
+def folie_bauen(bpy):
+    """zweites Shaderpaar neben dem Lack; geschaltet wird nur am Ausgang"""
+    S = []
+    for m in [m for m in bpy.data.materials if m.get('is_paint')]:
+        nt = m.node_tree; N = nt.nodes; L = nt.links; aus = [n for n in N if n.type == 'OUTPUT_MATERIAL'][0]; alt = aus.inputs['Surface'].links[0].from_socket
+        b = N.new('ShaderNodeBsdfPrincipled'); w = N.new('ShaderNodeLayerWeight'); w.inputs['Blend'].default_value = .42; r = N.new('ShaderNodeValToRGB'); L.new(w.outputs['Facing'], r.inputs['Fac']); L.new(r.outputs['Color'], b.inputs['Base Color'])
+        S.append((L, aus, alt, b, r))
+    return S
+def folie_an(S, w):
+    for L, aus, alt, b, r in S:
+        if '-' not in w: L.new(alt, aus.inputs['Surface']); continue
+        c, f = w.split('-'); cols, met = FARBEN[c]; ro, co, cr = FINISH[f]; e = r.color_ramp.elements
+        while len(e) > 1: e.remove(e[-1])
+        e[0].position = 0; e[0].color = (*lin(cols[0]), 1)
+        for i, h in enumerate(cols[1:]): q = e.new((.42, .85)[i]); q.color = (*lin(h), 1)
+        b.inputs['Metallic'].default_value = met * (1 if f != 'matt' else .8); b.inputs['Roughness'].default_value = (.06 if f == 'glanz' else .2 if f == 'satin' else .42) if c == 'chromrose' else ro
+        b.inputs['Coat Weight'].default_value = co; b.inputs['Coat Roughness'].default_value = cr; L.new(b.outputs[0], aus.inputs['Surface'])
+
+def main():
+    L = liste()
+    if A['liste'] == '1': print(len(L)); [print(i, name(e)) for i, e in enumerate(L)]; return
+    if A['nur']: J = [e for e in L if name(e) in A['nur'].split(',')]
+    else: a, _, b = A['frames'].partition('-'); J = L[int(a):int(b or a) + 1]
+    sys.argv = ['garage.py', f"spp={A['spp']}", 'muede=1', 'dach=auf']
+    import bpy, garage as G, verdeck
+    s, c = G.szene(); F = folie_bauen(bpy); os.makedirs(A['out'], exist_ok=True); k = float(A['mass']); car = bpy.data.objects['Car']; vl = bpy.context.view_layer
+    def unter(o):
+        while o:
+            if o == car: return True
+            o = o.parent
+        return False
+    mm = bpy.data.materials.new('maske'); mm.use_nodes = True; n = mm.node_tree.nodes; n.clear(); oi = n.new('ShaderNodeObjectInfo'); em = n.new('ShaderNodeEmission'); ou = n.new('ShaderNodeOutputMaterial'); mm.node_tree.links.new(oi.outputs['Color'], em.inputs['Color']); mm.node_tree.links.new(em.outputs[0], ou.inputs['Surface'])
+    for e in J:
+        t0 = time.time(); art, fo, w = e; p = f"{A['out']}/{name(e)}.png"
+        if os.path.exists(p): continue
+        gross = art in ('box', 'maske'); q = (1440, 2560) if gross else (1080, 1920); q = q if fo == 'tel' else q[::-1]; s.render.resolution_x, s.render.resolution_y = (int(v * k) for v in q)
+        verdeck.stellen(1. if art == 'himmel' else 0.); folie_an(F, w); G.stell_kamera(c, fo if gross else f'{art}_{fo}')
+        lack = 0. if w == 'fertig' or '-' in w else 1.; G.stell_muede(lack, 0. if w == 'rad' or (art in ('felge', 'innen', 'himmel') and w == 'fertig') else 1., 0. if w == 'innen' or (art in ('innen', 'himmel') and w == 'fertig') else 1.)
+        if art == 'lack' and '-' in w:
+            for m in bpy.data.materials:
+                if m.use_nodes and 'NETZ' in m.node_tree.nodes: m.node_tree.nodes['NETZ'].outputs[0].default_value = 0.
+        if art == 'maske':
+            aus = []; ex = s.view_settings.exposure
+            for o in bpy.data.objects:
+                if o.type not in ('MESH', 'CURVE'): continue
+                da = unter(o); rad = da and any(a.name.startswith('wheel_') for a in _ahnen(o)); ma = [x for x in o.data.materials if x]; inn = da and any(x.get('innen') for x in ma)
+                o.color = (1, 1, 1, 1) if (rad if w == 'rad' else inn) else (0, 0, 0, 1)
+                if da and any('glas' in x.name.lower() or 'window' in x.name.lower() for x in ma) and not o.hide_render: o.hide_render = True; aus.append(o)
+            s.view_settings.view_transform = 'Raw'; s.view_settings.look = 'None'; s.view_settings.exposure = 0; s.cycles.samples = 24; s.cycles.use_denoising = False; vl.material_override = mm
+        s.render.filepath = p; bpy.ops.render.render(write_still=True)
+        if art == 'maske': vl.material_override = None; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = ex; s.cycles.samples = int(A['spp']); s.cycles.use_denoising = True; [setattr(o, 'hide_render', False) for o in aus]
+        else: json.dump(G.punkte(s, c), open(p[:-3] + 'json', 'w'))
+        print('FRAME', name(e), round(time.time() - t0), 's', flush=True)
+    print('DONE', flush=True)
+def _ahnen(o):
+    while o: yield o; o = o.parent
+if __name__ == '__main__': main()

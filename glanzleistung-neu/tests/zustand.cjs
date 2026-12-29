@@ -10,7 +10,7 @@ const strip = async (p, name, act, ms) => { // Filmstreifen: jedes 4. Bild
   for (const [n, w, h] of [['m', 360, 651], ['d', 1440, 810]]) {
     const p = await L.open(b, { w, h, dpr: 2 }); const shot = (x) => L.shot(p, `z-${n}-${x}`); await shot('box');
     await p.click('[data-station="lack"]'); await sleep(500); if (await p.isVisible('#sheet-klasse')) await p.click('#sheet-klasse [data-kl="limo"]'); await sleep(4200);
-    let frueh = null; const probe = p.evaluate(() => new Promise((res) => { const g = window.__gl; const t0 = performance.now(); const f = () => { if (g.stage.shot && g.stage.shot.op < 0.9 && g.view.kind === 'box') return res(g.boxes.shown); if (performance.now() - t0 > 4000) return res('nie'); requestAnimationFrame(f); }; f(); }));
+    let frueh = null; const probe = p.evaluate(() => new Promise((res) => { const g = window.__gl; const t0 = performance.now(); const f = () => { if (g.stage.nah && g.stage.nah.op < 0.9 && g.view.kind === 'box') return res(g.boxes.shown); if (performance.now() - t0 > 4000) return res('nie'); requestAnimationFrame(f); }; f(); }));
     await strip(p, `${n}-zurueck`, '[data-st-add]', 2200); frueh = await probe; ok(/box-fertig/.test(frueh), `${n}: Auto glänzt schon beim Abheben (${frueh.split('/').pop()})`);
     await p.click('[data-station="felgen"]'); await sleep(3200); await p.click('dialog[open] [data-close]'); await sleep(2200); ok(!/ov-rad/.test(await p.evaluate(() => window.__gl.boxes.shown)), `${n}: nur angesehen bleibt müde`);
     await p.click('[data-station="folie"]'); await sleep(2600); await shot('folie');

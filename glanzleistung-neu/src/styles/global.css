@@ -942,3 +942,5 @@ html:not(.desk) .svc .ic { width: clamp(21px, 3.6svh, 28px); height: clamp(21px,
 .last { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(123, 227, 165, .1); font-size: 13.5px; line-height: 1.35; }
 /* Folie: Farben und Finish müssen ohne Ziehen ganz zu sehen sein, auch auf niedrigen Handys */
 html:not(.desk) .sheet--cam[data-size='f'] { max-height: max(43svh, min(56svh, 322px)); }
+.seg__l { flex: 1 0 100%; }
+.seg__l small { font-size: 12.5px; opacity: .8; }

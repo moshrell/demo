@@ -63,7 +63,7 @@ const fillOrder = async (page) => {
   await page.click('[data-st-add]'); await sleep(1500);
   // Lack mit Folie: Haube als Render in der Folienfarbe
   await page.click('[data-station="lack"]'); await sleep(4500);
-  ok(await page.evaluate(() => !!window.__gl.stage.shot?.a && window.__gl.stage.shot.voll === 1), 'Lack mit Folie zeigt die Nahaufnahme');
+  ok(await page.evaluate(() => !!window.__gl.stage.nah?.a && window.__gl.stage.nah.op === 1), 'Lack mit Folie zeigt die Nahaufnahme');
   await shot(page, 'm-lack-folie');
   await page.click('[data-back]'); await sleep(1500);
   const back = await px(page, await carRegion(page)); ok(dist(back, ref) > 3, 'Zurück in der Box bleibt die Folienfarbe sichtbar');

@@ -27,9 +27,21 @@ def sichere(im, p, g, q=82):
     im.save(p, quality=q, method=4)
 for fo, d in (('tel', 'm'), ('pc', 'd')):
     gb, gs = GR[fo]; f = FEST[fo]; e = dict(W=gb[0], H=gb[1], shot=list(gs), pins=f['pins'], ziel=f['ziel'], zooms=f['zooms'], fokus=f['fokus'], ov=alt.get(d, {}).get('ov', {}), tafel=alt.get(d, {}).get('tafel'), quad=alt.get(d, {}).get('quad', {}))
-    for w in W:
-        im = lade(f'box_{fo}_{w}'); im and sichere(im, f'{Z}/{d}/box-{w}.webp', gb)
-        im = lade(f'lack_{fo}_{w}'); im and sichere(im, f'{Z}/{d}/lack-{w}.webp', gs)
+    # Nahaufnahmen aus der Box-Kamera (NAH in stills.py): Ausschnitt im Boxbild, Faktor; dazu wohin die Kamera bei Lack und Felgen faehrt
+    x, y, b, h, k = {'tel': (400, 1040, 800, 700, 2.4), 'pc': (700, 520, 960, 700, 2.)}[fo]; gn = (round(b * k), round(h * k))
+    e['nah'] = dict(bild=[x, y, b, h], **{'tel': dict(lack=[600, 1190, 480, 330], felgen=[485, 1350, 260, 265]), 'pc': dict(lack=[960, 740, 560, 400], felgen=[905, 825, 290, 300])}[fo])
+    rand = Image.new('L', (b, h), 0); rand.paste(255, (14, 14, b - 14, h - 14)); rand = rand.filter(ImageFilter.GaussianBlur(6))
+    for w in W + ['I']:
+        im, v = lade(f'box_{fo}_{w}'), lade(f'vorn_{fo}_{w}')
+        if v: sichere(v, f'{Z}/{d}/vorn-{w}.webp', gn, 80)
+        if im:   # die Front im Boxbild kommt aus dem scharfen Ausschnitt: so liegt beim Heranfahren beides genau uebereinander
+            im = im.resize(gb, Image.LANCZOS); v and im.paste(v.resize((b, h), Image.LANCZOS), (x, y), rand); sichere(im, f'{Z}/{d}/box-{w}.webp', gb)
+    for w in ('muede', 'I', 'II', 'III'): im = lade(f'lack_{fo}_{w}'); im and sichere(im, f'{Z}/{d}/lack-{w}.webp', gn, 80)
+    ma = lade(f'maske_{fo}_vornrad')
+    for w in ('matt', 'seidig', 'glanz'):
+        im = lade(f'felge_{fo}_{w}')
+        if im and ma:
+            im = im.resize(gn, Image.LANCZOS); a = ma.convert('L').resize(gn, Image.LANCZOS).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.6)); a = a.point(lambda v: 0 if v < 10 else v); q = a.getbbox(); im.putalpha(a); im.crop(q).save(f'{Z}/{d}/ov-reifen-{w}.webp', quality=86, method=4); e['nah']['reifen'] = [q[0], q[1], q[2] - q[0], q[3] - q[1]]
     for t in ('rad', 'innen'):
         im, ma = lade(f'box_{fo}_{t}'), lade(f'maske_{fo}_{t}')
         if im and ma:
@@ -38,13 +50,11 @@ for fo, d in (('tel', 'm'), ('pc', 'd')):
         im, ma = lade(bild), lade(maske)
         if not im or not ma: return None
         im = im.resize(g, Image.LANCZOS); a = ma.convert('L').resize(g, Image.LANCZOS).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.)); a = a.point(lambda v: 0 if v < 10 else v); x0, y0, x1, y1 = a.getbbox(); im.putalpha(a); im.crop((x0, y0, x1, y1)).save(f'{Z}/{d}/{ziel}.webp', quality=86, method=4); return [x0, y0, x1 - x0, y1 - y0]
-    r = ebene(f'lack_{fo}_rad', f'maske_{fo}_lackrad', 'ov-lack-rad', gs)
-    if r: e['ov']['lack-rad'] = r
     for w in ['lack'] + FARBEN:   # Karosserie im Innenraumbild: aufbereitet oder foliert
         r = ebene(f"innen_{fo}_{w}{'' if w == 'lack' else '-glanz'}", f'maske_{fo}_innenlack', f'ov-innen-{w}', gs)
         if r: e['ov']['innen-lack'] = r
-    for s in ('felge', 'innen', 'himmel'):
-        for w in ('muede', 'fertig'): im = lade(f'{s}_{fo}_{w}'); im and sichere(im, f'{Z}/{d}/{s}-{w}.webp', gs)
+    for s, l in (('innen', ('muede', 'I', 'II', 'fertig')), ('himmel', ('muede', 'fertig'))):
+        for w in l: im = lade(f'{s}_{fo}_{w}'); im and sichere(im, f'{Z}/{d}/{s}-{w}.webp', gs)
     n = f'schluessel_{fo}'; im = lade(n)   # Tafel mit sechs Anhaengern: groesser als die anderen, die Seite faehrt darin von Stimme zu Stimme
     g = {'tel': (2412, 2772), 'pc': (3040, 2560)}[fo]; e['size'] = {'schluessel': list(g)}
     if im:

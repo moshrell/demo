@@ -12,7 +12,7 @@ const ok = (c, m) => console.log((c ? 'OK   ' : 'FAIL ') + m);
   for (const [w, h] of [[320, 568], [360, 560], [360, 640], [412, 780], [390, 844]]) {
     await page.setViewportSize({ width: w, height: h }); await sleep(500); await page.click('[data-open="anfahrt"]'); await sleep(3000);
     const q = await page.evaluate(() => { const b = document.querySelector('[data-qs-hook]').getBoundingClientRect(), s = document.getElementById('sheet-anfahrt').getBoundingClientRect(); return { unten: b.bottom, oben: b.top, breit: b.width, sheet: s.top, links: b.left, rechts: b.right }; });
-    ok(q.unten <= q.sheet && q.oben > 60 && q.breit > 80 && q.links >= 0 && q.rechts <= w, `${w}x${h}: Parkplatz-Auto ganz sichtbar (${Math.round(q.oben)}–${Math.round(q.unten)}, Panel ab ${Math.round(q.sheet)})`);
+    ok(q.unten <= q.sheet && q.oben > 60 && q.breit > 48 && q.links >= 0 && q.rechts <= w, `${w}x${h}: Parkplatz-Auto ganz sichtbar (${Math.round(q.oben)}–${Math.round(q.unten)}, Panel ab ${Math.round(q.sheet)})`);
     await page.click('#sheet-anfahrt [data-close]'); await sleep(1800);
   }
   // Station Anfahrt

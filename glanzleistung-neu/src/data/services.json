@@ -305,7 +305,7 @@
         {
           "id": "tiefsee",
           "name": "Tiefsee",
-          "css": "linear-gradient(120deg,#0f4b55,#0a2e36)",
+          "css": "linear-gradient(120deg,#23808f,#134f5b)",
           "special": false,
           "ramp": [
             "#0f4b55"

@@ -182,9 +182,8 @@ const wrapName = (w) => `${w.color}-${w.finish}`;
 function carState() {
   const it = veh().items;
   const w = wrapOf(view.kind === 'zoom' && view.id === 'folie' && draft ? draft : it.folie);
-  const rad = view.kind === 'zoom' && view.id === 'felgen' ? view.nachher : !!it.felgen;
   // Vor dem Folieren wird das ganze Auto gewaschen: mit Folie sind Räder und Scheiben immer sauber
-  return { base: w ? wrapName(w) : it.lack ? 'fertig' : 'muede', rad: rad || !!w, innen: !!it.innenraum || !!w };
+  return { base: w ? wrapName(w) : it.lack ? 'fertig' : 'muede', rad: view.kind === 'zoom' && view.id === 'felgen' ? view.nachher : !!it.felgen || !!w, innen: !!it.innenraum || !!w };
 }
 const boxUrl = (base) => `${mdir()}box-${base}.webp`;
 function layersOf(c) {
@@ -234,7 +233,7 @@ function warm() {
   const c = navigator.connection;
   if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
   const d = mdir();
-  const urls = [...['lack', 'felge', 'innen', 'himmel'].flatMap((n) => [`${n}-muede`, `${n}-fertig`]), 'zeiten', 'anfahrt', 'schluessel', 'auftrag', 'box-fertig', 'ov-rad', 'ov-innen',
+  const urls = [...['lack', 'felge', 'innen', 'himmel'].flatMap((n) => [`${n}-muede`, `${n}-fertig`]), 'zeiten', 'anfahrt', 'schluessel', 'auftrag', 'box-fertig', 'ov-rad', 'ov-innen', ...(M.ov['lack-rad'] ? ['ov-lack-rad', 'ov-innen-lack'] : []),
     ...folieSvc.colors.filter((x) => x.id !== 'original').map((x) => `box-${wrapName(wrapOf({ color: x.id, finish: x.finish }))}`)].map((n) => `${d}${n}.webp`);
   const next = () => { const u = urls.shift(); if (u) fetch(u, { priority: 'low' }).then((r) => r.blob()).catch((e) => console.error('[glanzleistung] prefetch', e)).finally(() => setTimeout(next, 100)); };
   (window.requestIdleCallback || setTimeout)(next);
@@ -293,10 +292,10 @@ function fahrt(name, ziel) {
   const a = anker[G.desk ? 'd' : 'm'][name]; const [bx, by, bk] = a.box, [sx, sy, sk] = a.shot;
   const s = Math.min((sk * ziel.s) / bk, stage.base.s * 6); // sehr kleine Gegenstände (Anhänger, Bon): Zoom begrenzen
   const ende = { s, tx: ziel.tx + sx * ziel.s - bx * s, ty: ziel.ty + sy * ziel.s - by * s };
-  const r0 = s >= stage.base.s * 5.9 ? 0.42 : 0.66;
+  const r0 = s >= stage.base.s * 5.9 ? 0.5 : 0.76;
   return (start, e) => {
     const K = lerpCam(start, ende, e); const v = K.s / s; const k = ziel.s * v;
-    return { box: K, shot: { s: k, tx: K.tx + bx * K.s - sx * k, ty: K.ty + by * K.s - sy * k }, op: smooth(r0, 0.95, v), voll: smooth(0.9, 0.995, v) };
+    return { box: K, shot: { s: k, tx: K.tx + bx * K.s - sx * k, ty: K.ty + by * K.s - sy * k }, op: smooth(r0, 0.93, v), voll: smooth(0.9, 0.995, v) };
   };
 }
 // Fassung mit weichem Rand: solange die Nahaufnahme noch kleiner als der Bildschirm ist, sieht man keine Kante
@@ -405,6 +404,7 @@ async function initStage() {
 // Wechsel zwischen Handy- und Desktop-Bühne (Fenster ziehen, Tablet drehen): alles zurück in die Box, andere Bilder laden
 async function switchMode(desk) {
   camToken++;
+  const war = current && { id: current, st: current === 'station' ? stationId : null, draft }; // nach dem Drehen geht es an derselben Stelle weiter
   if (current) closeSheet({ silent: true, keepView: true });
   under = null; stationId = null; draft = null; pending = null;
   leaveShot(); document.body.classList.remove('at-station');
@@ -413,6 +413,8 @@ async function switchMode(desk) {
   stage.base = baseCam(frameRect()); stage.cam = { ...stage.base };
   boxes.key = boxes.shown = ''; boxes.cur = null; boxes.from = null;
   await setBox('now'); layout(true); syncHud(); warm();
+  if (war?.st) { openStation(war.st); if (war.draft) { draft = war.draft; renderStation(); if (war.st === 'folie') setBox('now'); } }
+  else if (war && !['klasse'].includes(war.id)) openSheet(war.id);
 }
 function layout() {
   if (stage.frame && matchMedia(DESK_Q).matches !== G.desk) { switchMode(!G.desk); return; }
@@ -433,20 +435,34 @@ function leaveShot() {
   if (stage.stWorld) stage.stWorld.style.opacity = '0';
 }
 // Anfahrt an eine Nahaufnahme. a = Bild beim Ankommen, b = Bild „nachher“ (oder null)
+// Nahaufnahme passend zum Auto: Räder im Lackbild sauber, wenn sie gemacht sind; Tür im Innenraumbild in der Farbe der Folie
+const nahe = new Map();
+function shotBild(name, datei) {
+  const st = carState(); const it = veh().items; const w = wrapOf(it.folie); let ov = null, r = null;
+  if (name === 'lack' && st.rad) { ov = 'ov-lack-rad'; r = M.ov['lack-rad']; }
+  if (name === 'innen' && (w || it.lack)) { ov = `ov-innen-${w ? w.color : 'lack'}`; r = M.ov['innen-lack']; }
+  const url = `${mdir()}${datei}.webp`; if (!ov || !r) return bild(url);
+  const key = `${url}|${ov}`; let e = nahe.get(key);
+  if (!e) {
+    e = Promise.all([bild(url), bild(`${mdir()}${ov}.webp`)]).then(([i, o]) => { if (!i || !o) { nahe.delete(key); return i; } const c = document.createElement('canvas'); [c.width, c.height] = M.shot; const x = c.getContext('2d'); x.drawImage(i, 0, 0, c.width, c.height); x.drawImage(o, ...r); return c; });
+    nahe.set(key, e); if (nahe.size > 3) nahe.delete(nahe.keys().next().value);
+  }
+  return e;
+}
 async function goShot(id, name, a, b, done) {
   if (view.kind !== 'box') await goBox('now');
   const token = ++camToken;
   view.kind = 'shot'; view.id = id; view.nachher = done;
   document.body.classList.add('at-station');
   $$('[data-st]').forEach((x) => { x.hidden = x.dataset.st !== id; });
-  const pb = b ? bild(`${mdir()}${b}.webp`) : null; const ia = await bild(`${mdir()}${done && b ? b : a}.webp`); // losfahren, wenn das erste Bild da ist
+  const pb = b ? shotBild(name, b) : null; const ia = await shotBild(name, done && b ? b : a); // losfahren, wenn das erste Bild da ist
   if (token !== camToken) return false;
   if (!ia) { console.error('[glanzleistung] Bild fehlt', a); return true; }
   const sh = { name, a: ia, b: null, w: weich(ia), op: 0, voll: 0, mix: 0, cam: shotTarget(name), nebel: 0 };
   const start = { ...stage.cam }; const f = fahrt(name, shotTarget(name)); stage.shot = sh;
   if (!(await run(1150, token, (p) => { const q = f(start, ease(p)); stage.cam = q.box; sh.cam = q.shot; sh.op = q.op; sh.voll = q.voll; applyCam(); }))) return false;
   sh.op = sh.voll = 1; sh.cam = shotTarget(name); applyCam();
-  if (b) { const [x, y] = await Promise.all([bild(`${mdir()}${a}.webp`), pb]); if (token !== camToken) return false; sh.a = x || ia; sh.b = y; sh.mix = done ? 1 : 0; drawBg(); }
+  if (b) { const [x, y] = await Promise.all([shotBild(name, a), pb]); if (token !== camToken) return false; sh.a = x || ia; sh.b = y; sh.mix = done ? 1 : 0; drawBg(); }
   return true;
 }
 // Vorher / Nachher: der Lichtstreifen fährt übers Bild (zurück blendet es nur)
@@ -538,6 +554,7 @@ function showCamSheet(id, pre = false) {
   const d = sheet(id);
   under = null;
   clearSize(d);
+  d.classList.remove('is-closing');
   d.classList.toggle('is-pre', pre);
   qsHint(true, id);
   if (pre) setTimeout(() => reveal(id), 5000); // Sicherung: Panel nie dauerhaft unsichtbar
@@ -563,7 +580,7 @@ function closeSheet({ fromPop = false, silent = false, keepView = false } = {}) 
   if (id === 'klasse') pending = null;
   setTimeout(() => { if (current !== id) clearSize(d); }, 200);
   d.classList.add('is-closing');
-  const finish = () => { d.classList.remove('is-closing'); if (d.open) d.close(); };
+  const finish = () => { d.classList.remove('is-closing'); if (d.open && current !== id) d.close(); }; // inzwischen wieder geöffnet: offen lassen
   if (reduced()) finish(); else setTimeout(finish, 180);
   current = null;
   const restore = !silent && under && !d.classList.contains('sheet--cam') ? under : null;
@@ -579,7 +596,7 @@ function closeSheet({ fromPop = false, silent = false, keepView = false } = {}) 
     if (id === 'station') { stationId = null; draft = null; }
     if (!keepView) goBox();
   }
-  if (!fromPop && !silent && history.state?.gl) history.back();
+  if (!fromPop && !silent && history.state?.gl) { skipPop = true; history.back(); }
 }
 // Rückkehr zum Tab / aus dem Verlauf: Bild sicherstellen und neu zeichnen
 function softRecover() {
@@ -589,7 +606,7 @@ function softRecover() {
 function recoverTextures() { if (!stage.world) return; softRecover(); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recoverTextures(); });
 window.addEventListener('pageshow', recoverTextures);
-window.addEventListener('popstate', () => { if (window.__qsOpen) return; if (skipPop) { skipPop = false; return; } if (current) closeSheet({ fromPop: true }); else if (view.kind !== 'box') goBox(); });
+window.addEventListener('popstate', () => { if (window.__qsOpen) return; if (skipPop) { skipPop = false; if (current && !history.state?.gl) history.pushState({ gl: current }, ''); return; } if (current) closeSheet({ fromPop: true }); else if (view.kind !== 'box') goBox(); });
 
 /* ---------- Panel ziehen: voll / normal / eingeklappt ---------- */
 const wideLayout = () => G.desk; // Desktop: Panel steht fest an der Wand, kein Ziehen
@@ -731,11 +748,11 @@ function renderStation() {
   if (s.addons) h += s.addons.map((a) => `<label class="check"><input type="checkbox" name="st-addon" value="${a.id}" ${draft.addons?.includes(a.id) ? 'checked' : ''}><span>${esc(a.name)} <span class="opt">${esc(a.dur)} · ${euro(priceFor(a.base, mult))}</span></span></label>`).join('');
   if (s.options) h += `<div class="seg seg--tight" aria-label="${esc(s.options.label)}"><span class="seg__l">${esc(s.options.label)}</span>` +
     s.options.values.map((o) => `<label class="seg__opt"><input type="radio" name="st-opt" value="${o}" ${draft.opt === o ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('') + `</div>`;
-  h += `<details class="allcls"><summary>Preise und Wissenswertes</summary><p class="muted small">${esc(s.tip)}</p>${(s.faq ?? []).map((i) => `<p class="st__faq"><b>${esc(content.faq[i].q)}</b> ${esc(content.faq[i].a)}</p>`).join('')}<table><tbody>` +
+  h += `<details class="allcls"${G.desk ? ' open' : ''}><summary>Preise und Wissenswertes</summary><p class="muted small">${esc(s.tip)}</p>${(s.faq ?? []).map((i) => `<p class="st__faq"><b>${esc(content.faq[i].q)}</b> ${esc(content.faq[i].a)}</p>`).join('')}<table><tbody>` +
     data.classes.map((k) => `<tr${k.id === v.cls ? ' class="is-cur"' : ''}><th scope="row">${esc(k.name)}</th><td>${euro(draftPrice(s, k.id))}</td></tr>`).join('') + `</tbody></table>` +
     (wrap ? `<p class="muted small">Auch möglich: ${s.levels.filter((l) => l.id !== 'voll').map((l) => `${esc(l.name)} ab ${euro(priceFor(l.base, mult))}`).join(', ')}. Sag uns das bei der Terminanfrage in der Nachricht.</p>` : '') + `</details>`;
   h += `<div class="st__bar"><p class="st__price"><span>${esc(c.name)}</span><strong data-st-price>${euro(draftPrice(s, v.cls))}</strong></p>
-    <div class="st__btns">${inOrder ? `<button type="button" class="btn btn--ghost" data-st-remove>Ausbauen</button>` : ''}
+    <div class="st__btns">${inOrder ? `<button type="button" class="btn btn--ghost" data-st-remove>Entfernen</button>` : ''}
     <button type="button" class="btn" data-st-add>${inOrder ? 'Übernehmen' : 'Hinzufügen'}</button></div></div>`;
   body.innerHTML = h;
   // Farben per CSSOM setzen (Inline-Styles aus innerHTML blockiert die CSP)

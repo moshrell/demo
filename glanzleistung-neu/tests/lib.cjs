@@ -48,5 +48,5 @@ async function carRegion(page) {
   });
 }
 async function shot(page, name) { if (process.env.SHOTS) { fs.mkdirSync(process.env.SHOTS, { recursive: true }); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); } }
-const settle = async (page, ms = 3200) => { await sleep(ms); await page.evaluate(() => window.__gl.boxes.url); };
+const settle = async (page, ms = 3200) => { await sleep(ms); await page.evaluate(() => window.__gl.boxes.shown); };
 module.exports = { BASE, sleep, ok, done, launch, open, px, dist, carRegion, shot, settle };

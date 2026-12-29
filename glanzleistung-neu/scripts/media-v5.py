@@ -34,6 +34,15 @@ for fo, d in (('tel', 'm'), ('pc', 'd')):
         im, ma = lade(f'box_{fo}_{t}'), lade(f'maske_{fo}_{t}')
         if im and ma:
             im = im.resize(gb, Image.LANCZOS); a = ma.convert('L').resize(gb, Image.LANCZOS).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2)); a = a.point(lambda v: 0 if v < 10 else v); x0, y0, x1, y1 = a.getbbox(); r = (max(0, x0 - 2), max(0, y0 - 2), min(gb[0], x1 + 2), min(gb[1], y1 + 2)); im.putalpha(a); im.crop(r).save(f'{Z}/{d}/ov-{t}.webp', quality=86, method=4); e['ov'][t] = [r[0], r[1], r[2] - r[0], r[3] - r[1]]
+    def ebene(bild, maske, ziel, g):   # Ausschnitt mit weicher Maske; gibt [x, y, w, h] zurueck
+        im, ma = lade(bild), lade(maske)
+        if not im or not ma: return None
+        im = im.resize(g, Image.LANCZOS); a = ma.convert('L').resize(g, Image.LANCZOS).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.)); a = a.point(lambda v: 0 if v < 10 else v); x0, y0, x1, y1 = a.getbbox(); im.putalpha(a); im.crop((x0, y0, x1, y1)).save(f'{Z}/{d}/{ziel}.webp', quality=86, method=4); return [x0, y0, x1 - x0, y1 - y0]
+    r = ebene(f'lack_{fo}_rad', f'maske_{fo}_lackrad', 'ov-lack-rad', gs)
+    if r: e['ov']['lack-rad'] = r
+    for w in ['lack'] + FARBEN:   # Karosserie im Innenraumbild: aufbereitet oder foliert
+        r = ebene(f"innen_{fo}_{w}{'' if w == 'lack' else '-glanz'}", f'maske_{fo}_innenlack', f'ov-innen-{w}', gs)
+        if r: e['ov']['innen-lack'] = r
     for s in ('felge', 'innen', 'himmel'):
         for w in ('muede', 'fertig'): im = lade(f'{s}_{fo}_{w}'); im and sichere(im, f'{Z}/{d}/{s}-{w}.webp', gs)
     for s in ('zeiten', 'anfahrt', 'schluessel', 'auftrag'):

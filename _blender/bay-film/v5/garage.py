@@ -4,7 +4,7 @@
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, '..', 'v4', 'scripts')]
-A = dict(out='/tmp/x', w='540', h='960', spp='32', cam='tel', muede='1', muede_lack='', muede_felgen='', muede_innen='', dach='auf', name='', punkte='0')
+A = dict(out='/tmp/x', w='540', h='960', spp='32', cam='tel', muede='1', muede_lack='', muede_felgen='', muede_innen='', dach='auf', name='', punkte='0', schluessel='')
 A.update(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 X0, X1, Y0, Y1, GH = -5.0, 3.3, -1.0, 9.8, 3.2
 DW, DH = 3.4, 2.6
@@ -472,7 +472,7 @@ def drucker(P):
     BON = [P @ Vector(V[k]) for k in (n * 9, n * 9 + 8, 6 * 9 + 8, 6 * 9)]
     flaeche('bon', V, gitter(n + 1, 9), mat('bonpapier', (.60, .59, .56), .75), P, dick=.00015)
 
-MARKE = {}; FLAECHE = {}
+MARKE = {}; FLAECHE = {}; STIMMEN = ((0, 3), (0, 2), (0, 1), (1, 1), (1, 2), (1, 3))   # Reihenfolge der Kamerafahrt von Schluessel zu Schluessel, geschlossen im Kreis
 def schluessel():
     """Schluesselbrett an der Torwand: jeder Anhaenger eine Kundenstimme (Text per HTML)"""
     cx, cz, w, h = -3.78, 1.72, .74, .98; Y = Y0
@@ -484,8 +484,9 @@ def schluessel():
         for c in range(4):
             x = cx + (c - 1.5) * .165; z = zl; k += 1; lathe('haken', [(.007, 0), (.007, .0015), (.0045, .003)], cr, tr(x, Y + .036, z) @ ro(-90, 'X'), 18)
             tube('haken', [(x, Y + .036, z), (x, Y + .050, z - .001), (x, Y + .060, z - .009), (x, Y + .070, z - .006), (x, Y + .073, z + .006)], .0026, cr)
-            if (r, c) in ((1, 2), (2, 0)): continue
-            held = (r, c) == (1, 1); R = .0135; O = tr(x, Y + .061, z - .0085 - R + .002); wk = 0 if held else rnd.uniform(1, 8)
+            sechs = STIMMEN.index((r, c)) if A['schluessel'] == '6' and (r, c) in STIMMEN else -1   # Nahaufnahme: sechs grosse Anhaenger, je eine Kundenstimme
+            if (r, c) in ((1, 2), (2, 0)) and sechs < 0: continue
+            held = (r, c) == (1, 1) if A['schluessel'] != '6' else sechs >= 0; R = .0135; O = tr(x, Y + .061, z - .0085 - R + .002); wk = (0 if sechs < 1 else (-1.8, 1.2, -1., 2., -1.5)[sechs - 1]) if held else rnd.uniform(1, 8)
             tube('ring', [(R * math.sin(t * math.pi / 6), .0018 * math.cos(t * math.pi / 6 * 2), R * math.cos(t * math.pi / 6)) for t in range(12)], .0011, cr, O, cyc=True)
             # Autoschluessel hinten, seitlich versetzt, Anhaenger davor
             M = O @ tr(.006, -.007, -R + .002) @ ro(-33 + rnd.uniform(-6, 5) - (9 if held else 0), 'Y'); art = k % 3
@@ -497,8 +498,8 @@ def schluessel():
                 extr('schluessel', weich([(-.013, -.004), (.013, -.004), (.017, -.018), (.012, -.034), (-.012, -.034), (-.017, -.018)], 4), .009, sw, M, .0022); extr('bart', [(-.004, -.032), (.004, -.032), (.004, -.078), (.0, -.084), (-.004, -.079), (-.004, -.07), (-.0022, -.067), (-.004, -.063), (-.004, -.055), (-.0025, -.052), (-.004, -.048)], .0022, cr, M, .0002)
             if art < 2:
                 for q in range(3): box('taste', (.011, .0014, .0075), (0, .0071 + .0004 * (art == 1), -.022 - q * .011), mat('taste', (.05, .05, .055), .5), .0012, M)
-            bw, bh = (.094, .140) if held else (.056, .098); T = O @ tr(0, .0045, -R + .001) @ ro(wk, 'Y') @ ro(rnd.uniform(0, 2), 'X'); fa = C[(k * 5) % 6] if not held else (.80, .78, .73)
-            extr('anhaenger', [(-bw / 2 + .012, 0), (bw / 2 - .012, 0), (bw / 2, -.014), (bw / 2, -bh + .003), (bw / 2 - .003, -bh), (-bw / 2 + .003, -bh), (-bw / 2, -bh + .003), (-bw / 2, -.014)], .0014, stoff('tag_%d' % ((k * 5) % 6 if not held else 9), fa, .7, 900, .00006, .92), T, .0003)
+            bw, bh = (.094, .140) if held else (.056, .098); T = O @ tr(0, .0045, -R + .001) @ ro(wk, 'Y') @ ro(rnd.uniform(0, 2), 'X'); fa = C[(k * 5) % 6] if not held else ((.80, .78, .73), (.36, .66, .70), (.84, .66, .30), (.82, .50, .56), (.52, .72, .50), (.62, .60, .80))[max(0, sechs)]
+            extr('anhaenger', [(-bw / 2 + .012, 0), (bw / 2 - .012, 0), (bw / 2, -.014), (bw / 2, -bh + .003), (bw / 2 - .003, -bh), (-bw / 2 + .003, -bh), (-bw / 2, -bh + .003), (-bw / 2, -.014)], .0014, stoff('tag_%d' % ((k * 5) % 6 if not held else 9 + max(0, sechs)), fa, .7, 900, .00006, .92), T, .0003)
             Oe = T @ tr(0, .0008, -.0085) @ ro(-90, 'X'); lathe('oese', [(.0026, 0), (.0028, .0006), (.0046, .0006), (.005, 0)], cr, Oe, 24); lathe('oese', [(.0024, 0), (.0024, .0003)], mat('fuge'), Oe, 16)
             MARKE[(r, c)] = [T @ Vector(p) for p in ((bw / 2, .001, -.02), (-bw / 2, .001, -.02), (-bw / 2, .001, -bh), (bw / 2, .001, -bh))]
     lamp('SPOT', (cx, Y + 1.5, 3.05), (cx, Y, cz), 120, .05, deg=44, glossy=False)
@@ -861,7 +862,8 @@ CAMS.update(lack_tel=((.75, 6.45, 1.55), (-.72, 4.25, .82), 34., 0, -.20), lack_
             folie_tel=((-1.75, 4.05, 1.35), (X0 + .45, 3.12, 1.06), 19.5, 0, -.22), folie_pc=((-1.75, 4.05, 1.35), (X0 + .45, 3.12, 1.06), 28., .30, 0),
             zeiten_tel=((-2.62, 1.75, 1.98), (-2.62, Y0, 1.98), 21.5, 0, -.24), zeiten_pc=((-2.62, 1.75, 1.98), (-2.62, Y0, 1.98), 40., .36, 0),
             anfahrt_tel=((X0 + 1.9, -.47, 1.445), (X0, -.47, 1.445), 24., 0, -.23), anfahrt_pc=((X0 + 1.9, -.47, 1.445), (X0, -.47, 1.445), 40., .34, 0),
-            schluessel_tel=((-3.8625, Y0 + 1.0, 1.70), (-3.8625, Y0, 1.71), 72., 0, -.22), schluessel_pc=((-3.8625, Y0 + 1.0, 1.70), (-3.8625, Y0, 1.70), 92., .36, 0),
+            # Tafel mit allen sechs Stimmen: Bild ist groesser als der Bildschirm, die Website faehrt darin. Ausschnitt (Meter) siehe TAFEL
+            **{f'schluessel_{f}': ((x, Y0 + 1.6, 1.865), (x, Y0, 1.865), 24 * 1.54 / .77, 0, 0) for f, x in (('tel', -3.6975), ('pc', -3.7375))},
             auftrag_tel=((X0 + 1.22, .92, 1.36), (X0 + .41, .86, 1.17), 43., 0, -.19), auftrag_pc=((X0 + 1.22, .92, 1.36), (X0 + .41, .86, 1.165), 50., .36, 0))
 def wo(x, y, z):
     """Autoraum -> Werkstatt, fuer Kameras im Auto"""

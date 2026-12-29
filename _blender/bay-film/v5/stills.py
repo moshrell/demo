@@ -16,6 +16,7 @@ def liste():
         L += [(s, fo, w) for s in ('felge', 'innen', 'himmel') for w in ('muede', 'fertig')] + [(s, fo, '') for s in ('folie', 'zeiten', 'anfahrt', 'schluessel', 'auftrag')]
     if A['satz'] == 'extra':   # Ebenen fuer die Nahaufnahmen: saubere Raeder im Lackbild, Karosserie in jeder Farbe im Innenraumbild
         L = [(s, fo, w) for fo in ('tel', 'pc') for s, w in [('lack', 'rad'), ('maske', 'lackrad'), ('maske', 'innenlack'), ('innen', 'lack'), ('himmel', 'muede')] + [('innen', f'{c}-glanz') for c in FARBEN]]
+    if A['satz'] == 'schluessel': L = [('schluessel', f, '') for f in ('tel', 'pc')]
     if A['satz'] == 'kern':   # erst das, was jeder Besucher sieht: Zustaende, Stationen, je Farbe das uebliche Finish
         std = {'pistazie': 'satin', 'tiefsee': 'matt', 'graphit': 'matt'}; L = [e for e in L if '-' not in e[2] or (e[0] == 'box' and e[2].split('-')[1] == std.get(e[2].split('-')[0], 'glanz'))]; L = [e for e in L if e[0] != 'folie']
     return sorted(L, key=lambda e: hashlib.md5('_'.join(e).encode()).hexdigest())   # gemischt: jeder Server bekommt schwere und leichte
@@ -51,7 +52,7 @@ def main():
     if A['liste'] == '1': print(len(L)); [print(i, name(e)) for i, e in enumerate(L)]; return
     if A['nur']: J = [e for e in L if name(e) in A['nur'].split(',')]
     else: a, _, b = A['frames'].partition('-'); J = L[int(a):int(b or a) + 1]
-    sys.argv = ['garage.py', f"spp={A['spp']}", 'muede=1', 'dach=auf']
+    sys.argv = ['garage.py', f"spp={A['spp']}", 'muede=1', 'dach=auf', 'schluessel=6']
     import bpy, garage as G, verdeck
     s, c = G.szene(); F = folie_bauen(bpy); os.makedirs(A['out'], exist_ok=True); k = float(A['mass']); car = bpy.data.objects['Car']; vl = bpy.context.view_layer
     def unter(o):
@@ -63,7 +64,7 @@ def main():
     for e in J:
         t0 = time.time(); art, fo, w = e; p = f"{A['out']}/{name(e)}.png"
         if os.path.exists(p): continue
-        nah = {'lackrad': 'lack', 'innenlack': 'innen'}.get(w); gross = art in ('box', 'maske') and not nah; q = (1440, 2560) if gross else (1080, 1920); q = q if fo == 'tel' else q[::-1]; s.render.resolution_x, s.render.resolution_y = (int(v * k) for v in q)
+        nah = {'lackrad': 'lack', 'innenlack': 'innen'}.get(w); gross = art in ('box', 'maske') and not nah; q = (1440, 2560) if gross else (1080, 1920); q = q if fo == 'tel' else q[::-1]; q = {'schluessel_tel': (2412, 2772), 'schluessel_pc': (3040, 2560)}.get(name(e), q); s.render.resolution_x, s.render.resolution_y = (int(v * k) for v in q)
         verdeck.stellen(1. if art == 'himmel' else 0.); folie_an(F, w); G.stell_kamera(c, fo if gross else f'{nah or art}_{fo}')
         lack = 0. if w in ('fertig', 'lack') or '-' in w or (art, w) == ('lack', 'rad') else 1.; G.stell_muede(lack, 0. if w == 'rad' or (art in ('felge', 'innen', 'himmel') and w == 'fertig') else 1., 0. if w == 'innen' or (art in ('innen', 'himmel') and w == 'fertig') else 1.)
         if art == 'lack' and '-' in w:

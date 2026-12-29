@@ -45,6 +45,9 @@ for fo, d in (('tel', 'm'), ('pc', 'd')):
     for p in sorted(glob.glob(f'{Q}/box_{fo}_*.json'))[:1]: e['tafel'] = [[round(x * gb[0], 1), round(y * gb[1], 1)] for x, y in json.load(open(p))['tafel']]
     aus[d] = e
     if FILM and os.path.isdir(f'{FILM}/{fo}'):
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', f'{FILM}/{fo}/f_%04d.png', '-vf', 'format=rgb24,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-movflags', '+faststart', '-an', f'{Z}/intro-{d}.mp4'], check=True)
+        # Tempo: bis Bild 116 echt (24 B/s), danach sanft auf 1,42-fach; ab Bild 206 steht die Kamera, der Rest entfaellt (Wunsch 29.12.2026: Schluss zu lang)
+        with open('/tmp/film.txt', 'w') as l:
+            for n in range(207): u = min(1, max(0, (n - 116) / 26)); l.write(f"file '{FILM}/{fo}/f_{n:04d}.png'\nduration {1 / 24 / (1 + .42 * u * u * (3 - 2 * u)):.6f}\n")
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', '/tmp/film.txt', '-vf', 'format=rgb24,format=yuv420p', '-fps_mode', 'vfr', '-video_track_timescale', '24000', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-g', '48', '-movflags', '+faststart', '-an', f'{Z}/intro-{d}.mp4'], check=True)
         Image.open(f'{FILM}/{fo}/f_0000.png').convert('RGB').save(f'{Z}/poster-{d}.webp', quality=80)
 json.dump(aus, open(J, 'w'), indent=1); print('fehlt:', len(fehlt), fehlt[:12]); subprocess.run(['du', '-sh', Z])

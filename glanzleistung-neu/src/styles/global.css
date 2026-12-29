@@ -929,3 +929,7 @@ html.desk .toast, html.desk .has-cam-sheet .toast { top: auto; bottom: 28px; }
 .is-ready .tipp { opacity: 1; transition-delay: 900ms; }
 .is-ready.at-station .tipp, .is-ready.has-cam-sheet .tipp, .is-ready.is-flying .tipp, .is-ready:has(.toast.is-on) .tipp { opacity: 0; transition-delay: 0s; transition-duration: 200ms; }
 html.desk .tipp { left: calc((100vw - var(--side)) / 2); max-width: 460px; top: auto; bottom: 28px; font-size: 16px; }
+
+.intro { overflow: hidden; }
+.intro__film { position: absolute; top: 0; left: 50%; translate: -50% 0; width: var(--col); height: 100svh; overflow: hidden; }
+.intro__film .intro__video, html.desk .intro__film .intro__video { left: 0; translate: none; max-width: none; transform-origin: 0 0; object-fit: cover; }

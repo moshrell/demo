@@ -645,6 +645,13 @@ def reflektor(loc, br, ho, st, col=(.9, .96, 1), tgt=None):
     o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False; return o
 
 # ---------- Auto ----------
+STATIONSLICHT = (-2.6, 1.95, 2.55); NETZWEITE = 11.
+RILLEN = ((2.7, .0030, .10, .20, .32), (4.3, .0022, .12, .22, .20), (6.3, .0015, .14, .24, .13), (9.1, .0010, .15, .24, .08))   # Feldgroesse, Breite, Dichte, Neigung, Radius
+SCHLEIER = .12
+# Ansicht, Anfang, Ende (Meter am Auto: x nach vorn, y nach links, z hoch), Bogen, halbe Breite
+KRATZER = (('oben', 1.30, -.42, 1.50, -.30, .010, .0011), ('oben', 1.62, .05, 1.52, .26, -.012, .0009), ('oben', 1.12, -.12, 1.21, -.08, .003, .0008), ('oben', 1.72, -.44, 1.86, -.38, .004, .0009),
+           ('seite', 1.05, .745, 1.27, .775, .006, .0010), ('seite', -.50, .775, -.37, .748, -.008, .0009), ('seite', -.36, .765, -.30, .752, -.003, .0007), ('seite', .20, .56, .43, .585, .007, .0010), ('seite', 1.93, .47, 2.05, .50, .004, .0010))
+
 def lack(m):
     """Schwarz metallic. DIRT 1: Schleier, Waschkratzer (Swirls) im Klarlack, Staub an Schweller und Tueren. 0: poliert.
     Jeder Kratzer ist eine V-Rille: er kippt die Normale quer zu sich selbst. Darum blitzen nur die Kratzer auf, die quer zum
@@ -660,27 +667,50 @@ def lack(m):
     D = N.new('ShaderNodeValue'); D.name = 'DIRT'; D = D.outputs[0]
     tc = N.new('ShaderNodeTexCoord'); tc.object = car; P = tc.outputs['Object']; sp = N.new('ShaderNodeSeparateXYZ'); L.new(P, sp.inputs[0])
     g = N.new('ShaderNodeNewGeometry'); sn = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'], sn.inputs[0])
-    # Rillen: Boegen, deren Mittelpunkt neben dem Feld liegt (sonst Wasserringe), vier Groessen. Ausgabe: Kippvektor im Autoraum
-    wob = va('SCALE', va('SUBTRACT', noise(P, 2.1, 1, True), (.5, .5, .5)), .16); Q = va('ADD', P, wob); summe = None
-    for i, (sc, br, dichte, tiefe, rad) in enumerate(((3.1, .0026, .16, .30, .30), (4.7, .0015, .19, .34, .20), (6.3, .0010, .22, .36, .13), (9.1, .0007, .24, .38, .08))):
+    # Rillen: dichte, flache Boegen, deren Mittelpunkt neben dem Feld liegt (sonst Wasserringe). Flach heisst: sie blitzen nur nahe am Reflex einer Lampe
+    wob = va('SCALE', va('SUBTRACT', noise(P, 2.1, 1, True), (.5, .5, .5)), .16); Q = va('ADD', P, wob); summe = None; feld = None
+    for i, (sc, br, dichte, tiefe, rad) in enumerate(RILLEN):
         v = N.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = sc; L.new(va('ADD', Q, (i * 3.7, i * 1.9, i * 5.3)), v.inputs['Vector'])
         wr = N.new('ShaderNodeTexWhiteNoise'); L.new(v.outputs['Position'], wr.inputs['Vector']); neb = va('SCALE', va('NORMALIZE', va('SUBTRACT', wr.outputs['Color'], (.5, .5, .5))), rad)
         r = va('SUBTRACT', va('ADD', Q, (i * 3.7, i * 1.9, i * 5.3)), va('ADD', v.outputs['Position'], neb)); t = op('DIVIDE', va('LENGTH', r, wert=True), br)
         w = N.new('ShaderNodeTexWhiteNoise'); w.noise_dimensions = '4D'; L.new(op('FLOOR', t), w.inputs['W']); L.new(v.outputs['Position'], w.inputs['Vector'])
         da = op('LESS_THAN', w.outputs['Value'], dichte); hang = op('MULTIPLY', op('SUBTRACT', op('FRACT', t), .5), 2 * tiefe)
-        luecke = mr(noise(va('ADD', P, (i * 9., 0, 0)), 5 + 4 * i, 1), .42, .54)  # Boegen setzen ab
-        k = va('SCALE', va('NORMALIZE', r), op('MULTIPLY', op('MULTIPLY', da, hang), luecke)); summe = k if summe is None else va('ADD', summe, k)
+        da = op('MULTIPLY', da, mr(noise(va('ADD', P, (i * 9., 0, 0)), 5 + 4 * i, 1), .40, .54))  # Boegen setzen ab
+        k = va('SCALE', va('NORMALIZE', r), op('MULTIPLY', da, hang)); summe = k if summe is None else va('ADD', summe, k); feld = da if feld is None else op('MAXIMUM', feld, da)
     dr = N.new('ShaderNodeVectorRotate'); dr.rotation_type = 'Z_AXIS'; L.new(va('SCALE', summe, D), dr.inputs['Vector'])
     f = dr.inputs['Angle'].driver_add('default_value').driver; f.type = 'SUM'; q = f.variables.new(); q.type = 'TRANSFORMS'; q.targets[0].id = car; q.targets[0].transform_type = 'ROT_Z'; q.targets[0].transform_space = 'WORLD_SPACE'
     L.new(va('NORMALIZE', va('ADD', g.outputs['Normal'], dr.outputs['Vector'])), b.inputs['Coat Normal'])
+    # Spinnennetz der Station lack: Boegen genau dort, wo Kratzer quer zur Punktlampe laegen (Halbvektor). Nur fuer Standbilder, stell_kamera schaltet NETZ ein
+    NZ = N.new('ShaderNodeValue'); NZ.name = 'NETZ'; NZ.outputs[0].default_value = 0.
+    hv = va('NORMALIZE', va('ADD', va('NORMALIZE', va('SUBTRACT', STATIONSLICHT, g.outputs['Position'])), g.outputs['Incoming'])); ab_ = va('SUBTRACT', hv, va('SCALE', g.outputs['Normal'], va('DOT_PRODUCT', hv, g.outputs['Normal'], wert=True))); glanz = None
+    for i, (ox, oy, ww, di, kraft) in enumerate(((0., 0., .0026, .30, 1.), (.012, -.007, .0034, .20, .8), (-.009, .012, .0019, .26, .6), (.004, .016, .0030, .16, .8))):
+        oo = N.new('ShaderNodeSeparateXYZ'); L.new(va('ADD', va('ADD', ab_, (ox, oy, 0)), va('SCALE', va('SUBTRACT', noise(P, 5 + 3 * i, 1, True), (.5, .5, .5)), .012)), oo.inputs[0]); rr = op('SQRT', op('ADD', op('MULTIPLY', oo.outputs[0], oo.outputs[0]), op('MULTIPLY', oo.outputs[1], oo.outputs[1])))
+        t = op('DIVIDE', rr, ww); idx = op('FLOOR', t); w1 = N.new('ShaderNodeTexWhiteNoise'); w1.noise_dimensions = '1D'; L.new(op('ADD', idx, 31.7 * i), w1.inputs['W'])
+        seg = op('FLOOR', op('ADD', op('MULTIPLY', op('ARCTAN2', oo.outputs[1], oo.outputs[0]), op('ADD', 1.2, op('MULTIPLY', idx, .10))), op('MULTIPLY', w1.outputs['Value'], 40.))); w2 = N.new('ShaderNodeTexWhiteNoise'); w2.noise_dimensions = '2D'; cb = N.new('ShaderNodeCombineXYZ'); L.new(idx, cb.inputs[0]); L.new(op('ADD', seg, 7.3 * i), cb.inputs[1]); L.new(cb.outputs[0], w2.inputs['Vector'])
+        an = op('LESS_THAN', w2.outputs['Value'], di); hell_ = op('ADD', .25, op('MULTIPLY', w2.outputs['Color'], .75)); fein_ = mr(op('ABSOLUTE', op('SUBTRACT', op('FRACT', t), .5)), .30, .10)
+        k = op('MULTIPLY', op('MULTIPLY', an, hell_), op('MULTIPLY', fein_, op('MULTIPLY', kraft, op('EXPONENT', op('MULTIPLY', rr, -NETZWEITE))))); glanz = k if glanz is None else op('MAXIMUM', glanz, k)
+    b.inputs['Emission Color'].default_value = (1, .97, .93, 1); L.new(op('MULTIPLY', op('MULTIPLY', glanz, D), op('MULTIPLY', op('MULTIPLY', NZ.outputs[0], mr(va('DOT_PRODUCT', va('NORMALIZE', va('SUBTRACT', STATIONSLICHT, g.outputs['Position'])), g.outputs['Normal'], wert=True), .2, .5)), mr(noise(P, 14, 2), .35, .6))), b.inputs['Emission Strength'])
+    # Einzelne Kratzer, die man zaehlen kann: Bogen in der Draufsicht (Haube) oder Seitenansicht (rechte Flanke)
+    X, Y, Z = sp.outputs; auf = mr(sn.outputs['Z'], .45, .65); seite = op('MULTIPLY', mr(sn.outputs['Z'], .6, .4), op('LESS_THAN', Y, -.5)); zitter = op('SUBTRACT', noise(P, 38, 2), .5); strich = None
+    for art, x0, y0, x1, y1, bogen, br in KRATZER:
+        l = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / l, (y1 - y0) / l; q = Y if art == 'oben' else Z; dx, dy = op('SUBTRACT', X, x0), op('SUBTRACT', q, y0)
+        t = op('DIVIDE', op('ADD', op('MULTIPLY', dx, ux), op('MULTIPLY', dy, uy)), l); quer = op('SUBTRACT', op('MULTIPLY', dy, ux), op('MULTIPLY', dx, uy)); huegel = op('MULTIPLY', op('MULTIPLY', t, op('SUBTRACT', 1., t)), 4.)
+        ab = op('ABSOLUTE', op('ADD', op('SUBTRACT', quer, op('MULTIPLY', huegel, bogen)), op('MULTIPLY', zitter, .003))); breit = op('MULTIPLY', op('POWER', op('MAXIMUM', huegel, 0.), .4), br)
+        m1 = op('MULTIPLY', op('LESS_THAN', ab, breit), auf if art == 'oben' else seite); strich = m1 if strich is None else op('MAXIMUM', strich, m1)
+    strich = op('MULTIPLY', op('MULTIPLY', strich, mr(noise(P, 55, 3), .34, .46)), D)
+    # Kalkraender getrockneter Tropfen: wenige Gruppen auf den liegenden Flaechen
+    v = N.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 34; L.new(va('ADD', P, va('SCALE', va('SUBTRACT', noise(P, 60, 1, True), (.5, .5, .5)), .008)), v.inputs['Vector']); sc_ = N.new('ShaderNodeSeparateColor'); L.new(v.outputs['Color'], sc_.inputs[0]); d = op('SUBTRACT', v.outputs['Distance'], op('ADD', .14, op('MULTIPLY', sc_.outputs[1], .2)))
+    rand = op('ADD', mr(op('ABSOLUTE', d), .055, .015), op('MULTIPLY', op('LESS_THAN', d, 0.), .22)); tropfen = op('MULTIPLY', op('MULTIPLY', op('MULTIPLY', rand, op('GREATER_THAN', sc_.outputs[0], .55)), mr(noise(va('ADD', P, (3.3, 1.7, 0)), 3.1, 1), .60, .66)), op('MULTIPLY', auf, D))
     # Staub: unten an Schweller und Tueren, hinter den Raedern, ein Hauch oben
     fein = mr(noise(P, 420, 2), .3, .7, .55, 1.); lauf = mr(noise(va('MULTIPLY', P, (9., 9., 1.6)), 1., 4), .3, .7, .6, 1.)
-    unten = op('POWER', mr(sp.outputs['Z'], .66, .16), 1.35); oben = mr(sn.outputs['Z'], .5, 1.)
+    unten = op('POWER', mr(Z, .66, .16), 1.35); oben = mr(sn.outputs['Z'], .5, 1.)
     staub = op('MULTIPLY', op('MULTIPLY', op('ADD', op('MULTIPLY', unten, .68), op('MULTIPLY', oben, .035)), lauf), op('MULTIPLY', fein, D), cl=True)
-    L.new(mix(staub, (.006, .006, .0075), (.21, .185, .155)), b.inputs['Base Color'])
-    L.new(op('SUBTRACT', .5, op('MULTIPLY', staub, .5)), b.inputs['Metallic'])
-    L.new(op('ADD', .012, op('ADD', op('MULTIPLY', D, .028), op('MULTIPLY', staub, .5)), cl=True), b.inputs['Coat Roughness'])
-    L.new(op('SUBTRACT', 1., op('MULTIPLY', staub, .75)), b.inputs['Coat Weight'])
+    farbe = mix(op('MULTIPLY', tropfen, .30), mix(staub, (.006, .006, .0075), (.21, .185, .155)), (.40, .40, .39)); L.new(mix(op('MULTIPLY', strich, .85), farbe, (.46, .46, .47)), b.inputs['Base Color'])
+    L.new(op('SUBTRACT', .5, op('MULTIPLY', op('MAXIMUM', staub, strich), .5)), b.inputs['Metallic'])
+    # Schleier: stumpfer Klarlack loest scharfe Spiegelungen auf, ungleichmaessig; die Rillen selbst bleiben blank und blitzen
+    schleier = op('MULTIPLY', op('MULTIPLY', op('ADD', SCHLEIER, op('MULTIPLY', op('SUBTRACT', noise(P, 4.5, 5), .5), SCHLEIER)), op('SUBTRACT', 1., op('MULTIPLY', feld, .72))), D)
+    L.new(op('ADD', .012, op('ADD', schleier, op('ADD', op('MULTIPLY', staub, .5), op('MULTIPLY', tropfen, .25))), cl=True), b.inputs['Coat Roughness'])
+    L.new(op('SUBTRACT', 1., op('MAXIMUM', op('MULTIPLY', staub, .75), op('MULTIPLY', strich, .9))), b.inputs['Coat Weight'])
 
 def polar(N, L, op):
     """Radius, Winkel und Tiefe am Rad aus dem Attribut 'rad' (siehe raeder)"""
@@ -789,6 +819,7 @@ def szene():
     auto(); raum(); waben(); arbeitsplatz(); schluessel(); torwand(); folien(); wandseite(); wagen(tr(2.35, 1.35, 0) @ ro(28, 'Z')); pruefleuchte(tr(2.3, -.25, 0) @ ro(28, 'Z'))
     reflektor((X1 - .08, 1.9, 1.3), 5.2, .5, 7., tgt=(X1 - 1, 1.9, 1.3)); reflektor((X1 - .10, 2.3, .62), 6.4, .34, 3.6, tgt=(X1 - 1, 2.3, .62))
     for l, w in (((2.75, 5.9, 2.35), 60), ((2.75, 3.4, 2.35), 60), ((1.2, -.4, 2.9), 44)): lamp('SPOT', l, (-.3, 2.8, .7), 34, .035, deg=w)  # kleine harte Lampen: um ihren Reflex steht das Netz der Kratzer
+    st = lamp('SPOT', STATIONSLICHT, (-.72, 4.05, .9), 42, .018, deg=40); st.name = 'stationslicht'; st.hide_render = True  # nur bei lack_*
     # Lichtband rechts (zeichnet die Flanke), Streiflicht ueber den Waenden, kuehle Kante von hinten
     lamp('AREA', (X1 - .15, 4.6, 1.75), (-.6, 3.2, .6), 95, 5.2, .1, (.82, .93, 1))
     lamp('AREA', (X0 + .55, 5.0, GH - .06), (X0 + .1, 5.0, 1.0), 120, .06, 8.5, (.75, .9, 1), glossy=False)
@@ -800,6 +831,9 @@ def szene():
 
 def stell_kamera(c, n):
     cd = c.data; p, t, f, sx, sy = CAMS[n]; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.lens = f; cd.shift_x = sx; cd.shift_y = sy; c.location = p; c.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); cd.clip_start = .02
+    if 'stationslicht' in bpy.data.objects: bpy.data.objects['stationslicht'].hide_render = not n.startswith('lack')
+    for m in bpy.data.materials:
+        if m.use_nodes and 'NETZ' in m.node_tree.nodes: m.node_tree.nodes['NETZ'].outputs[0].default_value = 2.2 if n.startswith('lack') else 0.
 
 def main():
     s, c = szene()

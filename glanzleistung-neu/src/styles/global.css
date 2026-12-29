@@ -704,7 +704,7 @@ html.desk .sheet[open]:not(.sheet--cam) { animation-name: up-d; }
 
 html.desk .hs { display: grid; width: 40px; height: 40px; }
 html.desk .hs--dk { display: none; }
-html.desk .hs:not(:hover):not(:focus-visible) .hs__lbl { display: none; }
+@media (hover: hover) { html.desk .hs:not(:hover):not(:focus-visible) .hs__lbl { display: none; } }
 html.desk .hs__lbl {
   display: grid; position: absolute; gap: 2px; padding: 6px 11px 7px; border-radius: 10px; white-space: nowrap; text-align: left;
   background: rgba(9, 10, 13, .84); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 6px 18px rgba(0, 0, 0, .55);
@@ -716,10 +716,12 @@ html.desk .hs[data-side='r'] .hs__lbl { left: calc(50% + 12px); top: 50%; transl
 html.desk .hs[data-side='l'] .hs__lbl { right: calc(50% + 12px); top: 50%; translate: 0 -50%; }
 html.desk .hs[data-side='t'] .hs__lbl { bottom: calc(50% + 12px); left: 50%; translate: -50% 0; }
 html.desk .hs[data-side='b'] .hs__lbl { top: calc(50% + 12px); left: 50%; translate: -50% 0; }
-html.desk .hs:hover .hs__lbl, html.desk .hs:focus-visible .hs__lbl { background: var(--ink); color: #0b0c10; }
-html.desk .hs:hover .hs__lbl i, html.desk .hs:focus-visible .hs__lbl i { color: #4a4a52; }
+html.desk .hs:focus-visible .hs__lbl { background: var(--ink); color: #0b0c10; }
+@media (hover: hover) { html.desk .hs:hover .hs__lbl { background: var(--ink); color: #0b0c10; } }
+html.desk .hs:focus-visible .hs__lbl i { color: #4a4a52; }
+@media (hover: hover) { html.desk .hs:hover .hs__lbl i { color: #4a4a52; } }
 html.desk .hs.is-done .hs__lbl b::after { content: ' ✓'; color: var(--ok); }
-html.desk .hs.is-done:hover .hs__lbl b::after { color: #137a43; }
+@media (hover: hover) { html.desk .hs.is-done:hover .hs__lbl b::after { color: #137a43; } }
 
 /* niedrige Fenster (Handy quer): Panel näher an den Rand, damit mehr Platz bleibt */
 @media (max-height: 520px) {
@@ -748,7 +750,7 @@ html.desk .side__l { margin: 0 0 8px; font: 600 13.5px/1.2 var(--font-hud); colo
 html.desk .side__l--svc { margin: 22px 0 4px; }
 html.desk .side__cls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 html.desk .side__cls button { min-height: 44px; padding: 0 4px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 600 14px/1 var(--font-hud); transition: background 160ms, color 160ms; }
-html.desk .side__cls button:hover { background: rgba(255, 255, 255, .1); }
+@media (hover: hover) { html.desk .side__cls button:hover { background: rgba(255, 255, 255, .1); } }
 html.desk .side__cls button.is-on { background: var(--ink); color: #0b0c10; box-shadow: none; }
 html.desk .side__cls button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
@@ -757,7 +759,7 @@ html.desk .wall .svcs { position: static; translate: none; width: auto; display:
 html.desk .wall .svc { height: auto; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 3px; align-items: center;
   padding: 13px 10px; margin: 0 -10px; border-radius: 12px; background: transparent; box-shadow: none; animation: none; }
 html.desk .wall .svc + .svc { box-shadow: 0 -1px 0 var(--line); }
-html.desk .wall .svc:hover { background: rgba(255, 255, 255, .055); }
+@media (hover: hover) { html.desk .wall .svc:hover { background: rgba(255, 255, 255, .055); } }
 html.desk .wall .svc:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 html.desk .wall .svc svg { grid-row: 1 / span 2; width: 24px; height: 24px; }
 html.desk .wall .svc__n { grid-column: 2; font-size: 16.5px; }
@@ -768,7 +770,7 @@ html.desk .wall .svc .tick { position: static; grid-column: 3; grid-row: 2; just
 /* Werkstatt: fünf Knöpfe, Termin steckt unten in der Summe */
 html.desk .wall .dock { position: static; translate: none; width: auto; opacity: 1; pointer-events: auto; background: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
 html.desk .wall .dock button { min-height: 66px; padding: 0 2px; border-radius: 12px; background: rgba(255, 255, 255, .04); color: var(--ink); font: 500 clamp(12px, .9vw, 13px)/1.1 var(--font-hud); letter-spacing: 0; }
-html.desk .wall .dock button:hover { background: rgba(255, 255, 255, .09); }
+@media (hover: hover) { html.desk .wall .dock button:hover { background: rgba(255, 255, 255, .09); } }
 html.desk .wall .dock button.dock__rd { display: grid; }
 html.desk .wall .dock .dock__cta { display: none; }
 
@@ -778,7 +780,7 @@ html.desk .side__sum { display: grid; gap: 4px; }
 html.desk .side__sum small { font-size: 12.5px; color: var(--ink-dim); }
 html.desk .side__sum b { font: 700 24px/1 var(--font-hud); font-variant-numeric: tabular-nums; }
 html.desk .side__go { padding: 15px 20px; border-radius: 14px; background: var(--ink); color: #0b0c10; font: 600 15px/1 var(--font-hud); white-space: nowrap; transition: transform 140ms; }
-html.desk .side__cta:hover .side__go { transform: translateX(2px); }
+@media (hover: hover) { html.desk .side__cta:hover .side__go { transform: translateX(2px); } }
 html.desk .side__cta:focus-visible .side__go { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 /* HUD nur über der Box (links), Klasse und Summe sitzen in der Leiste */

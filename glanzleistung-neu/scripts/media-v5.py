@@ -8,7 +8,7 @@ FARBEN = ['nordlicht', 'chromrose', 'perlmutt', 'pistazie', 'kirsch', 'tiefsee',
 GR = {'tel': ((1440, 2560), (1080, 1920)), 'pc': ((2560, 1440), (1920, 1080))}
 # Ziele der Kamera im Boxbild (Punkt), Ausschnitte (x, y, w, h); Fokus im Stationsbild als Anteil
 FEST = {
- 'tel': dict(pins=dict(lack=[800, 1310], felgen=[625, 1480], innenraum=[400, 1255], folie=[1230, 1165]),
+ 'tel': dict(pins=dict(lack=[800, 1310], felgen=[625, 1480], innenraum=[400, 1255], folie=[185, 1325]),
    ziel=dict(lack=[800, 1330], felge=[625, 1470], innen=[430, 1250], himmel=[500, 1225], zeiten=[598, 1086], anfahrt=[912, 1165], schluessel=[738, 1120], auftrag=[985, 1206]),
    zooms=dict(car=[60, 1180, 960, 400], wheel=[470, 1320, 320, 270]),
    fokus=dict(lack=[0, .1, 1, .5], felge=[.04, 0, .96, .57], innen=[0, .04, 1, .6], himmel=[0, 0, 1, .62], zeiten=[.05, .07, .9, .39], anfahrt=[.17, 0, .65, .39], schluessel=[.2, 0, .6, .56], auftrag=[.28, .07, .46, .5])),

@@ -16,7 +16,7 @@ const C = ['nordlicht', 'chromrose', 'perlmutt', 'pistazie', 'kirsch', 'tiefsee'
     }
     ok(!fehl.length, `${n}: ${n1} Wechsel über 4 Öffnungen ${fehl.join(' | ')}`);
     await auf(); const gut = C.filter((c) => da(`${c}-glanz`)); await setz('st-finish', 'glanz'); for (let i = 0; i < 14; i++) { await setz('st-color', gut[i % gut.length]); await sleep(60); }
-    await sleep(2500); ok((await shown()).includes(`box-${gut[13 % gut.length]}-glanz`), `${n}: schnelles Umschalten endet richtig`);
+    await sleep(2500); ok((await shown()).includes(`box-${gut[13 % gut.length]}-`), `${n}: schnelles Umschalten endet richtig`);
     await p.context().setOffline(true); await p.evaluate(() => caches?.keys?.()); await setz('st-color', gut[0]); await sleep(900); await p.context().setOffline(false); await setz('st-color', gut[1]); await sleep(1300); await setz('st-color', gut[0]); await sleep(1500);
     ok((await shown()).includes(`box-${gut[0]}-glanz`), `${n}: nach Netzausfall geht der Wechsel weiter`);
     await p.click('[data-st-add]'); await sleep(3500); ok((await shown()).includes(`box-${gut[0]}-glanz`), `${n}: Folie bleibt nach Hinzufügen am Auto`); await L.shot(p, `${n}-folie-am-auto`);

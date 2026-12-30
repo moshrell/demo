@@ -91,6 +91,7 @@ function totals() {
 }
 
 /* ================= HUD ================= */
+const abEuro = (n) => (n ? `ab ${euro(n)}` : euro(n)); // Summen sind immer Ab-Preise
 let shownSum = 0, sumAnim = 0;
 function renderHud(animate = true) {
   const t = totals();
@@ -98,17 +99,17 @@ function renderHud(animate = true) {
   const target = t.total;
   cancelAnimationFrame(sumAnim);
   const el = $('[data-sum]');
-  if (!animate || reduced()) { shownSum = target; el.textContent = euro(target); }
+  if (!animate || reduced()) { shownSum = target; el.textContent = abEuro(target); }
   else {
     const from = shownSum, t0 = performance.now();
     const step = (now) => {
       const p = Math.min(1, (now - t0) / 500); const e = 1 - Math.pow(1 - p, 3);
-      shownSum = Math.round(from + (target - from) * e); el.textContent = euro(shownSum);
+      shownSum = Math.round(from + (target - from) * e); el.textContent = abEuro(shownSum);
       if (p < 1) sumAnim = requestAnimationFrame(step);
     };
     sumAnim = requestAnimationFrame(step);
   }
-  for (const m of $$('[data-sum-mirror]')) m.textContent = euro(target);
+  for (const m of $$('[data-sum-mirror]')) m.textContent = abEuro(target);
   for (const b of $$('[data-set-cls]')) { const on = b.dataset.setCls === veh().cls; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); }
   const gt = $('[data-glanz-text]');
   gt.textContent = 'Termin anfragen ›';
@@ -132,17 +133,12 @@ function renderHud(animate = true) {
 
 /* ================= Toast / Tipp ================= */
 let toastT = 0;
-function toast(text, action) {
+function toast(text) {
   const el = $('[data-toast]');
   el.innerHTML = '';
   el.append(document.createTextNode(text));
-  if (action) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'toast__btn'; b.textContent = action.label;
-    b.addEventListener('click', () => { hideToast(); action.run(); });
-    el.append(b);
-  }
   el.classList.add('is-on');
-  clearTimeout(toastT); toastT = setTimeout(hideToast, action ? 7000 : 3200);
+  clearTimeout(toastT); toastT = setTimeout(hideToast, 3200);
 }
 function hideToast() { $('[data-toast]').classList.remove('is-on'); }
 
@@ -175,11 +171,12 @@ function carState() {
   const w = wrapOf(view.kind === 'zoom' && view.id === 'folie' && draft ? draft : it.folie);
   // Vor dem Folieren wird das ganze Auto gewaschen: mit Folie sind Räder und Scheiben immer sauber
   return { base: w ? wrapName(w) : !it.lack ? 'muede' : it.lack.level === 'I' ? 'I' : 'fertig', rad: !!it.felgen || !!w, // Pflege: sauber, die Kratzer bleiben
-    innen: !!it.innenraum || !!w };
+    innen: !!it.innenraum || !!w, folie: !!w };
 }
 const boxUrl = (base) => `${mdir()}box-${base}.webp`;
 function layersOf(c) {
   const l = [{ url: boxUrl(c.base), r: [0, 0, W, H] }];
+  if (c.folie) return l; // Folienbilder sind schon mit sauberen Rädern und sauberem Innenraum gerechnet
   if (c.rad && M.ov.rad) l.push({ url: `${mdir()}ov-rad.webp`, r: M.ov.rad });
   if (c.innen && M.ov.innen) l.push({ url: `${mdir()}ov-innen.webp`, r: M.ov.innen });
   return l;
@@ -225,7 +222,7 @@ function warm() {
   const c = navigator.connection;
   if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
   const d = mdir();
-  const urls = ['lack-muede', 'lack-II', 'vorn-muede', 'ov-reifen-seidig', 'innen-muede', 'innen-II', 'himmel-muede', 'himmel-fertig', 'lack-I', 'lack-III', 'ov-reifen-matt', 'ov-reifen-glanz', 'innen-I', 'innen-fertig', 'vorn-fertig', 'zeiten', 'anfahrt', 'schluessel', 'auftrag', 'box-fertig', 'ov-rad', 'ov-innen', 'ov-innen-lack',
+  const urls = ['lack-muede', 'lack-II', 'vorn-muede', 'ov-reifen-seidig', 'innen-muede', 'innen-II', 'himmel-muede', 'himmel-fertig', 'lack-I', 'lack-III', 'ov-reifen-matt', 'ov-reifen-glanz', 'innen-I', 'innen-fertig', 'vorn-fertig', 'zeiten', 'anfahrt', 'schluessel', 'auftrag', 'box-fertig', 'ov-rad', 'ov-innen', 'ov-innen-lack', 'ov-himmel-muede', 'ov-himmel-fertig', 'ov-reifen-muede',
     ...folieSvc.colors.filter((x) => x.id !== 'original').map((x) => `box-${wrapName(wrapOf({ color: x.id, finish: x.finish }))}`)].map((n) => `${d}${n}.webp`);
   const next = () => { const u = urls.shift(); if (u) fetch(u, { priority: 'low' }).then((r) => r.blob()).catch((e) => console.error('[glanzleistung] prefetch', e)).finally(() => setTimeout(next, 100)); };
   (window.requestIdleCallback || setTimeout)(next);
@@ -462,6 +459,10 @@ const nahe = new Map();
 function shotBild(name, datei) {
   const it = veh().items; const w = wrapOf(it.folie); let ov = null, r = null;
   if (name === 'innen' && (w || it.lack)) { ov = `ov-innen-${w ? w.color : 'lack'}`; r = M.ov['innen-lack']; }
+  if (name === 'himmel') { // Sitze und Himmel merken sich getrennt, was schon gemacht ist
+    const sitz = it.innenraum || w ? 'fertig' : 'muede', dach = datei.slice(7);
+    if (sitz !== dach && M.ov.himmel) { ov = `ov-himmel-${dach}`; r = M.ov.himmel; datei = `himmel-${sitz}`; }
+  }
   const url = `${mdir()}${datei}.webp`; if (!ov || !r) return bild(url);
   const key = `${url}|${ov}`; let e = nahe.get(key);
   if (!e) {
@@ -486,11 +487,11 @@ function nahBild(datei, reifen) {
   return e;
 }
 const innenDatei = () => { const l = (draft ?? veh().items.innenraum)?.level ?? 'II'; return l === 'III' ? 'innen-fertig' : `innen-${l}`; };
-const radJetzt = () => { const it = veh().items; return it.felgen ? GLANZ[it.felgen.opt] ?? 'seidig' : wrapOf(it.folie) ? 'seidig' : null; };
+const radJetzt = () => { const it = veh().items; return it.felgen ? GLANZ[it.felgen.opt] ?? 'seidig' : null; };
 function vorherBild(id) {
   const w = wrapOf(veh().items.folie);
   if (id === 'lack') return nahBild(w ? `vorn-${wrapName(w)}` : 'lack-muede', radJetzt());
-  if (id === 'felgen') return nahBild(`vorn-${carState().base}`, null);
+  if (id === 'felgen') return nahBild(`vorn-${carState().base}`, w && M.nah.reifen ? 'muede' : null); // im Folienbild sind die Räder schon sauber
   return shotBild('innen', 'innen-muede');
 }
 function nachherBild(id) {
@@ -832,14 +833,14 @@ function renderStation() {
     h += `<div class="seg3" role="radiogroup" aria-label="${s.id === 'folie' ? 'Umfang' : 'Stufe'}">` +
       s.levels.map((l) => `<label class="seg3__o"><input type="radio" name="st-level" value="${l.id}" ${draft.level === l.id ? 'checked' : ''}><span class="seg3__n">${esc(l.name)}</span><span class="seg3__p">${euro(priceFor(l.base, mult))}</span></label>`).join('') + `</div>`;
   }
-  h += `<p class="st__desc">${esc(lvl.desc)} · ${esc(lvl.dur)}</p>`;
-  if (s.addons) h += s.addons.map((a) => `<label class="check"><input type="checkbox" name="st-addon" value="${a.id}" ${draft.addons?.includes(a.id) ? 'checked' : ''}><span>${esc(a.name)} <span class="opt">${esc(a.dur)} · ${euro(priceFor(a.base, mult))}</span></span></label>`).join('');
+  h += `<p class="st__desc">${esc(lvl.desc)} <span class="nobr">· ${esc(lvl.dur)}</span></p>`;
+  if (s.addons) h += s.addons.map((a) => `<label class="check"><input type="checkbox" name="st-addon" value="${a.id}" ${draft.addons?.includes(a.id) ? 'checked' : ''}><span>${esc(a.name)} <span class="opt nobr">${esc(a.dur)} · ${euro(priceFor(a.base, mult))}</span></span></label>`).join('');
   if (s.options) h += `<div class="seg seg--tight" aria-label="${esc(s.options.label)}"><span class="seg__l">${esc(s.options.label)} <small>ohne Aufpreis</small></span>` +
     s.options.values.map((o) => `<label class="seg__opt"><input type="radio" name="st-opt" value="${o}" ${draft.opt === o ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('') + `</div>`;
   h += `<details class="allcls"${G.desk ? ' open' : ''}><summary>Preise und Wissenswertes</summary><p class="muted small">${esc(s.tip)}</p>${(s.faq ?? []).map((i) => `<p class="st__faq"><b>${esc(content.faq[i].q)}</b> ${esc(content.faq[i].a)}</p>`).join('')}<table><tbody>` +
     data.classes.map((k) => `<tr${k.id === v.cls ? ' class="is-cur"' : ''}><th scope="row">${esc(k.name)}</th><td>${euro(draftPrice(s, k.id))}</td></tr>`).join('') + `</tbody></table>` +
     (wrap ? `<p class="muted small">Auch möglich: ${s.levels.filter((l) => l.id !== 'voll').map((l) => `${esc(l.name)} ab ${euro(priceFor(l.base, mult))}`).join(', ')}. Sag uns das bei der Terminanfrage in der Nachricht.</p>` : '') + `</details>`;
-  h += `<div class="st__bar"><p class="st__price"><span>${esc(c.name)}</span><strong data-st-price>${euro(draftPrice(s, v.cls))}</strong></p>
+  h += `<div class="st__bar"><p class="st__price"><span>${esc(c.name)}</span><strong data-st-price>${abEuro(draftPrice(s, v.cls))}</strong></p>
     <div class="st__btns">${inOrder ? `<button type="button" class="btn btn--ghost" data-st-remove>Entfernen</button>` : ''}
     <button type="button" class="btn" data-st-add>${inOrder ? 'Übernehmen' : 'Hinzufügen'}</button></div></div>`;
   body.innerHTML = h;
@@ -871,7 +872,7 @@ function bindStation() {
       veh().items[s.id] = draft; save(); renderHud();
       const li = lineItems({ cls: veh().cls, items: { [s.id]: draft } })[0];
       closeSheet();
-      toast(`${li.label} · ${euro(li.price)} hinzugefügt`, { label: 'Termin anfragen', run: () => openSheet('auftrag') });
+      toast(`${li.label} · ${euro(li.price)} hinzugefügt`);
     }
     if (e.target.closest('[data-st-remove]')) {
       const s = svcById[stationId]; delete veh().items[s.id]; save(); renderHud();
@@ -938,11 +939,11 @@ function ticketHtml() {
   state.vehicles.forEach((v, i) => {
     const li = lineItems(v); if (!li.length) return;
     h += `<div class="tk__veh"><p class="tk__vh">Fahrzeug ${i + 1} · ${esc(clsById[v.cls]?.name ?? 'Klasse offen')}</p><ul>` +
-      li.map((l) => `<li><span>${esc(l.label)}${l.extra ? `<small>${esc(l.extra)}</small>` : ''}</span><b>${euro(l.price)}</b></li>`).join('') + `</ul></div>`;
+      li.map((l) => `<li><span>${esc(l.label)}<small>${l.extra ? `${esc(l.extra)} · ` : ''}<span class="nobr">${esc(l.dur)}</span></small></span><b>${euro(l.price)}</b></li>`).join('') + `</ul></div>`;
   });
   if (!h) return `<p class="tk__empty">Noch keine Leistung gewählt. Du kannst trotzdem einen Termin anfragen, etwa für eine Beratung, oder vorher in der Box Leistungen und Preise ansehen.</p>`;
   if (t.discount) h += `<p class="tk__line"><span>Rabatt ${esc(resolveCode(state.code)?.code ?? '')}</span><b>−${euro(t.discount)}</b></p>`;
-  h += `<p class="tk__line tk__sum"><span>Summe (ab)</span><b>${euro(t.total)}</b></p>`;
+  h += `<p class="tk__line tk__sum"><span>Summe</span><b>${abEuro(t.total)}</b></p>`;
   return h;
 }
 // Nach dem Absenden bleibt der Bon stehen, bis etwas Neues im Auftrag ist (oder „Neuer Auftrag“)
@@ -958,7 +959,7 @@ function renderBon() {
     : '<li><span>noch leer</span></li>';
   const t = totals();
   if (t.discount) list.insertAdjacentHTML('beforeend', `<li class="bon__disc"><span>Rabatt</span><b>−${euro(t.discount)}</b></li>`);
-  $('[data-bon-sum]').textContent = euro(t.total);
+  $('[data-bon-sum]').textContent = abEuro(t.total);
 }
 function printBon(el) {
   el.classList.remove('is-print'); void el.offsetWidth; if (!reduced()) el.classList.add('is-print');
@@ -967,7 +968,7 @@ function renderTicket(print = false) {
   const tk = $('[data-ticket]'); tk.innerHTML = ticketHtml();
   if (print) printBon(tk);
   const t = totals();
-  $('[data-o-sum]').textContent = euro(t.total);
+  $('[data-o-sum]').textContent = abEuro(t.total);
   $('[data-o-count]').textContent = t.count ? `${t.count} Leistung${t.count === 1 ? '' : 'en'}` : 'Noch nichts gewählt';
   paintCodeMsg();
 }

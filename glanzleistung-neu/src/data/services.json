@@ -57,7 +57,7 @@
         {
           "id": "III",
           "name": "Komplett",
-          "desc": "Zusätzlich: mehrstufige Politur und Keramikversiegelung",
+          "desc": "Zusätzlich: mehrstufige Politur und Keramikversiegelung. Pflegehinweise bekommst du mit",
           "base": 749,
           "dur": "2 Tage",
           "points": 3
@@ -88,7 +88,7 @@
         {
           "id": "std",
           "name": "Felgen & Reifen",
-          "desc": "Felgen innen und außen, Reifen gereinigt und gepflegt",
+          "desc": "Felgen außen und innen (soweit ohne Demontage erreichbar), Reifen gereinigt und gepflegt",
           "base": 59,
           "dur": "1 Std.",
           "points": 1
@@ -126,7 +126,7 @@
         {
           "id": "II",
           "name": "Gründlich",
-          "desc": "Zusätzlich: Polster und Teppiche nass gereinigt",
+          "desc": "Zusätzlich: Teppiche und Stoffpolster nass gereinigt",
           "base": 169,
           "dur": "4 Std.",
           "points": 2
@@ -151,7 +151,7 @@
       "id": "dachhimmel",
       "name": "Dachhimmel",
       "sub": "Nikotin, Flecken, verfärbt",
-      "tip": "Der Dachhimmel ist nur geklebt. Wir reinigen ihn mit Schaum statt nass, damit nichts herunterhängt.",
+      "tip": "Bei den meisten Autos ist der Stoff nur geklebt. Wir reinigen ihn mit Schaum statt nass, damit nichts herunterhängt.",
       "hotspot": null,
       "levels": [
         {
@@ -178,7 +178,7 @@
         {
           "id": "std",
           "name": "Ozonbehandlung",
-          "desc": "Ozon im geschlossenen Auto, danach lüften",
+          "desc": "Ozon im geschlossenen Auto, danach lüften. Wirkt am besten nach Innenraum und Dachhimmel",
           "base": 69,
           "dur": "2 Std.",
           "points": 1
@@ -198,7 +198,7 @@
       "id": "folie",
       "name": "Folie",
       "sub": "Neue Farbe, ohne neu zu lackieren",
-      "tip": "Folie schützt den Lack darunter. Kommt sie wieder runter, ist der Lack wie damals.",
+      "tip": "Folie schützt den Lack vor Steinschlag und feinen Kratzern. Intakter Originallack sieht darunter später aus wie vorher.",
       "hotspot": "film_rack",
       "levels": [
         {
@@ -222,7 +222,7 @@
         {
           "id": "voll",
           "name": "Vollfolierung",
-          "desc": "das ganze Auto in neuer Farbe",
+          "desc": "das ganze Auto in neuer Farbe, inklusive Reinigung und Vorbereitung",
           "base": 2289,
           "dur": "3 Tage",
           "points": 1
@@ -251,8 +251,8 @@
         },
         {
           "id": "chromrose",
-          "name": "Chrom Rosé",
-          "css": "linear-gradient(120deg,#ffd9e6,#f29ab6 40%,#fff 52%,#d77d9c)",
+          "name": "Rosé Metallic",
+          "css": "linear-gradient(120deg,#f7c6d6,#e594b0 50%,#c26f8f)",
           "special": true,
           "ramp": [
             "#ffd9e6",

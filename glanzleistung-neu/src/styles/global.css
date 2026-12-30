@@ -164,7 +164,6 @@ h1, h2, h3 { font-family: var(--font-hud); font-weight: 600; line-height: 1.15; 
   font-size: 15px; opacity: 0; translate: -50% 12px; pointer-events: none; transition: opacity 260ms, translate 400ms var(--ease);
 }
 .toast.is-on { opacity: 1; translate: -50% 0; pointer-events: auto; }
-.toast__btn { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--cyan); color: #04121a; font: 600 14px/1 var(--font-hud); }
 .cheer { top: 38%; z-index: 30; margin: 0; text-align: center; font: 700 clamp(34px, 11vw, 64px)/1 var(--font-hud); color: #fff; text-shadow: 0 0 18px var(--cyan), 0 0 42px var(--magenta); opacity: 0; pointer-events: none; }
 .cheer.is-on { animation: cheer 1.8s var(--ease) forwards; }
 @keyframes cheer { 0% { opacity: 0; transform: scale(.7); } 18% { opacity: 1; transform: scale(1.06); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.02); } }
@@ -463,7 +462,6 @@ h1, h2, h3 { letter-spacing: -.01em; font-weight: 600; }
 
 /* Hinweis unten (Toast) über den Karten */
 .toast { bottom: calc(var(--dock-h) + var(--card-h) * 2 + 24px); border-radius: 16px; background: rgba(16, 17, 22, .94); box-shadow: inset 0 0 0 1px var(--line), 0 14px 36px rgba(0, 0, 0, .55); font-size: 14.5px; }
-.toast__btn { background: var(--ink); color: #0b0c10; border-radius: 12px; font: 600 14px/1 var(--font-hud); }
 
 /* Sheets */
 .sheet { background: var(--night-2); border-radius: 24px 24px 0 0; box-shadow: 0 -1px 0 var(--line), 0 -30px 70px rgba(0, 0, 0, .6); }
@@ -904,3 +902,13 @@ html:not(.desk) .svc .ic { width: clamp(21px, 3.6svh, 28px); height: clamp(21px,
 html:not(.desk) .sheet--cam[data-size='f'] { max-height: max(43svh, min(56svh, 322px)); }
 .seg__l { flex: 1 0 100%; }
 .seg__l small { font-size: 12.5px; opacity: .8; }
+
+.nobr { white-space: nowrap; }
+.svc__n { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+/* Die Öffnungszeiten gehen erst an, wenn der Film zu Ende ist: zwei kurze Aussetzer, dann steht die Schrift */
+.in-intro [data-surf] .neon { opacity: 0; }
+.is-ready [data-surf] .neon { animation: neon-an 1100ms 260ms linear both; }
+@keyframes neon-an { 0%, 12% { opacity: 0; } 18%, 26% { opacity: .75; } 32%, 58% { opacity: .08; } 66%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .is-ready [data-surf] .neon { animation: none; } }
+html.desk .sheet--cam .order__bar { bottom: 0; margin: 12px -26px 0; padding: 16px 26px calc(20px + var(--safe-b)); background: #0b0c10; }
+@media (min-width: 600px) { html:not(.desk) .order__bar { bottom: -22px; margin: 12px -22px 0; padding: 14px 22px; } }

@@ -4,8 +4,8 @@ import site from '../data/site.json';
 const days = site.hours;
 const hh = (t: string) => t.slice(0, 2).replace(/^0/, '');
 const rows = [
-  ['Mo – Fr', `${hh(days[0].open!)} – ${hh(days[0].close!)}`],
-  ['Sa', `${hh(days[5].open!)} – ${hh(days[5].close!)}`],
+  ['Mo–Fr', `${hh(days[0].open!)}–${hh(days[0].close!)}`],
+  ['Sa', `${hh(days[5].open!)}–${hh(days[5].close!)}`],
   ['So', 'zu'],
 ];
 ---

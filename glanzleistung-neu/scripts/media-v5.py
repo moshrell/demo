@@ -27,7 +27,7 @@ for fo, d in (('tel', 'm'), ('pc', 'd')):
     gb, gs = GR[fo]; f = FEST[fo]; e = dict(W=gb[0], H=gb[1], shot=list(gs), ziel=f['ziel'], zooms=f['zooms'], fokus=f['fokus'], ov=alt.get(d, {}).get('ov', {}), tafel=alt.get(d, {}).get('tafel'), quad=alt.get(d, {}).get('quad', {}))
     # Nahaufnahmen aus der Box-Kamera (NAH in stills.py): Ausschnitt im Boxbild, Faktor; dazu wohin die Kamera bei Lack und Felgen faehrt
     x, y, b, h, k = {'tel': (400, 1040, 800, 700, 2.4), 'pc': (700, 520, 960, 700, 2.)}[fo]; gn = (round(b * k), round(h * k))
-    e['nah'] = dict(bild=[x, y, b, h], **{'tel': dict(lack=[600, 1190, 480, 330], felgen=[485, 1350, 260, 265]), 'pc': dict(lack=[960, 740, 560, 400], felgen=[905, 825, 290, 300])}[fo])
+    e['nah'] = dict(bild=[x, y, b, h], **{'tel': dict(lack=[600, 1225, 480, 330], felgen=[485, 1350, 260, 265]), 'pc': dict(lack=[960, 740, 560, 400], felgen=[905, 825, 290, 300])}[fo])
     rand = Image.new('L', (b, h), 0); rand.paste(255, (14, 14, b - 14, h - 14)); rand = rand.filter(ImageFilter.GaussianBlur(6))
     for w in W + ['I']:
         im, v = lade(f'box_{fo}_{w}'), lade(f'vorn_{fo}_{w}')
@@ -40,6 +40,8 @@ for fo, d in (('tel', 'm'), ('pc', 'd')):
         im = lade(f'felge_{fo}_{w}')
         if im and ma:
             im = im.resize(gn, Image.LANCZOS); a = ma.convert('L').resize(gn, Image.LANCZOS).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.6)); a = a.point(lambda v: 0 if v < 10 else v); q = a.getbbox(); im.putalpha(a); im.crop(q).save(f'{Z}/{d}/ov-reifen-{w}.webp', quality=86, method=4); e['nah']['reifen'] = [q[0], q[1], q[2] - q[0], q[3] - q[1]]
+    vm = lade(f'vorn_{fo}_muede')   # müdes Vorderrad: „vorher“ der Räder auf einem folierten Auto
+    if vm and ma: vm = vm.resize(gn, Image.LANCZOS); vm.putalpha(a); vm.crop(q).save(f'{Z}/{d}/ov-reifen-muede.webp', quality=86, method=4)
     for t in ('rad', 'innen'):
         im, ma = lade(f'box_{fo}_{t}'), lade(f'maske_{fo}_{t}')
         if t == 'rad' and im and ma:   # Vorderrad aus dem scharfen Ausschnitt: dort steht es auf dem Boden, und Box und Nahaufnahme sind deckungsgleich
@@ -56,6 +58,9 @@ for fo, d in (('tel', 'm'), ('pc', 'd')):
     for w in ['lack'] + FARBEN:   # Karosserie im Innenraumbild: aufbereitet oder foliert
         r = ebene(f"innen_{fo}_{w}{'' if w == 'lack' else '-glanz'}", f'maske_{fo}_innenlack', f'ov-innen-{w}', gs)
         if r: e['ov']['innen-lack'] = r
+    for w in ('muede', 'fertig'):   # nur der Himmelstoff: Sitze und Himmel lassen sich so getrennt zeigen
+        r = ebene(f'himmel_{fo}_{w}', f'maske_{fo}_stoff', f'ov-himmel-{w}', gs)
+        if r: e['ov']['himmel'] = r
     for s, l in (('innen', ('muede', 'I', 'II', 'fertig')), ('himmel', ('muede', 'fertig'))):
         for w in l: im = lade(f'{s}_{fo}_{w}'); im and sichere(im, f'{Z}/{d}/{s}-{w}.webp', gs)
     n = f'schluessel_{fo}'; im = lade(n)   # Tafel mit sechs Anhaengern: groesser als die anderen, die Seite faehrt darin von Stimme zu Stimme

@@ -35,7 +35,7 @@
       "name": "Lack",
       "sub": "Kratzer, Waschanlagen-Spuren, matter Glanz",
       "hint": null,
-      "tip": "Waschanlagen-Kratzer sieht man erst im richtigen Licht. Deshalb polieren wir unter LED-Lampen.",
+      "tip": "Waschanlagen-Kratzer sieht man erst im richtigen Licht. Deshalb polieren wir unter LED-Lampen. Zur Keramikversiegelung bekommst du Pflegehinweise mit.",
       "hotspot": "hood",
       "levels": [
         {
@@ -57,7 +57,7 @@
         {
           "id": "III",
           "name": "Komplett",
-          "desc": "Zusätzlich: mehrstufige Politur und Keramikversiegelung. Pflegehinweise bekommst du mit",
+          "desc": "Zusätzlich: mehrstufige Politur und Keramikversiegelung",
           "base": 749,
           "dur": "2 Tage",
           "points": 3

@@ -833,7 +833,7 @@ function renderStation() {
     h += `<div class="seg3" role="radiogroup" aria-label="${s.id === 'folie' ? 'Umfang' : 'Stufe'}">` +
       s.levels.map((l) => `<label class="seg3__o"><input type="radio" name="st-level" value="${l.id}" ${draft.level === l.id ? 'checked' : ''}><span class="seg3__n">${esc(l.name)}</span><span class="seg3__p">${euro(priceFor(l.base, mult))}</span></label>`).join('') + `</div>`;
   }
-  h += `<p class="st__desc">${esc(lvl.desc)} <span class="nobr">· ${esc(lvl.dur)}</span></p>`;
+  h += `<p class="st__desc">${esc(lvl.desc)} · <span class="nobr">${esc(lvl.dur)}</span></p>`;
   if (s.addons) h += s.addons.map((a) => `<label class="check"><input type="checkbox" name="st-addon" value="${a.id}" ${draft.addons?.includes(a.id) ? 'checked' : ''}><span>${esc(a.name)} <span class="opt nobr">${esc(a.dur)} · ${euro(priceFor(a.base, mult))}</span></span></label>`).join('');
   if (s.options) h += `<div class="seg seg--tight" aria-label="${esc(s.options.label)}"><span class="seg__l">${esc(s.options.label)} <small>ohne Aufpreis</small></span>` +
     s.options.values.map((o) => `<label class="seg__opt"><input type="radio" name="st-opt" value="${o}" ${draft.opt === o ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('') + `</div>`;

@@ -252,9 +252,9 @@ def stelle(f):
         for a, z, n in T:
             if not ende: L.new(n, z)
             elif a: L.new(a, z)
-    for b in S.kratzer: b.inputs['Strength'].default_value = KRATZ * (1 - ss(5.0, 6.4, t))
+    for b in S.kratzer: b.inputs['Strength'].default_value = .5 * KRATZ * (1 - ss(5.0, 6.4, t))
     # Scheinwerfer
-    an = 1 - ss(4.6, 5.1, t); [setattr(o.data, 'energy', (210 + 200 * ss(2.4, 3.0, t) - 250 * ss(3.1, 3.7, t)) * an) for o in S.sw]
+    an = 1 - ss(4.6, 5.1, t); [setattr(o.data, 'energy', 210 * (1 - .96 * ss(2.3, 2.9, t)) * an) for o in S.sw]
     nah = 1 - .93 * ss(3.0, 3.6, t)                              # nah am Auto blendet er sonst
     S.sw_m[0].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 20 * an * (1 - .9985 * ss(3.0, 3.6, t)); S.lin.inputs[1].default_value = 60 * an * (1 - .997 * ss(3.0, 3.6, t))   # aus der Naehe glimmt er nur, sonst zieht er den Blick vom Lack
     if S.drl: S.drl.inputs['Emission Strength'].default_value = S.drl0 * (1 + 1.2 * an * nah)   # Tagfahrlicht

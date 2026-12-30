@@ -267,7 +267,7 @@ def bauen(model):
     ys = np.linspace(3.68, 6.25, 60); z = [max((h for h in (hoehe(s * float(pch(FUSS, y)) * k, y) for k in (1, .985) for s in (1, -1)) if h), default=np.nan) for y in ys]; z = np.array(z, float); g = ~np.isnan(z); z = np.interp(ys, ys[g], z[g])
     S['fuss'] = (ys, z + .012); yi = np.linspace(5.1, 6.25, 30); zi = np.array([hoehe(1.95 + .25 * (y - 5.1), y) or np.nan for y in yi]); g = ~np.isnan(zi); S['fuss_i'] = (yi, np.interp(yi, yi[g], zi[g]) + .01)
     deckel()
-    st = stoff('verdeckstoff', (.020, .020, .022), (.004, .004, .0048), 230., .0035); hi = stoff('dachhimmel', (.23, .205, .175), (.13, .115, .098), 160., .0015)
+    st = stoff('verdeckstoff', (.020, .020, .022), (.004, .004, .0048), 230., .0035); hi = stoff('dachhimmel', (.23, .205, .175), (.13, .115, .098), 230., .0006)
     gu = mat('dichtung', (.0065, .0065, .007), .5); al = mat('gestaenge', (.045, .046, .05), .42, Metallic=.7); fa = mat('faden', (.042, .042, .046), .6)
     # Haut: Dachflaeche und Seiten bis zur Scheibe, dann Finnen aussen
     qd = np.linspace(-.5, YH, 150); ud = np.linspace(-1, 1, 61)

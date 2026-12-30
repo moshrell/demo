@@ -730,9 +730,9 @@ def felge(m):
     strahl = mr(noise(k.outputs[0], 1.6, 4), .32, .68, .35, 1.); korn = mr(noise(P, 340, 3), .35, .65, .45, 1.); bett = mr(tief, .035, -.03); ge = N.new('ShaderNodeNewGeometry'); kante = mr(ge.outputs['Pointiness'], .505, .56)
     ao = N.new('ShaderNodeAmbientOcclusion'); ao.samples = 6; ao.inputs['Distance'].default_value = .07; ecke = op('POWER', mr(ao.outputs['AO'], .97, .55), 1.1); mutter = op('ADD', mr(op('ABSOLUTE', op('SUBTRACT', r, .078)), .036, .010), op('MULTIPLY', mr(r, .215, .250), .8)); grob = mr(noise(P, 95, 4), .38, .62, .35, 1.)
     # duenner grauer Film ueberall, dicker brauner Belag in den Winkeln, an den Muttern und im Bett; Speichenkanten blank gerieben
-    dick = op('MULTIPLY', op('ADD', op('MULTIPLY', ecke, .85), op('ADD', op('MULTIPLY', mutter, .55), op('MULTIPLY', bett, 1.05))), op('ADD', .25, op('MULTIPLY', strahl, .85)), cl=True); film = op('MULTIPLY', op('SUBTRACT', op('ADD', .16, op('MULTIPLY', strahl, .24)), op('MULTIPLY', kante, .32)), korn, cl=True)
+    dick = op('MULTIPLY', op('ADD', op('MULTIPLY', ecke, 1.25), op('ADD', op('MULTIPLY', mutter, .95), op('MULTIPLY', bett, 1.15))), op('ADD', .25, op('MULTIPLY', strahl, .85)), cl=True); film = op('MULTIPLY', op('SUBTRACT', op('ADD', .16, op('MULTIPLY', strahl, .24)), op('MULTIPLY', kante, .32)), korn, cl=True)
     dick = op('MULTIPLY', op('MULTIPLY', op('SUBTRACT', dick, op('MULTIPLY', kante, .6), cl=True), grob), D); film = op('MULTIPLY', film, D); st = op('MAXIMUM', dick, film)
-    L.new(mix(dick, mix(film, (.2, .205, .215), (.23, .215, .195)), (.072, .050, .034)), b.inputs['Base Color']); L.new(mr(st, 0, .7, .9, .05), b.inputs['Metallic']); L.new(op('ADD', mr(st, 0, .6, .2, .74), op('MULTIPLY', D, .10)), b.inputs['Roughness'])
+    L.new(mix(dick, mix(film, (.2, .205, .215), (.20, .180, .155)), (.050, .030, .017)), b.inputs['Base Color']); L.new(mr(st, 0, .7, .9, .05), b.inputs['Metallic']); L.new(op('ADD', mr(st, 0, .6, .2, .74), op('MULTIPLY', D, .10)), b.inputs['Roughness'])
     L.new(mr(D, 0, 1, 1., .3), b.inputs['Coat Weight']); L.new(mr(st, 0, .3, .04, .5), b.inputs['Coat Roughness'])
 
 def bremsstaub(m, vorher, farbe=(.075, .055, .040), kraft=.95):
@@ -796,11 +796,11 @@ def innenraum(car):
         v = N.new('ShaderNodeTexVoronoi'); v.feature = 'DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value = 420; L.new(va('ADD', P, va('SCALE', va('SUBTRACT', noise(P, 300, 1, True), (.5, .5, .5)), .0012)), v.inputs['Vector']); pore = mr(v.outputs['Distance'], .0, .16)
         def falte(sc, br): return mr(op('ABSOLUTE', op('SUBTRACT', noise(va('MULTIPLY', va('ADD', P, va('SCALE', noise(P, 9, 2, True), .04)), (1., .27, 1.)), sc, 1), .5)), 0, br)   # feine Kerben entlang der Hoehenlinien
         weich_ = op('SUBTRACT', 1., op('MULTIPLY', op('SUBTRACT', 1., mr(op('ABSOLUTE', op('SUBTRACT', noise(va('MULTIPLY', va('ADD', P, va('SCALE', noise(P, 8, 2, True), .03)), (46., 9., 30.)), 1., 2), .5)), 0, .05)), mr(noise(P, 6, 2), .5, .64))); knitter = op('MINIMUM', falte(26, .04), falte(41, .035)); tief = op('MULTIPLY', op('MULTIPLY', sitz, D), mr(noise(P, 7, 2), .38, .6, .35, 1.))
-        h = op('ADD', op('ADD', op('MULTIPLY', pore, .00016), op('MULTIPLY', weich_, .0005)), op('MULTIPLY', op('MULTIPLY', knitter, tief), .0016))
+        h = op('ADD', op('ADD', op('MULTIPLY', pore, .00016), op('MULTIPLY', weich_, .0005)), op('MULTIPLY', op('MULTIPLY', knitter, tief), .0006))
         u = N.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .8; u.inputs['Distance'].default_value = 1.; L.new(h, u.inputs['Height']); L.new(u.outputs['Normal'], b.inputs['Normal'])
         grund = mix(op('SUBTRACT', 1., op('MULTIPLY', op('ADD', op('MULTIPLY', op('SUBTRACT', 1., pore), .22), op('MULTIPLY', op('SUBTRACT', 1., weich_), .10)), 1.)), tuple(c * .45 for c in col), col); belag = op('MULTIPLY', mr(noise(P, 11, 5), .32, .68, .22, .52), D)
-        naht = op('MULTIPLY', op('SUBTRACT', 1., knitter), tief); L.new(mix(op('MULTIPLY', naht, .45), mix(op('MULTIPLY', tief, .40), mix(belag, grund, (.150, .128, .105)), (.085, .062, .044)), (.040, .029, .021)), b.inputs['Base Color'])
-        r0 = b.inputs['Roughness'].default_value; L.new(op('SUBTRACT', op('ADD', mr(noise(P, 24, 3), .3, .7, r0 - .10, r0 + .02), op('MULTIPLY', belag, .28)), op('MULTIPLY', tief, .34), cl=True), b.inputs['Roughness'])
+        naht = op('MULTIPLY', op('SUBTRACT', 1., knitter), tief); L.new(mix(op('MULTIPLY', naht, .08), mix(op('MULTIPLY', tief, .40), mix(belag, grund, (.150, .128, .105)), (.085, .062, .044)), (.040, .029, .021)), b.inputs['Base Color'])
+        r0 = b.inputs['Roughness'].default_value; L.new(op('SUBTRACT', op('ADD', mr(noise(P, 24, 3), .3, .7, r0 - .02, r0 + .10), op('MULTIPLY', belag, .28)), op('MULTIPLY', tief, .34), cl=True), b.inputs['Roughness'])
     for n in ('interior', 'vents', 'Material.037'):   # schwarzer Kunststoff: Staub auf allem, was nach oben zeigt
         nt, N, L, b, D, P, oben, (op, va, mr, noise, mix) = start(M[n]); f = op('MULTIPLY', op('MULTIPLY', op('ADD', .02, op('MULTIPLY', mr(oben, .25, .95), .12)), mr(noise(P, 13, 5), .32, .68, .5, 1.)), op('MULTIPLY', mr(noise(P, 520, 2), .35, .65, .45, 1.), D)); L.new(mix(f, tuple(b.inputs['Base Color'].default_value[:3]), (.22, .20, .175)), b.inputs['Base Color']); L.new(op('ADD', b.inputs['Roughness'].default_value, op('MULTIPLY', f, .5), cl=True), b.inputs['Roughness'])
     # Teppich bekommt eigenen Stoff: war reines Schwarz
@@ -815,9 +815,9 @@ def innenraum(car):
         m = M['dachhimmel']; alt = [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'][0].inputs['Base Color']; quelle = alt.links[0].from_socket if alt.links else tuple(alt.default_value[:3]); nt, N, L, b, D, P, oben, (op, va, mr, noise, mix) = start(m); x = N.new('ShaderNodeSeparateXYZ'); L.new(P, x.inputs[0])
         griff = op('MAXIMUM', mr(x.outputs[0], -.12, .12), mr(op('ABSOLUTE', x.outputs[1]), .38, .56)); w = noise(P, 5.5, 4); rand = mr(op('ABSOLUTE', op('SUBTRACT', w, .60)), .012, .0); f = op('MULTIPLY', op('ADD', op('ADD', op('MULTIPLY', griff, mr(noise(P, 14, 5), .35, .65, .22, .78)), op('MULTIPLY', mr(w, .55, .62), .42)), op('MULTIPLY', rand, .40)), D, cl=True)
         L.new(mix(f, quelle, (.085, .068, .048)), b.inputs['Base Color'])
-    kruemel(car)
+    kruemel(car); haare(car)
     # Windschutzscheibe: Schlieren in den Boegen der Wischer
-    g = M['ID04_paint_2.001'].copy(); g.name = 'frontscheibe'; nt, N, L, b, D, P, oben, (op, va, mr, noise, mix) = start(g); a0 = b.inputs['Alpha'].default_value; x = N.new('ShaderNodeSeparateXYZ'); L.new(P, x.inputs[0]); schl = None
+    g = M['ID04_paint_2.001'].copy(); g.name = 'frontscheibe'; nt, N, L, b, D, P, oben, (op, va, mr, noise, mix) = start(g); del g['innen']; g['aussen'] = True; a0 = b.inputs['Alpha'].default_value; x = N.new('ShaderNodeSeparateXYZ'); L.new(P, x.inputs[0]); schl = None
     for py in (.50, -.08):   # Drehpunkte unten an der Scheibe, abgewickelt: Laenge entlang der Scheibe = 1.32 * x
         dx = op('MULTIPLY', op('SUBTRACT', .93, x.outputs[0]), 1.12); dy = op('SUBTRACT', x.outputs[1], py); r = op('SQRT', op('ADD', op('MULTIPLY', dx, dx), op('MULTIPLY', dy, dy))); w = op('ARCTAN2', dy, dx); k = N.new('ShaderNodeCombineXYZ'); L.new(op('MULTIPLY', r, 75.), k.inputs[0]); L.new(op('MULTIPLY', w, 1.1), k.inputs[1]); k.inputs[2].default_value = py * 9
         f = op('MULTIPLY', mr(noise(k.outputs[0], 1., 3), .50, .72), op('MULTIPLY', op('LESS_THAN', r, .60), op('GREATER_THAN', r, .12))); rand = op('MULTIPLY', mr(op('ABSOLUTE', op('SUBTRACT', r, .60)), .008, .002), .8); f = op('MAXIMUM', f, rand); schl = f if schl is None else op('MAXIMUM', schl, f)
@@ -837,6 +837,28 @@ def kruemel(car):
             F += [tuple(k + i for i in f) for f in fl]; idx += [m] * 8
     o = flaeche('kruemel', V, F, mat('sand', (.55, .45, .31), .9), idx=idx, mats=(mat('brotkrume', (.50, .27, .09), .85),)); o.parent = car
 
+def haare(car):
+    """Hundehaare auf Sitzen und Lehnen: kurze gebogene Haare in Buescheln, helle und dunkle, liegen auf dem Leder"""
+    z = random.Random(41); d = bpy.context.evaluated_depsgraph_get(); s = bpy.context.scene; T = car.matrix_world; I = T.inverted(); fo = [o for o in bpy.data.objects if o.name == 'kruemel']; [setattr(o, 'hide_viewport', True) for o in fo]; bpy.context.view_layer.update(); d = bpy.context.evaluated_depsgraph_get()
+    teil = {'haare_a': ([], [], []), 'haare_b': ([], [], [])}; nest = []
+    for cx, cy, sx, sy, n in ((-.05, -.38, .17, .17, 26), (-.08, .38, .16, .17, 14), (-.95, .33, .14, .18, 16), (-.95, -.33, .14, .18, 16), (.20, .0, .15, .05, 4)): nest += [(z.gauss(cx, sx * .55), z.gauss(cy, sy * .55), z.uniform(.012, .05), z.uniform(0, 6.3)) for _ in range(n)]
+    def boden(x, y):
+        h = s.ray_cast(d, T @ Vector((x, y, .98)), T.to_3x3() @ Vector((0, 0, -1)), distance=.75); return (I @ h[1]).z if h[0] and h[2].z > .3 else None
+    for x0, y0, breit, dreh in nest:
+        for _ in range(z.randint(9, 24)):
+            x, y = z.gauss(x0, breit), z.gauss(y0, breit); w = dreh + z.gauss(0, .9); k = z.uniform(-55, 55); l = z.uniform(.012, .032); n = 6; P = []
+            for i in range(n):
+                h = boden(x, y)
+                if h is None: break
+                P.append(Vector((x, y, h + .0005 + .0012 * math.sin(math.pi * i / (n - 1)) * z.random()))); x += math.cos(w) * l / n; y += math.sin(w) * l / n; w += k * l / n
+            if len(P) < n or max(abs(a.z - b.z) for a, b in zip(P, P[1:])) > .006: continue
+            V, F, idx = teil['haare_b' if z.random() < .3 else 'haare_a']; c = z.choice((0, 0, 1, 1, 1)); b0 = len(V)
+            for i, p in enumerate(P):
+                q = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized(); q = Vector((-q.y, q.x, 0)) * (.00017 * (1 - .6 * abs(2 * i / (n - 1) - 1) ** 3)); V += [p + q, p - q]
+            for i in range(n - 1): F.append((b0 + 2 * i, b0 + 2 * i + 1, b0 + 2 * i + 3, b0 + 2 * i + 2)); idx.append(c)
+    [setattr(o, 'hide_viewport', False) for o in fo]
+    for n, (V, F, idx) in teil.items(): o = flaeche(n, V, F, mat('haar_hell', (.62, .55, .44), .5), idx=idx, mats=(mat('haar_dunkel', (.030, .021, .016), .45),)); o.parent = car
+
 def stell_muede(lack=1., felgen=None, innen=None, kratz=None, reifen=1.):
     """Zustand je Dienstleistung: Lack, Raeder, Innenraum getrennt, 1 muede, 0 fertig"""
     for m in bpy.data.materials:
@@ -844,8 +866,10 @@ def stell_muede(lack=1., felgen=None, innen=None, kratz=None, reifen=1.):
         if m.use_nodes and 'GLANZ' in m.node_tree.nodes: m.node_tree.nodes['GLANZ'].outputs[0].default_value = reifen   # 0 matt, 1 seidig, 2 glaenzend
     felgen = lack if felgen is None else felgen; innen = lack if innen is None else innen
     for m in bpy.data.materials:
-        if m.use_nodes and 'DIRT' in m.node_tree.nodes: m.node_tree.nodes['DIRT'].outputs[0].default_value = lack if m.get('is_paint') else innen if m.get('innen') else felgen
-    if 'kruemel' in bpy.data.objects: bpy.data.objects['kruemel'].hide_render = innen < .5
+        if m.use_nodes and 'DIRT' in m.node_tree.nodes: m.node_tree.nodes['DIRT'].outputs[0].default_value = lack if m.get('is_paint') or m.get('aussen') else innen if m.get('innen') else felgen
+    # Innenraum: Kruemel gehen beim Saugen, Haare erst mit Buerste und Druckluft (ein Teil bei Stufe II, alle bei III)
+    for n, ab in (('kruemel', .95), ('haare_a', .5), ('haare_b', .1)):
+        if n in bpy.data.objects: bpy.data.objects[n].hide_render = innen < ab
 
 def front_schliessen():
     """Deckel der Sensoren und Abschleppoese (im Modell grau) und die schwarzen Schlitze am Radlauf in Wagenfarbe: sonst sieht jede Folie dort aus, als haette sie nicht gehaftet"""

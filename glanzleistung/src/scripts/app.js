@@ -1,25 +1,24 @@
-// Glanzleistung — Box (Demo). Ein Bildschirm, der eine Werkstatt ist:
-// Intro → Box (Auto) → Kamera fährt zu Stationen (Pflege, Zeiten, Anfahrt …) → Auftrag.
-// Drei Ebenen im Bild: Box, Nahaufnahmen der Stationen (gleiche Kamera, schärfer),
-// Kamerafahrten aus Blender (Clips) mit Standbild zum Polieren. Kein Framework.
-// Zwei Bühnen aus Blender: Handy hochkant (9:16, Box 1440×2560) und Desktop/Tablet quer (16:9, Box 2560×1440).
+// Glanzleistung: Box (Demo). Ein Bildschirm, der eine Werkstatt ist:
+// Film → Box (Auto, müde) → Kamera fährt zu Leistung oder Station → Auftrag. Was man wählt, bleibt am Auto sichtbar.
+// Alle Bilder sind Renders aus _blender/bay-film/v5. Zwei Bühnen: Handy hochkant (m/) und Desktop/Tablet quer (d/). Kein Framework.
 import site from '../data/site.json';
 import data from '../data/services.json';
 import content from '../data/content.json';
 import media from '../data/media.json';
+import anker from '../data/anker.json'; // aus _blender/bay-film/v5/anker.py: derselbe 3D-Punkt in Box und Nahaufnahme
 import { parseCode } from './quersteher/code.js';
 
 const DESK_Q = '(min-width: 640px) and (min-aspect-ratio: 5/4)'; // Querformat (auch Handy quer) = Desktop-Bühne
 const G = { desk: false };
-let M = media.mobile, W = M.W, H = M.H, CW = M.clip[0], CH = M.clip[1];
+let M = media.m, W = M.W, H = M.H;
 const MEDIA = import.meta.env.BASE_URL + 'media/';
-const mdir = () => MEDIA + (G.desk ? 'd/' : '');
+const mdir = () => MEDIA + (G.desk ? 'd/' : 'm/');
 function setMode(desk) {
-  G.desk = desk; M = desk ? media.desktop : media.mobile; W = M.W; H = M.H; [CW, CH] = M.clip;
+  G.desk = desk; M = desk ? media.d : media.m; W = M.W; H = M.H;
   document.documentElement.classList.toggle('desk', desk);
 }
 setMode(matchMedia(DESK_Q).matches);
-const STATE_KEY = 'gl:state:v2';
+const STATE_KEY = 'gl:state:v5';
 const FORM_KEY = 'form:gl-auftrag';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -92,23 +91,25 @@ function totals() {
 }
 
 /* ================= HUD ================= */
+const abEuro = (n) => (n ? `ab ${euro(n)}` : euro(n)); // Summen sind immer Ab-Preise
 let shownSum = 0, sumAnim = 0;
 function renderHud(animate = true) {
   const t = totals();
+  if (t.count && !$('[data-done]').hidden) { neuerAuftrag(); $('[data-last]').hidden = false; }
   const target = t.total;
   cancelAnimationFrame(sumAnim);
   const el = $('[data-sum]');
-  if (!animate || reduced()) { shownSum = target; el.textContent = euro(target); }
+  if (!animate || reduced()) { shownSum = target; el.textContent = abEuro(target); }
   else {
     const from = shownSum, t0 = performance.now();
     const step = (now) => {
       const p = Math.min(1, (now - t0) / 500); const e = 1 - Math.pow(1 - p, 3);
-      shownSum = Math.round(from + (target - from) * e); el.textContent = euro(shownSum);
+      shownSum = Math.round(from + (target - from) * e); el.textContent = abEuro(shownSum);
       if (p < 1) sumAnim = requestAnimationFrame(step);
     };
     sumAnim = requestAnimationFrame(step);
   }
-  for (const m of $$('[data-sum-mirror]')) m.textContent = euro(target);
+  for (const m of $$('[data-sum-mirror]')) m.textContent = abEuro(target);
   for (const b of $$('[data-set-cls]')) { const on = b.dataset.setCls === veh().cls; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); }
   const gt = $('[data-glanz-text]');
   gt.textContent = 'Termin anfragen ›';
@@ -118,7 +119,6 @@ function renderHud(animate = true) {
   const multi = state.vehicles.length > 1 ? `${state.active + 1}/${state.vehicles.length} · ` : '';
   $('[data-car-label]').textContent = multi + (c ? c.short : 'Klasse?');
   for (const b of $$('[data-rail]')) b.classList.toggle('is-done', !!v.items[b.dataset.rail]);
-  for (const b of $$('[data-hs]')) b.classList.toggle('is-done', !!v.items[b.dataset.hs]);
   const mult = c?.mult ?? 1;
   for (const s of data.services) {
     const from = Math.min(...s.levels.filter((l) => !l.onRequest).map((l) => priceFor(l.base, mult)));
@@ -126,30 +126,19 @@ function renderHud(animate = true) {
     const st = $(`[data-state="${s.id}"]`); if (st) st.textContent = v.items[s.id] ? 'Eingebaut' : '';
   }
   renderBon();
+  // Was der Besucher gerade wissen muss: am Anfang die Idee, am Ende der nächste Schritt
+  const it = v.items; const glanz = (it.lack || it.folie) && it.felgen && it.innenraum;
+  $('[data-tipp]').textContent = glanz ? 'Dein Auto glänzt wieder. Fehlt nur noch der Termin.' : Object.keys(it).length ? '' : 'Dein Auto kommt müde an. Such aus, was wir machen, du siehst es sofort.';
 }
 
-// LED-Text im Boxenfunk: so groß wie möglich, aber immer vollständig sichtbar (das Display hat feste Größe)
-function fitLed(el) {
-  if (!el) return;
-  el.style.fontSize = '';
-  const box = el.parentElement; if (!box.clientHeight) return; // Station gerade versteckt: beim nächsten Text erneut
-  const room = box.clientHeight - el.offsetTop - parseFloat(getComputedStyle(box).paddingBottom);
-  let fs = parseFloat(getComputedStyle(el).fontSize);
-  while (fs > 22 && el.scrollHeight > room) { fs -= 2; el.style.fontSize = `${fs}px`; }
-}
 /* ================= Toast / Tipp ================= */
 let toastT = 0;
-function toast(text, action) {
+function toast(text) {
   const el = $('[data-toast]');
   el.innerHTML = '';
   el.append(document.createTextNode(text));
-  if (action) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'toast__btn'; b.textContent = action.label;
-    b.addEventListener('click', () => { hideToast(); action.run(); });
-    el.append(b);
-  }
   el.classList.add('is-on');
-  clearTimeout(toastT); toastT = setTimeout(hideToast, action ? 7000 : 3200);
+  clearTimeout(toastT); toastT = setTimeout(hideToast, 3200);
 }
 function hideToast() { $('[data-toast]').classList.remove('is-on'); }
 
@@ -168,193 +157,92 @@ function quadMatrix(w, h, q) {
   return `matrix3d(${m.map((n) => +n.toFixed(9)).join(',')})`;
 }
 function placeSurfaces() {
-  for (const el of $$('[data-surf]')) {
-    el.style.width = `${el.dataset.cw}px`; el.style.height = `${el.dataset.ch}px`;
-    el.style.transform = quadMatrix(+el.dataset.cw, +el.dataset.ch, M.surfaces[el.dataset.surf]);
-  }
-  // Inhalt der Station hat je Bühne eine eigene Größe (Gästebuch-Seite ist am Desktop schmal und hoch)
-  for (const el of $$('[data-ov]')) {
-    const id = el.dataset.ov; const [ow, oh] = M.ov[id];
-    el.style.width = `${ow}px`; el.style.height = `${oh}px`;
-    el.style.transform = quadMatrix(ow, oh, M.stations[id].corners);
-  }
+  const put = (el, w, h, q) => { el.hidden = !q; if (!q) return; el.style.width = `${w}px`; el.style.height = `${h}px`; el.style.transform = quadMatrix(w, h, q); };
+  for (const el of $$('[data-surf]')) put(el, +el.dataset.cw, +el.dataset.ch, M.tafel);
+  for (const el of $$('[data-ov]')) put(el, +el.dataset.cw, +el.dataset.ch, el.dataset.i ? M.marken?.[+el.dataset.i] : M.quad[INFO[el.dataset.ov]]);
 }
-// Knöpfe in der Szene: am Handy vier Punkte am Auto, am Desktop beschriftete Knöpfe an Auto und Wänden
-function pinPos(el) {
-  if (G.desk) return M.pins[el.dataset.pin] ?? null;
-  const key = el.dataset.hsKey; if (!key) return null;
-  if (key === 'seat') return [505, 1255]; // Fahrersitz (Sichtprüfung)
-  const h = M.hotspots[key]; if (h) return h;
-  const q = M.surfaces[key]; if (!q) return null;
-  return [q.reduce((n, p) => n + p[0], 0) / q.length, q.reduce((n, p) => n + p[1], 0) / q.length];
-}
-function placeHotspots() {
-  for (const el of $$('[data-pin]')) {
-    const p = pinPos(el); el.hidden = !p; if (!p) continue;
-    el.style.left = `${p[0]}px`; el.style.top = `${p[1]}px`; el.dataset.side = p[2] || 'r';
-  }
-}
-
-/* ================= Wischen / Polieren ================= */
-function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-class Scrub {
-  // canvas: sichtbare Ebene über dem Schmutzbild; clean: Bild „sauber“; zone: Bild mit Alpha (wo Schmutz liegt)
-  constructor(canvas, w, h, res, fade) {
-    Object.assign(this, { canvas, w, h, res, fade, ctx: canvas.getContext('2d'), clean: null, zone: null, zoneAlpha: 0, zoneTarget: 0, raf: 0, last: 0, has: false, moves: 0,
-      gw: 48, gh: Math.round(48 * h / w), zcells: null, cells: null, total: 0, done: 0, completed: false, shine: null, onComplete: null, onRelease: null });
-    this.strokes = mk(w * res, h * res); this.sctx = this.strokes.getContext('2d');
-    this.mask = mk(w * res, h * res); this.mctx = this.mask.getContext('2d');
-  }
-  // Zone setzen und daraus ein grobes Raster bauen: so wissen wir, wie viel schon gewischt ist
-  setZone(img) {
-    this.zone = img; this.completed = false; this.done = 0; this.zoneAlpha = 0; this.zoneTarget = 0;
-    if (!img) { this.zcells = this.cells = null; this.total = 0; return; }
-    const c = mk(this.gw, this.gh).getContext('2d', { willReadFrequently: true });
-    c.drawImage(img, 0, 0, this.gw, this.gh);
-    const d = c.getImageData(0, 0, this.gw, this.gh).data;
-    this.zcells = new Uint8Array(this.gw * this.gh); let n = 0;
-    for (let i = 0; i < this.zcells.length; i++) if (d[i * 4 + 3] > 110) { this.zcells[i] = 1; n++; }
-    this.total = n; this.cells = this.zcells.slice();
-  }
-  reset() {
-    this.sctx.clearRect(0, 0, this.strokes.width, this.strokes.height);
-    this.has = false; this.moves = 0; this.done = 0; this.completed = false; this.shine = null;
-    if (this.zcells) this.cells = this.zcells.slice();
-    this.kick();
-  }
-  brush(p, rad) {
-    const x = p.x * this.res, y = p.y * this.res, r = rad * this.res;
-    const g = this.sctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.6, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    this.sctx.fillStyle = g; this.sctx.beginPath(); this.sctx.arc(x, y, r, 0, Math.PI * 2); this.sctx.fill();
-    this.has = true; this.last = performance.now(); this.mark(p, rad); this.kick();
-  }
-  mark(p, r) {
-    if (!this.cells || this.completed || this.total < 20) return;
-    const gx = this.gw / this.w, gy = this.gh / this.h, r2 = (r * 0.8) * (r * 0.8);
-    const x0 = Math.max(0, Math.floor((p.x - r) * gx)), x1 = Math.min(this.gw - 1, Math.ceil((p.x + r) * gx));
-    const y0 = Math.max(0, Math.floor((p.y - r) * gy)), y1 = Math.min(this.gh - 1, Math.ceil((p.y + r) * gy));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const i = y * this.gw + x;
-      if (this.cells[i] !== 1) continue;
-      const dx = (x + 0.5) / gx - p.x, dy = (y + 0.5) / gy - p.y;
-      if (dx * dx + dy * dy < r2) { this.cells[i] = 2; this.done++; }
-    }
-    if (this.done / this.total >= 0.5) this.complete();
-  }
-  // Genug gewischt: den Rest macht ein Glanz-Schwung sauber (so kann man nichts „malen“)
-  complete() {
-    if (this.completed) return; this.completed = true;
-    this.zoneTarget = 1; this.shine = reduced() ? null : performance.now();
-    this.kick(); this.onComplete?.();
-  }
-  release() { // Box: der Staub kommt zurück
-    this.completed = false; this.sctx.clearRect(0, 0, this.strokes.width, this.strokes.height); this.has = false; this.done = 0; this.moves = 0;
-    if (this.zcells) this.cells = this.zcells.slice();
-    this.onRelease?.(); this.kick();
-  }
-  draw() {
-    const { ctx, mctx, w, h } = this;
-    const mw = this.mask.width, mh = this.mask.height;
-    mctx.globalCompositeOperation = 'source-over'; mctx.clearRect(0, 0, mw, mh);
-    if (this.has) {
-      mctx.drawImage(this.strokes, 0, 0);
-      // Striche gelten nur dort, wo wirklich Schmutz ist
-      if (this.zone) { mctx.globalCompositeOperation = 'destination-in'; mctx.drawImage(this.zone, 0, 0, mw, mh); mctx.globalCompositeOperation = 'source-over'; }
-    }
-    if (this.zone && this.zoneAlpha > 0.001) { mctx.globalCompositeOperation = 'lighter'; mctx.globalAlpha = this.zoneAlpha; mctx.drawImage(this.zone, 0, 0, mw, mh); mctx.drawImage(this.zone, 0, 0, mw, mh); mctx.globalAlpha = 1; mctx.globalCompositeOperation = 'source-over'; }
-    ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h);
-    if (!this.clean || (!this.has && this.zoneAlpha <= 0.001)) return;
-    ctx.drawImage(this.clean, 0, 0, w, h);
-    ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(this.mask, 0, 0, w, h);
-    if (this.shine != null) {
-      const t = (performance.now() - this.shine) / 950;
-      if (t < 1) {
-        const x = (-0.3 + 1.6 * t) * w; const g = ctx.createLinearGradient(x - w * 0.22, 0, x + w * 0.22, h * 0.45);
-        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,255,255,${0.5 * Math.sin(Math.PI * t)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      }
-    }
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  loop() {
-    let busy = false;
-    const dz = this.zoneTarget - this.zoneAlpha;
-    if (Math.abs(dz) > 0.002) { this.zoneAlpha += reduced() ? dz : dz * 0.09; busy = true; } else this.zoneAlpha = this.zoneTarget;
-    if (this.shine != null) { if (performance.now() - this.shine > 1000) this.shine = null; busy = true; }
-    if (this.fade && this.has && !this.completed && performance.now() - this.last > 900) {
-      this.sctx.globalCompositeOperation = 'destination-out';
-      this.sctx.fillStyle = 'rgba(0,0,0,0.035)'; this.sctx.fillRect(0, 0, this.strokes.width, this.strokes.height);
-      this.sctx.globalCompositeOperation = 'source-over';
-      if (performance.now() - this.last > 4500) { this.sctx.clearRect(0, 0, this.strokes.width, this.strokes.height); this.has = false; this.done = 0; if (this.zcells) this.cells = this.zcells.slice(); }
-      busy = true;
-    }
-    this.draw();
-    this.raf = busy ? requestAnimationFrame(() => this.loop()) : 0;
-  }
-  kick() { if (!this.raf) this.raf = requestAnimationFrame(() => this.loop()); }
-}
-
-/* ================= Folie: fertige Blender-Renders (Farbe × Finish) =================
-   Früher wurde die Farbe im Browser auf die Box gerechnet (Pässe + tintCanvas). Jetzt gibt es für jede der 8 Farben und
-   3 Finishs ein echtes Render: ganze Box (Wechsel im Canvas, kurze Überblendung) und die Haube für den Lack-Flug. */
+/* ================= Zustand des Autos =================
+   Das Auto kommt müde herein. Jede gewählte Leistung bleibt an ihm sichtbar: Lack und Folie wechseln das ganze Box-Bild,
+   saubere Räder und sauberer Innenraum liegen als kleine freigestellte Bilder darüber (Ausschnitt in media.json: ov). */
 const wrapOf = (sel) => (sel && sel.color && sel.color !== 'original' ? { color: sel.color, finish: sel.finish || colorById(sel.color)?.finish || 'glanz' } : null);
-const boxUrl = (w) => (w ? `${MEDIA}wrap/${G.desk ? 'd' : 'm'}/box-${w.color}-${w.finish}.webp` : `${MEDIA}${G.desk ? 'd/box-clean' : 'box-clean'}.webp`);
-const hoodUrl = (w) => `${MEDIA}wrap/${G.desk ? 'd' : 'm'}/hood-${w.color}-${w.finish}.webp`;
-const boxes = { cur: null, url: '', from: null, mix: 1, raf: 0, token: 0 };
+const wrapName = (w) => `${w.color}-${w.finish}`;
+function carState() {
+  const it = veh().items;
+  const w = wrapOf(view.kind === 'zoom' && view.id === 'folie' && draft ? draft : it.folie);
+  // Vor dem Folieren wird das ganze Auto gewaschen: mit Folie sind Räder und Scheiben immer sauber
+  return { base: w ? wrapName(w) : !it.lack ? 'muede' : it.lack.level === 'I' ? 'I' : 'fertig', rad: !!it.felgen || !!w, // Pflege: sauber, die Kratzer bleiben
+    innen: !!it.innenraum || !!w, folie: !!w };
+}
+const boxUrl = (base) => `${mdir()}box-${base}.webp`;
+function layersOf(c) {
+  const l = [{ url: boxUrl(c.base), r: [0, 0, W, H] }];
+  if (c.folie) return l; // Folienbilder sind schon mit sauberen Rädern und sauberem Innenraum gerechnet
+  if (c.rad && M.ov.rad) l.push({ url: `${mdir()}ov-rad.webp`, r: M.ov.rad });
+  if (c.innen && M.ov.innen) l.push({ url: `${mdir()}ov-innen.webp`, r: M.ov.innen });
+  return l;
+}
+// Bild laden UND dekodieren, bevor es gezeichnet wird (sonst ruckelt die Fahrt); die letzten bleiben im Speicher
+const bilder = new Map();
+function bild(url) {
+  let e = bilder.get(url);
+  if (!e) { e = (async () => { const i = new Image(); i.decoding = 'async'; i.src = url; try { await i.decode(); } catch { bilder.delete(url); return null; } return i; })(); }
+  bilder.delete(url); bilder.set(url, e); if (bilder.size > 10) bilder.delete(bilder.keys().next().value);
+  return e;
+}
+const boxes = { cur: null, key: '', shown: '', from: null, mix: 1, raf: 0, token: 0 }; // key = gewünscht, shown = wirklich zu sehen
 let boxReadyRes; const boxReady = new Promise((r) => { boxReadyRes = r; });
-// Box-Bild wechseln. Das alte Bild bleibt stehen, bis das neue geladen ist (nie ein leeres Bild), dann kurze Überblendung.
-function setBox(url, instant = false) {
-  if (url === boxes.url && boxes.cur) return Promise.resolve();
-  const prevUrl = boxes.url; const tk = ++boxes.token; boxes.url = url;
-  const img = new Image(); img.decoding = 'async'; img.src = url;
-  return loadImg(img).then(() => {
-    if (tk !== boxes.token) return;
-    if (!img.naturalWidth) { boxes.url = prevUrl; boxReadyRes(); return; } // Laden fehlgeschlagen: altes Bild behalten
-    boxes.from = boxes.cur; boxes.cur = img; stage.box = img;
-    if (!boxes.from || instant || reduced()) { boxes.from = null; boxes.mix = 1; drawBg(); boxReadyRes(); return; }
-    boxes.mix = 0; const t0 = performance.now(); cancelAnimationFrame(boxes.raf);
-    const step = (now) => {
-      boxes.mix = Math.min(1, (now - t0) / 280); drawBg();
-      if (boxes.mix < 1) boxes.raf = requestAnimationFrame(step); else boxes.from = null;
-    };
-    boxes.raf = requestAnimationFrame(step); boxReadyRes();
+// Neues Bild erst zeigen, wenn alle Ebenen geladen sind. how: 'blend' (Farbe ansehen), 'sanft' (langsamer), 'now'
+function setBox(how = 'blend') {
+  const list = layersOf(carState()); const key = list.map((l) => l.url).join('|');
+  if (key === boxes.key && boxes.cur) return Promise.resolve(false);
+  const tk = ++boxes.token; boxes.key = key;
+  return Promise.all(list.map(async (l) => ({ img: await bild(l.url), r: l.r }))).then((next) => {
+    if (tk !== boxes.token) return false; // inzwischen wurde etwas anderes gewählt
+    if (!next[0].img) { boxes.key = boxes.shown; boxReadyRes(); console.error('[glanzleistung] Bild fehlt', list[0].url); return false; }
+    boxes.from = boxes.cur; boxes.cur = next.filter((l) => l.img); boxes.shown = key;
+    cancelAnimationFrame(boxes.raf);
+    if (!boxes.from || how === 'now' || reduced()) { boxes.from = null; boxes.mix = 1; drawBg(); boxReadyRes(); return true; }
+    boxes.mix = 0; const t0 = performance.now(); const ms = how === 'sanft' ? 700 : 280;
+    boxReadyRes();
+    return new Promise((res) => {
+      const step = (now) => {
+        if (tk !== boxes.token) return res(false);
+        boxes.mix = Math.min(1, (now - t0) / ms); drawBg();
+        if (boxes.mix < 1) boxes.raf = requestAnimationFrame(step); else { boxes.from = null; res(true); }
+      };
+      boxes.raf = requestAnimationFrame(step);
+    });
   });
 }
-// Welche Farbe zeigt das Auto gerade? Vorschau an der Station, sonst die eingebaute Folie
-function syncPaint() {
-  let sel = null;
-  if (view.kind === 'svc' && view.id === 'folie' && draft) sel = draft;
-  else if (veh().items.folie) sel = veh().items.folie;
-  return setBox(boxUrl(wrapOf(sel)));
-}
-// Alle Farben im Hintergrund in den HTTP-Cache holen (nur bei gutem Netz, ohne Datensparmodus). Entpackt wird erst bei Bedarf.
-let wrapsWarm = false;
-function warmWraps() {
-  if (wrapsWarm) return; wrapsWarm = true;
+const syncPaint = (how) => setBox(how);
+// Bilder im Hintergrund in den HTTP-Cache holen (nur bei gutem Netz, ohne Datensparmodus). Entpackt wird erst bei Bedarf.
+let warmMode = '';
+function warm() {
+  if (warmMode === mdir()) return; warmMode = mdir();
   const c = navigator.connection;
   if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
-  const urls = folieSvc.colors.filter((x) => x.id !== 'original').map((x) => boxUrl(wrapOf({ color: x.id, finish: x.finish })));
-  const next = () => { const u = urls.shift(); if (u) fetch(u, { priority: 'low' }).then((r) => r.blob()).catch((e) => console.error('[glanzleistung] prefetch', e)).finally(() => setTimeout(next, 120)); };
+  const d = mdir();
+  const urls = ['lack-muede', 'lack-II', 'vorn-muede', 'ov-reifen-seidig', 'innen-muede', 'innen-II', 'himmel-muede', 'himmel-fertig', 'lack-I', 'lack-III', 'ov-reifen-matt', 'ov-reifen-glanz', 'innen-I', 'innen-fertig', 'vorn-fertig', 'zeiten', 'anfahrt', 'schluessel', 'auftrag', 'box-fertig', 'ov-rad', 'ov-innen', 'ov-innen-lack', 'ov-himmel-muede', 'ov-himmel-fertig', 'ov-reifen-muede',
+    ...folieSvc.colors.filter((x) => x.id !== 'original').map((x) => `box-${wrapName(wrapOf({ color: x.id, finish: x.finish }))}`)].map((n) => `${d}${n}.webp`);
+  const next = () => { const u = urls.shift(); if (u) fetch(u, { priority: 'low' }).then((r) => r.blob()).catch((e) => console.error('[glanzleistung] prefetch', e)).finally(() => setTimeout(next, 100)); };
   (window.requestIdleCallback || setTimeout)(next);
 }
 
-/* ================= Bühne + Kamera ================= */
+/* ================= Bühne + Kamera =================
+   Zwei Bilder in einem Canvas: die Box (Kamera zoomt) und die Nahaufnahme einer Station (eigenes Render).
+   Eine Fahrt = Box zoomt auf den Gegenstand, die Nahaufnahme blendet dabei ein und läuft das letzte Stück weiter. */
 let flying = 0;
-const stage = { frame: null, world: null, stWorld: null, clipWorld: null, box: null, clip: null, base: null, cam: null, clipBase: null, clipCam: null, mode: 'off' };
-const view = { kind: 'box', id: null };
+const stage = { frame: null, world: null, stWorld: null, base: null, cam: null, shot: null, nah: null, mode: 'off' };
+const view = { kind: 'box', id: null, nachher: false }; // box | shot (eigene Nahaufnahme) | zoom (Ausschnitt der Box)
 let camToken = 0;
 const frameRect = () => stage.frame.getBoundingClientRect();
-// Handy: Bild mittig. Desktop: Bild links bündig (rechts liegt die dunkle Wand für das Panel; schmalere Fenster schneiden rechts ab)
+// Handy: Bild mittig. Desktop: links bündig (rechts liegt das Panel)
 function cover(w, h, r) { const s = Math.max(r.width / w, r.height / h); return { s, tx: G.desk ? 0 : (r.width - w * s) / 2, ty: (r.height - h * s) / 2 }; }
-// Grundkamera der Box. Desktop: rechts steht die Seitenleiste; das Bild so weit nach links schieben, dass das Auto
-// mittig im freien Teil steht (nur so weit, wie das Bild rechts übersteht: nie ein Rand). Wichtig bei 4:3 und Tablet quer.
+// Grundkamera der Box: das ganze Auto steht mittig im freien Teil (Desktop: links der Seitenleiste). Nie über den Bildrand hinaus.
 function baseCam(r) {
   const c = cover(W, H, r);
-  if (!G.desk || !M.zooms?.car) return c;
-  const wall = $('[data-wall]'); const side = wall ? wall.getBoundingClientRect().width : 0;
-  const free = r.width - side; const [x, , w] = M.zooms.car;
-  const want = free / 2 - (x + w / 2) * c.s;
+  const wall = G.desk ? $('[data-wall]') : null; const side = wall ? wall.getBoundingClientRect().width : 0;
+  const [x, , w] = M.zooms.car; const want = (r.width - side) / 2 - (x + w / 2) * c.s;
   return { ...c, tx: Math.min(0, Math.max(r.width - W * c.s, want)) };
 }
 // Das Bild muss immer die ganze Bühne decken, sonst blitzt unten ein grauer Streifen auf
@@ -369,7 +257,6 @@ function visible() {
   let bottom = r.height, left = 0, right = r.width;
   const d = current ? sheet(current) : null;
   if (G.desk) {
-    // Desktop: das Panel steht rechts an der Wand, die Kamera nimmt den Platz links davon
     bottom = r.height - 20;
     if (d && d.open && d.classList.contains('sheet--cam')) right = Math.max(left + 360, d.getBoundingClientRect().left - r.left - 24);
   } else if (d && d.open && d.classList.contains('sheet--cam')) {
@@ -382,19 +269,52 @@ function visible() {
 // Kamera so stellen, dass ein Bildbereich gut im sichtbaren Teil steht
 function fitRect(rect, w, h, maxMul) {
   const r = frameRect(); const v = visible(); const c0 = cover(w, h, r);
-  let s = Math.min(((v.right - v.left) * 0.92) / rect.w, ((v.bottom - v.top) * 0.9) / rect.h);
+  let s = Math.min(((v.right - v.left) * 0.96) / rect.w, ((v.bottom - v.top) * 0.96) / rect.h);
   s = Math.min(c0.s * maxMul, Math.max(c0.s, s));
-  const tx = (v.left + v.right) / 2 - (rect.x + rect.w / 2) * s;
-  const ty = (v.top + v.bottom) / 2 - (rect.y + rect.h / 2) * s;
-  return clampCam({ s, tx, ty }, w, h, r);
+  return clampCam({ s, tx: (v.left + v.right) / 2 - (rect.x + rect.w / 2) * s, ty: (v.top + v.bottom) / 2 - (rect.y + rect.h / 2) * s }, w, h, r);
 }
-const bbox = (q) => { const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); const x = Math.min(...xs), y = Math.min(...ys); return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }; };
+const nahTarget = (name) => { const [x, y, w, h] = M.nah[name]; return fitRect({ x, y, w, h }, W, H, 7); };
+const zoomTarget = (name) => { const [x, y, w, h] = M.zooms[name]; return fitRect({ x, y, w, h }, W, H, 2.6); };
+const shotSize = (name) => M.size?.[name] ?? M.shot;
+// Innenraum und Dachhimmel sieht man nur von innen: Heranfahren, kurz dunkel (das Verdeck schließt), innen läuft die Bewegung weiter
+const SCHNITT = new Set(['innen', 'himmel']);
+function umMitte(c, f) { const r = frameRect(); const v = visible(); const mx = (v.left + v.right) / 2, my = (v.top + v.bottom) / 2; return clampCam({ s: c.s * f, tx: mx - (mx - c.tx) * f, ty: my - (my - c.ty) * f }, ...M.shot, r); }
+let page = 0; // welcher Schlüssel (Kundenstimme) gerade vorn ist
+function shotTarget(name) {
+  if (name === 'schluessel' && M.marken) { // Tafel mit sechs Schlüsseln: der gewählte Anhänger füllt den freien Bereich, samt Ring
+    const q = M.marken[page]; const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+    return fitRect({ x: x - w * 0.16, y: y - h * 0.42, w: w * 1.32, h: h * 1.5 }, ...shotSize(name), 12);
+  }
+  const [w, h] = M.shot; const f = M.fokus[name]; const c = fitRect({ x: f[0] * w, y: f[1] * h, w: f[2] * w, h: f[3] * h }, w, h, 1.7);
+  return SCHNITT.has(name) ? umMitte(c, 1.1) : c;
+}
+/* Eine Fahrt, zwei Bilder: Box-Kamera und Nahaufnahme hängen am selben Punkt des Gegenstands und wachsen im selben Maß.
+   Darum versetzt sich beim Überblenden nichts. K = Kamera der Box (von der Grundstellung bis zum Ziel). */
+function fahrt(name, ziel) {
+  if (SCHNITT.has(name)) {
+    const r = frameRect(); const v = visible(); const [x, y] = M.ziel[name]; const s = stage.base.s * 3.4;
+    const ende = clampCam({ s, tx: (v.left + v.right) / 2 - x * s, ty: (v.top + v.bottom) / 2 - y * s }, W, H, r); const an = umMitte(ziel, 1 / 1.1);
+    return (start, e) => ({ box: lerpCam(start, ende, e), shot: lerpCam(an, ziel, Math.max(0, e * 2 - 1)), op: e < 0.5 ? 0 : 1, voll: e < 0.5 ? 0 : 1, dunkel: e < 0.5 ? smooth(0.3, 0.49, e) : 1 - smooth(0.51, 0.74, e) });
+  }
+  const a = anker[G.desk ? 'd' : 'm'][name]; let [bx, by, bk] = a.box, [sx, sy, sk] = a.shot;
+  const tafel = name === 'schluessel' && M.marken;
+  if (tafel) { const q = M.marken[page]; const x = (q[0][0] + q[2][0]) / 2, y = (q[0][1] + q[2][1]) / 2; bx += ((x - sx) * bk) / sk; by += ((y - sy) * bk) / sk; sx = x; sy = y; }
+  const s = tafel ? (sk * ziel.s) / bk : Math.min((sk * ziel.s) / bk, stage.base.s * 6); // Bon: Zoom begrenzen
+  const ende = { s, tx: ziel.tx + sx * ziel.s - bx * s, ty: ziel.ty + sy * ziel.s - by * s };
+  const r0 = s >= stage.base.s * 5.9 ? 0.5 : 0.76;
+  return (start, e) => {
+    const K = lerpCam(start, ende, e); const v = K.s / s; const k = ziel.s * v;
+    return { box: K, shot: { s: k, tx: K.tx + bx * K.s - sx * k, ty: K.ty + by * K.s - sy * k }, ...(tafel ? { op: smooth(3.5, 7, K.s / stage.base.s), voll: smooth(0.8, 0.97, v) } : { op: smooth(r0, 0.93, v), voll: smooth(0.9, 0.995, v) }) };
+  };
+}
+// Fassung mit weichem Rand: solange die Nahaufnahme noch kleiner als der Bildschirm ist, sieht man keine Kante
+function weich(img, name) {
+  const [w, h] = shotSize(name); const c = document.createElement('canvas'); c.width = w / 2; c.height = h / 2; const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'destination-in';
+  for (const [dx, dy] of [[c.width, 0], [0, c.height]]) { const g = x.createLinearGradient(0, 0, dx, dy); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.2, '#000'); g.addColorStop(0.8, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
+  return c;
+}
 
-/* ---------- Box-Bild als Canvas ----------
-   Früher war das 1440×2560-Bild ein <img> in einer per transform skalierten Ebene (will-change).
-   Bei Zoom-Sprüngen bis ×7 hat Chrome (Android und Desktop) dessen Kacheln mit falscher Raster-Auflösung
-   gezeigt oder verworfen → schwarze/verkleinerte Box. Jetzt zeichnen wir Box und Stations-Nahaufnahme
-   selbst in ein Canvas in Bildschirmgröße: Speicher konstant, scharf bei jedem Zoom, nichts kann „verloren“ gehen. */
 const bgcv = { el: null, ctx: null, dpr: 1 };
 function sizeBg() {
   const el = bgcv.el; if (!el) return;
@@ -404,320 +324,300 @@ function sizeBg() {
   if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
   bgcv.dpr = dpr;
 }
+// Übergang mit Lichtstreifen: links davon ist schon das neue Bild, der Streifen ist die Prüfleuchte. Nur beim Polieren in der Nahaufnahme,
+// alle anderen Leistungen blenden weich über (Stepan, 29.12.2026: der Streifen kam zu oft)
+function wipeDraw(ctx, p, w, h, neu) {
+  const e = p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p); const slant = h * 0.16; const x = -slant - w * 0.12 + e * (w * 1.24 + slant * 2);
+  ctx.save(); ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(x + slant, 0); ctx.lineTo(x - slant, h); ctx.lineTo(-w, h); ctx.closePath(); ctx.clip(); neu(); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.transform(1, 0, -2 * slant / h, 1, slant, 0);
+  const b = w * 0.11; const g = ctx.createLinearGradient(x - b, 0, x + b, 0);
+  g.addColorStop(0, 'rgba(190,235,255,0)'); g.addColorStop(0.44, 'rgba(190,235,255,.16)'); g.addColorStop(0.5, 'rgba(255,255,255,.62)'); g.addColorStop(0.56, 'rgba(190,235,255,.16)'); g.addColorStop(1, 'rgba(190,235,255,0)');
+  ctx.fillStyle = g; ctx.globalAlpha *= Math.sin(Math.PI * Math.min(1, Math.max(0, p))) ** 0.5; ctx.fillRect(x - b, 0, 2 * b, h); ctx.restore();
+}
 function drawBg() {
   const { ctx, dpr, el } = bgcv; if (!ctx || !stage.cam) return;
-  const c = stage.cam;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
-  ctx.fillStyle = '#0b0b0e'; ctx.fillRect(0, 0, el.width, el.height);
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  const box = boxes.cur;
-  if (box && box.naturalWidth) {
-    ctx.setTransform(dpr * c.s, 0, 0, dpr * c.s, dpr * c.tx, dpr * c.ty);
-    const fr = boxes.from;
-    if (fr && fr.naturalWidth && boxes.mix < 1) { ctx.drawImage(fr, 0, 0, W, H); ctx.globalAlpha = boxes.mix; ctx.drawImage(box, 0, 0, W, H); ctx.globalAlpha = 1; }
-    else ctx.drawImage(box, 0, 0, W, H);
+  const c = stage.cam; const sh = stage.shot;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = flying ? 'low' : 'high'; // in der Fahrt zählt die Bildrate
+  if (!sh || sh.op < 0.999 || sh.voll < 0.999) {
+    ctx.fillStyle = '#0b0b0e'; ctx.fillRect(0, 0, el.width, el.height);
+    if (boxes.cur) {
+      ctx.setTransform(dpr * c.s, 0, 0, dpr * c.s, dpr * c.tx, dpr * c.ty);
+      const lay = (l) => { for (const x of l) ctx.drawImage(x.img, ...x.r); };
+      if (boxes.from && boxes.mix < 1) {
+        lay(boxes.from);
+        ctx.globalAlpha = boxes.mix; lay(boxes.cur); ctx.globalAlpha = 1;
+      } else lay(boxes.cur);
+    }
   }
-  if (view.kind === 'info' && view.st && stage.stOp > 0.002 && stage.stImg && stage.stImg.naturalWidth) {
-    const st = M.stations[view.id]; const [cx, cy, , ch] = st.crop; const ss = c.s / (H / ch);
-    ctx.globalAlpha = stage.stOp;
-    ctx.setTransform(dpr * ss, 0, 0, dpr * ss, dpr * (c.tx + c.s * cx), dpr * (c.ty + c.s * cy));
-    ctx.drawImage(stage.stImg, 0, 0, W, H);
+  const n = stage.nah;
+  if (n && n.op > 0.002) { // scharfer Ausschnitt genau über der Box: gleiche Kamera, darum ohne Versatz
+    const [x, y, w, h] = M.nah.bild; const lay = (i) => ctx.drawImage(i, 0, 0, w, h);
+    ctx.setTransform(dpr * c.s, 0, 0, dpr * c.s, dpr * (c.tx + x * c.s), dpr * (c.ty + y * c.s)); ctx.globalAlpha = n.op;
+    if (n.b && n.mix >= 1) lay(n.b);
+    else { lay(n.a); if (n.b && n.mix > 0) { if (n.streif) wipeDraw(ctx, n.mix, w, h, () => lay(n.b)); else { ctx.globalAlpha = n.op * n.mix * n.mix * (3 - 2 * n.mix); lay(n.b); } } }
     ctx.globalAlpha = 1;
   }
+  if (sh && sh.op > 0.002 && sh.voll < 0.999 && sh.w) { // unterwegs: weicher Rand
+    const k = sh.cam; const [w, h] = shotSize(sh.name); ctx.setTransform(dpr * k.s, 0, 0, dpr * k.s, dpr * k.tx, dpr * k.ty);
+    ctx.globalAlpha = sh.op; ctx.drawImage(sh.w, 0, 0, w, h); ctx.globalAlpha = 1;
+  }
+  if (sh && sh.voll > 0.002 && sh.a) {
+    const k = sh.cam; const [w, h] = shotSize(sh.name);
+    ctx.setTransform(dpr * k.s, 0, 0, dpr * k.s, dpr * k.tx, dpr * k.ty); ctx.globalAlpha = sh.voll;
+    if (sh.b && sh.mix >= 1) ctx.drawImage(sh.b, 0, 0, w, h);
+    else { ctx.drawImage(sh.a, 0, 0, w, h); if (sh.b && sh.mix > 0) { { ctx.globalAlpha *= sh.mix * sh.mix * (3 - 2 * sh.mix); ctx.drawImage(sh.b, 0, 0, w, h); ctx.globalAlpha = sh.voll; } } }
+    if (sh.nebel) { // Ozon: ein Hauch Türkis zieht durch den geschlossenen Innenraum
+      ctx.globalCompositeOperation = 'screen';
+      for (let i = 0; i < 6; i++) {
+        const t = sh.nebel * 0.00012 * (1 + i * 0.13) + i * 1.7; const x = w * (0.5 + 0.46 * Math.sin(t * 1.3 + i)), y = h * (0.3 + 0.2 * Math.sin(t + i * 2.1)), r = Math.max(w, h) * (0.2 + 0.05 * Math.sin(t * 2 + i));
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(70,225,235,.20)'); g.addColorStop(1, 'rgba(70,225,235,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (sh?.dunkel) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = sh.dunkel; ctx.fillStyle = '#060608'; ctx.fillRect(0, 0, el.width, el.height); ctx.globalAlpha = 1; }
 }
 function applyCam() {
-  const c = stage.cam;
+  const c = stage.cam; const sh = stage.shot;
   stage.world.style.transform = `translate(${c.tx}px, ${c.ty}px) scale(${c.s})`;
   if (!flying) stage.world.style.setProperty('--ws', String(c.s));
-  // Nahaufnahme: exakter 2D-Zoom der Box → aus der Box-Kamera ableiten
-  if (view.kind === 'info' && view.st) {
-    const st = M.stations[view.id]; const [cx, cy, , ch] = st.crop; const k = H / ch;
-    const s = c.s / k;
-    stage.stWorld.style.transform = `translate(${c.tx + c.s * cx}px, ${c.ty + c.s * cy}px) scale(${s})`;
-    const u = Math.log(c.s / stage.base.s) / Math.log(view.endS / stage.base.s);
-    stage.stOp = view.stReady ? smooth(0.5, 0.88, u) : 0;
-    stage.stWorld.style.opacity = String(stage.stOp);
-  } else stage.stOp = 0;
+  stage.world.style.opacity = sh ? String(1 - Math.min(1, sh.op * 2)) : '1';
+  if (sh) { const k = sh.cam; stage.stWorld.style.transform = `translate(${k.tx}px, ${k.ty}px) scale(${k.s})`; stage.stWorld.style.opacity = String(sh.voll); }
+  else stage.stWorld.style.opacity = '0';
   drawBg();
 }
-function applyClipCam() {
-  const c = stage.clipCam;
-  stage.clipWorld.style.transform = `translate(${c.tx}px, ${c.ty}px) scale(${c.s})`;
-}
-function tween(get, set, to, ms, token) {
-  const from = { ...get() };
-  if (reduced() || ms <= 0) { set(to); return Promise.resolve(); }
+const lerpCam = (a, b, e) => {
+  const s = a.s * Math.pow(b.s / a.s, e); const k = Math.abs(b.s - a.s) < 1e-6 ? e : (s - a.s) / (b.s - a.s); // Zoom logarithmisch: die Fahrt wirkt gleichmäßig
+  return { s, tx: a.tx + (b.tx - a.tx) * k, ty: a.ty + (b.ty - a.ty) * k };
+};
+// Läuft p von 0 bis 1; währenddessen sind die Punkte am Auto aus und --ws bleibt fest (sonst rastert Chrome die Ebene in jedem Bild neu)
+function run(ms, token, fn) {
+  if (reduced() || ms <= 0) { fn(1); return Promise.resolve(true); }
+  flying++; document.body.classList.add('is-flying');
   return new Promise((res) => {
     const t0 = performance.now();
-    const step = (now) => {
-      if (token !== camToken) return res();
-      const p = Math.min(1, (now - t0) / ms); const e = ease(p);
-      // Zoom logarithmisch, damit die Fahrt gleichmäßig wirkt
-      const s = from.s * Math.pow(to.s / from.s, e);
-      const k = (s - from.s) / ((to.s - from.s) || 1);
-      const kk = Math.abs(to.s - from.s) < 1e-6 ? e : k;
-      set({ s, tx: from.tx + (to.tx - from.tx) * kk, ty: from.ty + (to.ty - from.ty) * kk });
-      if (p < 1) requestAnimationFrame(step); else res();
-    };
+    const step = (now) => { if (token !== camToken) return res(false); const p = Math.min(1, Math.max(0, (now - t0) / ms)); fn(p); if (p < 1) requestAnimationFrame(step); else res(true); };
     requestAnimationFrame(step);
-  });
+  }).finally(() => { flying = Math.max(0, flying - 1); if (!flying) { document.body.classList.remove('is-flying'); if (stage.cam) stage.world.style.setProperty('--ws', String(stage.cam.s)); } });
 }
-// Während einer Kamerafahrt: Hotspots ausblenden und --ws nicht pro Frame ändern.
-// Sonst muss der Browser die ganze Box-Ebene (1440×2560) in jedem Frame neu rastern → auf Android schwarze Kacheln.
-const camTo = (to, ms, token) => {
-  flying++; document.body.classList.add('is-flying');
-  return tween(() => stage.cam, (c) => { stage.cam = c; applyCam(); }, to, ms, token).finally(() => {
-    flying = Math.max(0, flying - 1);
-    if (!flying) { document.body.classList.remove('is-flying'); stage.world.style.setProperty('--ws', String(stage.cam.s)); }
-  });
-};
-const clipCamTo = (to, ms, token) => tween(() => stage.clipCam, (c) => { stage.clipCam = c; applyClipCam(); }, to, ms, token);
+const camTo = (to, ms, token) => { const from = { ...stage.cam }; return run(ms, token, (p) => { stage.cam = lerpCam(from, to, ease(p)); applyCam(); }); };
 
-// Alles, was von der Bühne (Handy / Desktop) abhängt: Größen, Positionen, Scrub-Ebene
+// Alles, was von der Bühne (Handy / Desktop) abhängt: Größen und Positionen
 function applyStageMode() {
-  stage.clipWorld.style.width = `${CW}px`; stage.clipWorld.style.height = `${CH}px`;
-  for (const k of ['[data-clip-canvas]', '[data-clip-tint]']) { const c = $(k); if (c) { c.width = CW; c.height = CH; } }
-  stage.clip = new Scrub($('[data-clip-canvas]'), CW, CH, 1, false);
-  for (const w of [stage.world, stage.stWorld]) { w.style.width = `${W}px`; w.style.height = `${H}px`; }
-  $('[data-clip-video]').dataset.name = '';
-  placeSurfaces(); placeHotspots();
+  stage.world.style.width = `${W}px`; stage.world.style.height = `${H}px`;
+  stage.stWorld.style.width = `${M.shot[0]}px`; stage.stWorld.style.height = `${M.shot[1]}px`;
+  placeSurfaces();
 }
 async function initStage() {
-  stage.frame = $('[data-frame]'); stage.world = $('[data-world]');
-  stage.stWorld = $('[data-stworld]'); stage.clipWorld = $('[data-clipworld]');
+  stage.frame = $('[data-frame]'); stage.world = $('[data-world]'); stage.stWorld = $('[data-stworld]');
   bgcv.el = $('[data-bgcv]'); bgcv.ctx = bgcv.el.getContext('2d', { alpha: false });
   bgcv.el.addEventListener('contextrestored', drawBg);
   applyStageMode();
   layout(true);
   new ResizeObserver(() => layout(true)).observe(stage.frame);
-  await setBox(boxUrl(wrapOf(veh().items.folie)), true);
-  drawBg();
+  await setBox('now');
 }
 // Wechsel zwischen Handy- und Desktop-Bühne (Fenster ziehen, Tablet drehen): alles zurück in die Box, andere Bilder laden
 async function switchMode(desk) {
   camToken++;
+  const war = current && { id: current, st: current === 'station' ? stationId : null, draft }; // nach dem Drehen geht es an derselben Stelle weiter
   if (current) closeSheet({ silent: true, keepView: true });
   under = null; stationId = null; draft = null; pending = null;
-  document.body.classList.remove('at-station');
-  view.kind = 'box'; view.id = null; view.st = false;
-  $$('[data-st]').forEach((x) => { x.hidden = true; const im = $('[data-st-img]', x); if (im) im.removeAttribute('src'); });
-  stage.stImg = null; stage.stOp = 0; stage.stWorld.style.opacity = '0';
-  stage.clipWorld.hidden = true; $('[data-clip-video]').pause();
+  leaveShot(); document.body.classList.remove('at-station');
+  view.kind = 'box'; view.id = null;
   setMode(desk); applyStageMode(); sizeBg();
   stage.base = baseCam(frameRect()); stage.cam = { ...stage.base };
-  boxes.url = ''; boxes.cur = null; boxes.from = null;
-  await syncPaint(); layout(true); syncHud();
+  boxes.key = boxes.shown = ''; boxes.cur = null; boxes.from = null;
+  await setBox('now'); layout(true); syncHud(); warm();
+  if (war?.st) { openStation(war.st); if (war.draft) { draft = war.draft; renderStation(); if (war.st === 'folie') setBox('now'); else zeigeWahl(); } }
+  else if (war && !['klasse'].includes(war.id)) openSheet(war.id);
 }
-function layout(instant) {
+function layout() {
   if (stage.frame && matchMedia(DESK_Q).matches !== G.desk) { switchMode(!G.desk); return; }
-  const r = frameRect();
   sizeBg();
-  stage.base = baseCam(r);
-  stage.clipBase = cover(CW, CH, r);
-  if (view.kind === 'box' || instant) {
-    if (view.kind === 'box') { stage.cam = { ...stage.base }; applyCam(); }
-    else refit();
-  }
-  drawBg();
+  stage.base = baseCam(frameRect());
+  if (view.kind === 'box') { stage.cam = { ...stage.base }; applyCam(); } else refit();
 }
 // Bei Größenänderung an einer Station neu ausrichten (ohne Animation)
 function refit() {
-  if (view.kind === 'info') { const t = infoTarget(view.id); view.endS = t.s; stage.cam = t; applyCam(); }
-  else if (view.kind === 'svc') {
-    const sv = svcView(svcById[view.id]);
-    if (sv.clip) { stage.clipCam = clipTarget(sv.clip); applyClipCam(); stage.cam = { ...stage.base }; applyCam(); }
-    else { stage.cam = zoomTarget(sv.zoom); applyCam(); }
-  }
-}
-// Welche Ansicht hat die Leistung auf dieser Bühne? Desktop: eigene Clips (viewD). Mit Folie ersetzt ein Zoom das Radhaus-Video.
-function svcView(s) {
-  const v = (G.desk && s.viewD) || s.view;
-  if (v.wrapZoom && wrapOf(veh().items.folie)) return { zoom: v.wrapZoom };
-  return v;
-}
-/* ---------- Stationen: Zielkameras ---------- */
-function infoTarget(id) {
-  const st = M.stations[id]; const [cx, cy, , ch] = st.crop; const k = H / ch;
-  const r = frameRect(); const v = visible(); const c0 = cover(W, H, r); const b = bbox(st.corners);
-  const zurBox = (t) => { const s = t.s * k; return { s, tx: t.tx - s * cx, ty: t.ty - s * cy }; };   // Lage im Nahaufnahme-Bild → Box-Kamera
-  if (G.desk && id !== 'auftrag') { // Objekt groß und mittig in die freie Fläche neben dem Panel
-    const fw = v.right - v.left, fh = r.height;
-    const s = Math.max(c0.s, Math.min((fw * 0.8) / b.w, (fh * 0.86) / b.h, c0.s * 2.3));
-    return zurBox(clampCam({ s, tx: v.left + fw / 2 - (b.x + b.w / 2) * s, ty: fh / 2 - (b.y + b.h / 2) * s }, W, H, r));
-  }
-  if (G.desk) { // Kasse: Nahaufnahme wie gerendert, in schmalen Fenstern nach rechts schieben, soweit das Bild reicht
-    const s = c0.s * k; const sx = c0.tx + c0.s * (st.corners.reduce((n, p) => n + p[0], 0) / 4);
-    const limit = v.right - Math.max(80, 0.12 * (v.right - v.left));
-    const shift = sx > limit ? Math.min(sx - limit, Math.max(0, W * c0.s + c0.tx - r.width)) : 0;
-    return { s, tx: c0.tx - s * cx - shift, ty: c0.ty - s * cy };
-  }
-  if (id === 'anfahrt') { // Karte über die ganze Breite; Werkstatt, Route und Parkplatz (oberes Drittel) bleiben über dem Panel
-    const fh = v.bottom - v.top; const s = Math.max(c0.s, Math.min((r.width * 1.0) / b.w, (fh * 0.98) / (b.h * 0.5)));
-    const y = Math.min(v.top + fh / 2 - b.h * 0.355 * s, v.top + 8);
-    return zurBox(clampCam({ s, tx: r.width / 2 - (b.x + b.w / 2) * s, ty: y - b.y * s }, W, H, r));
-  }
-  return zurBox(fitRect(b, W, H, 2.4));
-}
-function zoomTarget(z) {
-  if (typeof z === 'string') { const [x, y, w, h] = M.zooms[z]; return fitRect({ x, y, w, h }, W, H, 2.6); }
-  const r = frameRect(); const v = visible();
-  // Ganze Karosserie (Unterkante z.yb) soll über dem Panel stehen, ohne dass die Welt unten endet
-  const yb = z.yb ?? z.y; const vb = v.bottom - 8;
-  const need = (r.height - vb) / (H - yb);
-  const s = Math.min(stage.base.s * 1.7, Math.max(stage.base.s * z.z, need));
-  // Front des Autos (rechts) bleibt im Bild; hinten ist das Render ohnehin angeschnitten
-  const tx = z.xr ? r.width * 0.97 - z.xr * s : r.width / 2 - z.x * s;
-  return clampCam({ s, tx, ty: vb - yb * s }, W, H, r);
-}
-// Welcher Streifen des Standbilds (Anteil der Höhe) soll über dem Panel sichtbar sein?
-const CLIP_WIN = { lack: [0.02, 0.5], wheel: [0.06, 0.66], interior: [0.0, 0.62] };
-function clipTarget(name = 'lack') {
-  if (G.desk) return cover(CW, CH, frameRect()); // Desktop-Clips sind für das ganze Bild gerendert, das Panel liegt rechts darüber
-  const r = frameRect(); const v = visible(); const [y0, y1] = CLIP_WIN[name] ?? [0, 0.6];
-  const s = Math.max(r.width / 720, r.height / 1280, (v.bottom - v.top) / (1280 * (y1 - y0)));
-  return clampCam({ s, tx: (r.width - 720 * s) / 2, ty: v.top - y0 * 1280 * s }, 720, 1280, r);
-}
-
-/* ---------- Clips (Kamerafahrten aus Blender) ---------- */
-const clipSrc = (name) => `${mdir()}clip-${name}.mp4`;
-function warmClips() {
-  // Nach dem Intro die Kamerafahrten im Hintergrund laden, damit der erste Klick nicht wartet
-  for (const n of G.desk ? ['lack', 'wheel', 'interior'] : ['lack', 'interior']) {
-    const u = clipSrc(n);
-    if (warmClips[u]) continue;
-    warmClips[u] = true; fetch(u, { cache: 'force-cache' }).then((r) => r.blob()).catch((e) => console.error('[glanzleistung] prefetch', e));
-  }
-}
-const once = (el, ev) => new Promise((r) => el.addEventListener(ev, r, { once: true }));
-const imgOf = (url) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
-async function playClip(s, token) {
-  const cv = svcView(s); const still = $('[data-clip-still]'); const lamp = $('[data-clip-lamp]'); const video = $('[data-clip-video]'); const tint = $('[data-clip-tint]');
-  const base = mdir();
-  const wrapSel = wrapOf(veh().items.folie);
-  // Mit Folie passt das Video (gedreht auf schwarzem Lack) nicht mehr: nur Überblendung zum fertigen Standbild.
-  // Beim Lack ist das Standbild die Haube als Render in der Folienfarbe, sonst „stumpf“ → „sauber“.
-  const wrapHood = !!(wrapSel && cv.zone === 'lack');
-  stage.clip.reset(); stage.clip.clean = null; stage.clip.setZone(null);
-  lamp.hidden = true; lamp.style.opacity = '0'; still.style.opacity = '0'; tint.hidden = true;
-  const hasZone = !!cv.zone && !wrapHood;
-  // Ohne Zone (Innenraum) gibt es nur ein Bild
-  still.src = wrapHood ? hoodUrl(wrapSel) : `${base}${cv.still}-${hasZone ? 'dirty' : 'clean'}.webp`;
-  let cleanImg = null, zoneImg = null;
-  if (hasZone) { cleanImg = new Image(); cleanImg.src = `${base}${cv.still}-clean.webp`; zoneImg = new Image(); zoneImg.src = `${base}zone-${cv.zone}.png`; }
-  stage.clipCam = { ...stage.clipBase }; applyClipCam();
-  // Desktop: die Box steht wegen der Seitenleiste verschoben; vor dem Clip (gerendert ab dem unverschobenen Bild) zurückgleiten
-  if (G.desk && stage.cam.tx !== cover(W, H, frameRect()).tx) camTo(cover(W, H, frameRect()), 420, token);
-  const cw = stage.clipWorld;
-  cw.hidden = false; cw.style.transition = 'none'; cw.style.opacity = '0';
-  video.hidden = false; video.style.opacity = '1';
-  let ready = false;
-  if (!reduced() && !wrapSel) {
-    if (video.dataset.name !== cv.clip) { video.src = clipSrc(cv.clip); video.dataset.name = cv.clip; }
-    try { video.currentTime = 0; } catch (e) { console.error('[glanzleistung]', e); }
-    ready = await Promise.race([
-      (async () => { if (video.readyState < 3) await once(video, 'canplay'); if (video.seeking) await once(video, 'seeked'); return true; })(),
-      sleep(2200).then(() => false),
-    ]);
-  } else video.hidden = true;
-  if (token !== camToken) return false;
-  void cw.offsetWidth;
-  cw.style.transition = `opacity ${reduced() ? 1 : 450}ms ease`; cw.style.opacity = '1';
-  const end = clipTarget(cv.clip);
-  let played = false;
-  if (ready) { try { await video.play(); played = true; } catch { played = false; } }
-  if (played) {
-    await Promise.all([
-      new Promise((r) => { video.addEventListener('ended', r, { once: true }); setTimeout(r, 2600); }),
-      clipCamTo(end, G.desk ? 0 : 1500, token),
-    ]);
-  } else { stage.clipCam = end; applyClipCam(); }
-  if (token !== camToken) return false;
-  await loadImg(still);
-  const [zoneOk, cleanOk] = await Promise.all([zoneImg ? loadImg(zoneImg) : null, cleanImg ? loadImg(cleanImg) : null]);
-  if (token !== camToken) return false;
-  still.style.opacity = '1';
-  await sleep(reduced() ? 0 : 240);
-  video.style.opacity = '0'; video.pause();
-  if (token !== camToken) return false;
-  // Nahaufnahme putzt sich selbst: kurz stumpf, nach einer Sekunde Glanz-Schwung und sauber
-  if (hasZone) {
-    stage.clip.clean = cleanImg; stage.clip.setZone(zoneImg);
-    stage.clip.zoneTarget = 0;
-    stage.clip.kick();
-    const done = !!veh().items[s.id];
-    if (done) { stage.clip.zoneTarget = 1; stage.clip.zoneAlpha = 1; stage.clip.kick(); }
-    else { setTimeout(() => { if (token === camToken) { stage.clip.complete(); } }, reduced() ? 0 : 1000); }
-  }
-  return true;
-}
-function hideClip() {
-  const cw = stage.clipWorld; const video = $('[data-clip-video]');
-  if (cw.hidden) return Promise.resolve();
-  cw.style.transition = `opacity ${reduced() ? 1 : 360}ms ease`; cw.style.opacity = '0';
-  return sleep(reduced() ? 0 : 380).then(() => { cw.hidden = true; video.pause(); });
+  if (view.kind === 'shot' && stage.shot) { stage.shot.cam = shotTarget(stage.shot.name); applyCam(); }
+  else if (view.kind === 'zoom') { stage.cam = zoomTarget(view.zoom); applyCam(); }
+  else if (view.kind === 'nah') { stage.cam = nahTarget(view.id); applyCam(); }
 }
 
 /* ---------- Ansicht wechseln ---------- */
-async function goBox() {
+function leaveShot() {
+  stage.shot = null; stage.nah = null; vnShow(false);
+  $$('[data-st]').forEach((x) => { x.hidden = true; });
+  if (stage.stWorld) stage.stWorld.style.opacity = '0';
+}
+// Anfahrt an eine Nahaufnahme. a = Bild beim Ankommen, b = Bild „nachher“ (oder null)
+// Nahaufnahme passend zum Auto: Räder im Lackbild sauber, wenn sie gemacht sind; Tür im Innenraumbild in der Farbe der Folie
+const nahe = new Map();
+function shotBild(name, datei) {
+  const it = veh().items; const w = wrapOf(it.folie); let ov = null, r = null;
+  if (name === 'innen' && (w || it.lack)) { ov = `ov-innen-${w ? w.color : 'lack'}`; r = M.ov['innen-lack']; }
+  if (name === 'himmel') { // Sitze und Himmel merken sich getrennt, was schon gemacht ist
+    const sitz = it.innenraum || w ? 'fertig' : 'muede', dach = datei.slice(7);
+    if (sitz !== dach && M.ov.himmel) { ov = `ov-himmel-${dach}`; r = M.ov.himmel; datei = `himmel-${sitz}`; }
+  }
+  const url = `${mdir()}${datei}.webp`; if (!ov || !r) return bild(url);
+  const key = `${url}|${ov}`; let e = nahe.get(key);
+  if (!e) {
+    e = Promise.all([bild(url), bild(`${mdir()}${ov}.webp`)]).then(([i, o]) => { if (!i || !o) { nahe.delete(key); return i; } const c = document.createElement('canvas'); [c.width, c.height] = M.shot; const x = c.getContext('2d'); x.drawImage(i, 0, 0, c.width, c.height); x.drawImage(o, ...r); return c; });
+    nahe.set(key, e); if (nahe.size > 3) nahe.delete(nahe.keys().next().value);
+  }
+  return e;
+}
+/* Lack und Felgen: scharfer Ausschnitt aus derselben Kamera wie die Box. Räder liegen als eigene Ebene darüber, je Reifenglanz. */
+const GLANZ = { matt: 'matt', seidig: 'seidig', glänzend: 'glanz' };
+function nahBild(datei, reifen) {
+  const key = `${mdir()}${datei}|${reifen ?? ''}`; let e = nahe.get(key); if (e) { nahe.delete(key); nahe.set(key, e); return e; }
+  e = Promise.all([bild(`${mdir()}${datei}.webp`), reifen ? bild(`${mdir()}ov-reifen-${reifen}.webp`) : null]).then(([i, o]) => {
+    if (!i || (reifen && !o)) { nahe.delete(key); if (!i) return null; }
+    const [x, y, w, h] = M.nah.bild; const f = i.naturalWidth / w; const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const k = c.getContext('2d'); k.drawImage(i, 0, 0);
+    if (o) k.drawImage(o, ...M.nah.reifen);
+    k.globalCompositeOperation = 'destination-in'; // weicher Rand, außer wo der Ausschnitt am Bildrand endet
+    for (const [len, von, bis, dx] of [[c.width, x > 0, x + w < W, 1], [c.height, y > 0, y + h < H, 0]]) { const g = k.createLinearGradient(0, 0, dx * len, (1 - dx) * len); const q = Math.min(0.12, (60 * f) / len); g.addColorStop(0, von ? 'rgba(0,0,0,0)' : '#000'); g.addColorStop(q, '#000'); g.addColorStop(1 - q, '#000'); g.addColorStop(1, bis ? 'rgba(0,0,0,0)' : '#000'); k.fillStyle = g; k.fillRect(0, 0, c.width, c.height); }
+    return c;
+  });
+  nahe.set(key, e); if (nahe.size > 4) nahe.delete(nahe.keys().next().value);
+  return e;
+}
+const innenDatei = () => { const l = (draft ?? veh().items.innenraum)?.level ?? 'II'; return l === 'III' ? 'innen-fertig' : `innen-${l}`; };
+const radJetzt = () => { const it = veh().items; return it.felgen ? GLANZ[it.felgen.opt] ?? 'seidig' : null; };
+function vorherBild(id) {
+  const w = wrapOf(veh().items.folie);
+  if (id === 'lack') return nahBild(w ? `vorn-${wrapName(w)}` : 'lack-muede', radJetzt());
+  if (id === 'felgen') return nahBild(`vorn-${carState().base}`, w && M.nah.reifen ? 'muede' : null); // im Folienbild sind die Räder schon sauber
+  return shotBild('innen', 'innen-muede');
+}
+function nachherBild(id) {
+  const d = draft ?? veh().items[id];
+  if (id === 'lack') return nahBild(`lack-${d?.level ?? 'II'}`, radJetzt());
+  if (id === 'felgen') return nahBild(`vorn-${carState().base}`, GLANZ[d?.opt] ?? 'seidig');
+  if (id === 'innenraum') return shotBild('innen', innenDatei());
+  return Promise.resolve(null);
+}
+// Ein einziger Zoom: die Kamera der Box fährt heran, der scharfe Ausschnitt wird unterwegs deckungsgleich eingeblendet
+async function goNah(id) {
+  if (view.kind !== 'box') await goBox('now');
+  const token = ++camToken; const it = veh().items; const done = !!it[id]; const nurEins = id === 'lack' && !!wrapOf(it.folie);
+  view.kind = 'nah'; view.id = id; view.nachher = done; document.body.classList.add('at-station');
+  const pb = nurEins ? null : nachherBild(id); const erst = await (done && pb ? pb : vorherBild(id)); if (token !== camToken) return false;
+  const n = { a: erst, b: null, op: 0, mix: 0 }; if (erst) stage.nah = n;
+  const start = { ...stage.cam }; const ziel = nahTarget(id);
+  if (!(await run(1150, token, (p) => { const e = ease(p); stage.cam = lerpCam(start, ziel, e); n.op = smooth(0.3, 0.85, e); applyCam(); }))) return false;
+  n.op = 1; stage.cam = nahTarget(id); applyCam();
+  if (pb && erst) { const [x, y] = await Promise.all([vorherBild(id), pb]); if (token !== camToken) return false; if (x && y) { n.a = x; n.b = y; n.mix = done ? 1 : 0; drawBg(); polieren(token, done); } }
+  return true;
+}
+async function goShot(id, name, a, b, done) {
+  if (view.kind !== 'box') await goBox('now');
   const token = ++camToken;
-  stage.mode = 'off';
-  const was = { ...view };
-  view.kind = 'box'; view.id = null;
-  document.body.classList.remove('at-station');
-  syncHud();
-  syncPaint();
-  if (was.kind === 'svc' && svcView(svcById[was.id]).clip) await hideClip();
-  if (was.kind === 'info') {
-    // Rückwärts: Nahaufnahme blendet über die Box-Fahrt aus
-    view.kind = 'info'; view.id = was.id; view.st = true; view.endS = was.endS; view.stReady = was.stReady;
-    await camTo(stage.base, 800, token);
-    if (token !== camToken) return;
-    view.kind = 'box'; view.id = null; view.st = false;
-    $$('[data-st]').forEach((x) => { x.hidden = true; const im = $('[data-st-img]', x); if (im && im.src) im.removeAttribute('src'); });
-    stage.stWorld.style.opacity = '0'; stage.stOp = 0; stage.stImg = null; drawBg();
-  } else await camTo(stage.base, 700, token);
+  view.kind = 'shot'; view.id = id; view.nachher = done;
+  document.body.classList.add('at-station');
+  $$('[data-st]').forEach((x) => { x.hidden = x.dataset.st !== id; });
+  const pb = b ? shotBild(name, b) : null; const ia = await shotBild(name, done && b ? b : a); // losfahren, wenn das erste Bild da ist
   if (token !== camToken) return false;
+  if (!ia) { console.error('[glanzleistung] Bild fehlt', a); return true; }
+  const sh = { name, a: ia, b: null, w: weich(ia, name), op: 0, voll: 0, mix: 0, cam: shotTarget(name), nebel: 0 };
+  const start = { ...stage.cam }; const f = fahrt(name, shotTarget(name)); stage.shot = sh;
+  if (!(await run(name === 'schluessel' ? 1600 : 1150, token, (p) => { const q = f(start, ease(p)); stage.cam = q.box; sh.cam = q.shot; sh.op = q.op; sh.voll = q.voll; sh.dunkel = q.dunkel ?? 0; applyCam(); }))) return false;
+  sh.op = sh.voll = 1; sh.dunkel = 0; sh.cam = shotTarget(name); applyCam();
+  if (b) { const [x, y] = await Promise.all([shotBild(name, a), pb]); if (token !== camToken) return false; sh.a = x || ia; sh.b = y; sh.mix = done ? 1 : 0; drawBg(); }
+  return true;
+}
+// Vorher / Nachher: der Lichtstreifen fährt übers Bild (zurück blendet es nur)
+// Überblendung a → b in der Nahaufnahme; mit Lichtstreifen nur bei der Politur
+function blende(o, ziel, ms) {
+  const tk = o.tk = (o.tk || 0) + 1;
+  if (reduced() || !ziel) { o.mix = ziel; drawBg(); return Promise.resolve(true); }
+  o.mix = 0; const t0 = performance.now();
+  return new Promise((res) => {
+    const step = (now) => { if (o.tk !== tk || (stage.shot !== o && stage.nah !== o)) return res(false); o.mix = Math.min(1, Math.max(0, (now - t0) / ms)); drawBg(); if (o.mix < 1) requestAnimationFrame(step); else res(true); };
+    requestAnimationFrame(step);
+  });
+}
+async function setNachher(on) {
+  view.nachher = on; vnShow(true);
+  const o = stage.nah ?? stage.shot; if (!o?.b) return;
+  if (o.vor) o.a = o.vor; // nach einem Stufenwechsel wieder mit „vorher“ vergleichen
+  o.streif = view.id === 'lack'; await blende(o, on ? 1 : 0, o.streif ? 1250 : 800);
+}
+// Stufe oder Reifenglanz gewechselt: das bisherige Ergebnis geht sichtbar in das neue über
+async function zeigeWahl() {
+  const o = stage.nah ?? stage.shot; if (!o?.b) return;
+  const wahl = o.wahl = (o.wahl || 0) + 1; const neu = await nachherBild(view.id); if (!neu || o.wahl !== wahl || neu === o.b) return;
+  camToken++; o.vor ??= o.a; o.a = o.mix >= 0.5 ? o.b : o.vor; o.b = neu; view.nachher = true; vnShow(true);
+  o.streif = view.id === 'lack'; await blende(o, 1, o.streif ? 1250 : 700);
+}
+function vnShow(on) {
+  const el = $('[data-vn]'); if (!el) return; el.hidden = !on;
+  for (const b of $$('[data-vn-set]', el)) b.setAttribute('aria-pressed', String((b.dataset.vnSet === '1') === view.nachher));
+}
+function nebel(sh) {
+  if (reduced()) { sh.nebel = 9000; drawBg(); return; }
+  let last = 0; const step = (now) => { if (stage.shot !== sh) return; if (now - last > 40 && document.visibilityState === 'visible') { last = now; sh.nebel = now + 1; drawBg(); } requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+async function goBox(how = 'blend') {
+  const token = ++camToken; const was = view.kind; const war = view.id;
+  document.body.classList.remove('at-station'); vnShow(false);
+  const sh = stage.shot;
+  view.kind = 'box'; view.id = null; syncHud();
+  if (was === 'shot' && sh) {
+    sh.nebel = 0; sh.tk = (sh.tk || 0) + 1; 
+    // Das ganze Auto bekommt seinen neuen Zustand, solange die Nahaufnahme es noch verdeckt: beim Zurückfahren glänzt es schon.
+    // Hinzugefügt = nachher, nur angesehen = vorher; die Nahaufnahme blendet beim Abheben passend über
+    const ende = sh.b && veh().items[war] ? sh.b : sh.a; if (sh.b && sh.mix > 0.5) sh.a = sh.b; if (sh.b) sh.w = weich(ende, sh.name); sh.b = null; sh.mix = 0;
+    await Promise.race([setBox('now'), sleep(500)]); if (token !== camToken) return false;
+    if (sh.voll > 0.99) {
+      const f = fahrt(sh.name, { ...sh.cam }); const ziel = { ...stage.base };
+      if (!(await run(sh.name === 'schluessel' ? 1300 : 950, token, (p) => { const q = f(ziel, 1 - ease(p)); stage.cam = q.box; sh.cam = q.shot; sh.op = q.op; sh.voll = q.voll; sh.dunkel = q.dunkel ?? 0; applyCam(); }))) return false;
+    } else if (!(await run(500, token, ((v, c) => (p) => { sh.op = v.op * (1 - p); sh.voll = v.voll * (1 - p); stage.cam = lerpCam(c, stage.base, ease(p)); applyCam(); })({ op: sh.op, voll: sh.voll }, { ...stage.cam })))) return false;
+    leaveShot(); stage.cam = { ...stage.base }; applyCam();
+  } else if (was === 'nah' && stage.nah) {
+    // Auto umstellen, solange der Ausschnitt es verdeckt. Hinzugefügt: Ergebnis bleibt. Nur angesehen: blendet beim Abheben zurück
+    const n = stage.nah; n.tk = (n.tk || 0) + 1; n.streif = false; const m0 = n.mix, m1 = n.b ? (veh().items[war] ? 1 : 0) : m0; if (!m1 && n.vor) n.a = n.vor; const o0 = n.op, c0 = { ...stage.cam };
+    await Promise.race([setBox('now'), sleep(500)]); if (token !== camToken) return false;
+    if (!(await run(950, token, (p) => { const e = ease(p); stage.cam = lerpCam(c0, stage.base, e); n.mix = m0 + (m1 - m0) * Math.min(1, p * 2.5); n.op = o0 * (1 - smooth(0.25, 0.8, e)); applyCam(); }))) return false;
+    leaveShot(); stage.cam = { ...stage.base }; applyCam();
+  } else if (!(await camTo(stage.base, was === 'box' ? 500 : 700, token))) return false;
+  setBox(how);
   softRecover();
   return true;
 }
-async function goInfo(id) {
-  if (view.kind !== 'box') await goBox();
-  const token = ++camToken;
-  stage.mode = 'off';
-  const el = $(`[data-st="${id}"]`); const img = $('[data-st-img]', el);
-  if (!img.getAttribute('src')) img.src = `${mdir()}st-${id}.webp`;
-  stage.stImg = img;
-  $$('[data-st]').forEach((x) => { x.hidden = x !== el; });
-  view.kind = 'info'; view.id = id; view.st = true; view.stReady = false;
-  const target = infoTarget(id); view.endS = target.s;
-  loadImg(img).then(() => { if (view.id === id) { view.stReady = true; applyCam(); } });
-  document.body.classList.add('at-station');
-  await camTo(target, 950, token);
-  if (token !== camToken) return false;
-  await loadImg(img); view.stReady = true; applyCam();
-  return true;
-}
+const goInfo = (id) => goShot(id, INFO[id], INFO[id], null, false);
 async function goSvc(id) {
-  if (view.kind !== 'box') await goBox();
-  const token = ++camToken;
-  const s = svcById[id];
-  view.kind = 'svc'; view.id = id;
-  document.body.classList.add('at-station');
-  stage.mode = 'off';
-  const sv = svcView(s);
-  if (sv.clip) return await playClip(s, token);
-  syncPaint();
-  await camTo(zoomTarget(sv.zoom), 900, token);
-  if (token !== camToken) return false;
+  const s = svcById[id]; const v = s.view; const it = veh().items;
+  if (v.nah) return goNah(id);
+  if (v.zoom) {
+    if (view.kind !== 'box') await goBox('now');
+    const token = ++camToken;
+    view.kind = 'zoom'; view.id = id; view.zoom = v.zoom;
+    document.body.classList.add('at-station'); setBox('blend');
+    if (!(await camTo(zoomTarget(view.zoom), 900, token))) return false;
+    return true;
+  }
+  const done = !!it[id];
+  const a = `${v.shot}-${v.fix ? (it.dachhimmel ? 'fertig' : 'muede') : 'muede'}`;
+  if (!(await goShot(id, v.shot, a, v.fix ? null : id === 'innenraum' ? innenDatei() : `${v.shot}-fertig`, done))) return false;
+  if (v.nebel) nebel(stage.shot);
+  if (stage.shot?.b) polieren(camToken, done);
   return true;
 }
+// Ankommen: kurz der alte Zustand, dann poliert sich die Stelle selbst. Danach frei umschaltbar.
+function polieren(token, done) { vnShow(true); if (!done) setTimeout(() => { if (token === camToken) setNachher(true); }, reduced() ? 0 : 1100); }
 
 /* ================= Sheets ================= */
 let current = null, under = null, skipPop = false;
 const sheet = (id) => document.getElementById(`sheet-${id}`);
-const CAM = new Set(['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']);
+const INFO = { zeiten: 'zeiten', anfahrt: 'anfahrt', stimmen: 'schluessel', auftrag: 'auftrag' }; // Station → Nahaufnahme
 function openSheet(id) {
-  if (CAM.has(id)) { openInfo(id); return; }
+  if (INFO[id]) { openInfo(id); return; }
   const d = sheet(id); if (!d) return;
   let stack = false;
   if (current && current !== id) {
@@ -741,6 +641,7 @@ function showCamSheet(id, pre = false) {
   const d = sheet(id);
   under = null;
   clearSize(d);
+  d.classList.remove('is-closing');
   d.classList.toggle('is-pre', pre);
   qsHint(true, id);
   if (pre) setTimeout(() => reveal(id), 5000); // Sicherung: Panel nie dauerhaft unsichtbar
@@ -766,7 +667,7 @@ function closeSheet({ fromPop = false, silent = false, keepView = false } = {}) 
   if (id === 'klasse') pending = null;
   setTimeout(() => { if (current !== id) clearSize(d); }, 200);
   d.classList.add('is-closing');
-  const finish = () => { d.classList.remove('is-closing'); if (d.open) d.close(); };
+  const finish = () => { d.classList.remove('is-closing'); if (d.open && current !== id) d.close(); }; // inzwischen wieder geöffnet: offen lassen
   if (reduced()) finish(); else setTimeout(finish, 180);
   current = null;
   const restore = !silent && under && !d.classList.contains('sheet--cam') ? under : null;
@@ -782,17 +683,17 @@ function closeSheet({ fromPop = false, silent = false, keepView = false } = {}) 
     if (id === 'station') { stationId = null; draft = null; }
     if (!keepView) goBox();
   }
-  if (!fromPop && !silent && history.state?.gl) history.back();
+  if (!fromPop && !silent && history.state?.gl) { skipPop = true; history.back(); }
 }
 // Rückkehr zum Tab / aus dem Verlauf: Bild sicherstellen und neu zeichnen
 function softRecover() {
-  const bg = boxes.cur;
-  if (!bg || !bg.complete || !bg.naturalWidth) { const u = boxes.url; boxes.url = ''; boxes.cur = null; if (u) setBox(u, true); } else drawBg();
+  const bg = boxes.cur?.[0]?.img;
+  if (boxes.cur && (!bg.complete || !bg.naturalWidth)) { bilder.clear(); boxes.key = boxes.shown = ''; boxes.cur = null; setBox('now'); } else if (boxes.mix >= 1) drawBg();
 }
-function recoverTextures() { if (!stage.world) return; softRecover(); try { syncPaint(); } catch (e) { console.error('[glanzleistung]', e); } }
+function recoverTextures() { if (!stage.world) return; softRecover(); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recoverTextures(); });
 window.addEventListener('pageshow', recoverTextures);
-window.addEventListener('popstate', () => { if (window.__qsOpen) return; if (skipPop) { skipPop = false; return; } if (current) closeSheet({ fromPop: true }); else if (view.kind !== 'box') goBox(); });
+window.addEventListener('popstate', () => { if (window.__qsOpen) return; if (skipPop) { skipPop = false; if (current && !history.state?.gl) history.pushState({ gl: current }, ''); return; } if (current) closeSheet({ fromPop: true }); else if (view.kind !== 'box') goBox(); });
 
 /* ---------- Panel ziehen: voll / normal / eingeklappt ---------- */
 const wideLayout = () => G.desk; // Desktop: Panel steht fest an der Wand, kein Ziehen
@@ -802,12 +703,10 @@ function clearSize(d) {
 function refitAnimated(ms = 420) {
   if (current == null) return;
   const token = ++camToken;
-  if (view.kind === 'info') { const t = infoTarget(view.id); view.endS = t.s; camTo(t, ms, token); }
-  else if (view.kind === 'svc') {
-    const sv = svcView(svcById[view.id]);
-    if (sv.clip) clipCamTo(clipTarget(sv.clip), ms, token);
-    else camTo(zoomTarget(sv.zoom), ms, token);
-  }
+  if (view.kind === 'zoom') { camTo(zoomTarget(view.zoom), ms, token); return; }
+  if (view.kind === 'nah') { camTo(nahTarget(view.id), ms, token); return; }
+  const sh = stage.shot; if (view.kind !== 'shot' || !sh) return;
+  const from = { ...sh.cam }, to = shotTarget(sh.name); run(ms, token, (p) => { sh.cam = lerpCam(from, to, ease(p)); applyCam(); });
 }
 function bindSheetDrag() {
   for (const d of $$('dialog.sheet--cam')) {
@@ -875,11 +774,12 @@ function bindSheets() {
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !window.__qsOpen && current && sheet(current).classList.contains('sheet--cam')) closeSheet(); });
   document.addEventListener('click', (e) => {
-    const o = e.target.closest('[data-open],[data-pin-open]'); if (o) { openSheet(o.dataset.open || o.dataset.pinOpen); return; }
+    const o = e.target.closest('[data-open]'); if (o) { openSheet(o.dataset.open); return; }
     if (e.target.closest('[data-close]')) { closeSheet(); return; }
     const sc = e.target.closest('[data-set-cls]'); if (sc) { veh().cls = sc.dataset.setCls; save(); renderHud(); if (current === 'station' && stationId) renderStation(); return; }
+    const vn = e.target.closest('[data-vn-set]'); if (vn) { camToken++; setNachher(vn.dataset.vnSet === '1'); return; }
     if (e.target.closest('[data-back]')) { if (current) closeSheet(); else goBox(); return; }
-    const st = e.target.closest('[data-station],[data-hs]'); if (st) { openStation(st.dataset.station || st.dataset.hs); return; }
+    const st = e.target.closest('[data-station]'); if (st) { openStation(st.dataset.station); return; }
   });
 }
 function renderSheet(id) {
@@ -920,6 +820,7 @@ function renderStation() {
   const lvl = s.levels.find((l) => l.id === draft.level) ?? s.levels[0];
   let h = '';
   if (s.hint && !inOrder) h += `<p class="st__hint">${esc(s.hint)}</p>`;
+  if (s.id === 'lack' && wrapOf(v.items.folie)) h += `<p class="st__hint">Wir polieren zuerst, dann kommt die Folie drauf. Hier siehst du dein Auto mit Folie.</p>`;
   const wrap = s.id === 'folie'; // Folie: immer Vollfolierung; Teil-Folierung steht unter den Preisen
   if (s.colors) {
     const cur = colorById(draft.color) ?? s.colors[0];
@@ -932,15 +833,15 @@ function renderStation() {
     h += `<div class="seg3" role="radiogroup" aria-label="${s.id === 'folie' ? 'Umfang' : 'Stufe'}">` +
       s.levels.map((l) => `<label class="seg3__o"><input type="radio" name="st-level" value="${l.id}" ${draft.level === l.id ? 'checked' : ''}><span class="seg3__n">${esc(l.name)}</span><span class="seg3__p">${euro(priceFor(l.base, mult))}</span></label>`).join('') + `</div>`;
   }
-  h += `<p class="st__desc">${esc(lvl.desc)} · ${esc(lvl.dur)}</p>`;
-  if (s.addons) h += s.addons.map((a) => `<label class="check"><input type="checkbox" name="st-addon" value="${a.id}" ${draft.addons?.includes(a.id) ? 'checked' : ''}><span>${esc(a.name)} <span class="opt">${esc(a.dur)} · ${euro(priceFor(a.base, mult))}</span></span></label>`).join('');
-  if (s.options) h += `<div class="seg seg--tight" aria-label="${esc(s.options.label)}"><span class="seg__l">${esc(s.options.label)}</span>` +
+  h += `<p class="st__desc">${esc(lvl.desc)} · <span class="nobr">${esc(lvl.dur)}</span></p>`;
+  if (s.addons) h += s.addons.map((a) => `<label class="check"><input type="checkbox" name="st-addon" value="${a.id}" ${draft.addons?.includes(a.id) ? 'checked' : ''}><span>${esc(a.name)} <span class="opt nobr">${esc(a.dur)} · ${euro(priceFor(a.base, mult))}</span></span></label>`).join('');
+  if (s.options) h += `<div class="seg seg--tight" aria-label="${esc(s.options.label)}"><span class="seg__l">${esc(s.options.label)} <small>ohne Aufpreis</small></span>` +
     s.options.values.map((o) => `<label class="seg__opt"><input type="radio" name="st-opt" value="${o}" ${draft.opt === o ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('') + `</div>`;
-  h += `<details class="allcls"><summary>Preise und Wissenswertes</summary><p class="muted small">${esc(s.tip)}</p><table><tbody>` +
+  h += `<details class="allcls"${G.desk ? ' open' : ''}><summary>Preise und Wissenswertes</summary><p class="muted small">${esc(s.tip)}</p>${(s.faq ?? []).map((i) => `<p class="st__faq"><b>${esc(content.faq[i].q)}</b> ${esc(content.faq[i].a)}</p>`).join('')}<table><tbody>` +
     data.classes.map((k) => `<tr${k.id === v.cls ? ' class="is-cur"' : ''}><th scope="row">${esc(k.name)}</th><td>${euro(draftPrice(s, k.id))}</td></tr>`).join('') + `</tbody></table>` +
     (wrap ? `<p class="muted small">Auch möglich: ${s.levels.filter((l) => l.id !== 'voll').map((l) => `${esc(l.name)} ab ${euro(priceFor(l.base, mult))}`).join(', ')}. Sag uns das bei der Terminanfrage in der Nachricht.</p>` : '') + `</details>`;
-  h += `<div class="st__bar"><p class="st__price"><span>${esc(c.name)}</span><strong data-st-price>${euro(draftPrice(s, v.cls))}</strong></p>
-    <div class="st__btns">${inOrder ? `<button type="button" class="btn btn--ghost" data-st-remove>Ausbauen</button>` : ''}
+  h += `<div class="st__bar"><p class="st__price"><span>${esc(c.name)}</span><strong data-st-price>${abEuro(draftPrice(s, v.cls))}</strong></p>
+    <div class="st__btns">${inOrder ? `<button type="button" class="btn btn--ghost" data-st-remove>Entfernen</button>` : ''}
     <button type="button" class="btn" data-st-add>${inOrder ? 'Übernehmen' : 'Hinzufügen'}</button></div></div>`;
   body.innerHTML = h;
   // Farben per CSSOM setzen (Inline-Styles aus innerHTML blockiert die CSP)
@@ -952,6 +853,7 @@ function bindStation() {
     const t = e.target; const s = svcById[stationId]; if (!s) return;
     if (t.name === 'st-level') draft.level = t.value;
     if (t.name === 'st-opt') draft.opt = t.value;
+    if (t.name === 'st-level' || t.name === 'st-opt') zeigeWahl();
     if (t.name === 'st-color') { draft.color = t.value; const c = colorById(t.value); if (c?.finish) draft.finish = c.finish; }
     if (t.name === 'st-finish') draft.finish = t.value;
     if (t.name === 'st-addon') draft.addons = $$('input[name="st-addon"]:checked', body).map((x) => x.value);
@@ -962,7 +864,7 @@ function bindStation() {
     const row = $('.swrow', body); if (row) row.scrollLeft = sx;
     $(`input[name="${t.name}"][value="${t.value}"]`, body)?.focus({ preventScroll: true });
     if (t.name === 'st-color' && row) row.scrollTo({ left: Math.max(0, $('.swc:has(input:checked)', row).offsetLeft - row.clientWidth / 2 + 24), behavior: 'auto' });
-    if (s.id === 'folie') syncPaint();
+    if (s.id === 'folie') syncPaint('blend');
   });
   body.addEventListener('click', (e) => {
     if (e.target.closest('[data-st-add]')) {
@@ -970,7 +872,7 @@ function bindStation() {
       veh().items[s.id] = draft; save(); renderHud();
       const li = lineItems({ cls: veh().cls, items: { [s.id]: draft } })[0];
       closeSheet();
-      toast(`${li.label} · ${euro(li.price)} hinzugefügt`, { label: 'Termin anfragen', run: () => openSheet('auftrag') });
+      toast(`${li.label} · ${euro(li.price)} hinzugefügt`);
     }
     if (e.target.closest('[data-st-remove]')) {
       const s = svcById[stationId]; delete veh().items[s.id]; save(); renderHud();
@@ -1011,7 +913,7 @@ function bindKlasse() {
     setTimeout(() => go?.(), 240);
   });
 }
-function vehicleChanged() { save(); renderHud(false); syncPaint(); renderFahrzeug(); }
+function vehicleChanged() { save(); renderHud(false); syncPaint('sanft'); renderFahrzeug(); }
 function bindFahrzeug() {
   const body = $('[data-fz-body]');
   body.addEventListener('change', (e) => {
@@ -1037,12 +939,16 @@ function ticketHtml() {
   state.vehicles.forEach((v, i) => {
     const li = lineItems(v); if (!li.length) return;
     h += `<div class="tk__veh"><p class="tk__vh">Fahrzeug ${i + 1} · ${esc(clsById[v.cls]?.name ?? 'Klasse offen')}</p><ul>` +
-      li.map((l) => `<li><span>${esc(l.label)}${l.extra ? `<small>${esc(l.extra)}</small>` : ''}</span><b>${euro(l.price)}</b></li>`).join('') + `</ul></div>`;
+      li.map((l) => `<li><span>${esc(l.label)}<small>${l.extra ? `${esc(l.extra)} · ` : ''}<span class="nobr">${esc(l.dur)}</span></small></span><b>${euro(l.price)}</b></li>`).join('') + `</ul></div>`;
   });
   if (!h) return `<p class="tk__empty">Noch keine Leistung gewählt. Du kannst trotzdem einen Termin anfragen, etwa für eine Beratung, oder vorher in der Box Leistungen und Preise ansehen.</p>`;
   if (t.discount) h += `<p class="tk__line"><span>Rabatt ${esc(resolveCode(state.code)?.code ?? '')}</span><b>−${euro(t.discount)}</b></p>`;
-  h += `<p class="tk__line tk__sum"><span>Summe (ab)</span><b>${euro(t.total)}</b></p>`;
+  h += `<p class="tk__line tk__sum"><span>Summe</span><b>${abEuro(t.total)}</b></p>`;
   return h;
+}
+// Nach dem Absenden bleibt der Bon stehen, bis etwas Neues im Auftrag ist (oder „Neuer Auftrag“)
+function neuerAuftrag() {
+  $('[data-done]').hidden = true; $('[data-order]').hidden = false; $('[data-ticket]').closest('.slot').hidden = false; renderTicket(true);
 }
 // Kassenbon an der Kasse in der Box
 function renderBon() {
@@ -1053,7 +959,7 @@ function renderBon() {
     : '<li><span>noch leer</span></li>';
   const t = totals();
   if (t.discount) list.insertAdjacentHTML('beforeend', `<li class="bon__disc"><span>Rabatt</span><b>−${euro(t.discount)}</b></li>`);
-  $('[data-bon-sum]').textContent = euro(t.total);
+  $('[data-bon-sum]').textContent = abEuro(t.total);
 }
 function printBon(el) {
   el.classList.remove('is-print'); void el.offsetWidth; if (!reduced()) el.classList.add('is-print');
@@ -1062,7 +968,7 @@ function renderTicket(print = false) {
   const tk = $('[data-ticket]'); tk.innerHTML = ticketHtml();
   if (print) printBon(tk);
   const t = totals();
-  $('[data-o-sum]').textContent = euro(t.total);
+  $('[data-o-sum]').textContent = abEuro(t.total);
   $('[data-o-count]').textContent = t.count ? `${t.count} Leistung${t.count === 1 ? '' : 'en'}` : 'Noch nichts gewählt';
   paintCodeMsg();
 }
@@ -1130,19 +1036,18 @@ function bindOrder() {
     const nr = `GL-${String(Math.floor(1000 + Math.random() * 9000))}`;
     const today = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
     $('[data-done-list]').innerHTML = `<div class="slot"><div class="slot__win"><div class="ticket" data-bon>` +
-      `<p class="tk__brand">${esc(site.name ?? 'Deister Autopflege')}</p><p class="tk__sub">Anfrage ${nr} · ${today}</p>` +
+      `<p class="tk__brand">${esc(site.name)}</p><p class="tk__sub">Anfrage ${nr} · ${today}</p>` +
       (totals().count ? ticketHtml() : `<p class="tk__line"><span>Anfrage</span><b>Beratung vor Ort</b></p>`) +
       `<p class="tk__thanks">Danke für deine Anfrage! Wir melden uns innerhalb eines Werktags und bestätigen den Termin. Alle Preise sind Richtpreise („ab“), den genauen Preis nennen wir nach Sichtung des Fahrzeugs.</p></div></div></div>` +
       `<p class="tk__line"><span>Wunschtermin</span><b>${esc(when)}</b></p>` +
       (els.holbring.checked ? `<p class="tk__line"><span>Hol- und Bringservice</span><b>ja</b></p>` : '');
-    f.hidden = true; $('[data-ticket]').closest('.slot').hidden = true;
+    const last = $('[data-last]'); last.textContent = `Deine Anfrage ${nr} ist bei uns. Dieser Auftrag wird eine neue Anfrage.`;
+    f.hidden = true; last.hidden = true; $('[data-ticket]').closest('.slot').hidden = true;
     const done = $('[data-done]'); done.hidden = false; done.focus({ preventScroll: true }); $('#sheet-auftrag').scrollTop = 0; printBon($('[data-bon]'));
     store.del(FORM_KEY); f.reset();
-    state = fresh(); save(); renderHud(); syncPaint(); applyCodeField();
+    state = fresh(); save(); renderHud(); applyCodeField(); // das Auto fährt sauber vom Hof, das nächste kommt müde: beim Zurück in die Box
   });
-  $('[data-new-order]').addEventListener('click', () => {
-    $('[data-done]').hidden = true; f.hidden = false; $('[data-ticket]').closest('.slot').hidden = false; renderTicket(true);
-  });
+  $('[data-new-order]').addEventListener('click', neuerAuftrag);
 }
 
 /* ================= Quersteher-Challenge (Pasterei) ================= */
@@ -1223,36 +1128,20 @@ function renderStatus() {
   for (const n of $$('[data-neon-state]')) { n.textContent = s.open ? 'Offen' : 'Zu'; n.classList.toggle('is-closed', !s.open); }
 }
 
-/* ================= Boxenfunk ================= */
-function bindFunk() {
-  const chat = $('[data-chat]'); const led = $('[data-led]');
-  fitLed(led);
-  $('[data-chat-q]').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-q]'); if (!b || b.disabled) return;
-    const f = content.faq[+b.dataset.q]; b.disabled = true;
-    const q = document.createElement('p'); q.className = 'msg msg--me'; q.textContent = f.q; chat.append(q);
-    const a = document.createElement('p'); a.className = 'msg msg--box'; a.innerHTML = `<b>Box:</b> <span class="typing">…</span>`; chat.append(a);
-    a.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
-    led.textContent = 'Empfange …'; led.classList.add('is-busy');
-    setTimeout(() => { a.innerHTML = `<b>Box:</b> ${esc(f.a)}`; led.textContent = f.a; led.classList.remove('is-busy'); fitLed(led); }, reduced() ? 0 : 650);
-  });
-}
-
-/* ================= Gästebuch ================= */
-let page = 0;
+/* ================= Kundenstimmen: Schlüsselanhänger ================= */
 function bindBook() {
   const n = content.reviews.length;
-  const show = () => {
-    const r = content.reviews[page];
-    $('[data-page-q]').textContent = r.text; $('[data-page-w]').textContent = r.who;
-    $('[data-page-n]').textContent = `${page + 1} / ${n}`;
-    $('[data-pager-n]').textContent = `Eintrag ${page + 1} von ${n}`;
-    const ov = $('[data-ov="gaestebuch"]'); ov.classList.remove('is-flip'); void ov.offsetWidth; ov.classList.add('is-flip');
+  const geh = async (d) => {
+    const sh = stage.shot; if (!sh || sh.name !== 'schluessel' || sh.voll < 1) return; // erst ankommen, dann weiter
+    page = (page + d + n) % n; $('[data-pager-n]').textContent = `Schlüssel ${page + 1} von ${n}`;
+    const token = ++camToken; const from = { ...sh.cam }, to = shotTarget('schluessel');
+    await run(620, token, (p) => { sh.cam = lerpCam(from, to, ease(p)); applyCam(); });
   };
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-page]'); if (!b) return;
-    page = (page + +b.dataset.page + n) % n; show();
-  });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-page]'); if (b) geh(+b.dataset.page); });
+  document.addEventListener('keydown', (e) => { if (current === 'stimmen' && /^Arrow(Left|Right)$/.test(e.key)) geh(e.key === 'ArrowRight' ? 1 : -1); });
+  let x0 = null; // Wischen über den Anhänger
+  document.addEventListener('pointerdown', (e) => { x0 = current === 'stimmen' && !e.target.closest('dialog, button') ? e.clientX : null; });
+  document.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 36) geh(e.clientX < x0 ? 1 : -1); x0 = null; });
 }
 
 /* ================= Intro ================= */
@@ -1260,6 +1149,14 @@ function intro() {
   const box = $('[data-intro]'); const v = $('[data-intro-video]');
   const play = $('[data-intro-play]'); const skip = $('[data-intro-skip]');
   let ended = false;
+  // Der Film ist mittig gerendert, die Box steht so, dass das ganze Auto neben den Knöpfen Platz hat.
+  // Der Versatz läuft in der letzten Kamerafahrt des Films mit: am Ende liegt beides genau übereinander.
+  const lage = () => {
+    if (box.hidden || !stage.frame) return;
+    const r = frameRect(); const a = cover(W, H, r), b = baseCam(r); const e = v.duration ? smooth(v.duration - 1.9, v.duration - 0.15, v.currentTime) : 0;
+    v.style.width = `${W * a.s}px`; v.style.height = `${H * a.s}px`; v.style.transform = `translate(${a.tx + (b.tx - a.tx) * e}px, ${a.ty}px)`;
+    if (!ended || !box.classList.contains('is-out')) requestAnimationFrame(lage);
+  };
   const end = async () => {
     if (ended) return; ended = true;
     v.pause();
@@ -1272,7 +1169,7 @@ function intro() {
     $('[data-stage]').removeAttribute('inert');
     document.body.classList.add('is-ready');
     // Nahaufnahmen und Kamerafahrten im Hintergrund vorladen
-    setTimeout(() => { warmClips(); warmWraps(); }, 1200);
+    setTimeout(warm, 1200);
   };
   const begin = () => {
     const src = `${MEDIA}intro-${G.desk ? 'd' : 'm'}.mp4`;
@@ -1282,11 +1179,12 @@ function intro() {
     stage.mode = 'off';
     if (reduced()) { end(); return; }
     try { v.currentTime = 0; } catch (e) { console.error('[glanzleistung]', e); }
+    requestAnimationFrame(lage);
     const p = v.play();
     if (p?.catch) p.catch(() => { play.hidden = false; });
   };
   // Letzte 0,3 s: Intro blendet in die Box über (letztes Intro-Bild und Box-Bild sind fast gleich)
-  v.addEventListener('timeupdate', () => { if (!ended && v.duration && v.duration - v.currentTime < 0.3) end(); });
+  v.addEventListener('timeupdate', () => { if (!ended && v.duration && v.duration - v.currentTime < 0.12) end(); });
   v.addEventListener('ended', end);
   v.addEventListener('error', end);
   skip.addEventListener('click', end);
@@ -1307,10 +1205,11 @@ function bindClassic() {
 
 /* ================= Start ================= */
 export async function start() {
-  bindSheets(); bindStation(); bindFahrzeug(); bindKlasse(); bindOrder(); bindQs(); bindFunk(); bindBook(); bindClassic();
+  bindSheets(); bindStation(); bindFahrzeug(); bindKlasse(); bindOrder(); bindQs(); bindBook(); bindClassic();
   renderHud(false); renderStatus(); setInterval(renderStatus, 60000);
+  const buehne = initStage(); // zuerst die Bühne: der Film richtet sich nach ihrer Kamera
   intro();
-  await initStage();
+  await buehne;
   // Fürs Spiel später: Rabattcode setzen (z. B. aus der Drift-Challenge)
   if (location.search.includes('gltest')) window.__gl = { stage, boxes, view, G, get M() { return M; }, state: () => state }; // nur für tests/*.cjs
   window.glanzleistung = { setCode(code) { const r = resolveCode(code); if (!r) return false; state.code = r.code; save(); renderHud(); renderTicket(); return true; } };

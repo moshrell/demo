@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
 import Neon from '../components/Neon.astro';
 import PriceTable from '../components/PriceTable.astro';
@@ -8,37 +9,22 @@ import content from '../data/content.json';
 import media from '../data/media.json';
 const base = import.meta.env.BASE_URL;
 const m = `${base}media/`;
-const { W, H } = media.mobile; // Box-Bild Handy aus Blender: 1440 × 2560 (Desktop: 2560 × 1440, siehe media.json)
+const { W, H } = media.m; // Box-Bild Handy: 1440 × 2560 (Desktop: 2560 × 1440, siehe media.json)
 const euro = (n: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
 const priceFor = (b: number, mult: number) => Math.ceil((b * mult) / 10) * 10 - 1;
 // „ab“-Preis: nur Stufen, die man online wählen kann (Teilfolierung steht nur in der Preisliste)
 const fromPrice = (s: any) => Math.min(...s.levels.filter((l: any) => !l.onRequest).map((l: any) => priceFor(l.base, 1)));
 const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.address.street}, ${site.address.zip} ${site.address.city}`)}`;
 const days = site.hours;
-const icon = {
-  lack: 'M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8ZM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8Z',
-  felgen: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM12 4v5.5m0 5V20M4.6 8.2l4.7 2.7m5.4 2.2 4.7 2.7M4.6 15.8l4.7-2.7m5.4-2.2 4.7-2.7',
-  innenraum: 'M8 4h3l1 8h5a2 2 0 0 1 2 2v3H7ZM7 17v3m11-3v3',
-  folie: 'M4 8c0-1.1 1.8-2 4-2h8v10H8c-2.2 0-4-.9-4-2Zm4-2c-2.2 0-4 .9-4 2s1.8 2 4 2h8',
-  ozon: 'M4 9h9a2.5 2.5 0 1 0-2.5-2.5M4 13h13a2.5 2.5 0 1 1-2.5 2.5M4 17h6',
-  dachhimmel: 'M3 14c1.5-5 5-8 9-8s7.5 3 9 8ZM5 18h14',
-  zeiten: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4v4.5l3 1.8',
-  anfahrt: 'M12 21s-6-5.6-6-10.5a6 6 0 1 1 12 0C18 15.4 12 21 12 21Zm0-8a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8Z',
-  funk: 'M5 9h14a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 5 9Zm3.5-4.5L16 9M8 14h.01M12 14h4',
-  gaestebuch: 'M6 4h11a1 1 0 0 1 1 1v14H7a1 1 0 0 1-1-1ZM6 18a1 1 0 0 1 1-1h11M9.5 8h5',
-  recht: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6ZM9 12l2 2 4-4',
-  termin: 'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm3-2v4m8-4v4M4 11h16',
-};
-const cards = [['lack', 'Lack'], ['felgen', 'Felgen'], ['innenraum', 'Innenraum'], ['folie', 'Folie'], ['ozon', 'Ozon'], ['dachhimmel', 'Dachhimmel']];
-const dockItems = [['zeiten', 'Zeiten'], ['anfahrt', 'Anfahrt'], ['funk', 'Boxenfunk'], ['gaestebuch', 'Gästebuch']];
-const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht'];
+const cards = [['lack', 'Lack'], ['felgen', 'Felgen'], ['innenraum', 'Innenraum'], ['folie', 'Folie'], ['dachhimmel', 'Dachhimmel'], ['ozon', 'Ozon']];
+const dockItems = [['zeiten', 'Zeiten'], ['anfahrt', 'Anfahrt'], ['stimmen', 'Stimmen'], ['fragen', 'Fragen']];
 ---
 <Base game>
 <div class="app" data-app>
 
   <!-- ============ INTRO ============ -->
   <div class="intro" data-intro>
-    <video class="intro__video" data-intro-video muted playsinline preload="auto" aria-hidden="true"></video>
+    <div class="intro__film"><video class="intro__video" data-intro-video muted playsinline preload="auto" aria-hidden="true"></video></div>
     <div class="intro__ui">
       <button class="btn btn--ghost intro__play" type="button" data-intro-play hidden>Intro abspielen</button>
       <button class="btn btn--ghost intro__skip" type="button" data-intro-skip>Überspringen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5v13a.8.8 0 0 0 1.2.7l9-6.5a.8.8 0 0 0 0-1.4l-9-6.5A.8.8 0 0 0 3 5.5Zm9 0v13a.8.8 0 0 0 1.2.7l9-6.5a.8.8 0 0 0 0-1.4l-9-6.5A.8.8 0 0 0 12 5.5Z" /></svg></button>
@@ -55,82 +41,39 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
       <!-- Ebene 1: die Box (Kamera fährt per transform) -->
       <canvas class="stage__cv" data-bgcv role="img" aria-label="Ein BMW-Cabrio steht in einer Werkstatt-Box mit Waben-Licht an der Decke und Neon an den Wänden."></canvas>
       <div class="world" data-world style={`width:${W}px;height:${H}px`}>
-        <div class="surf" data-surf="neon_panel" data-cw="800" data-ch="600"><Neon /></div>
-        <div class="surf" data-surf="poster_map" data-cw="620" data-ch="980"><img class="karte" src={`${m}karte-klein.webp`} width="620" height="980" alt="" decoding="async" /></div>
-        <div class="hotspots" data-hotspots>
-          {data.services.map((sv) => (
-            <button class={`hs hs--svc${(sv as any).hotspot ? '' : ' hs--dk'}`} type="button" data-hs={sv.id} data-pin={sv.id} data-hs-key={(sv as any).hotspot ?? ''} aria-label={sv.name}>
-              <span class="hs__dot" aria-hidden="true"></span><span class="hs__lbl" aria-hidden="true"><b>{sv.name}</b><i data-from={sv.id}>ab {euro(fromPrice(sv))}</i></span>
+        <div class="surf" data-surf="tafel" data-cw="870" data-ch="600"><Neon /></div>
+      </div>
+
+      <!-- Texte auf den Gegenständen der Nahaufnahmen (Tafel, Karte, Anhänger, Bon) -->
+      <div class="world world--st" data-stworld>
+        <div data-st="zeiten" hidden><div class="ov" data-ov="zeiten" data-cw="870" data-ch="600"><Neon /></div></div>
+        <div data-st="anfahrt" hidden>
+          <div class="ov" data-ov="anfahrt" data-cw="620" data-ch="980">
+            <svg class="route" viewBox="0 0 620 980" width="620" height="980" aria-hidden="true"><path d="M680 545 575 603Q560 611 559 596L548 460 555 326Q556 316 546 317L346 325" pathLength="100" /></svg>
+            <button class="qs-hook" type="button" data-qs-hook aria-label="Auf dem Parkplatz dreht ein Auto Kreise. Gedrückt halten, um mitzufahren.">
+              <span class="qs-hook__kreis" aria-hidden="true"><span class="qs-hook__dreh"><span class="qs-hook__auto"><i></i><img src={`${m}quersteher/car_base.png`} width="224" height="432" alt="" decoding="async" /></span></span></span>
+              <svg class="qs-hook__ringe" viewBox="0 0 200 164" aria-hidden="true" focusable="false"><ellipse class="qs-hook__spur" cx="100" cy="82" rx="78" ry="64" /><ellipse class="qs-hook__ring" cx="100" cy="82" rx="78" ry="64" pathLength="100" /></svg>
+              <b class="qs-hook__txt" aria-hidden="true">Festhalten!</b>
             </button>
-          ))}
-          {dockItems.concat([['auftrag', 'Auftrag'], ['recht', 'Recht']]).map(([id, label]) => (
-            <button class="hs hs--stn hs--dk" type="button" data-pin-open={id} data-pin={id} aria-label={label}>
-              <span class="hs__dot" aria-hidden="true"></span><span class="hs__lbl" aria-hidden="true"><b>{label}</b></span>
-            </button>
+          </div>
+        </div>
+        <div data-st="stimmen" hidden>
+          {content.reviews.map((r, i) => (
+            <div class="ov ov--tag" data-ov="stimmen" data-i={i} data-cw="376" data-ch="480" aria-hidden="true">
+              <blockquote class="tag__q">{r.text}</blockquote>
+              <p class="tag__w">{r.who}</p>
+              <p class="tag__demo">Beispiel</p>
+            </div>
           ))}
         </div>
-      </div>
-
-      <!-- Ebene 2: Nahaufnahmen der Stationen (gleiche Kamera, schärfer) -->
-      <div class="world world--st" data-stworld style={`width:${W}px;height:${H}px`} aria-hidden="true">
-        {stations.map((id) => (
-          <div class="st" data-st={id} hidden>
-            <img class="src-img" data-st-img width={W} height={H} alt="" decoding="async" />
-            {id === 'zeiten' && <div class="ov" data-ov="zeiten" style="width:800px;height:600px"><Neon /></div>}
-            {id === 'anfahrt' && (
-              <div class="ov" data-ov="anfahrt" style="width:620px;height:980px">
-                <img class="karte" src={`${m}karte.webp?v=2`} width="620" height="980" alt="" decoding="async" />
-                <svg class="route" viewBox="0 0 620 980" width="620" height="980" aria-hidden="true"><path d="M680 545 575 603Q560 611 559 596L548 460 555 326Q556 316 546 317L346 325" pathLength="100" /></svg>
-                <button class="qs-hook" type="button" data-qs-hook aria-label="Auf dem Parkplatz dreht ein Auto Kreise. Gedrückt halten, um mitzufahren.">
-                  <span class="qs-hook__kreis" aria-hidden="true"><span class="qs-hook__dreh"><span class="qs-hook__auto"><i></i><img src={`${m}quersteher/car_base.png`} width="224" height="432" alt="" decoding="async" /></span></span></span>
-                  <svg class="qs-hook__ringe" viewBox="0 0 200 164" aria-hidden="true" focusable="false"><ellipse class="qs-hook__spur" cx="100" cy="82" rx="78" ry="64" /><ellipse class="qs-hook__ring" cx="100" cy="82" rx="78" ry="64" pathLength="100" /></svg>
-                  <b class="qs-hook__txt" aria-hidden="true">Festhalten!</b>
-                </button>
-              </div>
-            )}
-            {id === 'funk' && (
-              <div class="ov ov--funk" data-ov="funk" style="width:440px;height:400px">
-                <p class="led__h">Boxenfunk · Kanal 7</p>
-                <p class="led__t" data-led>Frag die Box.</p>
-              </div>
-            )}
-            {id === 'auftrag' && (
-              <div class="ov ov--bon" data-ov="auftrag" style="width:330px;height:600px">
-                <p class="bon__h">{site.name}</p>
-                <p class="bon__s">Auftrag</p>
-                <ul class="bon__l" data-bon-list></ul>
-                <p class="bon__sum"><span>Summe</span><b data-bon-sum>0 €</b></p>
-              </div>
-            )}
-            {id === 'gaestebuch' && (
-              <div class="ov ov--page" data-ov="gaestebuch" style="width:540px;height:366px">
-                <p class="page__n" data-page-n>1 / {content.reviews.length}</p>
-                <blockquote class="page__q" data-page-q>{content.reviews[0].text}</blockquote>
-                <p class="page__w" data-page-w>{content.reviews[0].who}</p>
-                <p class="page__demo">Beispiel-Eintrag</p>
-              </div>
-            )}
-            {id === 'recht' && (
-              <div class="ov ov--fuse" data-ov="recht" style="width:640px;height:1410px">
-                <p class="fuse__h">Rechtliches</p>
-                <p class="fuse__t">Sicherungen</p>
-                <a class="fuse__f" href={`${base}impressum/`} target="_blank" rel="noopener" tabindex="-1"><i>F1</i><span>Impressum</span><b>›</b></a>
-                <a class="fuse__f" href={`${base}datenschutz/`} target="_blank" rel="noopener" tabindex="-1"><i>F2</i><span>Datenschutz</span><b>›</b></a>
-                <a class="fuse__f" href={`${base}impressum/#credits`} target="_blank" rel="noopener" tabindex="-1"><i>F3</i><span>Lizenzen</span><b>›</b></a>
-                <p class="fuse__n">Demo · erfundener Betrieb</p>
-              </div>
-            )}
+        <div data-st="auftrag" hidden>
+          <div class="ov ov--bon" data-ov="auftrag" data-cw="330" data-ch="860" aria-hidden="true">
+            <p class="bon__h">{site.name}</p>
+            <p class="bon__s">Auftrag</p>
+            <ul class="bon__l" data-bon-list></ul>
+            <p class="bon__sum"><span>Summe</span><b data-bon-sum>0 €</b></p>
           </div>
-        ))}
-      </div>
-
-      <!-- Ebene 3: Kamerafahrt (Clip) + Standbild zum Polieren -->
-      <div class="world world--clip" data-clipworld style="width:720px;height:1280px" hidden>
-        <img class="world__img" data-clip-still alt="" />
-        <canvas class="world__canvas clip__tint" data-clip-tint width="720" height="1280" aria-hidden="true" hidden></canvas>
-        <img class="world__img clip__lamp" data-clip-lamp alt="" hidden />
-        <canvas class="world__canvas" data-clip-canvas width="720" height="1280" aria-hidden="true"></canvas>
-        <video class="world__img clip__video" data-clip-video muted playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
       </div>
     </div>
 
@@ -168,18 +111,24 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
     <nav class="svcs" aria-label="Leistungen" data-svcs>
       {cards.map(([id, label], i) => {
         const sv = data.services.find((x) => x.id === id)!;
-        return <button type="button" class="svc" style={`--i:${i}`} data-station={id} data-rail={id}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={(icon as any)[id]} /></svg><span class="svc__n">{label}</span><span class="svc__s">{sv.sub}</span><span class="svc__p" data-from={id}>ab {euro(fromPrice(sv))}</span><i class="tick" aria-hidden="true">✓</i></button>;
+        return <button type="button" class="svc" style={`--i:${i}`} data-station={id} data-rail={id}><Icon name={id} /><span class="svc__n">{label}</span><span class="svc__s">{sv.sub}</span><span class="svc__p" data-from={id}>ab {euro(fromPrice(sv))}</span><i class="tick" aria-hidden="true">✓</i></button>;
       })}
     </nav>
 
     <nav class="dock" aria-label="Werkstatt und Termin" data-dock>
       {dockItems.map(([id, label]) => (
-        <button type="button" data-open={id}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={(icon as any)[id]} /></svg><span>{label}</span></button>
+        <button type="button" data-open={id}><Icon name={id} /><span>{label}</span></button>
       ))}
-      <button type="button" class="dock__rd" data-open="recht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon.recht} /></svg><span>Recht</span></button>
-      <button type="button" class="dock__cta" data-open="auftrag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon.termin} /></svg><span>Termin</span><i class="badge" data-count hidden></i></button>
+      <button type="button" class="dock__rd" data-open="recht"><Icon name="recht" /><span>Recht</span></button>
+      <button type="button" class="dock__cta" data-open="auftrag"><Icon name="termin" /><span>Termin</span><i class="badge" data-count hidden></i></button>
     </nav>
-    <button type="button" class="side__cta" data-open="auftrag"><span class="side__sum"><small>Summe (ab)</small><b data-sum-mirror>0 €</b></span><span class="side__go">Termin anfragen ›</span></button>
+    <button type="button" class="side__cta" data-open="auftrag"><span class="side__sum"><small>Summe</small><b data-sum-mirror>0 €</b></span><span class="side__go">Termin anfragen ›</span></button>
+    </div>
+
+    <p class="tipp" data-tipp aria-live="polite"></p>
+
+    <div class="vn" data-vn role="group" aria-label="Ansicht" hidden>
+      <button type="button" data-vn-set="0" aria-pressed="false">Vorher</button><button type="button" data-vn-set="1" aria-pressed="true">Nachher</button>
     </div>
 
     <p class="toast" data-toast role="status" aria-live="polite"></p>
@@ -209,7 +158,7 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
     <table class="hours">
       <tbody>
         {days.map((d, i) => (
-          <tr data-day={i}><th scope="row">{d.day}</th><td>{d.open ? `${d.open} – ${d.close}` : 'geschlossen'}</td></tr>
+          <tr data-day={i}><th scope="row">{d.day}</th><td>{d.open ? `${d.open}–${d.close}` : 'geschlossen'}</td></tr>
         ))}
       </tbody>
     </table>
@@ -229,31 +178,27 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
     </button>
   </dialog>
 
-  <dialog class="sheet sheet--cam" data-size="m" id="sheet-funk" aria-labelledby="h-funk">
-    <div class="sheet__head"><h2 id="h-funk">Boxenfunk</h2><button class="sheet__x" type="button" data-close aria-label="Zurück zur Box">✕</button></div>
-    <p class="muted">Frag die Box. Tipp auf eine Frage.</p>
-    <div class="chat" data-chat aria-live="polite"></div>
-    <div class="chips" data-chat-q>
-      {content.faq.map((f, i) => <button class="chip" type="button" data-q={i}>{f.q}</button>)}
-    </div>
+  <dialog class="sheet" id="sheet-fragen" aria-labelledby="h-fragen">
+    <div class="sheet__head"><h2 id="h-fragen">Fragen</h2><button class="sheet__x" type="button" data-close aria-label="Schließen">✕</button></div>
+    <div class="faq">{content.faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
   </dialog>
 
-  <dialog class="sheet sheet--cam" data-size="s" id="sheet-gaestebuch" aria-labelledby="h-gb">
-    <div class="sheet__head"><h2 id="h-gb">Gästebuch</h2><button class="sheet__x" type="button" data-close aria-label="Zurück zur Box">✕</button></div>
+  <dialog class="sheet sheet--cam" data-size="s" id="sheet-stimmen" aria-labelledby="h-gb">
+    <div class="sheet__head"><h2 id="h-gb">Kundenstimmen</h2><button class="sheet__x" type="button" data-close aria-label="Zurück zur Box">✕</button></div>
     <div class="pager">
-      <button class="btn btn--ghost" type="button" data-page="-1" aria-label="Vorheriger Eintrag">←</button>
-      <p class="pager__n muted small" data-pager-n aria-live="polite">Eintrag 1 von {content.reviews.length}</p>
-      <button class="btn btn--ghost" type="button" data-page="1" aria-label="Nächster Eintrag">→</button>
+      <button class="btn btn--ghost" type="button" data-page="-1" aria-label="Vorheriger Schlüssel">←</button>
+      <p class="pager__n muted small" data-pager-n aria-live="polite">Schlüssel 1 von {content.reviews.length}</p>
+      <button class="btn btn--ghost" type="button" data-page="1" aria-label="Nächster Schlüssel">→</button>
     </div>
-    <p class="muted small">Beispiel-Einträge: Betrieb und Personen sind erfunden.</p>
+    <p class="muted small">Beispiele: Betrieb und Personen sind erfunden.</p>
     <ul class="book sr-only">
       {content.reviews.map((r) => <li><blockquote>{r.text}</blockquote><p>{r.who}</p></li>)}
     </ul>
   </dialog>
 
-  <dialog class="sheet sheet--cam" data-size="s" id="sheet-recht" aria-labelledby="h-recht">
-    <div class="sheet__head"><h2 id="h-recht">Sicherungskasten</h2><button class="sheet__x" type="button" data-close aria-label="Zurück zur Box">✕</button></div>
-    <ul class="links links--row">
+  <dialog class="sheet" id="sheet-recht" aria-labelledby="h-recht">
+    <div class="sheet__head"><h2 id="h-recht">Rechtliches</h2><button class="sheet__x" type="button" data-close aria-label="Schließen">✕</button></div>
+    <ul class="links">
       <li><a href={`${base}impressum/`} target="_blank" rel="noopener">Impressum</a></li>
       <li><a href={`${base}datenschutz/`} target="_blank" rel="noopener">Datenschutz</a></li>
       <li><a href={`${base}impressum/#credits`} target="_blank" rel="noopener">Lizenzen</a></li>
@@ -278,6 +223,7 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
 
   <dialog class="sheet sheet--cam" data-size="l" id="sheet-auftrag" aria-labelledby="h-auftrag">
     <div class="sheet__head"><h2 id="h-auftrag">Dein Auftrag</h2><button class="sheet__x" type="button" data-close aria-label="Zurück zur Box">✕</button></div>
+    <p class="last" data-last hidden></p>
     <div class="slot"><div class="slot__win"><div class="ticket" data-ticket></div></div></div>
 
     <form class="order" id="auftrag" novalidate data-order>
@@ -367,7 +313,7 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
       </section>
       <section aria-labelledby="c-zeiten">
         <h2 id="c-zeiten">Öffnungszeiten</h2>
-        <table class="hours"><tbody>{days.map((d) => <tr><th scope="row">{d.day}</th><td>{d.open ? `${d.open} – ${d.close}` : 'geschlossen'}</td></tr>)}</tbody></table>
+        <table class="hours"><tbody>{days.map((d) => <tr><th scope="row">{d.day}</th><td>{d.open ? `${d.open}–${d.close}` : 'geschlossen'}</td></tr>)}</tbody></table>
       </section>
       <section aria-labelledby="c-anf">
         <h2 id="c-anf">Anfahrt</h2>
@@ -379,8 +325,8 @@ const stations = ['zeiten', 'anfahrt', 'funk', 'auftrag', 'gaestebuch', 'recht']
         <dl class="c-faq">{content.faq.map((f) => <><dt>{f.q}</dt><dd>{f.a}</dd></>)}</dl>
       </section>
       <section aria-labelledby="c-gb">
-        <h2 id="c-gb">Gästebuch</h2>
-        <p class="muted small">Beispiel-Einträge: Betrieb und Personen sind erfunden.</p>
+        <h2 id="c-gb">Kundenstimmen</h2>
+        <p class="muted small">Beispiele: Betrieb und Personen sind erfunden.</p>
         <ul class="book">{content.reviews.map((r) => <li><blockquote>{r.text}</blockquote><p>{r.who}</p></li>)}</ul>
       </section>
     </div>

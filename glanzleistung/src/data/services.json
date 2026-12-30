@@ -35,9 +35,8 @@
       "name": "Lack",
       "sub": "Kratzer, Waschanlagen-Spuren, matter Glanz",
       "hint": null,
-      "tip": "Waschanlagen-Kratzer sieht man erst im richtigen Licht. Deshalb polieren wir unter LED-Lampen.",
+      "tip": "Waschanlagen-Kratzer sieht man erst im richtigen Licht. Deshalb polieren wir unter LED-Lampen. Zur Keramikversiegelung bekommst du Pflegehinweise mit.",
       "hotspot": "hood",
-      "interaction": null,
       "levels": [
         {
           "id": "I",
@@ -73,11 +72,11 @@
         }
       ],
       "view": {
-        "clip": "lack",
-        "still": "lack",
-        "lamp": true,
-        "zone": "lack"
-      }
+        "nah": true
+      },
+      "faq": [
+        0
+      ]
     },
     {
       "id": "felgen",
@@ -85,12 +84,11 @@
       "sub": "Bremsstaub, graue Reifen",
       "tip": "Bremsstaub frisst sich in die Felgen. Alle paar Monate reinigen lohnt sich.",
       "hotspot": "front_wheel",
-      "interaction": null,
       "levels": [
         {
           "id": "std",
           "name": "Felgen & Reifen",
-          "desc": "Felgen innen und außen, Reifen gereinigt und gepflegt",
+          "desc": "Felgen außen und innen (soweit ohne Demontage erreichbar), Reifen gereinigt und gepflegt",
           "base": 59,
           "dur": "1 Std.",
           "points": 1
@@ -106,20 +104,9 @@
         "default": "seidig"
       },
       "view": {
-        "zoom": {
-          "x": 630,
-          "y": 1440,
-          "yb": 1600,
-          "z": 2.6
-        }
+        "nah": true
       },
-      "hint": null,
-      "viewD": {
-        "clip": "wheel",
-        "still": "wheel",
-        "zone": "wheel",
-        "wrapZoom": "wheel"
-      }
+      "hint": null
     },
     {
       "id": "innenraum",
@@ -127,7 +114,6 @@
       "sub": "Flecken, Hundehaare, Sand, Staub",
       "tip": "Hundehaare lösen wir mit Gummibürste und Druckluft. Der Staubsauger allein schafft das nicht.",
       "hotspot": "seat",
-      "interaction": null,
       "levels": [
         {
           "id": "I",
@@ -140,7 +126,7 @@
         {
           "id": "II",
           "name": "Gründlich",
-          "desc": "Zusätzlich: Polster und Teppiche nass gereinigt",
+          "desc": "Zusätzlich: Teppiche und Stoffpolster nass gereinigt",
           "base": 169,
           "dur": "4 Std.",
           "points": 2
@@ -155,17 +141,18 @@
         }
       ],
       "view": {
-        "clip": "interior",
-        "still": "interior"
-      }
+        "shot": "innen"
+      },
+      "faq": [
+        4
+      ]
     },
     {
       "id": "dachhimmel",
       "name": "Dachhimmel",
       "sub": "Nikotin, Flecken, verfärbt",
-      "tip": "Der Dachhimmel ist nur geklebt. Wir reinigen ihn mit Schaum statt nass, damit nichts herunterhängt.",
+      "tip": "Bei den meisten Autos ist der Stoff nur geklebt. Wir reinigen ihn mit Schaum statt nass, damit nichts herunterhängt.",
       "hotspot": null,
-      "interaction": null,
       "levels": [
         {
           "id": "std",
@@ -177,9 +164,9 @@
         }
       ],
       "view": {
-        "clip": "interior",
-        "still": "interior"
-      }
+        "shot": "himmel"
+      },
+      "hint": "Dafür schließen wir das Verdeck."
     },
     {
       "id": "ozon",
@@ -187,27 +174,31 @@
       "sub": "Zigarettenrauch, Hund, muffig",
       "tip": "Während der Behandlung ist niemand im Auto. Danach lüften wir, bis nichts mehr nach Ozon riecht.",
       "hotspot": null,
-      "interaction": null,
       "levels": [
         {
           "id": "std",
           "name": "Ozonbehandlung",
-          "desc": "Ozon im geschlossenen Auto, danach lüften",
+          "desc": "Ozon im geschlossenen Auto, danach lüften. Wirkt am besten nach Innenraum und Dachhimmel",
           "base": 69,
           "dur": "2 Std.",
           "points": 1
         }
       ],
       "view": {
-        "clip": "interior",
-        "still": "interior"
-      }
+        "shot": "himmel",
+        "fix": true,
+        "nebel": true
+      },
+      "faq": [
+        2
+      ],
+      "hint": "Dafür schließen wir das Verdeck."
     },
     {
       "id": "folie",
       "name": "Folie",
       "sub": "Neue Farbe, ohne neu zu lackieren",
-      "tip": "Folie schützt den Lack darunter. Kommt sie wieder runter, ist der Lack wie damals.",
+      "tip": "Folie schützt den Lack vor Steinschlag und feinen Kratzern. Intakter Originallack sieht darunter später aus wie vorher.",
       "hotspot": "film_rack",
       "levels": [
         {
@@ -231,7 +222,7 @@
         {
           "id": "voll",
           "name": "Vollfolierung",
-          "desc": "das ganze Auto in neuer Farbe",
+          "desc": "das ganze Auto in neuer Farbe, inklusive Reinigung und Vorbereitung",
           "base": 2289,
           "dur": "3 Tage",
           "points": 1
@@ -260,8 +251,8 @@
         },
         {
           "id": "chromrose",
-          "name": "Chrom Rosé",
-          "css": "linear-gradient(120deg,#ffd9e6,#f29ab6 40%,#fff 52%,#d77d9c)",
+          "name": "Rosé Metallic",
+          "css": "linear-gradient(120deg,#f7c6d6,#e594b0 50%,#c26f8f)",
           "special": true,
           "ramp": [
             "#ffd9e6",
@@ -313,7 +304,7 @@
         {
           "id": "tiefsee",
           "name": "Tiefsee",
-          "css": "linear-gradient(120deg,#0f4b55,#0a2e36)",
+          "css": "linear-gradient(120deg,#23808f,#134f5b)",
           "special": false,
           "ramp": [
             "#0f4b55"
@@ -354,13 +345,7 @@
         "glanz"
       ],
       "view": {
-        "zoom": {
-          "x": 543,
-          "xr": 1180,
-          "y": 1381,
-          "yb": 1610,
-          "z": 1.0
-        }
+        "zoom": "car"
       },
       "hint": "Farbe und Finish wählen, das Auto zeigt sie sofort.",
       "finishGloss": {
@@ -368,9 +353,9 @@
         "satin": 0.45,
         "glanz": 1.0
       },
-      "viewD": {
-        "zoom": "car"
-      }
+      "faq": [
+        3
+      ]
     }
   ]
 }

@@ -11,7 +11,7 @@ const fillOrder = async (page) => {
   let page = await open(browser, { w: 390, h: 844 });
   ok((await page.$$('.svc')).length === 6, '6 Leistungs-Karten');
   const base = await px(page); ok(base.luma > 30 && base.dark < 0.5, `Box nicht schwarz (Helligkeit ${base.luma.toFixed(0)}, dunkel ${(base.dark * 100).toFixed(0)} %)`);
-  ok(await page.evaluate(() => !window.__gl.G.desk && window.__gl.boxes.url.endsWith('/media/box-clean.webp')), 'Handy-Bühne mit Handy-Box');
+  ok(await page.evaluate(() => !window.__gl.G.desk && /media\/m\/box-muede/.test(window.__gl.boxes.shown)), 'Handy-Bühne mit Handy-Box');
   await page.click('[data-station="felgen"]'); await sleep(500);
   ok(await page.evaluate(() => document.getElementById('sheet-klasse').open), 'Klassenwahl beim ersten Tipp');
   await page.click('#sheet-klasse [data-kl="limo"]'); await sleep(4500);
@@ -48,24 +48,22 @@ const fillOrder = async (page) => {
   const seen = [];
   for (const c of COLORS) {
     await page.evaluate((c) => document.querySelector(`input[name="st-color"][value="${c}"]`).click(), c); await sleep(900);
-    const url = await page.evaluate(() => window.__gl.boxes.url);
+    const url = await page.evaluate(() => window.__gl.boxes.shown);
     const r2 = await carRegion(page); const s = await px(page, r2);
-    ok(url.includes(`/wrap/m/box-${c}-`) && s.luma > 25 && dist(s, ref) > 3, `Farbe ${c}: Render geladen, Pixelunterschied zum Original ${dist(s, ref).toFixed(1)} (Helligkeit ${s.luma.toFixed(0)})`);
+    ok(url.includes(`/m/box-${c}-`) && s.luma > 25 && dist(s, ref) > 3, `Farbe ${c}: Render geladen, Pixelunterschied zum Original ${dist(s, ref).toFixed(1)} (Helligkeit ${s.luma.toFixed(0)})`);
     seen.push(s);
   }
   ok(seen.every((s, i) => seen.every((o, j) => i === j || dist(s, o) > 1)), 'alle 8 Farben sehen verschieden aus');
   for (const f of ['matt', 'satin', 'glanz']) {
     await page.evaluate((f) => document.querySelector(`input[name="st-finish"][value="${f}"]`).click(), f); await sleep(900);
-    ok((await page.evaluate(() => window.__gl.boxes.url)).endsWith(`-${f}.webp`), `Finish ${f} lädt das passende Render`);
+    ok((await page.evaluate(() => window.__gl.boxes.shown)).includes(`-${f}.webp`), `Finish ${f} lädt das passende Render`);
   }
   await shot(page, 'm-folie');
   await page.evaluate(() => document.querySelector('input[name="st-color"][value="kirsch"]').click()); await sleep(700);
   await page.click('[data-st-add]'); await sleep(1500);
   // Lack mit Folie: Haube als Render in der Folienfarbe
   await page.click('[data-station="lack"]'); await sleep(4500);
-  const still = await page.evaluate(() => { const i = document.querySelector('[data-clip-still]'); return { src: i.getAttribute('src'), w: i.naturalWidth, op: getComputedStyle(i).opacity }; });
-  ok(/wrap\/m\/hood-kirsch-/.test(still.src) && still.w === 720 && still.op === '1', `Lack mit Folie zeigt die Haube als Render (${still.src}, ${still.w}px)`);
-  ok(await page.evaluate(() => !document.querySelector('[data-clip-canvas]').offsetParent || true), 'Lack-Ebene vorhanden');
+  ok(await page.evaluate(() => !!window.__gl.stage.nah?.a && window.__gl.stage.nah.op === 1), 'Lack mit Folie zeigt die Nahaufnahme');
   await shot(page, 'm-lack-folie');
   await page.click('[data-back]'); await sleep(1500);
   const back = await px(page, await carRegion(page)); ok(dist(back, ref) > 3, 'Zurück in der Box bleibt die Folienfarbe sichtbar');

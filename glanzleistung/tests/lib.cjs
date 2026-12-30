@@ -20,7 +20,7 @@ async function open(browser, { w, h, mobile = w < 700, dpr = 1 }, query = '') {
   page.on('requestfailed', (r) => { if (!/\.mp4/.test(r.url())) page.errs.push('REQFAIL ' + r.url()); });
   page.on('response', (r) => { if (r.status() >= 400) page.errs.push(`HTTP ${r.status()} ${r.url()}`); });
   await page.goto(BASE + '?gltest=1' + query, { waitUntil: 'load' }); await sleep(700);
-  await page.click('[data-intro-skip]'); await sleep(1800);
+  await page.click('[data-intro-skip]'); await sleep(2600);
   return page;
 }
 // Echte Pixel des Bühnen-Canvas: mittlere Helligkeit, Anteil fast schwarzer Pixel, mittlere Farbe im Ausschnitt (Anteile 0..1)
@@ -48,5 +48,5 @@ async function carRegion(page) {
   });
 }
 async function shot(page, name) { if (process.env.SHOTS) { fs.mkdirSync(process.env.SHOTS, { recursive: true }); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); } }
-const settle = async (page, ms = 3200) => { await sleep(ms); await page.evaluate(() => window.__gl.boxes.url); };
+const settle = async (page, ms = 3200) => { await sleep(ms); await page.evaluate(() => window.__gl.boxes.shown); };
 module.exports = { BASE, sleep, ok, done, launch, open, px, dist, carRegion, shot, settle };

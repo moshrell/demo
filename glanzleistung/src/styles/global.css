@@ -119,16 +119,6 @@ h1, h2, h3 { font-family: var(--font-hud); font-weight: 600; line-height: 1.15; 
 .fuse__f b { font-weight: 600; font-size: 40px; color: #16181d; }
 .fuse__n { margin: 36px 0 0; font: 500 28px/1.3 var(--font-hud); color: #6b6f78; }
 
-/* Hotspots: Größe in Bildschirm-Pixeln, unabhängig vom Zoom der Welt */
-.hs {
-  position: absolute; translate: -50% -50%; scale: calc(1 / var(--ws)); transform-origin: center;
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
-  background: transparent; transition: opacity 300ms;
-}
-.hs__dot { width: 11px; height: 11px; border-radius: 50%; background: var(--magenta); box-shadow: 0 0 12px var(--magenta); position: relative; }
-.hs__dot::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--magenta); opacity: 0; animation: ping 2.4s var(--ease) 2; /* WCAG 2.2.2: nur kurz pulsieren (≈5 s) */ }
-@keyframes ping { 0% { transform: scale(.5); opacity: .9; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
-.at-station .hotspots, .in-intro .hotspots { opacity: 0; pointer-events: none; }
 
 /* Säule für HUD, Dock und Hinweise (Breite = Bühne) */
 .hud, .dock, .tip, .toast, .wipe-hint, .cheer { position: absolute; left: 50%; translate: -50% 0; width: var(--col); }
@@ -174,7 +164,6 @@ h1, h2, h3 { font-family: var(--font-hud); font-weight: 600; line-height: 1.15; 
   font-size: 15px; opacity: 0; translate: -50% 12px; pointer-events: none; transition: opacity 260ms, translate 400ms var(--ease);
 }
 .toast.is-on { opacity: 1; translate: -50% 0; pointer-events: auto; }
-.toast__btn { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--cyan); color: #04121a; font: 600 14px/1 var(--font-hud); }
 .cheer { top: 38%; z-index: 30; margin: 0; text-align: center; font: 700 clamp(34px, 11vw, 64px)/1 var(--font-hud); color: #fff; text-shadow: 0 0 18px var(--cyan), 0 0 42px var(--magenta); opacity: 0; pointer-events: none; }
 .cheer.is-on { animation: cheer 1.8s var(--ease) forwards; }
 @keyframes cheer { 0% { opacity: 0; transform: scale(.7); } 18% { opacity: 1; transform: scale(1.06); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.02); } }
@@ -322,7 +311,7 @@ h1, h2, h3 { font-family: var(--font-hud); font-weight: 600; line-height: 1.15; 
 .order legend { padding: 0; margin-bottom: 10px; font: 600 17px/1 var(--font-hud); }
 .field { display: grid; gap: 6px; margin-bottom: 14px; }
 .field label { font: 600 14px/1.2 var(--font-hud); }
-.field input, .field textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 0; border-radius: 12px; background: #0b0e2c; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: 16px; color-scheme: dark; }
+.field input, .field textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 0; border-radius: 12px; background: #17181d; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: 16px; color-scheme: dark; }
 .field input::placeholder, .field textarea::placeholder { color: #6e76a6; }
 .field input:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 [aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--alert) !important; }
@@ -441,12 +430,6 @@ h1, h2, h3 { letter-spacing: -.01em; font-weight: 600; }
 .hud { opacity: 0; transition: opacity 700ms var(--ease) 200ms; }
 .is-ready .hud { opacity: 1; }
 
-/* Hotspots: ruhige Ringe statt Neon-Kreise */
-.hs__dot { width: 10px; height: 10px; margin: 0; background: var(--ink); box-shadow: 0 0 0 3px rgba(243, 241, 236, .22), 0 2px 10px rgba(0, 0, 0, .6); }
-.hs__dot::after { border-color: var(--ink); }
-.hs.is-done .hs__dot { background: var(--ok); box-shadow: 0 0 0 3px rgba(123, 227, 165, .25); }
-.hs { opacity: 0; }
-.is-ready .hs { opacity: 1; transition: opacity 900ms var(--ease) 900ms; }
 
 /* Leistungen auf dem Boden unter dem Auto */
 .svcs { position: absolute; left: 50%; translate: -50% 0; width: var(--col); bottom: calc(var(--dock-h) + 6px); z-index: 9; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px; transition: opacity 280ms; }
@@ -479,7 +462,6 @@ h1, h2, h3 { letter-spacing: -.01em; font-weight: 600; }
 
 /* Hinweis unten (Toast) über den Karten */
 .toast { bottom: calc(var(--dock-h) + var(--card-h) * 2 + 24px); border-radius: 16px; background: rgba(16, 17, 22, .94); box-shadow: inset 0 0 0 1px var(--line), 0 14px 36px rgba(0, 0, 0, .55); font-size: 14.5px; }
-.toast__btn { background: var(--ink); color: #0b0c10; border-radius: 12px; font: 600 14px/1 var(--font-hud); }
 
 /* Sheets */
 .sheet { background: var(--night-2); border-radius: 24px 24px 0 0; box-shadow: 0 -1px 0 var(--line), 0 -30px 70px rgba(0, 0, 0, .6); }
@@ -548,7 +530,6 @@ html.mode-classic .classic { position: relative; }
 /* Render-Last: Deko-Flächen der Box behalten ihre Raster-Auflösung (kein Neu-Rastern pro Frame bei Kamerafahrten),
    Hotspots sind während einer Fahrt unsichtbar, damit die Box-Ebene nicht neu gezeichnet wird */
 .surf { will-change: transform; }
-.is-flying .hotspots { visibility: hidden; }
 
 /* Box wird per Canvas gezeichnet; die <img> sind nur noch Bildquellen */
 .stage__cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -671,8 +652,6 @@ dialog.qs::backdrop { background: #000; }
 @media (prefers-reduced-motion: reduce) { .route path, .qs-hook *, .qs-hook.is-press .qs-hook__auto { animation: none; } .qs-hook.is-press .qs-hook__ring { animation: qs-ring 1s linear forwards; } }
 
 /* ================= Knöpfe in der Szene ================= */
-.hs__lbl { display: none; }
-.hs--dk { display: none; }
 .hud__brand { display: none; }
 
 /* ================= Desktop / Tablet quer (html.desk, gesetzt in app.js): die Garage füllt den ganzen Bildschirm =================
@@ -702,29 +681,10 @@ html.desk .st__bar { background: transparent; }
 @keyframes up-d { from { translate: 24px 0; opacity: 0; } }
 html.desk .sheet[open]:not(.sheet--cam) { animation-name: up-d; }
 
-html.desk .hs { display: grid; width: 40px; height: 40px; }
-html.desk .hs--dk { display: none; }
-html.desk .hs:not(:hover):not(:focus-visible) .hs__lbl { display: none; }
-html.desk .hs__lbl {
-  display: grid; position: absolute; gap: 2px; padding: 6px 11px 7px; border-radius: 10px; white-space: nowrap; text-align: left;
-  background: rgba(9, 10, 13, .84); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 6px 18px rgba(0, 0, 0, .55);
-  font: 600 13.5px/1.1 var(--font-hud); color: var(--ink); transition: background 160ms, color 160ms;
-}
-html.desk .hs__lbl b { font-weight: 600; }
-html.desk .hs__lbl i { font-style: normal; font-weight: 500; font-size: 11.5px; color: var(--ink-dim); }
-html.desk .hs[data-side='r'] .hs__lbl { left: calc(50% + 12px); top: 50%; translate: 0 -50%; }
-html.desk .hs[data-side='l'] .hs__lbl { right: calc(50% + 12px); top: 50%; translate: 0 -50%; }
-html.desk .hs[data-side='t'] .hs__lbl { bottom: calc(50% + 12px); left: 50%; translate: -50% 0; }
-html.desk .hs[data-side='b'] .hs__lbl { top: calc(50% + 12px); left: 50%; translate: -50% 0; }
-html.desk .hs:hover .hs__lbl, html.desk .hs:focus-visible .hs__lbl { background: var(--ink); color: #0b0c10; }
-html.desk .hs:hover .hs__lbl i, html.desk .hs:focus-visible .hs__lbl i { color: #4a4a52; }
-html.desk .hs.is-done .hs__lbl b::after { content: ' ✓'; color: var(--ok); }
-html.desk .hs.is-done:hover .hs__lbl b::after { color: #137a43; }
 
 /* niedrige Fenster (Handy quer): Panel näher an den Rand, damit mehr Platz bleibt */
 @media (max-height: 520px) {
   html.desk .hud { padding: calc(8px + var(--safe-t)) 14px 0; }
-  html.desk .hs__lbl { font-size: 12px; padding: 4px 8px 5px; }
 }
 
 /* ================= Desktop-Seitenleiste (html.desk) =================
@@ -748,7 +708,7 @@ html.desk .side__l { margin: 0 0 8px; font: 600 13.5px/1.2 var(--font-hud); colo
 html.desk .side__l--svc { margin: 22px 0 4px; }
 html.desk .side__cls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 html.desk .side__cls button { min-height: 44px; padding: 0 4px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 600 14px/1 var(--font-hud); transition: background 160ms, color 160ms; }
-html.desk .side__cls button:hover { background: rgba(255, 255, 255, .1); }
+@media (hover: hover) { html.desk .side__cls button:hover { background: rgba(255, 255, 255, .1); } }
 html.desk .side__cls button.is-on { background: var(--ink); color: #0b0c10; box-shadow: none; }
 html.desk .side__cls button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
@@ -757,7 +717,7 @@ html.desk .wall .svcs { position: static; translate: none; width: auto; display:
 html.desk .wall .svc { height: auto; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 3px; align-items: center;
   padding: 13px 10px; margin: 0 -10px; border-radius: 12px; background: transparent; box-shadow: none; animation: none; }
 html.desk .wall .svc + .svc { box-shadow: 0 -1px 0 var(--line); }
-html.desk .wall .svc:hover { background: rgba(255, 255, 255, .055); }
+@media (hover: hover) { html.desk .wall .svc:hover { background: rgba(255, 255, 255, .055); } }
 html.desk .wall .svc:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 html.desk .wall .svc svg { grid-row: 1 / span 2; width: 24px; height: 24px; }
 html.desk .wall .svc__n { grid-column: 2; font-size: 16.5px; }
@@ -768,7 +728,7 @@ html.desk .wall .svc .tick { position: static; grid-column: 3; grid-row: 2; just
 /* Werkstatt: fünf Knöpfe, Termin steckt unten in der Summe */
 html.desk .wall .dock { position: static; translate: none; width: auto; opacity: 1; pointer-events: auto; background: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
 html.desk .wall .dock button { min-height: 66px; padding: 0 2px; border-radius: 12px; background: rgba(255, 255, 255, .04); color: var(--ink); font: 500 clamp(12px, .9vw, 13px)/1.1 var(--font-hud); letter-spacing: 0; }
-html.desk .wall .dock button:hover { background: rgba(255, 255, 255, .09); }
+@media (hover: hover) { html.desk .wall .dock button:hover { background: rgba(255, 255, 255, .09); } }
 html.desk .wall .dock button.dock__rd { display: grid; }
 html.desk .wall .dock .dock__cta { display: none; }
 
@@ -778,7 +738,7 @@ html.desk .side__sum { display: grid; gap: 4px; }
 html.desk .side__sum small { font-size: 12.5px; color: var(--ink-dim); }
 html.desk .side__sum b { font: 700 24px/1 var(--font-hud); font-variant-numeric: tabular-nums; }
 html.desk .side__go { padding: 15px 20px; border-radius: 14px; background: var(--ink); color: #0b0c10; font: 600 15px/1 var(--font-hud); white-space: nowrap; transition: transform 140ms; }
-html.desk .side__cta:hover .side__go { transform: translateX(2px); }
+@media (hover: hover) { html.desk .side__cta:hover .side__go { transform: translateX(2px); } }
 html.desk .side__cta:focus-visible .side__go { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 /* HUD nur über der Box (links), Klasse und Summe sitzen in der Leiste */
@@ -901,3 +861,54 @@ html.desk #sheet-preise { width: min(820px, calc(100vw - 48px)); }
   html:not(.desk) .dock button { letter-spacing: -.02em; }
 }
 @media (max-width: 339px) { html:not(.desk) .svc__n { font-size: 13px; } html:not(.desk) .svcs { gap: 6px; padding: 0 7px; } }
+
+/* ================= v5: neue Werkstatt ================= */
+.vn { position: absolute; left: 50%; translate: -50% 0; top: calc(74px + var(--safe-t)); z-index: 12; display: flex; padding: 3px; border-radius: 24px; background: rgba(10, 11, 15, .82); box-shadow: inset 0 0 0 1px var(--line); }
+.vn[hidden] { display: none; }
+.vn button { min-height: 44px; min-width: 88px; padding: 0 16px; border: 0; border-radius: 21px; background: none; color: var(--ink); font: 500 14px/1 var(--font-hud); cursor: pointer; }
+.vn button[aria-pressed='true'] { background: var(--ink); color: #0b0c10; }
+html.desk .vn { left: calc((100vw - var(--side)) / 2); top: auto; bottom: 28px; }
+.ov--tag { display: flex; flex-direction: column; justify-content: center; padding: 34px 26px 40px; color: #23252b; font-family: var(--font-text); }
+.tag__q { margin: 0; font: 500 35px/1.2 var(--font-text); text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+.tag__w { margin: 18px 0 0; font: 600 21px/1.25 var(--font-hud); color: #43464d; }
+.tag__demo { position: absolute; left: 26px; bottom: 16px; margin: 0; font: 600 17px/1 var(--font-hud); color: #43464d; }
+.ov--bon { padding: 44px 22px 30px; }
+.st__faq { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--ink-dim); }
+.st__faq b { display: block; font-weight: 600; color: var(--ink); }
+.faq details { border-top: 1px solid var(--line); }
+.faq summary { display: flex; align-items: center; min-height: 52px; font-weight: 600; cursor: pointer; }
+.faq p { margin: 0 0 16px; color: var(--ink-dim); }
+
+.toast { bottom: auto; top: calc(74px + var(--safe-t)); }
+html:not(.desk) .toast { bottom: auto; }
+html.desk .toast, html.desk .has-cam-sheet .toast { top: auto; bottom: 28px; }
+.tipp { position: absolute; left: 50%; translate: -50% 0; top: calc(78px + var(--safe-t)); z-index: 8; width: max-content; max-width: min(330px, calc(var(--col) - 40px)); margin: 0; padding: 10px 16px; border-radius: 14px; background: rgba(10, 11, 15, .82); color: var(--ink); font: 500 15px/1.35 var(--font-text); text-align: center; text-wrap: balance; opacity: 0; transition: opacity 500ms var(--ease); pointer-events: none; }
+.tipp:empty { display: none; }
+.is-ready .tipp { opacity: 1; transition-delay: 900ms; }
+.is-ready.at-station .tipp, .is-ready.has-cam-sheet .tipp, .is-ready.is-flying .tipp, .is-ready:has(.toast.is-on) .tipp { opacity: 0; transition-delay: 0s; transition-duration: 200ms; }
+html.desk .tipp { left: calc((100vw - var(--side)) / 2); max-width: 460px; top: auto; bottom: 28px; font-size: 16px; }
+
+.intro { overflow: hidden; }
+.intro__film { position: absolute; top: 0; left: 50%; translate: -50% 0; width: var(--col); height: 100svh; overflow: hidden; }
+.intro__film .intro__video, html.desk .intro__film .intro__video { left: 0; translate: none; max-width: none; transform-origin: 0 0; object-fit: cover; }
+
+/* Icons: ein Satz, weiche Fläche + Akzent auf dem Teil, um den es geht */
+.ic .f { fill: currentColor; fill-opacity: .13; stroke: none; }
+.svc .ic .a, .dock button:not(.dock__cta) .ic .a { stroke: #7fe0ea; }
+.svc .ic, .dock .ic { stroke-width: 1.5; opacity: 1; }
+html:not(.desk) .svc .ic { width: clamp(21px, 3.6svh, 28px); height: clamp(21px, 3.6svh, 28px); }
+.last { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(123, 227, 165, .1); font-size: 13.5px; line-height: 1.35; }
+/* Folie: Farben und Finish müssen ohne Ziehen ganz zu sehen sein, auch auf niedrigen Handys */
+html:not(.desk) .sheet--cam[data-size='f'] { max-height: max(43svh, min(56svh, 322px)); }
+.seg__l { flex: 1 0 100%; }
+.seg__l small { font-size: 12.5px; opacity: .8; }
+
+.nobr { white-space: nowrap; }
+.svc__n { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+/* Die Öffnungszeiten gehen erst an, wenn der Film zu Ende ist: zwei kurze Aussetzer, dann steht die Schrift */
+.in-intro [data-surf] .neon { opacity: 0; }
+.is-ready [data-surf] .neon { animation: neon-an 1100ms 260ms linear both; }
+@keyframes neon-an { 0%, 12% { opacity: 0; } 18%, 26% { opacity: .75; } 32%, 58% { opacity: .08; } 66%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .is-ready [data-surf] .neon { animation: none; } }
+html.desk .sheet--cam .order__bar { bottom: 0; margin: 12px -26px 0; padding: 16px 26px calc(20px + var(--safe-b)); background: #0b0c10; }
+@media (min-width: 600px) { html:not(.desk) .order__bar { bottom: -22px; margin: 12px -22px 0; padding: 14px 22px; } }
